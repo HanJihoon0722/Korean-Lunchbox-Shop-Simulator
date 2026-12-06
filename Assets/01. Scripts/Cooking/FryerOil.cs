@@ -37,8 +37,10 @@ namespace Dosirak.Cooking
         [Tooltip("기름 색. 알파가 낮으면 잠긴 튀김의 익는 색이 비쳐 보인다.")]
         [SerializeField] private Color cleanColor = new Color(1f, 0.86f, 0.42f, 0.2f);
         [SerializeField] private Color dirtyColor = new Color(0.22f, 0.11f, 0.04f, 0.9f);
-        [Tooltip("배유 밸브를 열 때 돌리는 각도(도). 수평이 닫힘이고 아래를 향하면 열림이다.")]
+        [Tooltip("배유 밸브를 열 때 돌리는 각도(도). 손잡이가 옆을 향하면 닫힘이고, 앞(손님 쪽)으로 돌아오면 열림이다.")]
         [SerializeField] private float valveOpenAngle = 90f;
+        [Tooltip("배유 밸브 손잡이가 도는 축(밸브 로컬). 위(Y)로 두면 수평으로 돌아 아래 통에 닿지 않는다.")]
+        [SerializeField] private Vector3 valveAxis = Vector3.up;
         [Tooltip("배유 밸브가 다 돌아가는 데 걸리는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
         [SerializeField] private float valveSeconds = 0.3f;
 
@@ -123,7 +125,7 @@ namespace Dosirak.Cooking
             var step = valveSeconds > 0f ? Time.deltaTime / valveSeconds : 1f;
             valveTimer = Mathf.MoveTowards(valveTimer, target, step);
             var eased = ValveOpen ? valveTimer * valveTimer : 1f - (1f - valveTimer) * (1f - valveTimer);
-            valve.localRotation = Quaternion.Euler(0f, 0f, valveOpenAngle * eased);
+            valve.localRotation = Quaternion.AngleAxis(valveOpenAngle * eased, valveAxis);
         }
 
         public void AddDirt(int pieces)
