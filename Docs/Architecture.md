@@ -150,7 +150,10 @@
 
 - `Movable`(`Dosirak.Placement`)이 붙은 오브젝트가 옮길 수 있는 기구다. 기구의 루트에 붙인다. 종류(`MoveKind`)는 다섯 가지다. `Wall`, `Rug`는 5-3절에서 설명한다.
   - `Furniture`. 테이블, 선반, 냉장고처럼 바닥에 그리드로 놓는 가구. F 길게 누르기로 든다.
-  - 냉장고 문은 `FridgeDoor`(문마다 하나, 자체 `BoxCollider`)다. 여닫이는 문 메시가 원점(경첩 축)에서 뻗은 쪽이 앞(+Z)으로 나오게 `openAngle`만큼 돌고, 미닫이(`sliding`)는 냉장고 가운데 쪽으로 `slideDistance`만큼 밀린다. 미닫이는 한 장만 열린다. 미닫이의 `Use`는 열린 장이 있으면 그 장을 닫고, 없으면 자기 장을 연다(`UseLabel`도 열린 장이 있으면 "문 닫기"). 루트 `BoxCollider`는 몸통만 덮어 시선이 문 충돌체에 먼저 맞는다. 쇼케이스 2칸은 유리문이 몸통 칸 안에 있어 루트 상자 앞면을 유리문 뒤까지 줄였다. `Movable.LocalBox`는 문 충돌체까지 합친다.
+  - 냉장고 문은 `FridgeDoor`(문마다 하나, 자체 `BoxCollider`)다. 여닫이는 문 메시가 원점(경첩 축)에서 뻗은 쪽이 앞(+Z)으로 나오게 `openAngle`만큼 돌고, 미닫이(`sliding`)는 냉장고 가운데 쪽으로 `slideDistance`만큼 밀린다. 미닫이는 한 장만 열린다. 미닫이의 `Use`는 열린 장이 있으면 그 장을 닫고, 없으면 자기 장을 연다(`UseLabel`도 열린 장이 있으면 "문 닫기"). `Movable.LocalBox`는 문 충돌체까지 합친다.
+  - 새 냉장고 넷(`P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, `P_Furn_Showcase1`, `P_Furn_Showcase2`)은 루트 상자 하나 대신 `충돌체` 아래 상자 여러 개로 몸통을 만든다. 왼벽, 오른벽, 뒷벽, 천장은 시선을 막기만 하고, 칸 바닥(`바닥`, 2층과 양문형은 위 칸 바닥인 `칸막이`)과 `선반 N`(두께 1.8cm)은 `PlaceSurface`(`Top`)라 테이블처럼 물건을 놓는다. 크기는 모델 안쪽 면 높이를 재서 맞췄다. 바닥 앞면은 문 안쪽(쇼케이스 2칸은 유리문 뒤)까지다.
+  - 문이 닫혀 있으면 시선이 문 충돌체에 먼저 맞아 안에 놓지 못한다. 선반 사이보다 높은 물건은 위 선반과 겹쳐 놓지 못한다.
+  - 냉장고를 옮겨도 안에 놓인 물건은 함께 옮겨지지 않는다(윗면 위 기둥만 찾는다). 임시 `P_Equip_Fridge`(정육면체)는 안쪽이 없어 그대로 둔다.
   - `interiorOnly`가 켜진 것(튀김기, 냉장고, 새 냉장고 넷 `P_Furn_Showcase1`, `P_Furn_Showcase2`, `P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, 작업대 셋, 포장대, 싱크대, 재료 선반과 그 프리팹)은 인테리어 모드에서만 옮긴다. 모드 밖에서는 `PlanCarry`가 고르지 않고, `InfoPanel`은 그 `NameLabel`을 보이지 않는다.
 - 인테리어 모드. `PlayerInteractor.InteriorMode`. 손이 비었을 때 B(`InteriorMode`)로 들어가고 B나 Esc(`CloseMenu`)로 나온다.
   - 모드 동안 `RefreshInterior`가 `Refresh` 대신 돈다. 물건(`Item`)에 속하지 않은 `Movable`을 조준하면 `Highlighted`로 알리고 왼쪽 클릭으로 든다. 다른 손 동작과 E는 하지 않는다.
@@ -292,12 +295,14 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 | Jump | Space | 점프. 앉은 동안에는 하지 않는다 |
 | Crouch | 왼쪽 Ctrl (누르는 동안) | 앉기. 머리 위가 막혀 있으면 키를 떼도 일어서지 않는다 |
 | ToggleCursor | Tab | 마우스 커서 잠금과 해제 |
-| CloseMenu | Esc | PC 앱 닫기, 바탕화면에서는 PC 나가기. 인테리어 모드에서는 든 것 취소, 들지 않았으면 모드 나가기 |
+| CloseMenu | Esc | PC 앱 닫기, 바탕화면에서는 PC 나가기. 인테리어 모드에서는 든 것 취소, 들지 않았으면 모드 나가기. 개발자 패널 닫기 |
+| DevPanel | ~ (backquote) | 개발자 패널 열기와 닫기. 에디터와 개발 빌드에서만 열린다 |
 
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.
 - 조작 안내의 키는 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다. 마우스 버튼은 회색 마우스 그림에 그 버튼만 빨갛게 칠한 그림(`T_UI_MouseLeft`, `T_UI_MouseRight`)으로, 키보드 키는 평평한 둥근 사각(`T_UI_KeyCap`) 안에 글자로 보인다. 길게 누르는 것(`ActionHint.Hold`)은 그림 본의 자식 "고리"(`T_UI_HoldRing`, 3/4 원)를 켜서 보인다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
 - 메인 씬은 `PlayerHud`가 조준점, F 길게 누르기 게이지, 돈을 보여 준다. 조작 안내는 설명 패널이 맡는다.
+- 개발자 패널(`Dosirak.Player.DevPanel`, `Player` 오브젝트)은 ~로 여닫는 IMGUI 창이다. `Debug.isDebugBuild`가 아니면(출시 빌드) 꺼진다. 여는 동안 `PlayerController.MenuOpen`을 켜 커서를 풀고, 다른 메뉴가 열려 있으면 열지 않는다. 지금은 언어 버튼 넷(한국어, 영어, 중국어, 일본어)으로 `LocalizationSettings.SelectedLocale`을 바꾼다. 고른 언어는 저장하지 않는다.
 
 **설명 패널 (`InfoPanel`, `Dosirak.Player`)**
 - 조준점 오른쪽 고정 자리(`anchoredPosition` 인스펙터 값)에 뜬다. 맨 위에 조작 안내 칩 줄, 그 아래 주문 전표 모양 종이(이름, 눈송이, 점선, 내용물 줄, 메모, 게이지), 종이 오른쪽 밖에 체온계를 둔다. 체온계의 채움 그림(`눈금`, Filled Vertical)은 캡슐 모양 `Mask`(`눈금 틀`) 안에 있어 관 모양대로 잘린다. 모두 배민 주아체다.
@@ -342,7 +347,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
   - 새 SO나 기구의 이름은 `LocalizedString` 필드로 받고 `Names` 표에 키를 더한다. SO는 에셋 이름, 기구는 `fixture.영문 이름`이 키다.
   - 씬에 고정된 TMP 글자는 `LocalizeStringEvent`로 `UI` 표 키를 받는다.
   - `en`, `zh-Hans`, `ja` 칸은 비워 두면 한국어로 보인다. 번역이 정해지면 그 칸만 채운다.
-- 번역 대상이 아닌 것. 오브젝트 이름(`new GameObject("...")`, `Find("...")`), `[Tooltip]`과 `[Header]`, 로그, PoC 전용 IMGUI(`PoCHud`, `Customer` 결과 문장, `Slicer.Status`, `PlayerInteractor.Prompt`).
+- 번역 대상이 아닌 것. 오브젝트 이름(`new GameObject("...")`, `Find("...")`), `[Tooltip]`과 `[Header]`, 로그, PoC 전용 IMGUI(`PoCHud`, `Customer` 결과 문장, `Slicer.Status`, `PlayerInteractor.Prompt`), 개발자 패널(`DevPanel`, 한국어 고정).
 - 언어별 글꼴은 아직 없다. 배민 주아체에는 중국어와 일본어 글자가 없다(GDD [미정]). 정해지면 TMP 대체 글꼴이나 Localization의 에셋 표로 바꾼다.
 - 빌드할 때 Localization 표는 Addressables로 묶인다. 플레이어 빌드 전에 Addressables 빌드가 함께 돌도록 둔다.
 
