@@ -83,6 +83,8 @@ namespace Dosirak.Placement
                 if (root == null || root == t || root.IsChildOf(t) || riders.Contains(root)) continue;
                 var bounds = c.bounds;
                 if (bounds.min.y < topY - riderTolerance) continue;
+                // 냉장고 안에 놓인 것을 들면 위 선반이 기둥에 걸린다. 그 기구 자체가 윗면보다 아래에서 시작하면 얹힌 것이 아니다.
+                if (root.TryGetComponent<Movable>(out var other) && root.position.y + other.LocalBox.min.y < topY - riderTolerance) continue;
                 var local = toLocal * (bounds.center - t.position);
                 if (Mathf.Abs(local.x - box.center.x) > half.x || Mathf.Abs(local.z - box.center.z) > half.z) continue;
                 riders.Add(root);

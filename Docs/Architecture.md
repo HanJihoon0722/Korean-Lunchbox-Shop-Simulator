@@ -44,7 +44,7 @@
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음) |
 | `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 진행률, 다 지으면 보온 중, 그 전에는 안의 내솥 상태), `NameLabel`(이름만) |
-| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
+| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기, 왼쪽 클릭으로도), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
 - 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, 택배로 온 `CardboardBox`가 쓴다). 씬에 처음부터 있는 것은 코드로 만들지 않고 씬에 미리 놓는다. `CardboardBox.startBags`(미리 넣은 봉지)가 있으면 `startCount`만큼 새로 만들지 않고, `PieceContainer.startPieces`(미리 넣은 낱개)는 `Start`에서 그대로 받는다.
@@ -141,7 +141,7 @@
   - `ComputePenetration`은 켜진 충돌체가 있어야 해서, `PlaceSurface`가 처음 쓸 때 Ignore Raycast 층의 트리거 상자("놓기 겹침 검사")를 하나 만든다. 시선 레이캐스트와 겹침 검사에는 잡히지 않는다.
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
 - 복제한 메시마다 깊이만 쓰는 사본(`depthMaterial`, `Dosirak/DepthOnly` 셰이더, 큐 Transparent-1)을 먼저 그린다. 그래서 반투명 미리보기는 맨 앞 면만 보이고, 앞면에 가려진 안쪽(내솥 속 쌀, 뒤쪽 벽)이 비쳐 보이지 않는다.
-- `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 그 위에 쌓인 것도 같은 기둥 안이라 함께 잡힌다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
+- `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 기둥에 걸려도 그 `Movable`의 바닥(`LocalBox.min.y`)이 윗면보다 아래면 얹힌 것이 아니다(냉장고 안에서 들 때 위 선반이 걸려 냉장고가 딸려 오지 않게). 그 위에 쌓인 것도 같은 기둥 안이라 함께 잡힌다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
   - 위에 쌓인 것을 든 포대(`HasRiders`)는 `PlayerInteractor.PlanRice`가 붓기를 막는다. 놓인 포대가 되박에 다 떠져 빈 포대로 바뀔 때는 `RiceStock`이 `LowerRiders`로 위에 쌓인 것을 두 충돌 상자 윗면 높이 차이만큼 내린다.
 - 바닥과 벽도 `PlaceSurface`다. 면 종류(`SurfaceKind`)는 `Top`(기구 윗면), `Floor`(바닥), `Wall`(벽) 세 가지다. 가구, 바닥 장식, 깔개는 `Floor`에만, 벽 장식은 `Wall`에만 놓는다. 물건과 조리 기구는 `Wall`에 놓지 않는다.
   - 예전 `isFloor`(bool)는 `FormerlySerializedAs`로 `kind`에 이어 읽는다. 0은 `Top`, 1은 `Floor`가 된다.
@@ -151,6 +151,7 @@
 - `Movable`(`Dosirak.Placement`)이 붙은 오브젝트가 옮길 수 있는 기구다. 기구의 루트에 붙인다. 종류(`MoveKind`)는 다섯 가지다. `Wall`, `Rug`는 5-3절에서 설명한다.
   - `Furniture`. 테이블, 선반, 냉장고처럼 바닥에 그리드로 놓는 가구. F 길게 누르기로 든다.
   - 냉장고 문은 `FridgeDoor`(문마다 하나, 자체 `BoxCollider`)다. 여닫이는 문 메시가 원점(경첩 축)에서 뻗은 쪽이 앞(+Z)으로 나오게 `openAngle`만큼 돌고, 미닫이(`sliding`)는 냉장고 가운데 쪽으로 `slideDistance`만큼 밀린다. 미닫이는 한 장만 열린다. 미닫이의 `Use`는 열린 장이 있으면 그 장을 닫고, 없으면 자기 장을 연다(`UseLabel`도 열린 장이 있으면 "문 닫기"). `Movable.LocalBox`는 문 충돌체까지 합친다.
+  - 냉장고 문은 E 말고 왼쪽 클릭으로도 여닫는다. 손이 비어 있든, 낱개나 통째로 든 물건을 들었든, 택배 상자 같은 `Pack`을 들었든 문을 보면 "문 열기" 칩(왼쪽 클릭과 E)이 뜬다. `Pack`을 든 채 문을 보는 동안에는 왼쪽 클릭으로 내려놓지 않는다.
   - 새 냉장고 넷(`P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, `P_Furn_Showcase1`, `P_Furn_Showcase2`)은 루트 상자 하나 대신 `충돌체` 아래 상자 여러 개로 몸통을 만든다. 왼벽, 오른벽, 뒷벽, 천장은 시선을 막기만 하고, 칸 바닥(`바닥`, 2층과 양문형은 위 칸 바닥인 `칸막이`)과 `선반 N`(두께 1.8cm)은 `PlaceSurface`(`Top`)라 테이블처럼 물건을 놓는다. 크기는 모델 안쪽 면 높이를 재서 맞췄다. 바닥 앞면은 문 안쪽(쇼케이스 2칸은 유리문 뒤)까지다.
   - 문이 닫혀 있으면 시선이 문 충돌체에 먼저 맞아 안에 놓지 못한다. 선반 사이보다 높은 물건은 위 선반과 겹쳐 놓지 못한다.
   - 냉장고를 옮겨도 안에 놓인 물건은 함께 옮겨지지 않는다(윗면 위 기둥만 찾는다). 임시 `P_Equip_Fridge`(정육면체)는 안쪽이 없어 그대로 둔다.
@@ -165,7 +166,7 @@
   - `Pack`. 디스펜서, 종이 박스, 주걱 홈. 봉지처럼 오른쪽 클릭으로 통째로 들고 오른쪽 클릭으로 놓는다. 놓는 방식은 `Appliance`와 같다. `placeWithHand`가 켜진 것(택배 상자 프리팹 둘)은 왼쪽 클릭으로도 놓는다. 디스펜서는 든 채 왼쪽 클릭을 꺼내 쓰기에 남겨 두려고 끈다.
   - 기구 크기(`LocalBox`)는 루트 아래 BoxCollider 중 `Item`에 속하지 않은 것을 루트 기준으로 합쳐 구한다.
 - `FixtureCarrier`(플레이어)가 드는 동안의 상태를 맡는다. 입력은 `PlayerInteractor`가 읽어 넘긴다. 드는 동안 `PlayerInteractor`의 다른 손 동작은 멈춘다.
-  - 들 때 기구 윗면 위 기둥 공간(`riderHeight`)에서, 바닥 높이가 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`, `Movable`을 찾아 기구의 자식으로 잠시 옮긴다. 놓거나 취소하면 원래 부모로 돌려놓는다.
+  - 들 때 기구 윗면 위 기둥 공간(`riderHeight`)에서, 바닥 높이가 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`, `Movable`을 찾아 기구의 자식으로 잠시 옮긴다. `StackTop`과 같이, 바닥이 윗면보다 아래에서 시작하는 `Movable`(든 것을 감싼 냉장고)은 뺀다. 놓거나 취소하면 원래 부모로 돌려놓는다.
   - 드는 동안 기구와 올려진 것의 충돌체를 끄고, 끝나면 원래 켜짐 상태로 되돌린다.
   - 가구는 렌더러를 `forceRenderingOff`로 숨기고 제자리에 둔다. 놓을 때 옮기고, 취소하면 다시 보이기만 한다. 놓을 자리는 `PlaceSurface.TryGetGridPose`가 계산한다. 면의 최소 모서리 기준으로 `cellSize` 칸에 맞춘다. 회전은 월드 기준 각도(`yaw`)이고, 비스듬한 가구는 돌아간 바닥 윤곽을 감싸는 사각형을 칸에 맞춘다. 플레이어를 포함한 다른 충돌체와 겹치면 물건과 같은 방식으로 밀어 붙이고, 밀린 방향은 칸에 다시 맞추지 않는다(폭이 10cm 단위가 아닌 기구도 벽에 틈 없이 붙도록). 그래도 겹치면 놓지 못한다.
   - 가구를 드는 동안 바닥을 찾는 시선은 다른 기구와 물건을 통과하고 벽처럼 그 밖의 것에서 멈춘다. 옆 기구를 가리켜도 그 아래 바닥에 대고 밀어 붙일 수 있다.
@@ -284,7 +285,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 |---|---|---|
 | Move | WASD | 이동 |
 | Look | 마우스 이동 | 시선 |
-| Hand | 마우스 왼쪽 | 기본 손 동작. 꺼내기, 넣기(든 용기에서 1개, 기계 투입구에 넣기), 들기, 내려놓기, 담기, 건네기. 식용유 통을 들고 튀김기를 보며 누르고 있으면 기름 붓기. 통째로 든 택배 상자 내려놓기. 통째로 든 용기를 쓰레기통에 대면 전부 버리기, 빈 바구니를 튀김기 칸에 걸기. 인테리어 모드에서는 기구 들기와 놓기 |
+| Hand | 마우스 왼쪽 | 기본 손 동작. 냉장고 문 열고 닫기(무엇을 들고 있든). 꺼내기, 넣기(든 용기에서 1개, 기계 투입구에 넣기), 들기, 내려놓기, 담기, 건네기. 식용유 통을 들고 튀김기를 보며 누르고 있으면 기름 붓기. 통째로 든 택배 상자 내려놓기. 통째로 든 용기를 쓰레기통에 대면 전부 버리기, 빈 바구니를 튀김기 칸에 걸기. 인테리어 모드에서는 기구 들기와 놓기 |
 | Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 용기에 넣기와 꺼낸 곳에 다시 넣기. 기계 투입구에서 다시 꺼내기. 식용유 통 들고 내려놓기. 디스펜서, 종이 박스, 주걱 홈(`Pack`) 통째로 들고 내려놓기 |
 | Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 배유 밸브 열기, 슬라이서 켜기, 박스 열기와 닫기, PC 구매 창 열기, 택배 상자 풀기 |
 | Carry | F (길게 누르기, Hold) | 작은 기구와 장식 들기(`interiorOnly` 제외). 들고 있을 때 짧게 누르면 취소(오른쪽 클릭으로도 취소) |

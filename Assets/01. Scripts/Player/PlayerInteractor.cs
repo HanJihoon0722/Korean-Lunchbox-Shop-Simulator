@@ -203,7 +203,7 @@ namespace Dosirak.Player
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var handAction = PlanPaint(ray, out var handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanDoor(look.Interactable, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
@@ -347,7 +347,14 @@ namespace Dosirak.Player
             {
                 var packRotate = carrier.CanRotate;
                 if (packRotate) UpdateRotate();
-                var either = carrier.Carried.PlaceWithHand;
+                // 든 채로 냉장고 문을 보면 왼쪽 클릭이나 E로 연다. 그동안 왼쪽 클릭으로 내려놓지 않는다.
+                var door = Physics.Raycast(ray, out var doorHit, reach) ? doorHit.collider.GetComponentInParent<FridgeDoor>() : null;
+                if (door != null)
+                {
+                    hints.Add(new ActionHint(hand, door.UseLabel, alt: use));
+                    if (hand.WasPressedThisFrame() || use.WasPressedThisFrame()) door.Use();
+                }
+                var either = carrier.Carried.PlaceWithHand && door == null;
                 if (carrier.Tick(ray, reach, whole.WasPressedThisFrame() || (either && hand.WasPressedThisFrame())))
                     hints.Add(either ? new ActionHint(hand, Loc.Get("hint.place"), alt: whole) : new ActionHint(whole, Loc.Get("hint.placeWhole")));
                 AddRotateHints(packRotate);
@@ -458,6 +465,15 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫고, 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는다. 맨손이거나 주걱을 든 채로 한다.
+        // 왼쪽 클릭. 냉장고 문은 무엇을 들고 있든 E처럼 열고 닫는다.
+        private static Action PlanDoor(IInteractable target, out string label)
+        {
+            label = "";
+            if (!(target is FridgeDoor door)) return null;
+            label = door.UseLabel;
+            return door.Use;
+        }
+
         private Action PlanLid(Collider target, out string label)
         {
             label = "";
