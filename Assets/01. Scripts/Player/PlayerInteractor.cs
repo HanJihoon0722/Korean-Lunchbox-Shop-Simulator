@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)를 처리하는 컴포넌트
+// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 밥솥 뚜껑과 쌀 붓기(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -173,7 +173,7 @@ namespace Dosirak.Player
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var handAction = PlanPaint(ray, out var handLabel) ?? PlanHand(look, out handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
@@ -411,6 +411,37 @@ namespace Dosirak.Player
                 else RemoveLastPiece();
                 Destroy(next.gameObject);
             };
+        }
+
+        // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫는다. 맨손이거나 주걱을 든 채로 한다.
+        private Action PlanLid(Collider target, out string label)
+        {
+            label = "";
+            if (heldPieces.Count > 0) return null;
+            var cooker = target.GetComponentInParent<RiceCooker>();
+            if (cooker == null || !cooker.IsLid(target) || !cooker.CanToggleWith(HeldWhole)) return null;
+            label = cooker.LidLabel;
+            return cooker.ToggleLid;
+        }
+
+        // 왼쪽 클릭. 쌀이 든 포대나 되박을 들고 내솥을 보면 붓고, 빈 되박을 들고 포대를 보면 뜬다. 든 것은 손에 그대로 남는다.
+        // 내솥은 직접 보거나, 내솥이 든 밥솥(뚜껑이 열린)이나 개수대를 봐도 된다.
+        private Action PlanRice(Collider target, out string label)
+        {
+            label = "";
+            if (HeldWhole == null || !HeldWhole.TryGetComponent<RiceStock>(out var stock)) return null;
+            var pot = target.GetComponentInParent<RicePot>();
+            if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
+            if (pot == null && target.GetComponentInParent<SinkBasin>() is SinkBasin sink) pot = sink.Pot;
+            if (pot != null && stock.CanPourInto(pot))
+            {
+                label = $"쌀 넣기 ({stock.PourAmount(pot)}g)";
+                return () => stock.PourInto(pot);
+            }
+            var source = target.GetComponentInParent<RiceStock>();
+            if (source == null || !stock.CanScoopFrom(source)) return null;
+            label = $"쌀 뜨기 ({stock.ScoopAmount(source)}g)";
+            return () => stock.ScoopFrom(source);
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.

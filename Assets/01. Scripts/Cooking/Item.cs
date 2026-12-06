@@ -170,6 +170,9 @@ namespace Dosirak.Cooking
             }
             // 식용유 통은 담긴 기름 상태를 보인다.
             if (TryGetComponent<OilCan>(out var can)) can.DescribeOil(sheet);
+            // 쌀 포대, 되박, 내솥은 담긴 쌀(과 물)을 보인다.
+            if (TryGetComponent<RiceStock>(out var rice)) rice.Describe(sheet);
+            if (TryGetComponent<RicePot>(out var pot)) pot.Describe(sheet);
             if (IsCookable) sheet.Note = DonenessLabel(Doneness);
             if (data.UsesTemperature) sheet.SetThermometer(Temperature, Frozen);
         }

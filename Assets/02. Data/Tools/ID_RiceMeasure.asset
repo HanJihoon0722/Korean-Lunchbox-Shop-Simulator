@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_RiceMeasure
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  displayName: "\uB418\uBC15"
+  mesh: {fileID: 9037922432154786263, guid: 847ff17e47f5d0c42a2f507134502b29, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 374bebb8e2a0cfd4faddb4d50c70e699, type: 2}
+  - {fileID: 2100000, guid: 41cb6dc33a030f841aeedf472ad9ecf3, type: 2}
+  icon: {fileID: 0}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 1
+  finish: {fileID: 0}
+  trash: 0
+  needsFridge: 0
