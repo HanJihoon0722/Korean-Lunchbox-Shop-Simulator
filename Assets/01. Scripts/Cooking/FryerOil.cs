@@ -39,9 +39,13 @@ namespace Dosirak.Cooking
         [SerializeField] private Color dirtyColor = new Color(0.22f, 0.11f, 0.04f, 0.9f);
         [Tooltip("배유 밸브를 열 때 돌리는 각도(도). 수평이 닫힘이고 아래를 향하면 열림이다.")]
         [SerializeField] private float valveOpenAngle = 90f;
+        [Tooltip("배유 밸브가 다 돌아가는 데 걸리는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
+        [SerializeField] private float valveSeconds = 0.3f;
 
         private OilCan pouring;
         private MaterialPropertyBlock block;
+        // 밸브가 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
+        private float valveTimer;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         // 0이면 비었고 1이면 가득이다.
@@ -64,7 +68,7 @@ namespace Dosirak.Cooking
             var left = 1f - dirt;
             var text = dirt >= 1f ? "갈아야 함" : $"{Mathf.RoundToInt(left * 100f)}%";
             var mark = 1f - cleanUntil;
-            sheet.SetGauge("기름", left, new Vector2(mark, mark), text, GaugeKind.Oil);
+            sheet.SetGauge("기름 상태", left, new Vector2(mark, mark), text, GaugeKind.Oil);
         }
 
         // 지금 기름으로 튀긴 튀김의 익힘 점수 배율. 깨끗한 구간은 1이다.
@@ -88,6 +92,7 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
+            AnimateValve();
             if (!ValveOpen) return;
             Level = Mathf.Max(0f, Level - Time.deltaTime / drainSeconds);
             RefreshOil();
@@ -108,7 +113,17 @@ namespace Dosirak.Cooking
         private void SetValve(bool open)
         {
             ValveOpen = open;
-            valve.localRotation = Quaternion.Euler(0f, 0f, open ? valveOpenAngle : 0f);
+        }
+
+        // 열 때와 닫을 때 모두 천천히 출발해 빨라진다.
+        private void AnimateValve()
+        {
+            var target = ValveOpen ? 1f : 0f;
+            if (Mathf.Approximately(valveTimer, target)) return;
+            var step = valveSeconds > 0f ? Time.deltaTime / valveSeconds : 1f;
+            valveTimer = Mathf.MoveTowards(valveTimer, target, step);
+            var eased = ValveOpen ? valveTimer * valveTimer : 1f - (1f - valveTimer) * (1f - valveTimer);
+            valve.localRotation = Quaternion.Euler(0f, 0f, valveOpenAngle * eased);
         }
 
         public void AddDirt(int pieces)
