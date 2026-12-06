@@ -54,8 +54,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.4613982, y: 0.86, z: 0.2543616}
-  m_Center: {x: 0.0005469918, y: 0.43, z: -0.00019995868}
+  m_Size: {x: 0.47349176, y: 0.86, z: 0.16416678}
+  m_Center: {x: 0.00007119775, y: 0.43, z: 0.00014350191}
 --- !u!114 &5302136271153133351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72,7 +72,7 @@ MonoBehaviour:
   visual: {fileID: 7456369398679158938}
   keepBox: 0
   holdOffset: {x: 0.2, y: -0.85, z: 0.35}
-  holdYaw: 20
+  holdYaw: 200
   holdPitch: 0
   placeYaw: 0
   single: 1
@@ -170,7 +170,6 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: bbc2a456c2cbbb941b259681ca976f69, type: 2}
-  - {fileID: 2100000, guid: 2bdf7e4c387014b4fae097abd7302fee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

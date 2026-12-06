@@ -10,6 +10,8 @@ namespace Dosirak.Player
         [SerializeField, Range(0f, 1f)] private float alpha = 0.35f;
         // 놓을 수 없는 자리에서 미리보기에 입히는 색(알파 포함).
         [SerializeField] private Color blockedColor = new Color(1f, 0.15f, 0.1f, 0.45f);
+        [Tooltip("깊이만 먼저 그리는 재질(Dosirak/DepthOnly). 미리보기에서 앞면에 가려진 안쪽(내솥 속 쌀 등)이 비쳐 보이지 않게 한다.")]
+        [SerializeField] private Material depthMaterial;
 
         private Transform root;
         private Transform source;
@@ -76,10 +78,25 @@ namespace Dosirak.Player
                     colors.Add(ghostMaterials[i].GetColor("_BaseColor"));
                 }
                 ghost.sharedMaterials = ghostMaterials;
+                if (depthMaterial != null) AddDepthPrime(go.transform, filter.sharedMesh, ghostMaterials.Length);
             }
             source = target;
             sourceRendererCount = renderers.Count;
             shownBlocked = false;
+        }
+
+        // 같은 메시를 깊이만 먼저 그려, 반투명 면은 맨 앞 면만 보이게 한다.
+        private void AddDepthPrime(Transform ghost, Mesh mesh, int materialCount)
+        {
+            var go = new GameObject("깊이");
+            go.transform.SetParent(ghost, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            var depth = new Material[materialCount];
+            for (var i = 0; i < materialCount; i++) depth[i] = depthMaterial;
+            r.sharedMaterials = depth;
         }
 
         private void Tint(bool blocked)

@@ -9746,7 +9746,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3741956945814632477, guid: 73b01c739d36fdc41aa807da8943d988, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 3741956945814632477, guid: 73b01c739d36fdc41aa807da8943d988, type: 3}
       propertyPath: m_LocalRotation.x
@@ -14584,6 +14584,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.PlacementPreview
   alpha: 0.35
   blockedColor: {r: 1, g: 0.15, b: 0.1, a: 0.45}
+  depthMaterial: {fileID: 2100000, guid: a121b7165ee913c43a504d8d94cb409c, type: 2}
 --- !u!114 &1066987585
 MonoBehaviour:
   m_ObjectHideFlags: 0

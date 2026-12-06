@@ -18,7 +18,7 @@ namespace Dosirak.Cooking
         private float fillSeconds;
 
         // 쌀이 들어 있고 아직 물을 받지 않은 내솥만 물을 받는다.
-        public string UseLabel => pot != null && !filling && pot.Grams > 0 && pot.Water <= 0f ? "물 받기" : "";
+        public string UseLabel => pot != null && !filling && pot.CanTakeWater ? "물 받기" : "";
 
         public RicePot Pot => pot;
 

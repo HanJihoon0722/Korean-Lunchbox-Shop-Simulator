@@ -413,15 +413,24 @@ namespace Dosirak.Player
             };
         }
 
-        // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫는다. 맨손이거나 주걱을 든 채로 한다.
+        // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫고, 앞 패널을 보면 밥을 짓는다. 맨손이거나 주걱을 든 채로 한다.
         private Action PlanLid(Collider target, out string label)
         {
             label = "";
             if (heldPieces.Count > 0) return null;
             var cooker = target.GetComponentInParent<RiceCooker>();
-            if (cooker == null || !cooker.IsLid(target) || !cooker.CanToggleWith(HeldWhole)) return null;
-            label = cooker.LidLabel;
-            return cooker.ToggleLid;
+            if (cooker == null || !cooker.CanUseWith(HeldWhole)) return null;
+            if (cooker.IsLid(target) && cooker.CanToggleLid)
+            {
+                label = cooker.LidLabel;
+                return cooker.ToggleLid;
+            }
+            if (cooker.IsPanel(target) && cooker.CanCook)
+            {
+                label = "밥 짓기";
+                return cooker.StartCook;
+            }
+            return null;
         }
 
         // 왼쪽 클릭. 쌀이 든 포대나 되박을 들고 내솥을 보면 붓고, 빈 되박을 들고 포대를 보면 뜬다. 든 것은 손에 그대로 남는다.

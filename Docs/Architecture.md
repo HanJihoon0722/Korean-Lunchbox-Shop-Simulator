@@ -42,7 +42,7 @@
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음) |
-| `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `NameLabel`(이름만) |
+| `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 남은 시간, 안의 내솥 상태), `NameLabel`(이름만) |
 | `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
@@ -121,9 +121,10 @@
 - 만족도는 `Customer`가 봉투 안의 완성 메뉴를 보고 계산한다. 익힘, 온도, 포장 정확도에 가중치를 곱해 별 1~5개로 바꾼다.
 - 밥 짓기 준비(쌀 넣기와 물 받기). 새 인터페이스와 SO 종류는 없다.
   - `RiceStock`(`Item`과 함께, `single`)은 쌀을 그램으로 담는다. 쌀 포대는 `grams` 24000에서 시작해 `pourGrams`(1000)씩 붓고, 다 쓰면 `emptyResult`(빈 포대, 쓰레기)로 바뀐다. 되박은 `capacity` 250이고 `scoopGrams`(250)만큼 포대에서 뜨며, 부을 때는 전부 붓는다(`pourGrams` 0). 담긴 쌀 면(`fill`)은 쌀이 있을 때만 보인다.
-  - `RicePot`(`Item`과 함께, `single`)은 내솥이다. 쌀(`Grams`, 최대 `maxGrams` 3000)과 물(`Water` 0~1)을 가진다. 쌀 면(`riceSurface`)은 `floorY + Grams/1000 * heightPerKg` 높이에 놓이고, 물 면(`waterSurface`)은 쌀 면에서 `waterMargin`(1.5cm)까지 `Water`만큼 올라간다. 물을 받기 시작하면 쌀을 더 넣지 못한다.
+  - `RicePot`(`Item`과 함께, `single`)은 내솥이다. 쌀(`Grams`, 최대 `maxGrams` 3000)과 물(`Water` 0~1)을 가진다. 쌀 면(`riceSurface`)은 `floorY + Grams/1000 * heightPerKg` 높이에 놓이고, 물 면(`waterSurface`)은 쌀 면에서 `waterMargin`(1.5cm)까지 `Water`만큼 올라간다. 물을 받기 시작하면 쌀을 더 넣지 못한다. `Cook`을 부르면 `Cooked`가 되고, 물이 사라지며, 쌀 면이 `cookedRise`(2.3)배 높이로 올라가고 재질이 `cookedMaterial`(밥)로 바뀐다. 무게는 계속 쌀 기준(`Grams`)으로 세고, 설명 패널에는 두 배(밥 무게)로 보인다.
   - `PlayerInteractor.PlanRice`가 왼쪽 클릭의 다른 동작보다 먼저 본다. 쌀이 든 `RiceStock`을 들고 내솥을 보면 붓고, 빈 되박을 들고 포대를 보면 뜬다. 든 것은 손에 그대로 남는다.
   - `RiceCooker`(밥솥 루트)는 `IMachineInput`이다. 뚜껑(`lid`, 경첩이 원점)은 `PlayerInteractor.PlanLid`가 뚜껑 충돌체를 조준한 왼쪽 클릭으로 `ToggleLid`를 부른다. 맨손이거나 `lidTools`(주걱)를 든 채로 된다. `lidSeconds` 동안 이즈인으로 `lidOpenAngle`만큼 돈다. 뚜껑이 열려 있고 비어 있을 때만 내솥을 받고, `socket`에 둔다. 내솥은 맨손 왼쪽 클릭(`Item` 들기)으로 꺼낸다. 밥솥 몸통 충돌체는 내솥 테두리보다 낮게 두어, 위에서 보면 내솥이 먼저 맞는다.
+  - 밥 짓기. 앞면 패널보다 조금 큰 충돌 상자(`panelCollider`, "밥 짓기 패널")를 `PlanLid`가 왼쪽 클릭으로 받아 `StartCook`을 부른다. 물을 받은 내솥(`RicePot.ReadyToCook`)이 끼워져 있고 뚜껑이 닫혀 있어야 한다(`CanCook`). `cookSeconds`(12초)가 지나면 `RicePot.Cook`을 부른다. 짓는 동안은 뚜껑이 열리지 않는다(`CanToggleLid`). 밥솥은 `IInfoSource`라서 `NameLabel` 대신 자기 이름(`displayName`)과 상태를 보인다.
   - `SinkBasin`(싱크대 루트)은 `IMachineInput`이자 `IInteractable`이다. 내솥을 개수대 `socket`에 받고, 쌀이 있고 물이 없으면 E(물 받기)로 수도꼭지 물줄기(`stream`)를 켜고 `secondsPerKg`(1초) x 쌀 kg 동안 물을 채운다. 채우는 동안 내솥을 집지 못한다. 싱크대 충돌체는 개수대를 비워 두고 상판, 몸통, 개수대 바닥, 수도꼭지로 나눴다.
 
 ---
@@ -137,6 +138,7 @@
   - 다른 충돌체와 겹치면 `Physics.ComputePenetration`으로 겹친 깊이만큼 면을 따라 옆으로 밀어 딱 붙인다(최대 `pushIterations`번). 위아래로만 풀리는 겹침, 다 밀어도 남는 겹침, 밀린 바닥 중심이 면 밖인 경우는 놓지 못한다.
   - `ComputePenetration`은 켜진 충돌체가 있어야 해서, `PlaceSurface`가 처음 쓸 때 Ignore Raycast 층의 트리거 상자("놓기 겹침 검사")를 하나 만든다. 시선 레이캐스트와 겹침 검사에는 잡히지 않는다.
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
+- 복제한 메시마다 깊이만 쓰는 사본(`depthMaterial`, `Dosirak/DepthOnly` 셰이더, 큐 Transparent-1)을 먼저 그린다. 그래서 반투명 미리보기는 맨 앞 면만 보이고, 앞면에 가려진 안쪽(내솥 속 쌀, 뒤쪽 벽)이 비쳐 보이지 않는다.
 - 바닥과 벽도 `PlaceSurface`다. 면 종류(`SurfaceKind`)는 `Top`(기구 윗면), `Floor`(바닥), `Wall`(벽) 세 가지다. 가구, 바닥 장식, 깔개는 `Floor`에만, 벽 장식은 `Wall`에만 놓는다. 물건과 조리 기구는 `Wall`에 놓지 않는다.
   - 예전 `isFloor`(bool)는 `FormerlySerializedAs`로 `kind`에 이어 읽는다. 0은 `Top`, 1은 `Floor`가 된다.
 
