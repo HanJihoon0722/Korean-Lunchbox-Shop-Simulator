@@ -160,6 +160,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 0
+  placeWithHand: 0
+  interiorOnly: 0
 --- !u!114 &8523760986833884488
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -172,7 +174,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uD654\uBD84"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.plant
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &9208405413645854293
 GameObject:
   m_ObjectHideFlags: 0

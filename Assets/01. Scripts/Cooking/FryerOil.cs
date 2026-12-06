@@ -1,12 +1,14 @@
 // 튀김기 기름통의 기름 양과 더러움. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 아래 칸에 빈 통이 있을 때 배유 밸브를 열어 뺀다
 using Dosirak.Interaction;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
     public class FryerOil : MonoBehaviour, IInfoSource
     {
-        [SerializeField] private string displayName = "튀김기";
+        [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.fryer");
         [Header("부품")]
         [Tooltip("기름 덩어리. 원점이 기름통 바닥이고 y 배율 1이 가득 찬 높이다.")]
         [SerializeField] private Transform oil;
@@ -59,8 +61,8 @@ namespace Dosirak.Cooking
 
         public void Describe(InfoSheet sheet)
         {
-            sheet.Title = displayName;
-            if (ValveOpen || !HasOil) sheet.AddRow(null, "기름", ValveOpen ? "빼는 중" : "없음");
+            sheet.Title = Loc.Get(nameText);
+            if (ValveOpen || !HasOil) sheet.AddRow(null, Loc.Get("oil.row"), ValveOpen ? Loc.Get("oil.draining") : Loc.Get("oil.none"));
             else DescribeGauge(sheet, Dirt, cleanUntil);
         }
 
@@ -68,9 +70,9 @@ namespace Dosirak.Cooking
         public static void DescribeGauge(InfoSheet sheet, float dirt, float cleanUntil)
         {
             var left = 1f - dirt;
-            var text = dirt >= 1f ? "갈아야 함" : $"{Mathf.RoundToInt(left * 100f)}%";
+            var text = dirt >= 1f ? Loc.Get("oil.replace") : $"{Mathf.RoundToInt(left * 100f)}%";
             var mark = 1f - cleanUntil;
-            sheet.SetGauge("기름 상태", left, new Vector2(mark, mark), text, GaugeKind.Oil);
+            sheet.SetGauge(Loc.Get("oil.gauge"), left, new Vector2(mark, mark), text, GaugeKind.Oil);
         }
 
         // 지금 기름으로 튀긴 튀김의 익힘 점수 배율. 깨끗한 구간은 1이다.
@@ -83,7 +85,7 @@ namespace Dosirak.Cooking
         public bool CanPour => Level <= 0f && !ValveOpen;
         // 기름이 있고 아래 칸에 빈 통이 있을 때만 연다. 열린 동안은 다 빠질 때까지 닫지 않는다.
         public bool CanOpenValve => !ValveOpen && HasOil && pouring == null && drainSlot != null && drainSlot.HasEmptyCan;
-        public string ValveLabel => CanOpenValve ? "배유 밸브 열기" : "";
+        public string ValveLabel => CanOpenValve ? Loc.Get("oil.openValve") : "";
 
         private void Awake()
         {

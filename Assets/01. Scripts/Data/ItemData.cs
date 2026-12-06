@@ -1,4 +1,6 @@
 // 재료, 용기, 수저 같은 물건 한 종류의 이름, 모양, 온도 규칙을 정의하는 데이터
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Data
@@ -6,7 +8,7 @@ namespace Dosirak.Data
     [CreateAssetMenu(menuName = "Dosirak/Item")]
     public class ItemData : ScriptableObject
     {
-        [SerializeField] private string displayName;
+        [SerializeField] private LocalizedString nameText;
         [SerializeField] private Mesh mesh;
         [Tooltip("비어 있지 않으면 물건을 만들 때마다 이 중 하나를 무작위로 쓴다 (가라아게 5종 등).")]
         [SerializeField] private Mesh[] meshVariants;
@@ -30,7 +32,8 @@ namespace Dosirak.Data
         [Tooltip("냉장 보관이 필요한 재료. 설명 패널 이름 옆에 눈송이가 뜬다.")]
         [SerializeField] private bool needsFridge;
 
-        public string DisplayName => displayName;
+        public string DisplayName => Loc.Get(nameText);
+        public LocalizedString NameText => nameText;
         public Mesh Mesh => mesh;
         public Mesh PickMesh() => meshVariants != null && meshVariants.Length > 0 ? meshVariants[Random.Range(0, meshVariants.Length)] : mesh;
         public Vector3 Scale => scale;

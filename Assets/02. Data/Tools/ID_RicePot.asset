@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_RicePot
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uB0B4\uC1A5"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_RicePot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: -2966926185649192855, guid: 7cde7679afa5fc94a9c82bedddccb7b3, type: 3}
   meshVariants: []
   scale: {x: 1, y: 1, z: 1}
@@ -30,3 +38,6 @@ MonoBehaviour:
   finish: {fileID: 0}
   trash: 0
   needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

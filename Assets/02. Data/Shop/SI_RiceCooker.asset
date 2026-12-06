@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
   m_Name: SI_RiceCooker
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
-  displayName: "\uBC25\uC1A5"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_RiceCooker
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 2800000, guid: c45104255aab7c24c9cfe0ec999d9b9a, type: 3}
   price: 200000
   unlockLevel: 0
@@ -24,3 +32,6 @@ MonoBehaviour:
   fillKind: {fileID: 0}
   piecePrefab: {fileID: 0}
   bagsPerBox: 4
+  references:
+    version: 2
+    RefIds: []

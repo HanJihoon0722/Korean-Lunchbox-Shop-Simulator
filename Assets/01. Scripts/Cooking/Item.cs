@@ -2,6 +2,7 @@
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Placement;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -159,7 +160,7 @@ namespace Dosirak.Cooking
         public void SetHittable(bool hittable) => box.enabled = hittable;
 
         // 같은 자리에 prefab 물건을 새로 두고 이 물건은 없앤다 (다 쓴 봉지가 쪼그라든 쓰레기로).
-        public static string DonenessLabel(Doneness d) => d == Doneness.Raw ? "덜 익음" : d == Doneness.Good ? "잘 익음" : "탐";
+        public static string DonenessLabel(Doneness d) => Loc.Get(d == Doneness.Raw ? "doneness.raw" : d == Doneness.Good ? "doneness.good" : "doneness.burnt");
 
         // 용기는 담긴 것을, 낱개는 자기 온도와 익힘을 보인다.
         public void Describe(InfoSheet sheet)

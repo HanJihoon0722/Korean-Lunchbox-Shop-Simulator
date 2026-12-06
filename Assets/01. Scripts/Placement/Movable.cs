@@ -32,8 +32,8 @@ namespace Dosirak.Placement
         public bool IsPack => kind == MoveKind.Pack;
         // 들면 제자리에서 숨기고 그리드 미리보기로 놓는 것.
         public bool UsesGrid => kind == MoveKind.Furniture || kind == MoveKind.Wall || kind == MoveKind.Rug;
-        // R로 돌릴 수 있는 것. 벽 장식은 벽을 보는 방향으로 고정이고, 통째로 드는 것은 돌리지 않는다.
-        public bool CanRotate => kind == MoveKind.Furniture || kind == MoveKind.Rug || kind == MoveKind.Appliance;
+        // R로 돌릴 수 있는 것. 벽 장식은 벽을 보는 방향으로 고정이다.
+        public bool CanRotate => kind != MoveKind.Wall;
 
         // 루트 위치와 방향 기준 기구 크기(m 단위, 루트 크기 배율은 적용된 값). 루트 아래 BoxCollider 중
         // 담긴 물건(Item)이나 올려 둔 다른 기구(Movable)에 속하지 않은 것을 합친다.

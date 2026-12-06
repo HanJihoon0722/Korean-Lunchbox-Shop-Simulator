@@ -1,5 +1,6 @@
-// 밥솥 내솥. 쌀(g)과 물을 담고, 양에 맞춰 쌀 면과 물 면의 높이를 바꾼다. 밥을 지으면 면이 부풀고 밥 재질로 바뀐다
+// 밥솥 내솥. 쌀(g)과 물을 담고, 양에 맞춰 쌀 면과 물 면의 높이를 바꾼다. 밥을 지으면 면이 부풀고 밥 재질로 바뀌며 김이 난다
 using Dosirak.Interaction;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -18,16 +19,20 @@ namespace Dosirak.Cooking
         [SerializeField] private float heightPerKg = 0.016f;
         [Tooltip("물이 다 차면 쌀 면 위로 올라오는 높이(m).")]
         [SerializeField] private float waterMargin = 0.015f;
-        [Tooltip("물이 차기 시작하는 높이. 쌀 면에서 이만큼 아래(m)에서 출발해 쌀 틈으로 스며 오른다.")]
-        [SerializeField] private float waterStartBelow = 0.003f;
+        [Tooltip("쌀 사이 빈틈의 비율(0~1). 물은 바닥부터 이 빈틈을 채우며 오르고, 다 채운 뒤 쌀 면 위로 올라온다. 0.5면 쌀 3kg에서 물을 약 77% 받았을 때 쌀 위로 물이 보인다.")]
+        [SerializeField, Range(0.05f, 1f)] private float porosity = 0.5f;
         [Tooltip("지은 밥 면의 재질.")]
         [SerializeField] private Material cookedMaterial;
         [Tooltip("밥이 되면 쌀보다 몇 배 높이로 부푸는지.")]
         [SerializeField] private float cookedRise = 2.3f;
+        [Tooltip("다 된 밥 위로 계속 피어오르는 김. 밥 면을 따라 올라간다.")]
+        [SerializeField] private ParticleSystem steam;
+        [Tooltip("뚜껑을 열 때 한꺼번에 퍼져 나오는 김.")]
+        [SerializeField] private ParticleSystem steamPuff;
 
         // 넣은 쌀(g). 밥이 되어도 쌀 기준으로 센다(밥 무게는 두 배).
         public int Grams { get; private set; }
-        // 받은 물(0~1). 1이면 쌀 위 waterMargin까지 찼다.
+        // 받은 물의 양(0~1). 1이면 쌀 위 waterMargin까지 찼다.
         public float Water { get; private set; }
         public bool Cooked { get; private set; }
         public int Room => maxGrams - Grams;
@@ -37,8 +42,12 @@ namespace Dosirak.Cooking
         public bool CanTakeWater => Grams > 0 && Water <= 0f && !Cooked;
         public bool ReadyToCook => Water >= 1f && !Cooked;
         public Item Item { get; private set; }
-        // 물줄기가 닿는 면의 높이(월드).
-        public float SurfaceY => (Water > 0f ? waterSurface : riceSurface).position.y;
+        // 닫힌 밥솥 안에 있으면 김이 보이지 않는다. 밥솥이 정한다.
+        public bool Covered { get; set; }
+        // 개수대에서 물을 받는 중이면 집지 못한다. 개수대가 정한다.
+        public bool Filling { get; set; }
+        // 물줄기가 닿는 면의 높이(월드). 물이 쌀 속에 있으면 쌀 면이다.
+        public float SurfaceY => (waterSurface.gameObject.activeSelf ? waterSurface : riceSurface).position.y;
 
         private void Awake()
         {
@@ -46,20 +55,38 @@ namespace Dosirak.Cooking
             Refresh();
         }
 
+        private void Update()
+        {
+            var on = Cooked && !Covered;
+            if (on && !steam.isEmitting) steam.Play();
+            else if (!on && steam.isEmitting) steam.Stop();
+        }
+
+        // 뚜껑을 열 때 다 된 밥이면 김이 확 퍼진다.
+        public void Puff()
+        {
+            if (Cooked) steamPuff.Play();
+        }
+
         public void Describe(InfoSheet sheet)
         {
             if (Grams <= 0)
             {
-                sheet.Note = "비어 있음";
+                sheet.Note = Loc.Get("common.empty");
                 return;
             }
             if (Cooked)
             {
-                sheet.Note = $"밥 {Grams * 2:N0}g";
+                sheet.Note = Loc.Get("rice.cooked", Grams * 2);
                 return;
             }
-            var water = Water >= 1f ? ", 물 받음" : Water > 0f ? ", 물 받는 중" : "";
-            sheet.Note = $"쌀 {Grams:N0}g / {maxGrams:N0}g{water}";
+            // 물을 받는 동안은 받은 양이 0%에서 100%까지 오른다.
+            if (Water > 0f && Water < 1f)
+            {
+                sheet.Note = Loc.Get("rice.water", Mathf.FloorToInt(Water * 100f));
+                return;
+            }
+            sheet.Note = Loc.Get(Water >= 1f ? "rice.amountWatered" : "rice.amount", Grams, maxGrams);
         }
 
         public void AddRice(int grams)
@@ -88,8 +115,16 @@ namespace Dosirak.Cooking
             var riceY = floorY + Grams / 1000f * heightPerKg * (Cooked ? cookedRise : 1f);
             riceSurface.gameObject.SetActive(Grams > 0);
             riceSurface.localPosition = new Vector3(0f, riceY, 0f);
-            waterSurface.gameObject.SetActive(Water > 0f);
-            waterSurface.localPosition = new Vector3(0f, riceY - waterStartBelow + (waterMargin + waterStartBelow) * Water, 0f);
+            steam.transform.localPosition = steamPuff.transform.localPosition = new Vector3(0f, riceY, 0f);
+            // 물은 바닥부터 쌀 사이 빈틈을 채우며 오르다가, 빈틈이 다 차면 쌀 면 위로 올라온다.
+            var riceHeight = riceY - floorY;
+            var gaps = porosity * riceHeight;
+            var volume = Water * (gaps + waterMargin);
+            var waterY = floorY + (volume <= gaps ? volume / porosity : riceHeight + volume - gaps);
+            // 쌀 면 메시의 가장 낮은 곳보다 아래 있는 물은 쌀에 가려 보이지 않으므로 끈다.
+            var riceBottom = riceY + riceSurface.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;
+            waterSurface.gameObject.SetActive(Water > 0f && waterY > riceBottom);
+            waterSurface.localPosition = new Vector3(0f, waterY, 0f);
         }
     }
 }

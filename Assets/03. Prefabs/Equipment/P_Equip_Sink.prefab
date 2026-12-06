@@ -122,7 +122,7 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 128e754196becb44db38f0e1ba5be822, type: 2}
   - {fileID: 2100000, guid: 9d4ec51a8d1dff442a54f0344b47d2da, type: 2}
-  - {fileID: 2100000, guid: c74429ea4dc7d0449b1ac6396932feaf, type: 2}
+  - {fileID: 2100000, guid: 680e2a384b1d99e4285c465ae4846bb0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -445,7 +445,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uC2F1\uD06C\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.sink
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &6163489420823423818
 MonoBehaviour:
   m_ObjectHideFlags: 0

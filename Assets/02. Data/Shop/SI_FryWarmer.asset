@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
   m_Name: SI_FryWarmer
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
-  displayName: "\uD280\uAE40 \uC6CC\uBA38"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_FryWarmer
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 2800000, guid: 13e07b5b074d0e84496cad25bb53a2ec, type: 3}
   price: 250000
   unlockLevel: 0
@@ -24,3 +32,6 @@ MonoBehaviour:
   fillKind: {fileID: 0}
   piecePrefab: {fileID: 0}
   bagsPerBox: 4
+  references:
+    version: 2
+    RefIds: []

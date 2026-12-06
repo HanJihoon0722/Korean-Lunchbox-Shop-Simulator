@@ -2080,6 +2080,14 @@ PrefabInstance:
       propertyPath: 'startBags.Array.data[3]'
       value: 
       objectReference: {fileID: 1008183420}
+    - target: {fileID: 8734326624482613877, guid: 1fb030e50efed4d4596021d9d632fb3e, type: 3}
+      propertyPath: contentsText.m_TableEntryReference.m_Key
+      value: SI_Chicken
+      objectReference: {fileID: 0}
+    - target: {fileID: 8734326624482613877, guid: 1fb030e50efed4d4596021d9d632fb3e, type: 3}
+      propertyPath: contentsText.m_TableReference.m_TableCollectionName
+      value: Names
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -2792,7 +2800,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uD3EC\uC7A5\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.packTable
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &188253776
 GameObject:
   m_ObjectHideFlags: 0
@@ -3702,6 +3721,7 @@ GameObject:
   - component: {fileID: 253414692}
   - component: {fileID: 253414694}
   - component: {fileID: 253414693}
+  - component: {fileID: 253414695}
   m_Layer: 0
   m_Name: "\uBAA8\uB4DC \uC774\uB984"
   m_TagString: Untagged
@@ -3828,6 +3848,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 253414691}
   m_CullTransparentMesh: 1
+--- !u!114 &253414695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253414691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: interior.title
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 253414693}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &256023591
 GameObject:
   m_ObjectHideFlags: 0
@@ -3912,7 +3972,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uD654\uBD84"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.plant
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &256199509
 GameObject:
   m_ObjectHideFlags: 0
@@ -4215,7 +4286,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 276932824}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &276932824
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5124,7 +5206,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 48, y: -40}
-  m_SizeDelta: {x: 148, y: 382.02}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &399900915
 MonoBehaviour:
@@ -5178,6 +5260,7 @@ GameObject:
   - component: {fileID: 402168732}
   - component: {fileID: 402168731}
   - component: {fileID: 402168730}
+  - component: {fileID: 402168733}
   m_Layer: 0
   m_Name: "\uC774\uB984"
   m_TagString: Untagged
@@ -5199,10 +5282,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1853867527}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -154.005}
-  m_SizeDelta: {x: 44.75, y: 28.01}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &402168730
 MonoBehaviour:
@@ -5319,6 +5402,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 402168728}
   m_CullTransparentMesh: 1
+--- !u!114 &402168733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402168728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: pc.shopApp
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 402168731}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &403904420
 GameObject:
   m_ObjectHideFlags: 0
@@ -5331,6 +5454,7 @@ GameObject:
   - component: {fileID: 403904424}
   - component: {fileID: 403904423}
   - component: {fileID: 403904422}
+  - component: {fileID: 403904425}
   m_Layer: 0
   m_Name: "\uC774\uB984"
   m_TagString: Untagged
@@ -5352,10 +5476,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1378364750}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -154.005}
-  m_SizeDelta: {x: 97.06, y: 28.01}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &403904422
 MonoBehaviour:
@@ -5472,6 +5596,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 403904420}
   m_CullTransparentMesh: 1
+--- !u!114 &403904425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403904420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: pc.ingredientApp
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 403904423}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &409019402
 GameObject:
   m_ObjectHideFlags: 0
@@ -5629,7 +5793,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uAC00\uC6B4\uB370 \uC791\uC5C5\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.centerTable
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &411371770
 GameObject:
   m_ObjectHideFlags: 0
@@ -7585,6 +7760,7 @@ GameObject:
   - component: {fileID: 558472292}
   - component: {fileID: 558472294}
   - component: {fileID: 558472293}
+  - component: {fileID: 558472295}
   m_Layer: 0
   m_Name: "\uAE00\uC528"
   m_TagString: Untagged
@@ -7711,6 +7887,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558472291}
   m_CullTransparentMesh: 1
+--- !u!114 &558472295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 558472291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: shop.buy
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 558472293}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &567118722
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7872,7 +8088,18 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
-  displayName: "\uD280\uAE40\uAE30 \uBC14\uAD6C\uB2C8"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryerBasketSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &573723506
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8377,7 +8604,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 604937899}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &604937899
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -9144,11 +9382,30 @@ MonoBehaviour:
   fill: 0.85
   zoomSeconds: 0.6
   ingredientApp: {fileID: 1378364754}
-  ingredientTitle: "\uC7AC\uB8CC \uC8FC\uBB38"
+  ingredientTitle:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: pc.ingredientApp
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   ingredientCategories: 03000000
   shopApp: {fileID: 1853867523}
-  shopTitle: "\uC0C1\uC810"
+  shopTitle:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: pc.shopApp
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   shopCategories: 000000000100000002000000
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &700195314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10056,10 +10313,10 @@ RectTransform:
   - {fileID: 437907}
   m_Father: {fileID: 262091331}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 110, y: -30}
-  m_SizeDelta: {x: 220, y: 60}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 220, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &762814810
 MonoBehaviour:
@@ -10646,10 +10903,10 @@ RectTransform:
   - {fileID: 2026507675}
   m_Father: {fileID: 544120593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 163.23, y: -30}
-  m_SizeDelta: {x: 58, y: 40}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &816910548
 MonoBehaviour:
@@ -15046,7 +15303,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uD280\uAE40 \uC6CC\uBA38"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryWarmer
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1113829249
 GameObject:
   m_ObjectHideFlags: 0
@@ -15728,6 +15996,7 @@ GameObject:
   - component: {fileID: 1197338925}
   - component: {fileID: 1197338927}
   - component: {fileID: 1197338926}
+  - component: {fileID: 1197338928}
   m_Layer: 0
   m_Name: "\uBB38\uAD6C"
   m_TagString: Untagged
@@ -15749,10 +16018,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 544120593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 230.11499, y: -30}
-  m_SizeDelta: {x: 59.77, y: 24.01}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1197338926
 MonoBehaviour:
@@ -15854,6 +16123,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1197338924}
   m_CullTransparentMesh: 1
+--- !u!114 &1197338928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1197338924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: pc.exit
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1197338926}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &1203668231
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16424,7 +16733,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uC7AC\uB8CC \uC120\uBC18"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.ingredientShelf
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1274092427
 GameObject:
   m_ObjectHideFlags: 0
@@ -16771,10 +17091,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1378364750}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -72}
-  m_SizeDelta: {x: 120, y: 120}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1288805803
 MonoBehaviour:
@@ -16918,7 +17238,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uBCBD \uC2DC\uACC4"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.wallClock
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1293264263
 GameObject:
   m_ObjectHideFlags: 0
@@ -17012,7 +17343,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 1303006118}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &1303006118
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -17964,7 +18306,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uC791\uC5C5\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.workTable
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1378364749
 GameObject:
   m_ObjectHideFlags: 0
@@ -18001,10 +18354,10 @@ RectTransform:
   - {fileID: 403904421}
   m_Father: {fileID: 399900914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -89.005}
-  m_SizeDelta: {x: 148, y: 178.01}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1378364751
 MonoBehaviour:
@@ -18473,7 +18826,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 120}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1426145507
 MonoBehaviour:
@@ -18788,10 +19141,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1853867527}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -72}
-  m_SizeDelta: {x: 120, y: 120}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1459904541
 MonoBehaviour:
@@ -19708,7 +20061,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uC791\uC740 \uD654\uBD84"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.smallPlant
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1556404480
 GameObject:
   m_ObjectHideFlags: 0
@@ -20559,7 +20923,18 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
-  displayName: "\uD280\uAE40\uAE30 \uBC14\uAD6C\uB2C8"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryerBasketSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &1656687892
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21398,7 +21773,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uB7EC\uADF8"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.rug
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &1754200492
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21588,7 +21974,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: PC
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.pc
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &1776013468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22751,7 +23148,18 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
-  displayName: "\uD280\uAE40\uAE30 \uBC14\uAD6C\uB2C8"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryerBasketSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!65 &1848501812
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22917,10 +23325,10 @@ RectTransform:
   - {fileID: 402168729}
   m_Father: {fileID: 399900914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 74, y: -293.01498}
-  m_SizeDelta: {x: 148, y: 178.01}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1854535457
 GameObject:
@@ -23086,10 +23494,10 @@ RectTransform:
   - {fileID: 480073371}
   m_Father: {fileID: 1426145506}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 514, y: -60}
-  m_SizeDelta: {x: 1004, y: 96}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1876262480
 GameObject:
@@ -23520,7 +23928,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a0d39b95506b84682da05f8ffb4056, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.FryerOil
-  displayName: "\uD280\uAE40\uAE30"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryer
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   oil: {fileID: 838731266}
   oilRenderer: {fileID: 838731264}
   pourPoint: {fileID: 815685093}
@@ -23540,6 +23956,9 @@ MonoBehaviour:
   valveOpenAngle: 90
   valveAxis: {x: 0, y: 1, z: 0}
   valveSeconds: 0.3
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1902382828
 GameObject:
   m_ObjectHideFlags: 0
@@ -24777,7 +25196,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uC6CC\uBA38 \uC791\uC5C5\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerTable
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &1971532087
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25667,10 +26097,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 816910547}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 29, y: -20}
-  m_SizeDelta: {x: 40, y: 32}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2026507676
 MonoBehaviour:
@@ -26681,7 +27111,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uB0C9\uC7A5\uACE0"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fridge
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &2092067561
 PrefabInstance:
   m_ObjectHideFlags: 0

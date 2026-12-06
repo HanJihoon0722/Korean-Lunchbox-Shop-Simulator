@@ -1,6 +1,7 @@
 // PC 바탕화면에서 여는 구매 앱 창. 받은 분류만 탭으로 보여 주고, 사면 돈을 내고 택배 존에 주문을 넘긴다
 using System.Collections.Generic;
 using Dosirak.Data;
+using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -92,7 +93,7 @@ namespace Dosirak.Shop
                 row.SetActive(true);
                 var t = row.transform;
                 t.Find("아이콘").GetComponent<RawImage>().texture = item.Icon;
-                t.Find("이름").GetComponent<TMP_Text>().text = item.IsFixture ? item.DisplayName : $"{item.DisplayName} ({item.BagsPerBox}봉지)";
+                t.Find("이름").GetComponent<TMP_Text>().text = item.IsFixture ? item.DisplayName : Loc.Get("shop.bagCount", item.DisplayName, item.BagsPerBox);
                 t.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price);
                 var buy = t.Find("구매").GetComponent<Button>();
                 buy.onClick.AddListener(() => Buy(item));
@@ -105,22 +106,22 @@ namespace Dosirak.Shop
         {
             if (!wallet.TrySpend(item.Price)) return;
             delivery.Order(item);
-            statusText.text = $"{item.DisplayName}을(를) 주문했습니다. 곧 뒷마당 택배 존에 도착합니다.";
+            statusText.text = Loc.Get("shop.ordered", item.DisplayName);
         }
 
         // 돈 표시와, 돈이 모자란 상품의 구매 버튼을 갱신한다.
         private void Refresh()
         {
-            moneyText.text = $"가진 돈 {Wallet.Format(wallet.Money)}";
+            moneyText.text = Loc.Get("shop.money", Wallet.Format(wallet.Money));
             foreach (var row in rows) row.Buy.interactable = row.Item.Price <= wallet.Money;
         }
 
         private static string CategoryName(ShopCategory category) => category switch
         {
-            ShopCategory.Equipment => "기구",
-            ShopCategory.Interior => "인테리어",
-            ShopCategory.Finish => "바닥재와 벽지",
-            _ => "재료",
+            ShopCategory.Equipment => Loc.Get("shop.cat.equipment"),
+            ShopCategory.Interior => Loc.Get("shop.cat.interior"),
+            ShopCategory.Finish => Loc.Get("shop.cat.finish"),
+            _ => Loc.Get("shop.cat.ingredient"),
         };
     }
 }

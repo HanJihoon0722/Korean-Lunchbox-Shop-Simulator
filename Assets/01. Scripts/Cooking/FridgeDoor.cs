@@ -1,5 +1,6 @@
 // 냉장고 문 하나. E로 열고 닫는다. 여닫이는 경첩 축으로 돌고, 미닫이는 옆으로 밀린다
 using Dosirak.Interaction;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -24,7 +25,7 @@ namespace Dosirak.Cooking
 
         public bool IsOpen { get; private set; }
         // 미닫이는 어느 장을 보든, 열린 장이 있으면 닫기다.
-        public string UseLabel => (sliding ? OpenSlidingPane() != null : IsOpen) ? "문 닫기" : "문 열기";
+        public string UseLabel => (sliding ? OpenSlidingPane() != null : IsOpen) ? Loc.Get("door.close") : Loc.Get("door.open");
 
         private void Awake()
         {

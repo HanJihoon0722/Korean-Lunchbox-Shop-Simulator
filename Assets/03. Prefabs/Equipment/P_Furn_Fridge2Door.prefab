@@ -173,7 +173,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "2\uCE35 \uB0C9\uC7A5\uACE0"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fridge2Door
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8006605241798569322 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 157212858848276969, guid: 73fe74011b6f48345bd3ee3644054bfb, type: 3}

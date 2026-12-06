@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f221773aebd551f4fb0b1e016618a580, type: 3}
   m_Name: MD_ChickenMayo
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.MenuData
-  displayName: "\uCE58\uD0A8\uB9C8\uC694"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: MD_ChickenMayo
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   steps:
   - {fileID: 11400000, guid: 65dde44c43dceef4eade6332ba738765, type: 2}
   - {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
@@ -26,3 +34,6 @@ MonoBehaviour:
     count: 1
   - item: {fileID: 11400000, guid: 9e1120e513435e74a8fedf5ea326d9d7, type: 2}
     count: 1
+  references:
+    version: 2
+    RefIds: []

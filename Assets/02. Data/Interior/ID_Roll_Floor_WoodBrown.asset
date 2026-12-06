@@ -12,10 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_Roll_Floor_WoodBrown
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uAC08\uC0C9 \uB098\uBB34 \uBC14\uB2E5\uC7AC"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_Roll_Floor_WoodBrown
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: 10203, guid: 0000000000000000e000000000000000, type: 0}
+  meshVariants: []
   scale: {x: 0.085, y: 0.12, z: 0.085}
   color: {r: 0.54999995, g: 0.36999997, b: 0.22999996, a: 1}
+  materials: []
+  icon: {fileID: 0}
   usesTemperature: 0
   startsHot: 0
   holdSeconds: 60
@@ -24,3 +35,8 @@ MonoBehaviour:
   slicedResult: {fileID: 0}
   perBag: 4
   finish: {fileID: 11400000, guid: c91febfa2198888469efeed3c66df856, type: 2}
+  trash: 0
+  needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

@@ -1,5 +1,6 @@
-// 싱크대 개수대. 내솥을 끼우고 E로 물을 틀면 쌀 양에 맞는 시간 동안 물이 차고 저절로 멈춘다
+// 싱크대 개수대. 내솥을 끼우고 E나 왼쪽 클릭으로 물을 틀면 쌀 양에 맞는 시간 동안 물이 차고 저절로 멈춘다
 using Dosirak.Interaction;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -18,7 +19,7 @@ namespace Dosirak.Cooking
         private float fillSeconds;
 
         // 쌀이 들어 있고 아직 물을 받지 않은 내솥만 물을 받는다.
-        public string UseLabel => pot != null && !filling && pot.CanTakeWater ? "물 받기" : "";
+        public string UseLabel => pot != null && !filling && pot.CanTakeWater ? Loc.Get("sink.fill") : "";
 
         public RicePot Pot => pot;
 
@@ -28,7 +29,7 @@ namespace Dosirak.Cooking
         {
             filling = true;
             fillSeconds = pot.Grams / 1000f * secondsPerKg;
-            pot.Item.SetHittable(false);
+            pot.Filling = true;
         }
 
         private void Update()
@@ -40,7 +41,7 @@ namespace Dosirak.Cooking
             {
                 filling = false;
                 stream.gameObject.SetActive(false);
-                pot.Item.SetHittable(true);
+                pot.Filling = false;
                 return;
             }
             // 물줄기는 수도꼭지에서 물 면(없으면 쌀 면)까지 곧장 내려간다.

@@ -1,4 +1,6 @@
 // 바닥재나 벽지 한 종류의 이름, 머티리얼, 칠하는 면을 정의하는 데이터
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Data
@@ -14,11 +16,12 @@ namespace Dosirak.Data
     [CreateAssetMenu(menuName = "Dosirak/Finish")]
     public class FinishData : ScriptableObject
     {
-        [SerializeField] private string displayName;
+        [SerializeField] private LocalizedString nameText;
         [SerializeField] private Material material;
         [SerializeField] private FinishTarget target;
 
-        public string DisplayName => displayName;
+        public string DisplayName => Loc.Get(nameText);
+        public LocalizedString NameText => nameText;
         public Material Material => material;
         public FinishTarget Target => target;
     }

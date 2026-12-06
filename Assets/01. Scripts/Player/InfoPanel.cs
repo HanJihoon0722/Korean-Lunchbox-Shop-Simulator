@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Dosirak.Interaction;
 using Dosirak.Placement;
+using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -234,7 +235,7 @@ namespace Dosirak.Player
             if (sheet.HasThermometer)
             {
                 thermoFill.fillAmount = sheet.Temperature;
-                thermoText.text = sheet.Frozen ? "얼음" : $"{Mathf.RoundToInt(sheet.Temperature * 100f)}%";
+                thermoText.text = sheet.Frozen ? Loc.Get("thermo.frozen") : $"{Mathf.RoundToInt(sheet.Temperature * 100f)}%";
                 thermoText.color = sheet.Frozen ? frozenColor : normalColor;
             }
         }

@@ -161,7 +161,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 3978547923918245066}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3701073532087675913
 GameObject:
   m_ObjectHideFlags: 0
@@ -233,7 +244,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 4109305673443574641}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4198557026292932535
 GameObject:
   m_ObjectHideFlags: 0
@@ -570,6 +592,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 1
+  placeWithHand: 0
+  interiorOnly: 0
 --- !u!65 &7354602693340532223
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -624,7 +648,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  displayName: "\uD280\uAE40 \uC6CC\uBA38"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.fryWarmer
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7470763636562697809
 GameObject:
   m_ObjectHideFlags: 0
@@ -696,7 +731,18 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 8126486552518248233}
-  displayName: "\uC6CC\uBA38 \uCE78"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.warmerSlot
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7882670452317691925
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Player;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -28,10 +30,10 @@ namespace Dosirak.Shop
         [SerializeField] private float zoomSeconds = 0.6f;
         [Header("앱")]
         [SerializeField] private Button ingredientApp;
-        [SerializeField] private string ingredientTitle = "재료 주문";
+        [SerializeField] private LocalizedString ingredientTitle = new LocalizedString(Loc.UiTable, "pc.ingredientApp");
         [SerializeField] private List<ShopCategory> ingredientCategories = new List<ShopCategory> { ShopCategory.Ingredient };
         [SerializeField] private Button shopApp;
-        [SerializeField] private string shopTitle = "상점";
+        [SerializeField] private LocalizedString shopTitle = new LocalizedString(Loc.UiTable, "pc.shopApp");
         [SerializeField] private List<ShopCategory> shopCategories = new List<ShopCategory> { ShopCategory.Equipment, ShopCategory.Interior, ShopCategory.Finish };
 
         private InputAction closeMenu;
@@ -49,8 +51,8 @@ namespace Dosirak.Shop
         {
             closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
             raycaster.enabled = false;
-            ingredientApp.onClick.AddListener(() => window.Open(ingredientTitle, ingredientCategories));
-            shopApp.onClick.AddListener(() => window.Open(shopTitle, shopCategories));
+            ingredientApp.onClick.AddListener(() => window.Open(Loc.Get(ingredientTitle), ingredientCategories));
+            shopApp.onClick.AddListener(() => window.Open(Loc.Get(shopTitle), shopCategories));
         }
 
         public void Open()

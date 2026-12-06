@@ -1,6 +1,8 @@
 // PC 구매 목록 한 줄. 이름, 아이콘, 가격, 분류와 택배 상자에서 나올 것(기구 하나 또는 봉지 여러 개)을 정의하는 데이터
 using Dosirak.Cooking;
 using Dosirak.Placement;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Data
@@ -16,7 +18,7 @@ namespace Dosirak.Data
     [CreateAssetMenu(menuName = "Dosirak/Shop Item")]
     public class ShopItemData : ScriptableObject
     {
-        [SerializeField] private string displayName;
+        [SerializeField] private LocalizedString nameText;
         [SerializeField] private Texture2D icon;
         [SerializeField] private int price;
         [Tooltip("아직 쓰지 않는다.")]
@@ -35,7 +37,8 @@ namespace Dosirak.Data
         [SerializeField] private Item piecePrefab;
         [SerializeField] private int bagsPerBox = 4;
 
-        public string DisplayName => displayName;
+        public string DisplayName => Loc.Get(nameText);
+        public LocalizedString NameText => nameText;
         public Texture2D Icon => icon;
         public int Price => price;
         public int UnlockLevel => unlockLevel;

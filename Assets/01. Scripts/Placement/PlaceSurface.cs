@@ -1,4 +1,6 @@
 // 물건을 내려놓을 수 있는 면. 같은 오브젝트의 BoxCollider 윗면(벽은 옆면)을 놓는 범위로 쓰고, 놓을 자리를 계산한다
+using System.Collections.Generic;
+using Dosirak.Cooking;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -80,17 +82,39 @@ namespace Dosirak.Placement
         // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
         // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f) =>
+        // push가 꺼져 있으면 밀어 붙이지 않고 시선 자리를 pose에 넣은 뒤 false를 돌려준다(다른 물건 뒤의 면을 가리킬 때의 빨간 미리보기용).
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, bool push = true) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
-                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), out pose);
+                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), push, out pose);
 
         // 조리 기구처럼 돌려서 놓는 것. rotation은 놓일 방향이다. 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓아,
         // 돌려도 모델 몸통이 제자리에서 돈다. 손잡이 등으로 충돌 상자가 한쪽으로 치우친 모델도 흔들리지 않는다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose) =>
-            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), out pose);
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, bool push = true) =>
+            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), push, out pose);
+
+        // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
+        public static bool HasPose(Pose pose) =>
+            pose.rotation.x != 0f || pose.rotation.y != 0f || pose.rotation.z != 0f || pose.rotation.w != 0f;
+
+        // 시선 앞의 물건과 기구를 통과해 그 뒤에서 처음 만나는 놓는 면(벽 제외)을 찾는다. 벽처럼 그 밖의 것에 먼저 막히면 null.
+        // 화분이나 워머를 가리켜도 그 아래 테이블에 빨간 미리보기를 겹쳐 보이기 위해 쓴다. buffer는 부르는 쪽이 가진다.
+        public static PlaceSurface FindBehind(Ray ray, float reach, RaycastHit[] buffer)
+        {
+            var count = Physics.RaycastNonAlloc(ray, buffer, reach);
+            System.Array.Sort(buffer, 0, count, ByDistance);
+            for (var i = 0; i < count; i++)
+            {
+                var c = buffer[i].collider;
+                if (c.TryGetComponent<PlaceSurface>(out var surface)) return surface.kind == SurfaceKind.Wall ? null : surface;
+                if (c.GetComponentInParent<Item>() == null && c.GetComponentInParent<Movable>() == null) return null;
+            }
+            return null;
+        }
+
+        private static readonly IComparer<RaycastHit> ByDistance = Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
         // pivot은 시선이 닿은 점에 놓을 물건 기준 점이다.
-        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, out Pose pose)
+        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, bool push, out Pose pose)
         {
             pose = default;
             if (kind == SurfaceKind.Wall) return false;
@@ -102,6 +126,11 @@ namespace Dosirak.Placement
             if (!IsOnTop(point, top)) return false;
 
             var position = point - rotation * pivot;
+            if (!push)
+            {
+                pose = new Pose(position, rotation);
+                return false;
+            }
 
             var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
             pose = new Pose(position, rotation);

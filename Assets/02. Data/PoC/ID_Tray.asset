@@ -12,10 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_Tray
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uC6CC\uBA38 \uD2B8\uB808\uC774"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_Tray
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  meshVariants: []
   scale: {x: 0.24, y: 0.03, z: 0.36}
   color: {r: 0.72, g: 0.74, b: 0.75, a: 1}
+  materials: []
+  icon: {fileID: 0}
   usesTemperature: 0
   startsHot: 0
   holdSeconds: 60
@@ -23,3 +34,9 @@ MonoBehaviour:
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
   perBag: 1
+  finish: {fileID: 0}
+  trash: 0
+  needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

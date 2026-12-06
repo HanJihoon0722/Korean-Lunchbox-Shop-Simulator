@@ -1,0 +1,348 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 6c15395a1c13dac46ba0d2170f547bab
+  m_Entries:
+  - m_Id: 58344931328
+    m_Key: common.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58395262976
+    m_Key: box.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457280
+    m_Key: box.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457281
+    m_Key: box.emptyTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457282
+    m_Key: box.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457283
+    m_Key: box.bags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457284
+    m_Key: slicer.running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457285
+    m_Key: slicer.turnOn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457286
+    m_Key: door.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457287
+    m_Key: door.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457288
+    m_Key: oil.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457289
+    m_Key: oil.draining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457290
+    m_Key: oil.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457291
+    m_Key: oil.replace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457292
+    m_Key: oil.gauge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457293
+    m_Key: oil.openValve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457294
+    m_Key: fryer.raise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457295
+    m_Key: fryer.lower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457296
+    m_Key: fryer.noBasket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457297
+    m_Key: fryer.gauge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457298
+    m_Key: doneness.raw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457299
+    m_Key: doneness.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457300
+    m_Key: doneness.burnt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457301
+    m_Key: doneness.mixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457302
+    m_Key: lid.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457303
+    m_Key: lid.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457304
+    m_Key: rice.cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457305
+    m_Key: rice.keepWarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457306
+    m_Key: rice.cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457307
+    m_Key: rice.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457308
+    m_Key: rice.amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457309
+    m_Key: rice.amountWatered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457310
+    m_Key: rice.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457311
+    m_Key: sink.fill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457312
+    m_Key: thermo.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457313
+    m_Key: interior.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457314
+    m_Key: grid.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457315
+    m_Key: grid.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457316
+    m_Key: hint.pourOil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457317
+    m_Key: hint.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457318
+    m_Key: hint.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457319
+    m_Key: hint.placeWhole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457320
+    m_Key: hint.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457321
+    m_Key: hint.rotateStep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457322
+    m_Key: hint.rotateMouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457324
+    m_Key: hint.wallpaper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457325
+    m_Key: hint.paintLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457326
+    m_Key: hint.cookRice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457327
+    m_Key: hint.pourRice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457328
+    m_Key: hint.scoopRice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457329
+    m_Key: hint.takeOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457330
+    m_Key: hint.pickUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457331
+    m_Key: hint.takeOneMore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457332
+    m_Key: hint.put
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457333
+    m_Key: hint.dumpAll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457334
+    m_Key: hint.putWhole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457335
+    m_Key: hint.putKind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457336
+    m_Key: hint.fillKind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457337
+    m_Key: hint.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457338
+    m_Key: hint.pickUpWhole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457339
+    m_Key: hint.putBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457340
+    m_Key: hint.moveAll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457341
+    m_Key: hint.give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457342
+    m_Key: hint.throwAway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457343
+    m_Key: delivery.unpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457344
+    m_Key: pc.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457345
+    m_Key: pc.ingredientApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457346
+    m_Key: pc.shopApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457347
+    m_Key: shop.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457348
+    m_Key: shop.bagCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457349
+    m_Key: shop.ordered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457350
+    m_Key: shop.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457351
+    m_Key: shop.cat.equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457352
+    m_Key: shop.cat.interior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457353
+    m_Key: shop.cat.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457354
+    m_Key: shop.cat.ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457355
+    m_Key: money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58399457356
+    m_Key: interior.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 710311739392
+    m_Key: hint.layFloor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 710311739393
+    m_Key: pc.exit
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5320794192313843806
+  references:
+    version: 2
+    RefIds:
+    - rid: 5320794192313843806
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796568566897

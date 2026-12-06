@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
   m_Name: SI_Floor_WoodBrown
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
-  displayName: "\uAC08\uC0C9 \uB098\uBB34 \uBC14\uB2E5\uC7AC"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_Floor_WoodBrown
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 2800000, guid: e4ac28a031fbced4d8bdf3e8b3a00438, type: 3}
   price: 80000
   unlockLevel: 0
@@ -24,3 +32,6 @@ MonoBehaviour:
   fillKind: {fileID: 11400000, guid: bac682548d64f1342a54573ab6a2b9e6, type: 2}
   piecePrefab: {fileID: 5223763309785552143, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
   bagsPerBox: 4
+  references:
+    version: 2
+    RefIds: []

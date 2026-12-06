@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
   m_Name: SI_SmallPlant
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
-  displayName: "\uC791\uC740 \uD654\uBD84 (\uC2DC\uD5D8)"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_SmallPlant
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 2800000, guid: d1d0e90deec0cb54a9fe178e2eab130d, type: 3}
   price: 10000
   unlockLevel: 0
@@ -24,3 +32,6 @@ MonoBehaviour:
   fillKind: {fileID: 0}
   piecePrefab: {fileID: 0}
   bagsPerBox: 4
+  references:
+    version: 2
+    RefIds: []

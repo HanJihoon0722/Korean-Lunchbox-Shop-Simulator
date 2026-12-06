@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Shop
@@ -47,7 +48,7 @@ namespace Dosirak.Shop
                 return Settle(box.gameObject, box.Size);
             }
             var bagBox = Instantiate(item.BagBox);
-            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, item.BagsPerBox, item.DisplayName, item.Icon);
+            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, item.BagsPerBox, item.NameText, item.Icon);
             return Settle(bagBox.gameObject, BoxSize(bagBox.transform));
         }
 

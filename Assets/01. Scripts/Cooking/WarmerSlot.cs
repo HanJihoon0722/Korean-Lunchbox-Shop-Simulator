@@ -1,6 +1,8 @@
 // 튀김 워머의 칸 하나. 밧드(PoC는 트레이)를 받아 두고, 안의 음식이 식지 않게 하며 천천히 끝까지 데운다
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -15,7 +17,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float warmPerSecond = 0.05f;
         [Tooltip("칸이 비어 있을 때 시선을 받는 상자. 용기가 들어오면 꺼서 용기를 직접 집게 한다. 비워 두면 쓰지 않는다.")]
         [SerializeField] private Collider emptyHitBox;
-        [SerializeField] private string displayName = "워머 칸";
+        [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.warmerSlot");
 
         private Item tray;
         private PieceContainer contents;
@@ -25,8 +27,8 @@ namespace Dosirak.Cooking
         // 밧드가 들어 있으면 밧드를 직접 조준하므로, 칸은 비어 있을 때만 보인다.
         public void Describe(InfoSheet sheet)
         {
-            sheet.Title = displayName;
-            if (tray == null) sheet.Note = "비어 있음";
+            sheet.Title = Loc.Get(nameText);
+            if (tray == null) sheet.Note = Loc.Get("common.empty");
         }
         // 밧드가 들어오면 밧드를 직접 집으므로 칸에서 따로 꺼내지 않는다.
         public bool CanUnload => false;

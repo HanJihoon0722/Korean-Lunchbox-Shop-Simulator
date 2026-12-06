@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
   m_Name: SI_CenterTable
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
-  displayName: "\uAC00\uC6B4\uB370 \uC791\uC5C5\uB300 (\uC784\uC2DC)"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_CenterTable
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 2800000, guid: 1c7f4318b2993204a9c1d68d5a531f2b, type: 3}
   price: 250000
   unlockLevel: 0
@@ -24,3 +32,6 @@ MonoBehaviour:
   fillKind: {fileID: 0}
   piecePrefab: {fileID: 0}
   bagsPerBox: 4
+  references:
+    version: 2
+    RefIds: []

@@ -12,6 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdfaa935502e2f84e8c69367749bb34c, type: 3}
   m_Name: FD_Wallpaper_Mint
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.FinishData
-  displayName: "\uBBFC\uD2B8 \uBCBD\uC9C0"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: FD_Wallpaper_Mint
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   material: {fileID: 2100000, guid: 99933925279a79e4fa95fffb8a867189, type: 2}
   target: 1
+  references:
+    version: 2
+    RefIds: []

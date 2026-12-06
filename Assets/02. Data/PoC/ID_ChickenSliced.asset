@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_ChickenSliced
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uCE58\uD0A8 \uC2AC\uB77C\uC774\uC2A4"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_ChickenSliced
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: 5302921057201347548, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
   meshVariants:
   - {fileID: 5302921057201347548, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
@@ -32,3 +40,8 @@ MonoBehaviour:
   slicedResult: {fileID: 0}
   perBag: 1
   finish: {fileID: 0}
+  trash: 0
+  needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

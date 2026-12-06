@@ -1,14 +1,16 @@
-// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 앞 패널을 눌러 밥을 짓는다
+// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 눌러 밥을 짓는다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
     public class RiceCooker : MonoBehaviour, IMachineInput, IInfoSource
     {
-        [SerializeField] private string displayName = "밥솥";
+        [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.riceCooker");
         [Tooltip("뚜껑. 원점이 경첩이다.")]
         [SerializeField] private Transform lid;
         [SerializeField] private Collider lidCollider;
@@ -21,8 +23,6 @@ namespace Dosirak.Cooking
         [SerializeField] private Item startingPot;
         [Tooltip("손에 들고 있어도 뚜껑을 열고 닫을 수 있는 것(주걱).")]
         [SerializeField] private ItemData[] lidTools;
-        [Tooltip("밥 짓기 패널을 누르는 충돌 상자. 패널보다 조금 크다.")]
-        [SerializeField] private Collider panelCollider;
         [Tooltip("밥 짓는 데 걸리는 시간(초).")]
         [SerializeField] private float cookSeconds = 12f;
 
@@ -35,13 +35,11 @@ namespace Dosirak.Cooking
 
         public bool LidOpen { get; private set; }
         public bool Cooking => cookLeft > 0f;
-        public string LidLabel => LidOpen ? "뚜껑 닫기" : "뚜껑 열기";
+        public string LidLabel => LidOpen ? Loc.Get("lid.close") : Loc.Get("lid.open");
         // 뚜껑이 열려 있을 때만 안의 내솥에 쌀을 넣는다.
         public RicePot Pot => LidOpen && pot != null ? pot.GetComponent<RicePot>() : null;
 
         public bool IsLid(Collider c) => c == lidCollider;
-
-        public bool IsPanel(Collider c) => c == panelCollider;
 
         // 맨손이나 주걱을 든 채로 뚜껑과 패널을 누른다.
         public bool CanUseWith(Item held) => held == null || (lidTools != null && Array.IndexOf(lidTools, held.Data) >= 0);
@@ -56,15 +54,19 @@ namespace Dosirak.Cooking
 
         public void Describe(InfoSheet sheet)
         {
-            sheet.Title = displayName;
+            sheet.Title = Loc.Get(nameText);
             var rice = pot != null ? pot.GetComponent<RicePot>() : null;
             // 짓는 동안은 0%에서 올라가는 진행률, 다 지으면 보온 중.
-            if (Cooking) sheet.Note = $"조리 중 : {Mathf.FloorToInt((1f - cookLeft / cookSeconds) * 100f)}%";
-            else if (rice != null && rice.Cooked) sheet.Note = "보온 중";
+            if (Cooking) sheet.Note = Loc.Get("rice.cooking", Mathf.FloorToInt((1f - cookLeft / cookSeconds) * 100f));
+            else if (rice != null && rice.Cooked) sheet.Note = Loc.Get("rice.keepWarm");
             else if (rice != null) rice.Describe(sheet);
         }
 
-        public void ToggleLid() => LidOpen = !LidOpen;
+        public void ToggleLid()
+        {
+            LidOpen = !LidOpen;
+            if (LidOpen && pot != null) pot.GetComponent<RicePot>().Puff();
+        }
 
         private void Awake() => lidClosed = lid.localRotation;
 
@@ -76,9 +78,17 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
-            if (pot != null && pot.transform.parent != socket) pot = null;
-            // 뚜껑이 닫혀 있으면 안의 내솥을 집지 못한다.
-            if (pot != null) pot.SetHittable(LidOpen);
+            if (pot != null && pot.transform.parent != socket)
+            {
+                pot.GetComponent<RicePot>().Covered = false;
+                pot = null;
+            }
+            // 뚜껑이 닫혀 있으면 안의 내솥을 집지 못하고, 김도 갇힌다.
+            if (pot != null)
+            {
+                pot.SetHittable(LidOpen);
+                pot.GetComponent<RicePot>().Covered = !LidOpen;
+            }
             if (Cooking)
             {
                 cookLeft -= Time.deltaTime;

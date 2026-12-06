@@ -162,10 +162,16 @@ namespace Dosirak.Player
                     else grid.Hide();
                 }
             }
-            else if (Physics.Raycast(ray, out var hit, reach) && hit.collider.TryGetComponent<PlaceSurface>(out var surface))
-                canPlace = carried.CanRotate
-                    ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose)
-                    : surface.TryGetPose(ray, reach, carried.LocalBox, out pose);
+            else if (Physics.Raycast(ray, out var hit, reach))
+            {
+                // 다른 물건이나 기구를 가리키면 그 뒤의 면에 밀지 않은 자리를 구해 빨간 미리보기로 겹쳐 보인다.
+                var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
+                if (!push) surface = PlaceSurface.FindBehind(ray, reach, hits);
+                if (surface != null)
+                    canPlace = carried.CanRotate
+                        ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, push)
+                        : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, push);
+            }
 
             lastPose = pose;
             lastValid = canPlace;
@@ -173,7 +179,7 @@ namespace Dosirak.Player
             {
                 // 자리는 계산됐지만 겹쳐서 놓지 못하면 그 자리에 빨간 미리보기로 알려 준다.
                 // 가구, 깔개, 벽 장식은 손에 보이지 않으므로, 놓을 면을 못 찾아도(허공 등) 시선 끝에 빨갛게 보여 들고 있다는 것을 알린다.
-                if (HasPose(pose)) preview.Show(carried.transform, pose, true);
+                if (PlaceSurface.HasPose(pose)) preview.Show(carried.transform, pose, true);
                 else if (carried.UsesGrid) preview.Show(carried.transform, AimPose(ray, Mathf.Min(reach, BlockDistance(ray, reach))), true);
                 else preview.Hide();
                 return false;
@@ -216,10 +222,6 @@ namespace Dosirak.Player
             point.y = feet;
             return point;
         }
-
-        // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
-        private static bool HasPose(Pose pose) =>
-            pose.rotation.x != 0f || pose.rotation.y != 0f || pose.rotation.z != 0f || pose.rotation.w != 0f;
 
         // 가구를 놓을 바닥이나 벽 장식을 붙일 벽을 찾는다. 시선은 다른 기구와 물건을 통과하고, 그 밖의 것에서 멈춘다.
         // 옆 기구나 벽 장식을 가리켜도 그 뒤의 바닥이나 벽에 대고 밀어 붙일 수 있게 하기 위해서다.

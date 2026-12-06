@@ -1,5 +1,6 @@
 // 가게 안 PC. 보고 E를 누르면 PC 화면을 켠다
 using Dosirak.Interaction;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Shop
@@ -8,7 +9,7 @@ namespace Dosirak.Shop
     {
         [SerializeField] private PcDesktop desktop;
 
-        public string UseLabel => "PC 쓰기";
+        public string UseLabel => Loc.Get("pc.use");
 
         public void Use() => desktop.Open();
     }

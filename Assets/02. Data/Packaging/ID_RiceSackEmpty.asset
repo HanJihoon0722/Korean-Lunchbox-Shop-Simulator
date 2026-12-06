@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_RiceSackEmpty
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uBE48 \uC300 \uD3EC\uB300"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_RiceSackEmpty
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: -4924219601404118075, guid: 76926254b4ad50c4bbc9b023face66de, type: 3}
   meshVariants: []
   scale: {x: 1, y: 1, z: 1}
@@ -30,3 +38,6 @@ MonoBehaviour:
   finish: {fileID: 0}
   trash: 1
   needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_GNPan
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uACF5\uC6A9 \uD2B8\uB808\uC774"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ID_GNPan
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   mesh: {fileID: -8200899831713036870, guid: a51a7afe001b6944a8db95bb563909c6, type: 3}
   meshVariants: []
   scale: {x: 1, y: 1, z: 1}
@@ -30,3 +38,6 @@ MonoBehaviour:
   finish: {fileID: 0}
   trash: 0
   needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

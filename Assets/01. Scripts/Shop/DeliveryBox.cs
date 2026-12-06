@@ -2,6 +2,7 @@
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Placement;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Shop
@@ -17,12 +18,12 @@ namespace Dosirak.Shop
         private ShopItemData item;
 
         public Vector3 Size { get; private set; }
-        public string UseLabel => "상자 풀기";
+        public string UseLabel => Loc.Get("delivery.unpack");
 
         public void Describe(InfoSheet sheet)
         {
             if (item == null) return;
-            sheet.Title = $"{item.DisplayName} 상자";
+            sheet.Title = Loc.Get("box.title", item.DisplayName);
             sheet.AddRow(item.Icon, item.DisplayName, "x1");
         }
 

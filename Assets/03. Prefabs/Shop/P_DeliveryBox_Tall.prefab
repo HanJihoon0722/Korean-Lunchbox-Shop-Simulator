@@ -48,20 +48,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.CardboardBox
   leftFlap: {fileID: 0}
   rightFlap: {fileID: 0}
+  frontFlap: {fileID: 0}
+  backFlap: {fileID: 0}
   openAngle: 120
   openSeconds: 0.38
   bagPrefab: {fileID: 0}
   bagKind: {fileID: 0}
   fillKind: {fileID: 0}
   piecePrefab: {fileID: 0}
+  startBags: []
   startCount: 4
-  contentsName: 
+  contentsText:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   contentsIcon: {fileID: 0}
   perLayer: 4
   layers: 1
   floorHeight: 0.08
   layerHeight: 0.15
   rowSpacing: 0.12
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &9143792493433831396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -76,6 +90,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 2
   placeWithHand: 1
+  interiorOnly: 0
 --- !u!114 &3636859273482554326
 MonoBehaviour:
   m_ObjectHideFlags: 0

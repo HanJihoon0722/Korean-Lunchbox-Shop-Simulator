@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -31,7 +33,7 @@ namespace Dosirak.Cooking
         [Tooltip("자를 때 누름 뚜껑이 내려가는 거리(m).")]
         [SerializeField] private float pushDepth = 0.05f;
 
-        [SerializeField] private string displayName = "치킨 슬라이서";
+        [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.chickenSlicer");
 
         private readonly List<Item> loaded = new List<Item>();
         private bool running;
@@ -44,12 +46,12 @@ namespace Dosirak.Cooking
         // 치킨이 들어 있고 아직 돌지 않을 때만 켤 수 있다. 다 갈리면 저절로 꺼진다.
         public void Describe(InfoSheet sheet)
         {
-            sheet.Title = displayName;
+            sheet.Title = Loc.Get(nameText);
             if (loaded.Count > 0) sheet.AddRow(loaded[0].Data.Icon, loaded[0].Data.DisplayName, $"x{loaded.Count}");
-            sheet.Note = running ? "써는 중" : loaded.Count == 0 ? "비어 있음" : "";
+            sheet.Note = running ? Loc.Get("slicer.running") : loaded.Count == 0 ? Loc.Get("common.empty") : "";
         }
 
-        public string UseLabel => !running && loaded.Count > 0 ? "슬라이서 켜기" : "";
+        public string UseLabel => !running && loaded.Count > 0 ? Loc.Get("slicer.turnOn") : "";
 
         private void Awake()
         {

@@ -2,6 +2,8 @@
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Shop;
+using Dosirak.Texts;
+using UnityEngine.Localization;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -26,7 +28,7 @@ namespace Dosirak.Cooking
         [Tooltip("택배로 온 상자만. 시작할 때 이 개수만큼 봉지를 새로 만든다.")]
         [SerializeField] private int startCount = 4;
         [Tooltip("설명 패널에 보이는 내용물 이름과 아이콘. 택배로 오면 상품 값으로 채운다.")]
-        [SerializeField] private string contentsName;
+        [SerializeField] private LocalizedString contentsText;
         [SerializeField] private Texture2D contentsIcon;
         [Header("배치. 한 층에 perLayer개씩 layers층")]
         [SerializeField] private int perLayer = 2;
@@ -41,7 +43,7 @@ namespace Dosirak.Cooking
         private float shortTimer;
 
         public bool IsOpen { get; private set; }
-        public string UseLabel => IsOpen ? "상자 닫기" : "상자 열기";
+        public string UseLabel => IsOpen ? Loc.Get("box.close") : Loc.Get("box.open");
 
         public void Describe(InfoSheet sheet)
         {
@@ -51,11 +53,11 @@ namespace Dosirak.Cooking
                     if (bag != null) count++;
             if (count == 0)
             {
-                sheet.Title = "빈 상자";
+                sheet.Title = Loc.Get("box.emptyTitle");
                 return;
             }
-            sheet.Title = $"{contentsName} 상자";
-            sheet.AddRow(contentsIcon, $"{contentsName} 봉지", $"x{count}");
+            sheet.Title = Loc.Get("box.title", Loc.Get(contentsText));
+            sheet.AddRow(contentsIcon, Loc.Get("box.bags", Loc.Get(contentsText)), $"x{count}");
             sheet.Cold = fillKind != null && fillKind.NeedsFridge;
         }
 
@@ -70,9 +72,9 @@ namespace Dosirak.Cooking
         }
 
         // 택배로 온 상자의 내용물을 정한다. Start보다 먼저 부른다.
-        public void Init(Item bag, ItemData bagData, ItemData fill, Item piece, int count, string displayName, Texture2D icon)
+        public void Init(Item bag, ItemData bagData, ItemData fill, Item piece, int count, LocalizedString displayName, Texture2D icon)
         {
-            contentsName = displayName;
+            contentsText = displayName;
             contentsIcon = icon;
             bagPrefab = bag;
             bagKind = bagData;

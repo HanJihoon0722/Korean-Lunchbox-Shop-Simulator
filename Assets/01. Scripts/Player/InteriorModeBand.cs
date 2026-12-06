@@ -1,5 +1,6 @@
 // 인테리어 모드 동안 화면 위 가운데에 모드 이름과 나가기, 그리드 키 안내를 보이는 띠
 using System.Collections.Generic;
+using Dosirak.Texts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -40,8 +41,8 @@ namespace Dosirak.Player
             shown = key;
             foreach (var chip in chips) Destroy(chip);
             chips.Clear();
-            if (!carrier.IsCarrying) chips.Add(panel.MakeChip(chipRow, new ActionHint(interiorToggle, "나가기", alt: closeMenu)));
-            chips.Add(panel.MakeChip(chipRow, new ActionHint(gridToggle, interactor.GridOn ? "그리드 끄기" : "그리드 켜기")));
+            if (!carrier.IsCarrying) chips.Add(panel.MakeChip(chipRow, new ActionHint(interiorToggle, Loc.Get("interior.exit"), alt: closeMenu)));
+            chips.Add(panel.MakeChip(chipRow, new ActionHint(gridToggle, interactor.GridOn ? Loc.Get("grid.off") : Loc.Get("grid.on"))));
         }
     }
 }

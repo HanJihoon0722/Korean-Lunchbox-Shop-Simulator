@@ -27,6 +27,7 @@
 | `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동(걷기, 달리기, 점프, 앉기), 시선 레이캐스트, 손에 들기, 내려놓기 미리보기, 기구 옮기기와 바닥, 벽 그리드 표시, 조준점과 안내 문구 HUD |
 | `Dosirak.Placement` | `Assets/01. Scripts/Placement/` | 물건을 놓는 면, 옮길 수 있는 기구 표시 |
 | `Dosirak.Shop` | `Assets/01. Scripts/Shop/` | 돈, PC 구매 창, 택배 존과 택배 상자 |
+| `Dosirak.Texts` | `Assets/01. Scripts/Texts/` | 문자열 표 조회 도우미 (7-1절) |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
 
@@ -121,11 +122,12 @@
 - 만족도는 `Customer`가 봉투 안의 완성 메뉴를 보고 계산한다. 익힘, 온도, 포장 정확도에 가중치를 곱해 별 1~5개로 바꾼다.
 - 밥 짓기 준비(쌀 넣기와 물 받기). 새 인터페이스와 SO 종류는 없다.
   - `RiceStock`(`Item`과 함께, `single`)은 쌀을 그램으로 담는다. 쌀 포대는 `grams` 24000에서 시작해 `pourGrams`(1000)씩 붓고, 다 쓰면 `emptyResult`(빈 포대, 쓰레기)로 바뀐다. 되박은 `capacity` 250이고 `scoopGrams`(250)만큼 포대에서 뜨며, 부을 때는 전부 붓는다(`pourGrams` 0). 담긴 쌀 면(`fill`)은 쌀이 있을 때만 보인다.
-  - `RicePot`(`Item`과 함께, `single`)은 내솥이다. 쌀(`Grams`, 최대 `maxGrams` 3000)과 물(`Water` 0~1)을 가진다. 쌀 면(`riceSurface`)은 `floorY + Grams/1000 * heightPerKg` 높이에 놓이고, 물 면(`waterSurface`)은 쌀 면에서 `waterMargin`(1.5cm)까지 `Water`만큼 올라간다. 물을 받기 시작하면 쌀을 더 넣지 못한다. `Cook`을 부르면 `Cooked`가 되고, 물이 사라지며, 쌀 면이 `cookedRise`(2.3)배 높이로 올라가고 재질이 `cookedMaterial`(밥)로 바뀐다. 무게는 계속 쌀 기준(`Grams`)으로 세고, 설명 패널에는 두 배(밥 무게)로 보인다.
+  - `RicePot`(`Item`과 함께, `single`)은 내솥이다. 쌀 3kg이 내솥 절반쯤(`heightPerKg` 0.033), 지은 밥이 내솥 끝까지(`cookedRise` 1.95) 오도록 맞췄다. 쌀(`Grams`, 최대 `maxGrams` 3000)과 물(`Water` 0~1)을 가진다. 쌀 면(`riceSurface`)은 `floorY + Grams/1000 * heightPerKg` 높이에 놓이고, 물(`Water`)은 받은 부피의 비율이다. 물은 바닥부터 쌀 사이 빈틈(`porosity` 0.5)을 채운 뒤 쌀 면 위 `waterMargin`(1.5cm)까지 오른다. 물 면(`waterSurface`)은 그 높이에 놓이고, 쌀 면 메시의 가장 낮은 곳보다 아래면 쌀에 가려 보이지 않으므로 끈다. 물줄기는 그동안 쌀 면에서 멈춘다(`SurfaceY`). 물을 받는 동안(`Water` 0~1 사이) 설명 패널 메모는 "물 양 : N%"다. 물을 받기 시작하면 쌀을 더 넣지 못한다. `Cook`을 부르면 `Cooked`가 되고, 물이 사라지며, 쌀 면이 `cookedRise`배 높이로 올라가고 재질이 `cookedMaterial`(밥)로 바뀐다. 무게는 계속 쌀 기준(`Grams`)으로 세고, 설명 패널에는 두 배(밥 무게)로 보인다.
+  - 김. 내솥 아래 파티클 둘(`steam` "김", `steamPuff` "뚜껑 김")이 쌀 면 높이를 따라다닌다. 둘 다 월드 공간이라 내솥을 들고 움직이면 김이 뒤에 남는다. `Cooked`이고 `Covered`가 아니면 `steam`이 계속 나온다. `RiceCooker`가 끼워진 내솥의 `Covered`를 뚜껑이 닫혔는지로 매 프레임 정하고, 내솥이 빠지면 끈다. 뚜껑을 열 때 `Puff`를 불러 다 된 밥이면 `steamPuff`가 한 번 터진다. 재질은 `M_FX_Steam`(URP Particles/Unlit, 소프트 파티클, `T_FX_Steam`)이다.
   - `PlayerInteractor.PlanRice`가 왼쪽 클릭의 다른 동작보다 먼저 본다. 쌀이 든 `RiceStock`을 들고 내솥을 보면 붓고, 빈 되박을 들고 포대를 보면 뜬다. 든 것은 손에 그대로 남는다.
   - `RiceCooker`(밥솥 루트)는 `IMachineInput`이다. 뚜껑(`lid`, 경첩이 원점)은 `PlayerInteractor.PlanLid`가 뚜껑 충돌체를 조준한 왼쪽 클릭으로 `ToggleLid`를 부른다. 맨손이거나 `lidTools`(주걱)를 든 채로 된다. `lidSeconds` 동안 이즈인으로 `lidOpenAngle`만큼 돈다. 뚜껑이 열려 있고 비어 있을 때만 내솥을 받고, `socket`에 둔다. 내솥은 맨손 왼쪽 클릭(`Item` 들기)으로 꺼낸다. 밥솥 몸통 충돌체는 내솥 테두리보다 낮게 두어, 위에서 보면 내솥이 먼저 맞는다.
-  - 밥 짓기. 앞면 패널보다 조금 큰 충돌 상자(`panelCollider`, "밥 짓기 패널")를 `PlanLid`가 왼쪽 클릭으로 받아 `StartCook`을 부른다. 물을 받은 내솥(`RicePot.ReadyToCook`)이 끼워져 있고 뚜껑이 닫혀 있어야 한다(`CanCook`). `cookSeconds`(12초)가 지나면 `RicePot.Cook`을 부른다. 짓는 동안은 뚜껑이 열리지 않는다(`CanToggleLid`). 밥솥은 `IInfoSource`라서 `NameLabel` 대신 자기 이름(`displayName`)과 상태를 보인다.
-  - `SinkBasin`(싱크대 루트)은 `IMachineInput`이자 `IInteractable`이다. 내솥을 개수대 `socket`에 받고, 쌀이 있고 물이 없으면 E(물 받기)로 수도꼭지 물줄기(`stream`)를 켜고 `secondsPerKg`(1초) x 쌀 kg 동안 물을 채운다. 채우는 동안 내솥을 집지 못한다. 싱크대 충돌체는 개수대를 비워 두고 상판, 몸통, 개수대 바닥, 수도꼭지로 나눴다.
+  - 밥 짓기. `PlanLid`가 뚜껑이 아닌 밥솥 충돌체(몸체 상자, 앞면 패널보다 조금 큰 "밥 짓기 패널" 상자)를 왼쪽 클릭으로 받아 `StartCook`을 부른다. 물을 받은 내솥(`RicePot.ReadyToCook`)이 끼워져 있고 뚜껑이 닫혀 있어야 한다(`CanCook`). `cookSeconds`(15초)가 지나면 `RicePot.Cook`을 부른다. 짓는 동안은 뚜껑이 열리지 않는다(`CanToggleLid`). 밥솥은 `IInfoSource`라서 `NameLabel` 대신 자기 이름(`displayName`)과 상태를 보인다.
+  - `SinkBasin`(싱크대 루트)은 `IMachineInput`이자 `IInteractable`이다. 내솥을 개수대 `socket`에 받고, 쌀이 있고 물이 없으면 E(물 받기)로 수도꼭지 물줄기(`stream`)를 켜고(`PlayerInteractor.PlanSink`가 왼쪽 클릭에도 같은 `Use`를 걸어, 안내 칩 하나에 왼쪽 클릭과 E가 함께 보인다) `secondsPerKg`(1초) x 쌀 kg 동안 물을 채운다. 채우는 동안은 `RicePot.Filling`이 켜져, `PlayerInteractor`가 그 내솥을 조준해도 `Look.Item`으로 잡지 않는다. 그래서 설명 패널은 보이지만 집지는 못한다. 싱크대 충돌체는 개수대를 비워 두고 상판, 몸통, 개수대 바닥, 수도꼭지로 나눴다.
 
 ---
 
@@ -165,9 +167,10 @@
   - 가구는 렌더러를 `forceRenderingOff`로 숨기고 제자리에 둔다. 놓을 때 옮기고, 취소하면 다시 보이기만 한다. 놓을 자리는 `PlaceSurface.TryGetGridPose`가 계산한다. 면의 최소 모서리 기준으로 `cellSize` 칸에 맞춘다. 회전은 월드 기준 각도(`yaw`)이고, 비스듬한 가구는 돌아간 바닥 윤곽을 감싸는 사각형을 칸에 맞춘다. 플레이어를 포함한 다른 충돌체와 겹치면 물건과 같은 방식으로 밀어 붙이고, 밀린 방향은 칸에 다시 맞추지 않는다(폭이 10cm 단위가 아닌 기구도 벽에 틈 없이 붙도록). 그래도 겹치면 놓지 못한다.
   - 가구를 드는 동안 바닥을 찾는 시선은 다른 기구와 물건을 통과하고 벽처럼 그 밖의 것에서 멈춘다. 옆 기구를 가리켜도 그 아래 바닥에 대고 밀어 붙일 수 있다.
   - `Appliance`와 `Pack`은 손(`HoldPoint`)에 들고 `TryGetPose`로 물건과 똑같이 놓는다. 손에 든 동안은 `PlaceInHand`가 `LocalBox` 뒷면 왼쪽 위 모서리를 화면 `heldScreenCorner`(뷰포트 0.62, 0.38)에, 앞면을 카메라에서 `heldNearDistance`(0.5m)에 맞춘다. 기구 크기와 상관없이 그 점의 오른쪽 아래(화면의 약 1/7)만 가린다.
-    - 손에 든 동안 기구와 올려진 것을 `HeldItem` 층(8번)으로 옮기고, 놓거나 취소하면 원래 층으로 되돌린다. 주 카메라는 이 층을 그리지 않고, 주 카메라 스택에 겹친 오버레이 카메라 "손 카메라"가 이 층만 그린다. 그래서 벽에 붙어도 든 기구가 벽을 뚫고 보이지 않는다. 취소하면 원래 부모와 위치로 돌아간다. `Appliance`는 `yaw` 방향으로 놓고, `Pack`과 물건은 면의 방향을 따른다. `Appliance`는 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓는다. 손잡이처럼 한쪽으로 튀어나온 부분 때문에 충돌 상자 중심이 몸통 중심과 어긋나도, 돌릴 때 몸통이 제자리에서 돈다.
-- 돌리기(`Movable.CanRotate`. `Furniture`, `Rug`, `Appliance`)
+    - 손에 든 동안 기구와 올려진 것을 `HeldItem` 층(8번)으로 옮기고, 놓거나 취소하면 원래 층으로 되돌린다. 주 카메라는 이 층을 그리지 않고, 주 카메라 스택에 겹친 오버레이 카메라 "손 카메라"가 이 층만 그린다. 그래서 벽에 붙어도 든 기구가 벽을 뚫고 보이지 않는다. 취소하면 원래 부모와 위치로 돌아간다. `Appliance`와 `Pack`은 `yaw` 방향으로 놓고, 물건은 면의 방향에 `placeYaw`와 R로 돌린 각도를 더한 방향을 따른다. `Appliance`와 `Pack`은 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓는다. 손잡이처럼 한쪽으로 튀어나온 부분 때문에 충돌 상자 중심이 몸통 중심과 어긋나도, 돌릴 때 몸통이 제자리에서 돈다.
+- 돌리기(`Movable.CanRotate`. 벽 장식을 뺀 전부, 곧 `Furniture`, `Rug`, `Appliance`, `Pack`)
   - `FixtureCarrier`가 든 동안의 각도 `yaw`를 가진다. 들 때 지금 놓인 방향에서 시작한다.
+  - 통째로 든 물건(`PlayerInteractor.HeldWhole`. 쌀 포대, 식용유 통, 되박, 내솥, 바구니, 트레이, 봉지)도 같은 R 조작으로 돈다. 각도는 `PlayerInteractor.itemYaw`이고 `Item.PlaceYaw`에 더해 `TryGetPose`의 `yaw`로 넘긴다. 다른 물건을 들면 0으로 돌아간다. 마우스로 돌리는 동안은 시선이 멈춰 있으므로 따로 축(`anchor`)을 두지 않고 매 프레임 같은 시선으로 자리를 다시 구한다. 낱개는 돌리지 않는다.
   - `PlayerInteractor`가 R 입력을 해석한다. `freeRotateHoldTime`(0.2초. 연타가 끊기지 않을 만큼 짧게)보다 짧게 누르면 `StepRotate(rotateStep)`로 다음 45도 배수까지 돌린다. 그보다 길게 누르고 있으면 `BeginFreeRotate`로 들어가 마우스 좌우를 `Rotate`로 넘기고, 떼면 `EndFreeRotate`를 부른다.
   - 마우스로 돌리는 동안 `FixtureCarrier`는 시작할 때 미리보기 자리의 루트 원점(`anchor`, 모델 바닥 중앙)을 축으로 제자리 회전만 보여 주고, 칸 맞추기와 겹침 검사와 놓기를 하지 않는다. 떼면 다음 `Tick`부터 다시 시선을 따라 칸에 맞춘다. 시선이 멈춰 있었으므로 그 근처 칸으로 옮겨진다.
   - R을 누르고 있는 동안 `PlayerController.LookLocked`를 켜서 시선을 멈춘다.
@@ -265,6 +268,8 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 **놓을 수 없는 자리 표시**
 - `PlaceSurface`의 `TryGetPose`, `TryGetGridPose`, `TryGetWallPose`는 겹쳐서 놓지 못할 때도 마지막으로 계산한 자리를 `pose`에 넣어 돌려준다. 면을 못 찾았거나 면보다 커서 자리를 계산하지 못했으면 `pose`는 기본값이다.
 - `FixtureCarrier.Tick`은 놓지 못해도 자리가 계산됐으면 `PlacementPreview.Show(target, pose, blocked: true)`로 빨간 미리보기를 보인다. 색은 `PlacementPreview.blockedColor` 인스펙터 값이다.
+- 통째로 든 것(`Pack` 기구와 `HeldWhole` 물건)으로 놓는 면이 아닌 다른 물건이나 기구(워머, 화분 등)를 가리키면, `PlaceSurface.FindBehind`가 시선을 그 물건과 기구(`Item`, `Movable`) 너머로 이어 처음 만나는 놓는 면(벽 제외)을 찾는다. 그 면에 `TryGetPose(..., push: false)`로 밀지 않은 시선 자리를 구해, 가린 물건과 겹친 채 빨간 미리보기로 보인다. 이 자리에는 놓지 못한다. 벽처럼 물건이 아닌 것에 먼저 막히면 미리보기를 숨긴다.
+  - `PlayerInteractor`는 든 물건으로 할 수 있는 다른 손 동작(넣기, 버리기, 칸 미리보기 등)이 없을 때만 빨간 미리보기를 띄운다(`blockedPlace`).
 - 그리드로 놓는 것(가구, 깔개, 벽 장식)은 손에 보이지 않으므로, 자리를 계산하지 못했을 때도(허공, 면 밖) `FixtureCarrier.AimPose`가 정한 시선 끝 자리에 빨간 미리보기를 보인다. 시선이 `reach` 안에서 발밑 높이 평면에 닿으면 그 점, 아니면 시선 끝 바로 아래 발밑 높이다. 벽 장식은 시선 끝에 띄워 플레이어 쪽을 보게 한다.
 - 가구와 깔개는 시선이 바닥에 닿지 않으면 `FixtureCarrier.AimPoint`(시선 끝 아래 발밑 높이 점, 벽처럼 막는 것이 있으면 그 앞까지)의 `aimDropHeight` 위에서 아래로 시선을 쏴 바닥을 찾고, 찾으면 그 시선으로 `TryGetGridPose`를 불러 놓을 자리를 정한다.
 
@@ -314,6 +319,32 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - TextMeshPro용 동적 폰트 에셋은 `Assets/08. Fonts/BMJUA_SDF.asset`이다. 아틀라스 채우기 모드는 Dynamic이라 처음 쓰는 글자를 그때 아틀라스에 추가한다. 빌드할 때는 동적으로 추가된 글자를 비운다.
 - `TMP Settings`의 기본 폰트를 이 에셋으로 지정했다. 새 TMP 텍스트는 따로 고르지 않아도 이 폰트가 된다.
 - IMGUI는 TMP 에셋을 쓸 수 없어서, PoC HUD는 같은 TTF를 `Font`로 직접 받는다.
+
+---
+
+## 7-1. 현지화
+
+GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Localization 패키지(`com.unity.localization`)로 다룬다. 새 인터페이스와 SO 종류는 만들지 않는다.
+
+- 설정과 언어는 `Assets/02. Data/Localization/`에 있다. 언어(Locale)는 `ko`(기본), `en`, `zh-Hans`, `ja`다. `en`, `zh-Hans`, `ja`는 대체 언어(fallback)가 `ko`라, 번역이 비어 있는 키는 한국어로 보인다.
+- 시작 언어는 명령줄(`-language=en`), 시스템 언어, `ko` 순서로 고른다.
+- 문자열 표(String Table)는 둘이다. 둘 다 미리 읽기(preload)를 켜서 첫 프레임부터 바로 조회된다.
+  - `UI`. 코드가 쓰는 글자(조작 안내, 설명 패널 메모와 게이지 이름, 상점 문구, 돈 표기). 키는 `영역.뜻` 꼴(`hint.place`, `rice.water`)이다.
+  - `Names`. 물건, 기구, 상품, 메뉴, 바닥재 이름. SO는 에셋 이름(`ID_Chicken`), 씬과 프리팹의 기구는 `fixture.영문 이름`(`fixture.fryer`)이 키다.
+- 코드는 정적 도우미 `Dosirak.Texts.Loc`(`Assets/01. Scripts/Texts/`)로만 조회한다. 상태가 없는 정적 메서드라 1절 원칙에 맞는다. 언어 상태는 패키지(`LocalizationSettings`)가 가진다.
+  - `Loc.Get(key)`는 `UI` 표 글자, `Loc.Get(key, 값...)`은 `string.Format`으로 숫자나 이름을 끼운 글자, `Loc.Get(LocalizedString)`은 이름 필드의 글자를 준다.
+  - 숫자를 끼우는 글자는 표 값에 `{0}`, `{0:N0}`처럼 적는다. 어순이 언어마다 달라도 표 값만 바꾸면 된다.
+- 이름 필드는 `string` 대신 `LocalizedString`이다. `ItemData`, `ShopItemData`, `FinishData`, `MenuData`, `NameLabel`의 `nameText`, 기구(`ChickenSlicer`, `FryerOil`, `FryerSlot`, `RiceCooker`, `WarmerSlot`)의 `nameText`, `CardboardBox.contentsName`, `PcDesktop`의 앱 제목 둘이 그렇다. `DisplayName` 프로퍼티는 지금 언어 글자를 돌려준다.
+- 씬에 고정된 TMP 글자(인테리어 모드 띠 제목, PC 앱 이름, 작업줄 나가기, 구매 버튼)는 `LocalizeStringEvent`를 붙여 표에서 받는다. 코드가 매번 덮어쓰는 글자(창 제목, 상품 줄 본, 돈)는 씬 값이 자리 표시일 뿐이다.
+- 새 글자를 넣을 때는 늘 이 구조를 따른다.
+  - 화면에 보이는 글자는 코드, 인스펙터 기본값, 씬 TMP에 한국어로 직접 적지 않는다.
+  - 코드 글자는 `UI` 표 `ko`에 키를 더하고 `Loc.Get("키")`로 조회한다. 같은 뜻의 키가 이미 있으면 그 키를 쓴다(`common.empty` 등). 숫자나 이름을 끼우면 `Loc.Get("키", 값...)`이고, 문장을 `+`나 `$"..."`로 이어 붙이지 않는다.
+  - 새 SO나 기구의 이름은 `LocalizedString` 필드로 받고 `Names` 표에 키를 더한다. SO는 에셋 이름, 기구는 `fixture.영문 이름`이 키다.
+  - 씬에 고정된 TMP 글자는 `LocalizeStringEvent`로 `UI` 표 키를 받는다.
+  - `en`, `zh-Hans`, `ja` 칸은 비워 두면 한국어로 보인다. 번역이 정해지면 그 칸만 채운다.
+- 번역 대상이 아닌 것. 오브젝트 이름(`new GameObject("...")`, `Find("...")`), `[Tooltip]`과 `[Header]`, 로그, PoC 전용 IMGUI(`PoCHud`, `Customer` 결과 문장, `Slicer.Status`, `PlayerInteractor.Prompt`).
+- 언어별 글꼴은 아직 없다. 배민 주아체에는 중국어와 일본어 글자가 없다(GDD [미정]). 정해지면 TMP 대체 글꼴이나 Localization의 에셋 표로 바꾼다.
+- 빌드할 때 Localization 표는 Addressables로 묶인다. 플레이어 빌드 전에 Addressables 빌드가 함께 돌도록 둔다.
 
 ---
 

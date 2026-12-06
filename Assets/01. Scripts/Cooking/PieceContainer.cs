@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -185,7 +186,7 @@ namespace Dosirak.Cooking
         {
             if (pieces.Count == 0)
             {
-                sheet.Note = "비어 있음";
+                sheet.Note = Loc.Get("common.empty");
                 return;
             }
             var kinds = new List<ItemData>();
@@ -216,7 +217,7 @@ namespace Dosirak.Cooking
                 if (p.Doneness != pieces[0].Doneness) same = false;
             }
             if (coldest != null) sheet.SetThermometer(coldest.Temperature, coldest.Frozen);
-            if (Last.IsCookable) sheet.Note = same ? Item.DonenessLabel(pieces[0].Doneness) : "익힘 섞임";
+            if (Last.IsCookable) sheet.Note = same ? Item.DonenessLabel(pieces[0].Doneness) : Loc.Get("doneness.mixed");
         }
 
         private void Layout()

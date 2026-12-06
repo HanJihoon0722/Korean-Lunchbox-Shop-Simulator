@@ -1,5 +1,6 @@
 // 가진 돈을 들고 쓰는 일을 맡는 컴포넌트. 씬에 하나 둔다
 using System;
+using Dosirak.Texts;
 using UnityEngine;
 
 namespace Dosirak.Shop
@@ -21,6 +22,6 @@ namespace Dosirak.Shop
             return true;
         }
 
-        public static string Format(int won) => $"{won:N0}원";
+        public static string Format(int won) => Loc.Get("money", won);
     }
 }

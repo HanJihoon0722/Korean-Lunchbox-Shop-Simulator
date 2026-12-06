@@ -12,6 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdfaa935502e2f84e8c69367749bb34c, type: 3}
   m_Name: FD_Floor_WoodBrown
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.FinishData
-  displayName: "\uAC08\uC0C9 \uB098\uBB34 \uBC14\uB2E5\uC7AC"
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: FD_Floor_WoodBrown
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   material: {fileID: 2100000, guid: 2898d70ab07f2a94785dc8766fd60c5d, type: 2}
   target: 0
+  references:
+    version: 2
+    RefIds: []
