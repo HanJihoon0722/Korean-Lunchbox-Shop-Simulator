@@ -141,7 +141,7 @@
   - `ComputePenetration`은 켜진 충돌체가 있어야 해서, `PlaceSurface`가 처음 쓸 때 Ignore Raycast 층의 트리거 상자("놓기 겹침 검사")를 하나 만든다. 시선 레이캐스트와 겹침 검사에는 잡히지 않는다.
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
 - 복제한 메시마다 깊이만 쓰는 사본(`depthMaterial`, `Dosirak/DepthOnly` 셰이더, 큐 Transparent-1)을 먼저 그린다. 그래서 반투명 미리보기는 맨 앞 면만 보이고, 앞면에 가려진 안쪽(내솥 속 쌀, 뒤쪽 벽)이 비쳐 보이지 않는다.
-- `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 기둥에 걸려도 그 `Movable`의 바닥(`LocalBox.min.y`)이 윗면보다 아래면 얹힌 것이 아니다(냉장고 안에서 들 때 위 선반이 걸려 냉장고가 딸려 오지 않게). 그 위에 쌓인 것도 같은 기둥 안이라 함께 잡힌다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
+- `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 기둥에 걸려도 그 `Movable`의 바닥(`LocalBox.min.y`)이 윗면보다 아래면 얹힌 것이 아니다(냉장고 안에서 들 때 위 선반이 걸려 냉장고가 딸려 오지 않게). 기둥 안 후보 중 바닥이 윗면에 닿은 것(`riderTolerance` 안)부터 잡고, 이미 잡은 것의 충돌체 윗면에 바닥이 닿은 것을 이어서 잡는다. 그래서 그 위에 쌓인 것은 함께 잡히지만, 냉장고 위 칸 선반에 놓인 것처럼 떨어져 있는 것은 잡히지 않는다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
   - 위에 쌓인 것을 든 포대(`HasRiders`)는 `PlayerInteractor.PlanRice`가 붓기를 막는다. 놓인 포대가 되박에 다 떠져 빈 포대로 바뀔 때는 `RiceStock`이 `LowerRiders`로 위에 쌓인 것을 두 충돌 상자 윗면 높이 차이만큼 내린다.
 - 바닥과 벽도 `PlaceSurface`다. 면 종류(`SurfaceKind`)는 `Top`(기구 윗면), `Floor`(바닥), `Wall`(벽) 세 가지다. 가구, 바닥 장식, 깔개는 `Floor`에만, 벽 장식은 `Wall`에만 놓는다. 물건과 조리 기구는 `Wall`에 놓지 않는다.
   - 예전 `isFloor`(bool)는 `FormerlySerializedAs`로 `kind`에 이어 읽는다. 0은 `Top`, 1은 `Floor`가 된다.
@@ -152,7 +152,7 @@
   - `Furniture`. 테이블, 선반, 냉장고처럼 바닥에 그리드로 놓는 가구. F 길게 누르기로 든다.
   - 냉장고 문은 `FridgeDoor`(문마다 하나, 자체 `BoxCollider`)다. 여닫이는 문 메시가 원점(경첩 축)에서 뻗은 쪽이 앞(+Z)으로 나오게 `openAngle`만큼 돌고, 미닫이(`sliding`)는 냉장고 가운데 쪽으로 `slideDistance`만큼 밀린다. 미닫이는 한 장만 열린다. 미닫이의 `Use`는 열린 장이 있으면 그 장을 닫고, 없으면 자기 장을 연다(`UseLabel`도 열린 장이 있으면 "문 닫기"). `Movable.LocalBox`는 문 충돌체까지 합친다.
   - 냉장고 문은 E 말고 왼쪽 클릭으로도 여닫는다. 손이 비어 있든, 낱개나 통째로 든 물건을 들었든, 택배 상자 같은 `Pack`을 들었든 문을 보면 "문 열기" 칩(왼쪽 클릭과 E)이 뜬다. `Pack`을 든 채 문을 보는 동안에는 왼쪽 클릭으로 내려놓지 않는다.
-  - 새 냉장고 넷(`P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, `P_Furn_Showcase1`, `P_Furn_Showcase2`)은 루트 상자 하나 대신 `충돌체` 아래 상자 여러 개로 몸통을 만든다. 왼벽, 오른벽, 뒷벽, 천장은 시선을 막기만 하고, 칸 바닥(`바닥`, 2층과 양문형은 위 칸 바닥인 `칸막이`)과 `선반 N`(두께 1.8cm)은 `PlaceSurface`(`Top`)라 테이블처럼 물건을 놓는다. 크기는 모델 안쪽 면 높이를 재서 맞췄다. 바닥 앞면은 문 안쪽(쇼케이스 2칸은 유리문 뒤)까지다.
+  - 새 냉장고 넷(`P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, `P_Furn_Showcase1`, `P_Furn_Showcase2`)은 루트 상자 하나 대신 `충돌체` 아래 상자 여러 개로 몸통을 만든다. 왼벽, 오른벽, 뒷벽, 천장은 시선을 막기만 하고, 칸 바닥(`바닥`, 2층과 양문형은 위 칸 바닥인 `칸막이`)과 `선반 N`(두께 1.8cm)은 `PlaceSurface`(`Top`)라 테이블처럼 물건을 놓는다. 크기는 모델 안쪽 면 높이를 재서 맞췄다. 양문형은 가운데 세로 칸막이가 없어 바닥, 칸막이, 선반이 안쪽 폭 전체(1.80m)다. 넷 모두 놓는 면 윗높이(바닥, 0.6223, 1.1079, 1.5652m)와 선반 깊이(0.67m)를 맞췄다. 쇼케이스는 위아래 칸막이 대신 얇은 선반 2가 그 높이에 있다. 안쪽 폭은 1칸짜리 0.90m, 2칸짜리 1.80m다. 쇼케이스 2칸 미닫이 `slideDistance`는 두 장 사이 거리(0.876m)다. 바닥 앞면은 문 안쪽(쇼케이스 2칸은 유리문 뒤)까지다.
   - 문이 닫혀 있으면 시선이 문 충돌체에 먼저 맞아 안에 놓지 못한다. 선반 사이보다 높은 물건은 위 선반과 겹쳐 놓지 못한다.
   - 냉장고를 옮겨도 안에 놓인 물건은 함께 옮겨지지 않는다(윗면 위 기둥만 찾는다). 임시 `P_Equip_Fridge`(정육면체)는 안쪽이 없어 그대로 둔다.
   - `interiorOnly`가 켜진 것(튀김기, 냉장고, 새 냉장고 넷 `P_Furn_Showcase1`, `P_Furn_Showcase2`, `P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, 작업대 셋, 포장대, 싱크대, 재료 선반과 그 프리팹)은 인테리어 모드에서만 옮긴다. 모드 밖에서는 `PlanCarry`가 고르지 않고, `InfoPanel`은 그 `NameLabel`을 보이지 않는다.
@@ -166,7 +166,7 @@
   - `Pack`. 디스펜서, 종이 박스, 주걱 홈. 봉지처럼 오른쪽 클릭으로 통째로 들고 오른쪽 클릭으로 놓는다. 놓는 방식은 `Appliance`와 같다. `placeWithHand`가 켜진 것(택배 상자 프리팹 둘)은 왼쪽 클릭으로도 놓는다. 디스펜서는 든 채 왼쪽 클릭을 꺼내 쓰기에 남겨 두려고 끈다.
   - 기구 크기(`LocalBox`)는 루트 아래 BoxCollider 중 `Item`에 속하지 않은 것을 루트 기준으로 합쳐 구한다.
 - `FixtureCarrier`(플레이어)가 드는 동안의 상태를 맡는다. 입력은 `PlayerInteractor`가 읽어 넘긴다. 드는 동안 `PlayerInteractor`의 다른 손 동작은 멈춘다.
-  - 들 때 기구 윗면 위 기둥 공간(`riderHeight`)에서, 바닥 높이가 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`, `Movable`을 찾아 기구의 자식으로 잠시 옮긴다. `StackTop`과 같이, 바닥이 윗면보다 아래에서 시작하는 `Movable`(든 것을 감싼 냉장고)은 뺀다. 놓거나 취소하면 원래 부모로 돌려놓는다.
+  - 들 때 기구 윗면 위 기둥 공간(`riderHeight`)에서, 바닥 높이가 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`, `Movable`을 찾아 기구의 자식으로 잠시 옮긴다. `StackTop`과 같이, 바닥이 윗면보다 아래에서 시작하는 `Movable`(든 것을 감싼 냉장고)은 빼고, 윗면이나 이미 잡은 것에 닿아 이어지는 것만 잡는다. 놓거나 취소하면 원래 부모로 돌려놓는다.
   - 드는 동안 기구와 올려진 것의 충돌체를 끄고, 끝나면 원래 켜짐 상태로 되돌린다.
   - 가구는 렌더러를 `forceRenderingOff`로 숨기고 제자리에 둔다. 놓을 때 옮기고, 취소하면 다시 보이기만 한다. 놓을 자리는 `PlaceSurface.TryGetGridPose`가 계산한다. 면의 최소 모서리 기준으로 `cellSize` 칸에 맞춘다. 회전은 월드 기준 각도(`yaw`)이고, 비스듬한 가구는 돌아간 바닥 윤곽을 감싸는 사각형을 칸에 맞춘다. 플레이어를 포함한 다른 충돌체와 겹치면 물건과 같은 방식으로 밀어 붙이고, 밀린 방향은 칸에 다시 맞추지 않는다(폭이 10cm 단위가 아닌 기구도 벽에 틈 없이 붙도록). 그래도 겹치면 놓지 못한다.
   - 가구를 드는 동안 바닥을 찾는 시선은 다른 기구와 물건을 통과하고 벽처럼 그 밖의 것에서 멈춘다. 옆 기구를 가리켜도 그 아래 바닥에 대고 밀어 붙일 수 있다.
@@ -259,8 +259,8 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 
 **런타임 (`Dosirak.Shop`)**
 - `Wallet`(씬에 하나). 돈(`startMoney` 인스펙터 값에서 시작), `TrySpend`, 바뀌면 알리는 이벤트. 메인 씬 HUD가 오른쪽 위에 보여 준다.
-- `ShopTerminal`(PC). `IInteractable`. E를 누르면 `PcDesktop.Open`을 부른다.
-- `PcDesktop`(PC 화면, 모니터 앞 1mm에 붙인 World Space uGUI 캔버스 1600x960, 0.5m x 0.3m). 바탕화면은 늘 보이고, 클릭 판정(`GraphicRaycaster`)은 쓰는 동안에만 켠다. 열면 `PlayerController.MenuOpen`으로 커서를 풀고, 카메라를 `viewAnchor`(모니터 화면 가운데, 앞이 화면 안쪽) 앞으로 `zoomSeconds` 동안 옮긴다. 거리는 화면 크기(`screenSize`)가 화면의 `fill`(0.85)만큼 차도록 카메라 시야각으로 계산한다. 다 다가가면 클릭 판정을 켠다. 부팅 화면은 없다. 바탕화면의 앱 아이콘은 `ShopWindow.Open(분류 목록)`을 부른다. 앱은 재료 주문(재료)과 상점(기구, 인테리어, 바닥재와 벽지) 둘이다. `CloseMenu`(Esc)는 앱이 열려 있으면 앱을 닫고, 바탕화면이면 클릭 판정을 끄고 카메라를 되돌린다. 카메라 위치는 `PlayerController`가 커서가 풀린 동안 건드리지 않으므로, 끝나면 열기 전 로컬 자리로 되돌린다.
+- `ShopTerminal`(PC). `IInteractable`. E나 왼쪽 클릭(`PlayerInteractor.PlanClickUse`, 냉장고 문과 같이)으로 `PcDesktop.Open`을 부른다.
+- `PcDesktop`(PC 화면, 모니터 앞 1mm에 붙인 World Space uGUI 캔버스 1600x960, 0.5m x 0.3m). 바탕화면은 늘 보이고, 클릭 판정(`GraphicRaycaster`)은 쓰는 동안에만 켠다. 열면 `PlayerController.MenuOpen`으로 커서를 풀고, 카메라를 `viewAnchor`(모니터 화면 가운데, 앞이 화면 안쪽) 앞으로 `zoomSeconds` 동안 옮긴다. 거리는 화면 크기(`screenSize`)가 화면의 `fill`(0.85)만큼 차도록 카메라 시야각으로 계산한다. 다 다가가면 클릭 판정을 켠다. 부팅 화면은 없다. 바탕화면의 앱 아이콘은 `ShopWindow.Open(분류 목록)`을 부른다. 앱은 재료 주문(재료)과 상점(기구, 인테리어, 바닥재와 벽지) 둘이다. `CloseMenu`(Esc)와 `Whole`(오른쪽 클릭, 뒤로 가기)은 앱이 열려 있으면 앱을 닫고, 바탕화면이면 클릭 판정을 끄고 카메라를 되돌린다. 다 돌아오면 `MenuOpen`을 끄고 커서를 잠근다. `PlayerController`는 잠가 두어야 할 때(`lockWanted`) Esc(에디터)나 창 전환으로 커서가 풀리면 창이 포커스를 가진 다음 프레임에 다시 잠근다. Tab으로 푼 것은 그대로 둔다. 카메라 위치는 `PlayerController`가 커서가 풀린 동안 건드리지 않으므로, 끝나면 열기 전 로컬 자리로 되돌린다.
 - `ShopWindow`(PC 앱 창). 받은 분류만 탭으로 보이고, 상품 줄(아이콘, 이름, 가격, 구매 버튼), 지금 돈, 닫기 버튼을 둔다. 닫기 버튼은 바탕화면으로 돌아간다. 구매는 `Wallet.TrySpend`가 되면 `DeliveryZone.Order`에 넘긴다.
 - `DeliveryZone`(뒷마당). 주문을 줄에 넣고 `deliverySeconds` 뒤에 빈 칸(`slots` 자리 목록)에 상자를 만든다. 빈 칸이 없으면 날 때까지 기다린다. 칸은 그 자리에 다른 충돌체가 없으면 빈 것으로 본다.
 - 봉지 상자는 기존 `CardboardBox`로 만든 프리팹이다. 봉지 모양에 따라 두 가지다. 납작한 봉지(재료)는 `P_DeliveryBox_Flat`(2줄 2층), 롤이 서 있는 봉투(바닥재와 벽지)는 `P_DeliveryBox_Tall`(4줄 1층). `CardboardBox.Init`으로 내용물(`ShopItemData`의 봉지 값과 개수)을 받아 `Start`에서 채운다. `Movable`(`Pack`, `placeWithHand`)이라 오른쪽 클릭으로 통째로 들고 왼쪽 클릭이나 오른쪽 클릭으로 놓는다.
@@ -272,7 +272,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 **놓을 수 없는 자리 표시**
 - `PlaceSurface`의 `TryGetPose`, `TryGetGridPose`, `TryGetWallPose`는 겹쳐서 놓지 못할 때도 마지막으로 계산한 자리를 `pose`에 넣어 돌려준다. 면을 못 찾았거나 면보다 커서 자리를 계산하지 못했으면 `pose`는 기본값이다.
 - `FixtureCarrier.Tick`은 놓지 못해도 자리가 계산됐으면 `PlacementPreview.Show(target, pose, blocked: true)`로 빨간 미리보기를 보인다. 색은 `PlacementPreview.blockedColor` 인스펙터 값이다.
-- 통째로 든 것(`Pack` 기구와 `HeldWhole` 물건)으로 놓는 면이 아닌 다른 물건이나 기구(워머, 화분 등)를 가리키면, `PlaceSurface.FindBehind`가 시선을 그 물건과 기구(`Item`, `Movable`) 너머로 이어 처음 만나는 놓는 면(벽 제외)을 찾는다. 그 면에 `TryGetPose(..., push: false)`로 밀지 않은 시선 자리를 구해, 가린 물건과 겹친 채 빨간 미리보기로 보인다. 이 자리에는 놓지 못한다. 벽처럼 물건이 아닌 것에 먼저 막히면 미리보기를 숨긴다.
+- 통째로 든 것(`Pack` 기구와 `HeldWhole` 물건)으로 놓는 면이 아닌 다른 물건이나 기구(워머, 화분 등)를 가리키면, `PlaceSurface.FindBehind`가 시선을 그 물건과 기구(`Item`, `Movable`) 너머로 이어 처음 만나는 놓는 면(벽 제외)을 찾는다. 그 면에 `TryGetPose(..., blockedAt: 시선이 그 물건에 맞은 점)`로 자리를 구한다. 그 점 바로 아래 면 자리에서 보는 쪽(시선의 수평 반대 방향)으로 `pullStep`(0.02m)씩 물러나며 겹치지 않는 첫 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다. 벽에 붙이듯 물건끼리, 상자끼리 딱 붙여 놓을 수 있다. 든 물건 바닥 윤곽 대각선만큼 물러나도 빈자리가 없거나 밀린 자리가 면 밖이면, 그 점 아래 자리에 가린 물건과 겹친 빨간 미리보기로 보이고 놓지 못한다. 벽처럼 물건이 아닌 것에 먼저 막히면 미리보기를 숨긴다.
   - `PlayerInteractor`는 든 물건으로 할 수 있는 다른 손 동작(넣기, 버리기, 칸 미리보기 등)이 없을 때만 빨간 미리보기를 띄운다(`blockedPlace`).
 - 그리드로 놓는 것(가구, 깔개, 벽 장식)은 손에 보이지 않으므로, 자리를 계산하지 못했을 때도(허공, 면 밖) `FixtureCarrier.AimPose`가 정한 시선 끝 자리에 빨간 미리보기를 보인다. 시선이 `reach` 안에서 발밑 높이 평면에 닿으면 그 점, 아니면 시선 끝 바로 아래 발밑 높이다. 벽 장식은 시선 끝에 띄워 플레이어 쪽을 보게 한다.
 - 가구와 깔개는 시선이 바닥에 닿지 않으면 `FixtureCarrier.AimPoint`(시선 끝 아래 발밑 높이 점, 벽처럼 막는 것이 있으면 그 앞까지)의 `aimDropHeight` 위에서 아래로 시선을 쏴 바닥을 찾고, 찾으면 그 시선으로 `TryGetGridPose`를 불러 놓을 자리를 정한다.

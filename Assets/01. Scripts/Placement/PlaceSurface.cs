@@ -34,6 +34,8 @@ namespace Dosirak.Placement
         [SerializeField] private float overlapMargin = 0.002f;
         // 벽이나 다른 물건에 겹칠 때 옆으로 밀어내기를 반복하는 최대 횟수.
         [SerializeField] private int pushIterations = 4;
+        // 다른 물건을 가리켜 놓을 때 보는 쪽으로 물러나며 빈자리를 찾는 간격(m).
+        [SerializeField] private float pullStep = 0.02f;
         // 예전 bool isFloor(0, 1)가 그대로 Top, Floor로 읽힌다.
         [FormerlySerializedAs("isFloor")]
         [SerializeField] private SurfaceKind kind = SurfaceKind.Top;
@@ -82,15 +84,16 @@ namespace Dosirak.Placement
         // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
         // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
-        // push가 꺼져 있으면 밀어 붙이지 않고 시선 자리를 pose에 넣은 뒤 false를 돌려준다(다른 물건 뒤의 면을 가리킬 때의 빨간 미리보기용).
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, bool push = true) =>
+        // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리에서 보는 쪽으로 물러나며
+        // 겹치지 않는 첫 자리에 딱 붙인다(물건 바닥 윤곽 대각선만큼까지). 그 안에 빈자리가 없으면 그 자리를 pose에 넣고 false를 돌려준다(겹친 빨간 미리보기용).
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
-                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), push, out pose);
+                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, out pose);
 
         // 조리 기구처럼 돌려서 놓는 것. rotation은 놓일 방향이다. 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓아,
         // 돌려도 모델 몸통이 제자리에서 돈다. 손잡이 등으로 충돌 상자가 한쪽으로 치우친 모델도 흔들리지 않는다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, bool push = true) =>
-            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), push, out pose);
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, Vector3? blockedAt = null) =>
+            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), blockedAt, out pose);
 
         // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
         public static bool HasPose(Pose pose) =>
@@ -114,27 +117,49 @@ namespace Dosirak.Placement
         private static readonly IComparer<RaycastHit> ByDistance = Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
         // pivot은 시선이 닿은 점에 놓을 물건 기준 점이다.
-        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, bool push, out Pose pose)
+        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, Vector3? blockedAt, out Pose pose)
         {
             pose = default;
             if (kind == SurfaceKind.Wall) return false;
             var t = transform;
             var top = t.TransformPoint(box.center + Vector3.up * (box.size.y * 0.5f));
 
-            if (!new Plane(t.up, top).Raycast(ray, out var distance) || distance > maxDistance) return false;
-            var point = ray.GetPoint(distance);
+            var aim = blockedAt.HasValue ? new Ray(blockedAt.Value + t.up * 0.001f, -t.up) : ray;
+            if (!new Plane(t.up, top).Raycast(aim, out var distance) || distance > maxDistance) return false;
+            var point = aim.GetPoint(distance);
             if (!IsOnTop(point, top)) return false;
 
             var position = point - rotation * pivot;
-            if (!push)
+            if (!blockedAt.HasValue)
             {
+                var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
                 pose = new Pose(position, rotation);
-                return false;
+                return pushed && IsOnTop(position + rotation * pivot, top);
             }
 
-            var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
+            // 가리킨 물건 쪽에서 보는 쪽으로 물러나며 처음 빈 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다.
             pose = new Pose(position, rotation);
-            return pushed && IsOnTop(position + rotation * pivot, top);
+            var back = Vector3.ProjectOnPlane(-ray.direction, t.up);
+            if (back.sqrMagnitude < 1e-6f || pullStep <= 0f) return false;
+            back.Normalize();
+            var limit = new Vector2(itemBox.size.x, itemBox.size.z).magnitude;
+            float free = -1f, blocked = 0f;
+            for (var s = 0f; s <= limit; s += pullStep)
+            {
+                if (Overlaps(position + back * s, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false)) { blocked = s; continue; }
+                free = s;
+                break;
+            }
+            if (free < 0f) return false;
+            for (var i = 0; i < 6 && free > 0f; i++)
+            {
+                var mid = (blocked + free) * 0.5f;
+                if (Overlaps(position + back * mid, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false)) blocked = mid;
+                else free = mid;
+            }
+            position += back * free;
+            pose = new Pose(position, rotation);
+            return IsOnTop(position + rotation * pivot, top);
         }
 
         // 가구를 놓을 자리. 시선이 닿은 점 근처에서, 가구 바닥 윤곽의 모서리를 TopCorner 기준 cell 칸에 맞춘다. cell이 0이면 칸에 맞추지 않는다.

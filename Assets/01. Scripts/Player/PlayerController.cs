@@ -49,6 +49,8 @@ namespace Dosirak.Player
         }
 
         private bool menuOpen;
+        // 잠가 두어야 하는 상태. Esc(에디터)나 창 전환으로 풀렸으면 다음 프레임에 다시 잠근다.
+        private bool lockWanted;
 
         private void Awake()
         {
@@ -78,6 +80,7 @@ namespace Dosirak.Player
         private void Update()
         {
             if (!menuOpen && toggleCursor.WasPressedThisFrame()) SetCursorLocked(!IsActive);
+            else if (lockWanted && !IsActive && Application.isFocused) SetCursorLocked(true);
             if (!IsActive) return;
 
             var lookDelta = LookLocked ? Vector2.zero : look.ReadValue<Vector2>() * lookSensitivity;
@@ -113,8 +116,9 @@ namespace Dosirak.Player
             return !Physics.SphereCast(from, radius * 0.95f, Vector3.up, out _, standHeight - height, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         }
 
-        private static void SetCursorLocked(bool locked)
+        private void SetCursorLocked(bool locked)
         {
+            lockWanted = locked;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }

@@ -193,17 +193,17 @@ namespace Dosirak.Player
             if (toPlace != null)
             {
                 var yaw = toPlace == HeldWhole ? toPlace.PlaceYaw + itemYaw : toPlace.PlaceYaw;
-                // 통째로 든 물건으로 다른 물건이나 기구를 가리키면 그 뒤의 면에 밀지 않은 자리를 구한다(빨간 미리보기용, 놓지는 못한다).
+                // 통째로 든 물건으로 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
                 if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
-                if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, push);
+                if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, push ? (Vector3?)null : hit.point);
                 aimingSurface = surface != null;
             }
             placePose = look.PlacePose;
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var handAction = PlanPaint(ray, out var handLabel) ?? PlanDoor(look.Interactable, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
@@ -465,13 +465,13 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫고, 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는다. 맨손이거나 주걱을 든 채로 한다.
-        // 왼쪽 클릭. 냉장고 문은 무엇을 들고 있든 E처럼 열고 닫는다.
-        private static Action PlanDoor(IInteractable target, out string label)
+        // 왼쪽 클릭. 냉장고 문과 PC는 무엇을 들고 있든 E처럼 쓴다.
+        private static Action PlanClickUse(IInteractable target, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor door)) return null;
-            label = door.UseLabel;
-            return door.Use;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal)) return null;
+            label = target.UseLabel;
+            return target.Use;
         }
 
         private Action PlanLid(Collider target, out string label)

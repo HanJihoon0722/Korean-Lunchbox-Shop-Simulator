@@ -37,6 +37,8 @@ namespace Dosirak.Shop
         [SerializeField] private List<ShopCategory> shopCategories = new List<ShopCategory> { ShopCategory.Equipment, ShopCategory.Interior, ShopCategory.Finish };
 
         private InputAction closeMenu;
+        // 오른쪽 클릭도 Esc처럼 뒤로 간다(앱 닫기, 바탕화면에서는 PC 나가기).
+        private InputAction back;
         private State state;
         private float timer;
         // 켜기 전 카메라 자리. 끄면 여기로 돌아간 뒤 로컬 자리를 되돌린다.
@@ -49,7 +51,9 @@ namespace Dosirak.Shop
 
         private void Awake()
         {
-            closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
+            var map = actions.FindActionMap("Player", true);
+            closeMenu = map.FindAction("CloseMenu", true);
+            back = map.FindAction("Whole", true);
             raycaster.enabled = false;
             ingredientApp.onClick.AddListener(() => window.Open(Loc.Get(ingredientTitle), ingredientCategories));
             shopApp.onClick.AddListener(() => window.Open(Loc.Get(shopTitle), shopCategories));
@@ -79,7 +83,7 @@ namespace Dosirak.Shop
                     state = State.Desktop;
                     break;
                 case State.Desktop:
-                    if (!closeMenu.WasPressedThisFrame()) break;
+                    if (!closeMenu.WasPressedThisFrame() && !back.WasPressedThisFrame()) break;
                     if (window.IsOpen) window.Close();
                     else TurnOff();
                     break;

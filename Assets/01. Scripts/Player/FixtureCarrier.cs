@@ -39,6 +39,9 @@ namespace Dosirak.Player
         private bool lastValid;
         private readonly List<Transform> riders = new List<Transform>();
         private readonly List<Transform> riderParents = new List<Transform>();
+        private readonly List<Collider> candidates = new List<Collider>();
+        private readonly List<Transform> candidateRoots = new List<Transform>();
+        private readonly List<float> supports = new List<float>();
         private readonly List<Collider> colliders = new List<Collider>();
         private readonly List<bool> colliderStates = new List<bool>();
         private readonly List<Renderer> hidden = new List<Renderer>();
@@ -164,13 +167,14 @@ namespace Dosirak.Player
             }
             else if (Physics.Raycast(ray, out var hit, reach))
             {
-                // 다른 물건이나 기구를 가리키면 그 뒤의 면에 밀지 않은 자리를 구해 빨간 미리보기로 겹쳐 보인다.
+                // 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
                 if (!push) surface = PlaceSurface.FindBehind(ray, reach, hits);
+                var blockedAt = push ? (Vector3?)null : hit.point;
                 if (surface != null)
                     canPlace = carried.CanRotate
-                        ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, push)
-                        : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, push);
+                        ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, blockedAt)
+                        : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, blockedAt);
             }
 
             lastPose = pose;
@@ -313,7 +317,7 @@ namespace Dosirak.Player
         }
 
         // 기구 윗면 위 기둥 공간에서 윗면에 닿아 있고 중심이 윗면 안에 있는 물건과 작은 기구를 찾는다.
-        // 그 위에 쌓인 것도 같은 기둥 안이면 함께 찾는다.
+        // 그 위에 쌓인 것도 이미 찾은 것의 윗면에 닿아 있으면 함께 찾는다. 냉장고 위 칸 선반에 놓인 것처럼 떨어져 있는 것은 잡히지 않는다.
         private void GatherRiders(Movable movable)
         {
             var t = movable.transform;
@@ -337,8 +341,34 @@ namespace Dosirak.Player
                 if (root.TryGetComponent<Movable>(out var other) && root.position.y + other.LocalBox.min.y < topY - riderTolerance) continue;
                 var local = toLocal * (bounds.center - t.position);
                 if (Mathf.Abs(local.x - box.center.x) > box.extents.x || Mathf.Abs(local.z - box.center.z) > box.extents.z) continue;
-                riders.Add(root);
+                candidates.Add(c);
+                candidateRoots.Add(root);
             }
+            supports.Add(topY);
+            for (var added = true; added;)
+            {
+                added = false;
+                for (var i = 0; i < candidates.Count; i++)
+                {
+                    var root = candidateRoots[i];
+                    if (riders.Contains(root) || !Touches(candidates[i].bounds.min.y)) continue;
+                    riders.Add(root);
+                    // 찾은 것의 모든 충돌체 윗면이 다음 받침이 된다.
+                    for (var j = 0; j < candidates.Count; j++)
+                        if (candidateRoots[j] == root) supports.Add(candidates[j].bounds.max.y);
+                    added = true;
+                }
+            }
+            candidates.Clear();
+            candidateRoots.Clear();
+            supports.Clear();
+        }
+
+        private bool Touches(float bottom)
+        {
+            foreach (var s in supports)
+                if (Mathf.Abs(bottom - s) <= riderTolerance) return true;
+            return false;
         }
 
         // 충돌체에서 위로 올라가며 가장 바깥의 물건이나 기구 루트를 찾는다. 둘 다 없으면 함께 옮길 대상이 아니다.

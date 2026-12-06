@@ -20,6 +20,9 @@ namespace Dosirak.Placement
         private readonly List<Collider> colliders = new List<Collider>();
         private readonly List<bool> colliderStates = new List<bool>();
         private readonly List<Collider> buffer = new List<Collider>();
+        private readonly List<Collider> candidates = new List<Collider>();
+        private readonly List<Transform> candidateRoots = new List<Transform>();
+        private readonly List<float> supports = new List<float>();
 
         // 함께 들고 있는 것이 있는지. 들고 있을 때만 의미가 있다.
         public bool HasRiders => riders.Count > 0;
@@ -64,7 +67,8 @@ namespace Dosirak.Placement
             riders.Clear();
         }
 
-        // 윗면 위 기둥 공간에서 바닥이 윗면 이상이고 중심이 윗면 안에 있는 물건과 기구를 찾는다. 그 위에 쌓인 것도 함께 잡힌다.
+        // 윗면 위 기둥 공간에서 중심이 윗면 안에 있고, 윗면이나 이미 찾은 것의 윗면에 바닥이 닿아 있는 물건과 기구를 찾는다.
+        // 닿아 있는 것만 이어 가므로 냉장고 위 칸 선반에 놓인 것처럼 떨어져 있는 것은 잡히지 않는다.
         private void Gather()
         {
             // 같은 프레임에 막 놓은 것도 찾도록 물리 위치를 먼저 맞춘다.
@@ -87,8 +91,34 @@ namespace Dosirak.Placement
                 if (root.TryGetComponent<Movable>(out var other) && root.position.y + other.LocalBox.min.y < topY - riderTolerance) continue;
                 var local = toLocal * (bounds.center - t.position);
                 if (Mathf.Abs(local.x - box.center.x) > half.x || Mathf.Abs(local.z - box.center.z) > half.z) continue;
-                riders.Add(root);
+                candidates.Add(c);
+                candidateRoots.Add(root);
             }
+            supports.Add(topY);
+            for (var added = true; added;)
+            {
+                added = false;
+                for (var i = 0; i < candidates.Count; i++)
+                {
+                    var root = candidateRoots[i];
+                    if (riders.Contains(root) || !Touches(candidates[i].bounds.min.y)) continue;
+                    riders.Add(root);
+                    // 찾은 것의 모든 충돌체 윗면이 다음 받침이 된다.
+                    for (var j = 0; j < candidates.Count; j++)
+                        if (candidateRoots[j] == root) supports.Add(candidates[j].bounds.max.y);
+                    added = true;
+                }
+            }
+            candidates.Clear();
+            candidateRoots.Clear();
+            supports.Clear();
+        }
+
+        private bool Touches(float bottom)
+        {
+            foreach (var s in supports)
+                if (Mathf.Abs(bottom - s) <= riderTolerance) return true;
+            return false;
         }
 
         // 충돌체에서 위로 올라가며 가장 바깥의 물건이나 기구 루트를 찾는다.
