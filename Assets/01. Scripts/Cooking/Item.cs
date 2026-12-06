@@ -17,7 +17,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float holdYaw;
         [Tooltip("손에 들 때 앞뒤로 기울이는 각도(도). 양수면 앞쪽이 내려간다.")]
         [SerializeField] private float holdPitch;
-        [Tooltip("면에 내려놓을 때 면 방향에서 더 돌리는 각도(도). 튀김 바구니는 손잡이가 반대편으로 가게 180도.")]
+        [Tooltip("면에 내려놓을 때 면 방향에서 더 돌리는 각도(도). 튀김 바구니는 튀김기에 걸린 방향 그대로 놓이게 0도.")]
         [SerializeField] private float placeYaw;
         [Tooltip("용기가 아니어도 낱개처럼 여러 개 들지 않고 하나만 드는 물건(식용유 통, 쓰레기). 오른쪽 클릭으로도 들고 내려놓는다.")]
         [SerializeField] private bool single;
@@ -30,6 +30,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float frostGlow = 0.12f;
         [SerializeField] private Mesh iceMesh;
         [SerializeField] private Material iceMaterial;
+        [Tooltip("섞어 붙이는 푸른 얼음 머티리얼과 그 비율(0~1).")]
+        [SerializeField] private Material blueIceMaterial;
+        [SerializeField] private float blueIceShare = 0.35f;
         [SerializeField] private int iceCount = 28;
         [Tooltip("얼음 조각 크기 배율의 최소, 최대.")]
         [SerializeField] private Vector2 iceScale = new Vector2(1f, 1.6f);
@@ -160,6 +163,8 @@ namespace Dosirak.Cooking
                 contents.DescribeContents(sheet, true);
                 return;
             }
+            // 식용유 통은 담긴 기름 상태를 보인다.
+            if (TryGetComponent<OilCan>(out var can)) can.DescribeOil(sheet);
             if (IsCookable) sheet.Note = DonenessLabel(Doneness);
             if (data.UsesTemperature) sheet.SetThermometer(Temperature, Frozen);
         }
@@ -250,7 +255,7 @@ namespace Dosirak.Cooking
                 shard.transform.localScale = new Vector3(s / ls.x, s / ls.y, s / ls.z);
                 shard.AddComponent<MeshFilter>().sharedMesh = iceMesh;
                 var r = shard.AddComponent<MeshRenderer>();
-                r.sharedMaterial = iceMaterial;
+                r.sharedMaterial = blueIceMaterial != null && rng.NextDouble() < blueIceShare ? blueIceMaterial : iceMaterial;
                 r.enabled = !hidden;
                 iceShards.Add(shard);
             }

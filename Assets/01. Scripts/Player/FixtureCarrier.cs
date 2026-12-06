@@ -52,6 +52,8 @@ namespace Dosirak.Player
         public bool CanRotate => carried != null && carried.CanRotate;
         public bool UsesGrid => carried != null && carried.UsesGrid;
         public bool GridOn => gridOn;
+        // 그리드를 쓸 수 있는지. 인테리어 모드에서 들었거나 모드 전용 기구일 때만 켠다. 꺼져 있으면 칸에 맞추지 않고 그리드도 보이지 않는다.
+        public bool GridAllowed { get; set; }
 
         public void ToggleGrid() => gridOn = !gridOn;
         public Movable Carried => carried;
@@ -131,7 +133,7 @@ namespace Dosirak.Player
 
             var canPlace = false;
             var pose = default(Pose);
-            var cell = gridOn ? cellSize : 0f;
+            var cell = gridOn && GridAllowed ? cellSize : 0f;
             if (carried.Kind == MoveKind.Wall)
             {
                 if (TryFindSurface(ray, reach, SurfaceKind.Wall, out var wall, out var hit, out _) && wall.TryGetWallFace(hit.normal, out var face))
@@ -252,7 +254,7 @@ namespace Dosirak.Player
 
         private void ShowGrid(SurfaceFace face, Vector3 point)
         {
-            if (gridOn) grid.Show(face, point, cellSize);
+            if (gridOn && GridAllowed) grid.Show(face, point, cellSize);
             else grid.Hide();
         }
 

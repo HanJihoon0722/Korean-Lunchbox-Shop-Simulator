@@ -17,7 +17,8 @@
                 { "name": "Jump", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000020", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Crouch", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000021", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "GridToggle", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000022", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "CloseMenu", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000023", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "CloseMenu", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000023", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "InteriorMode", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000024", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "6a1d2c4e-0001-4b5a-9c00-000000000101", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -36,7 +37,8 @@
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000114", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": "", "action": "Jump", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000115", "path": "<Keyboard>/leftCtrl", "interactions": "", "processors": "", "groups": "", "action": "Crouch", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000116", "path": "<Keyboard>/g", "interactions": "", "processors": "", "groups": "", "action": "GridToggle", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000117", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "CloseMenu", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000117", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "CloseMenu", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000118", "path": "<Keyboard>/b", "interactions": "", "processors": "", "groups": "", "action": "InteriorMode", "isComposite": false, "isPartOfComposite": false }
             ]
         }
     ],

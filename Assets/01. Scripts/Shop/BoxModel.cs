@@ -1,4 +1,4 @@
-// 크기에 맞춰 골판지 상자 모양(벽, 바닥, 위 날개 둘, 테이프, 취급주의 인쇄)을 만드는 컴포넌트. 크기가 바뀌어도 종이결과 테이프 폭, 인쇄 크기는 그대로다
+// 크기에 맞춰 골판지 상자 모양(벽, 바닥, 위 날개 넷, 테이프, 취급주의 인쇄)을 만드는 컴포넌트. 크기가 바뀌어도 종이결과 테이프 폭, 인쇄 크기는 그대로다
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,9 +29,11 @@ namespace Dosirak.Shop
         private Transform frame;
         private Transform leftHinge;
         private Transform rightHinge;
+        private Transform frontHinge;
+        private Transform backHinge;
         private readonly List<Mesh> meshes = new List<Mesh>();
 
-        // 위 날개를 여는 경첩. 로컬 Z축이 접힌 선이고, 왼쪽은 +각도, 오른쪽은 -각도로 돌리면 열린다.
+        // 긴 바깥 날개 둘의 경첩. 로컬 Z축이 접힌 선이고, 왼쪽은 +각도, 오른쪽은 -각도로 돌리면 열린다.
         public Transform LeftFlap
         {
             get
@@ -47,6 +49,25 @@ namespace Dosirak.Shop
             {
                 EnsureBuilt();
                 return rightHinge;
+            }
+        }
+
+        // 짧은 안쪽 날개 둘의 경첩. 긴 날개 밑에 접혀 있다. 로컬 X축이 접힌 선이고, 앞쪽은 -각도, 뒤쪽은 +각도로 돌리면 열린다.
+        public Transform FrontFlap
+        {
+            get
+            {
+                EnsureBuilt();
+                return frontHinge;
+            }
+        }
+
+        public Transform BackFlap
+        {
+            get
+            {
+                EnsureBuilt();
+                return backHinge;
             }
         }
 
@@ -76,12 +97,14 @@ namespace Dosirak.Shop
             body.Box(0, new Vector3(-w / 2, 0f, -l / 2), new Vector3(w / 2, t, l / 2));
             body.Box(0, new Vector3(-w / 2, t, -l / 2), new Vector3(-w / 2 + t, wall, l / 2));
             body.Box(0, new Vector3(w / 2 - t, t, -l / 2), new Vector3(w / 2, wall, l / 2));
-            body.Box(0, new Vector3(-w / 2 + t, t, -l / 2), new Vector3(w / 2 - t, wall, -l / 2 + t));
-            body.Box(0, new Vector3(-w / 2 + t, t, l / 2 - t), new Vector3(w / 2 - t, wall, l / 2));
-            // 윗면 테이프가 앞뒤 면으로 내려온 부분.
+            // 짧은 벽(앞뒤)은 그 위에 안쪽 날개가 얹히도록 두께 하나만큼 낮다.
+            var shortWall = wall - t;
+            body.Box(0, new Vector3(-w / 2 + t, t, -l / 2), new Vector3(w / 2 - t, shortWall, -l / 2 + t));
+            body.Box(0, new Vector3(-w / 2 + t, t, l / 2 - t), new Vector3(w / 2 - t, shortWall, l / 2));
+            // 윗면 테이프가 앞뒤 면으로 내려온 부분. 안쪽 날개 아래에서 끝나 날개를 열어도 떠 있지 않다.
             var drop = Mathf.Min(tapeDrop, h * 0.5f);
-            body.Box(1, new Vector3(-tapeWidth / 2, h - drop, -l / 2 - Skin), new Vector3(tapeWidth / 2, h, -l / 2));
-            body.Box(1, new Vector3(-tapeWidth / 2, h - drop, l / 2), new Vector3(tapeWidth / 2, h, l / 2 + Skin));
+            body.Box(1, new Vector3(-tapeWidth / 2, h - drop, -l / 2 - Skin), new Vector3(tapeWidth / 2, shortWall, -l / 2));
+            body.Box(1, new Vector3(-tapeWidth / 2, h - drop, l / 2), new Vector3(tapeWidth / 2, shortWall, l / 2 + Skin));
             if (mark != null) AddMarks(body, w, l, h);
             var bodyObject = Part("몸통", frame, Vector3.zero, body, mark != null ? new[] { kraft, tape, mark } : new[] { kraft, tape });
             if (partColliders)
@@ -89,11 +112,34 @@ namespace Dosirak.Shop
                 AddCollider(bodyObject, new Vector3(-w / 2, 0f, -l / 2), new Vector3(w / 2, t, l / 2));
                 AddCollider(bodyObject, new Vector3(-w / 2, 0f, -l / 2), new Vector3(-w / 2 + t, wall, l / 2));
                 AddCollider(bodyObject, new Vector3(w / 2 - t, 0f, -l / 2), new Vector3(w / 2, wall, l / 2));
-                AddCollider(bodyObject, new Vector3(-w / 2, 0f, -l / 2), new Vector3(w / 2, wall, -l / 2 + t));
-                AddCollider(bodyObject, new Vector3(-w / 2, 0f, l / 2 - t), new Vector3(w / 2, wall, l / 2));
+                AddCollider(bodyObject, new Vector3(-w / 2, 0f, -l / 2), new Vector3(w / 2, shortWall, -l / 2 + t));
+                AddCollider(bodyObject, new Vector3(-w / 2, 0f, l / 2 - t), new Vector3(w / 2, shortWall, l / 2));
             }
 
-            // 위 날개 둘. 경첩은 양쪽 벽 위 바깥 모서리에 있고, 날개 끝이 가운데에서 만난다. 날개 좌표는 경첩 기준이다.
+            // 짧은 안쪽 날개 둘. 경첩은 앞뒤 벽 위 바깥 모서리에 있고, 긴 벽 사이에서 안쪽으로 w/2만큼 덮는다(실제 상자처럼 긴 상자는 가운데가 빈다).
+            var depth = Mathf.Min(w / 2, l / 2);
+            frontHinge = new GameObject("앞날개").transform;
+            frontHinge.SetParent(frame, false);
+            frontHinge.localPosition = new Vector3(0f, shortWall, -l / 2);
+            backHinge = new GameObject("뒷날개").transform;
+            backHinge.SetParent(frame, false);
+            backHinge.localPosition = new Vector3(0f, shortWall, l / 2);
+            var front = new MeshBuilder(textureMeters);
+            front.Box(0, new Vector3(-w / 2 + t, 0f, 0f), new Vector3(w / 2 - t, t, depth));
+            // 앞뒤 면으로 내려온 테이프가 안쪽 날개의 바깥 끝면에서도 이어진다.
+            front.Box(1, new Vector3(-tapeWidth / 2, 0f, -Skin), new Vector3(tapeWidth / 2, t, 0f));
+            var back = new MeshBuilder(textureMeters);
+            back.Box(0, new Vector3(-w / 2 + t, 0f, -depth), new Vector3(w / 2 - t, t, 0f));
+            back.Box(1, new Vector3(-tapeWidth / 2, 0f, 0f), new Vector3(tapeWidth / 2, t, Skin));
+            var frontObject = Part("판", frontHinge, Vector3.zero, front, new[] { kraft, tape });
+            var backObject = Part("판", backHinge, Vector3.zero, back, new[] { kraft, tape });
+            if (partColliders)
+            {
+                AddCollider(frontObject, new Vector3(-w / 2 + t, 0f, 0f), new Vector3(w / 2 - t, t, depth));
+                AddCollider(backObject, new Vector3(-w / 2 + t, 0f, -depth), new Vector3(w / 2 - t, t, 0f));
+            }
+
+            // 긴 바깥 날개 둘. 경첩은 양쪽 벽 위 바깥 모서리에 있고, 날개 끝이 가운데에서 만난다. 날개 좌표는 경첩 기준이다.
             leftHinge = new GameObject("왼날개").transform;
             leftHinge.SetParent(frame, false);
             leftHinge.localPosition = new Vector3(-w / 2, wall, 0f);
@@ -103,9 +149,13 @@ namespace Dosirak.Shop
             var left = new MeshBuilder(textureMeters);
             left.Box(0, new Vector3(0f, 0f, -l / 2), new Vector3(w / 2, t, l / 2));
             left.Box(1, new Vector3(w / 2 - tapeWidth / 2, t, -l / 2 - Skin), new Vector3(w / 2, t + Skin, l / 2 + Skin));
+            left.Box(1, new Vector3(w / 2 - tapeWidth / 2, 0f, -l / 2 - Skin), new Vector3(w / 2, t, -l / 2));
+            left.Box(1, new Vector3(w / 2 - tapeWidth / 2, 0f, l / 2), new Vector3(w / 2, t, l / 2 + Skin));
             var right = new MeshBuilder(textureMeters);
             right.Box(0, new Vector3(-w / 2, 0f, -l / 2), new Vector3(0f, t, l / 2));
             right.Box(1, new Vector3(-w / 2, t, -l / 2 - Skin), new Vector3(-w / 2 + tapeWidth / 2, t + Skin, l / 2 + Skin));
+            right.Box(1, new Vector3(-w / 2, 0f, -l / 2 - Skin), new Vector3(-w / 2 + tapeWidth / 2, t, -l / 2));
+            right.Box(1, new Vector3(-w / 2, 0f, l / 2), new Vector3(-w / 2 + tapeWidth / 2, t, l / 2 + Skin));
             var leftObject = Part("판", leftHinge, Vector3.zero, left, new[] { kraft, tape });
             var rightObject = Part("판", rightHinge, Vector3.zero, right, new[] { kraft, tape });
             if (partColliders)

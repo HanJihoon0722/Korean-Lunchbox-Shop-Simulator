@@ -23,9 +23,12 @@ namespace Dosirak.Placement
         [SerializeField] private MoveKind kind = MoveKind.Appliance;
         [Tooltip("통째로 든 것(Pack)을 왼쪽 클릭으로도 내려놓는다 (택배 상자). 디스펜서는 든 채 왼쪽 클릭으로 꺼내 쓸 수 있게 끈다.")]
         [SerializeField] private bool placeWithHand;
+        [Tooltip("인테리어 모드(B)에서만 옮긴다. 가구와 큰 기구(튀김기, 냉장고, 작업대 등). 꺼져 있으면 평소에도 F 길게 누르기로 옮긴다.")]
+        [SerializeField] private bool interiorOnly;
 
         public MoveKind Kind => kind;
         public bool PlaceWithHand => placeWithHand;
+        public bool InteriorOnly => interiorOnly;
         public bool IsPack => kind == MoveKind.Pack;
         // 들면 제자리에서 숨기고 그리드 미리보기로 놓는 것.
         public bool UsesGrid => kind == MoveKind.Furniture || kind == MoveKind.Wall || kind == MoveKind.Rug;

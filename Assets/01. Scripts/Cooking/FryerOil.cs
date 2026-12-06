@@ -1,4 +1,4 @@
-// 튀김기 기름통의 기름 양과 더러움. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 배유 밸브를 열어 뺀다
+// 튀김기 기름통의 기름 양과 더러움. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 아래 칸에 빈 통이 있을 때 배유 밸브를 열어 뺀다
 using Dosirak.Interaction;
 using UnityEngine;
 
@@ -15,6 +15,8 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform pourPoint;
         [Tooltip("배유 밸브 손잡이. 원점이 회전축이다.")]
         [SerializeField] private Transform valve;
+        [Tooltip("밸브 아래 빈 통을 두는 칸. 빈 통이 있어야 밸브를 연다.")]
+        [SerializeField] private OilCanSlot drainSlot;
         [Header("동작 값")]
         [SerializeField] private float pourSeconds = 3f;
         [Tooltip("부을 때 통을 기울이는 각도(도)와 축(pourPoint 기준). 통 입구 모서리가 아래로 가게 정한다.")]
@@ -22,10 +24,10 @@ namespace Dosirak.Cooking
         [SerializeField] private Vector3 tiltAxis = new Vector3(1f, 0f, -1f);
         [Tooltip("붓는 시간 중 앞부분은 통을 기울이기만 하고 기름은 그 뒤부터 찬다(0~1).")]
         [SerializeField] private float tiltPortion = 0.15f;
-        [Tooltip("가득 찬 기름을 배유 밸브로 다 빼는 데 걸리는 시간(초).")]
-        [SerializeField] private float drainSeconds = 4f;
-        [Tooltip("튀김 1개를 넣고 바구니를 내릴 때마다 더러워지는 양. 1이 되면 바구니를 내릴 수 없다.")]
-        [SerializeField] private float dirtPerPiece = 0.01f;
+        [Tooltip("가득 찬 기름을 배유 밸브로 다 빼는 데 걸리는 시간(초). 다 빼면 밸브가 저절로 닫힌다.")]
+        [SerializeField] private float drainSeconds = 2f;
+        [Tooltip("튀김 1개를 넣고 바구니를 내릴 때마다 더러워지는 양. 1이 되면 바구니를 내릴 수 없다. 봉지 하나(10개)에 2.7%다.")]
+        [SerializeField] private float dirtPerPiece = 0.0027f;
         [Tooltip("기름 색. 알파가 낮으면 잠긴 튀김의 익는 색이 비쳐 보인다.")]
         [SerializeField] private Color cleanColor = new Color(1f, 0.86f, 0.42f, 0.2f);
         [SerializeField] private Color dirtyColor = new Color(0.22f, 0.11f, 0.04f, 0.9f);
@@ -46,15 +48,20 @@ namespace Dosirak.Cooking
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = displayName;
-            var state = ValveOpen ? "빼는 중" : !HasOil ? "없음" : Dirt >= 1f ? "갈아야 함" : $"깨끗함 {Mathf.RoundToInt((1f - Dirt) * 100f)}%";
-            sheet.AddRow(null, "기름", state);
+            sheet.AddRow(null, "기름", ValveOpen ? "빼는 중" : !HasOil ? "없음" : StateText(Dirt));
         }
+
+        // 더러움을 패널 글로 바꾼다. 계산은 소수로 하고 보이는 %는 내림한 정수다.
+        public static string StateText(float dirt) =>
+            dirt >= 1f ? "갈아야 함" : $"깨끗함 {Mathf.FloorToInt((1f - dirt) * 100f + 0.0001f)}%";
         // 가득 차 있으면 튀긴다. 바구니를 새로 내리려면 기름이 덜 더러워야 한다.
         public bool HasOil => Level >= 1f;
         public bool CanLower => HasOil && Dirt < 1f;
         // 비어 있고 밸브가 닫혀 있어야 새 기름을 붓는다.
         public bool CanPour => Level <= 0f && !ValveOpen;
-        public string ValveLabel => ValveOpen ? "배유 밸브 닫기" : "배유 밸브 열기";
+        // 기름이 있고 아래 칸에 빈 통이 있을 때만 연다. 열린 동안은 다 빠질 때까지 닫지 않는다.
+        public bool CanOpenValve => !ValveOpen && HasOil && pouring == null && drainSlot != null && drainSlot.HasEmptyCan;
+        public string ValveLabel => CanOpenValve ? "배유 밸브 열기" : "";
 
         private void Awake()
         {
@@ -64,16 +71,27 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
-            if (!ValveOpen || Level <= 0f || pouring != null) return;
+            if (!ValveOpen) return;
             Level = Mathf.Max(0f, Level - Time.deltaTime / drainSeconds);
-            if (Level <= 0f) Dirt = 0f;
             RefreshOil();
+            if (Level > 0f) return;
+            // 다 빠지면 아래 통에 지금 더러움 그대로 담기고 밸브가 닫힌다.
+            drainSlot.FinishDrain(Dirt);
+            Dirt = 0f;
+            SetValve(false);
         }
 
-        public void ToggleValve()
+        public void OpenValve()
         {
-            ValveOpen = !ValveOpen;
-            valve.localRotation = Quaternion.Euler(0f, 0f, ValveOpen ? valveOpenAngle : 0f);
+            if (!CanOpenValve) return;
+            drainSlot.BeginDrain();
+            SetValve(true);
+        }
+
+        private void SetValve(bool open)
+        {
+            ValveOpen = open;
+            valve.localRotation = Quaternion.Euler(0f, 0f, open ? valveOpenAngle : 0f);
         }
 
         public void AddDirt(int pieces)

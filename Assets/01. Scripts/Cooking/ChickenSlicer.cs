@@ -127,11 +127,11 @@ namespace Dosirak.Cooking
             loaded.Add(item);
         }
 
-        // 미리보기는 쓰지 않는다.
+        // 트레이는 받침판 위 놓일 자리에 반투명 미리보기를 띄운다. 치킨은 띄우지 않는다.
         public bool TryGetPreviewPose(Item item, out Pose pose)
         {
-            pose = default;
-            return false;
+            pose = new Pose(panSocket.position, panSocket.rotation);
+            return item.Data == panKind;
         }
 
         // 돌기 전에는 마지막에 넣은 치킨부터 다시 꺼낸다.

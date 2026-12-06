@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게)를 처리하는 컴포넌트
+// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -39,6 +39,8 @@ namespace Dosirak.Player
         private InputAction lookInput;
         private bool rotating;
         private InputAction gridToggle;
+        private InputAction interiorToggle;
+        private InputAction closeMenu;
         private bool freeRotating;
         private float rotateHeldTime;
         private readonly List<Item> heldPieces = new List<Item>();
@@ -58,10 +60,13 @@ namespace Dosirak.Player
         // 손에 든 낱개. 최대 maxPieces개.
         public IReadOnlyList<Item> HeldPieces => heldPieces;
         public GameObject Target { get; private set; }
+        // 인테리어 모드. 손이 빈 채로 B를 누르면 들어간다. 요리 조작 대신 왼쪽 클릭으로 기구를 들고 놓는다.
+        public bool InteriorMode { get; private set; }
+        // 인테리어 모드에서 조준한, 옮길 수 있는 기구. 외곽선을 그린다.
+        public Movable Highlighted { get; private set; }
+        public bool GridOn => carrier.GridOn;
         // 지금 할 수 있는 조작 안내. 설명 패널 맨 위에 보인다.
         public IReadOnlyList<ActionHint> Hints => hints;
-        // 조준한 것이 옮기기(F)밖에 할 게 없고 F를 누르고 있지 않다. 이때는 설명 패널을 띄우지 않는다.
-        public bool MoveOnly { get; private set; }
         // PoC 씬 IMGUI용 글줄. Hints와 같은 내용이다.
         public string Prompt
         {
@@ -104,6 +109,8 @@ namespace Dosirak.Player
             rotate = map.FindAction("Rotate", true);
             lookInput = map.FindAction("Look", true);
             gridToggle = map.FindAction("GridToggle", true);
+            interiorToggle = map.FindAction("InteriorMode", true);
+            closeMenu = map.FindAction("CloseMenu", true);
         }
 
         private void Update()
@@ -111,10 +118,16 @@ namespace Dosirak.Player
             // 든 봉지를 다 비워 쓰레기로 바뀌었으면 그 쓰레기를 든다.
             if (!ReferenceEquals(HeldWhole, null) && HeldWhole.ReplacedBy != null) HoldWhole(HeldWhole.ReplacedBy);
             CarryProgress = 0f;
-            MoveOnly = false;
+            Highlighted = null;
             if (carrier.IsCarrying)
             {
                 RefreshCarrying();
+                return;
+            }
+            if (controller.IsActive) ToggleInterior();
+            if (InteriorMode)
+            {
+                RefreshInterior();
                 return;
             }
             rotating = false;
@@ -175,15 +188,14 @@ namespace Dosirak.Player
                 if (wholeAction != null) hints.Add(new ActionHint(whole, wholeLabel));
             }
             if (useAction != null) hints.Add(new ActionHint(use, useLabel));
-            MoveOnly = movable != null && pourTarget == null && handAction == null && wholeAction == null && useAction == null && !carry.IsInProgress();
-            if (movable != null && !MoveOnly) hints.Add(new ActionHint(carry, "옮기기", true));
+            if (movable != null) hints.Add(new ActionHint(carry, "옮기기", true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
 
             if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);
             else if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useAction != null) useAction();
-            else if (carry.WasPerformedThisFrame() && movable != null) carrier.PickUp(movable);
+            else if (carry.WasPerformedThisFrame() && movable != null) PickUp(movable);
             else return false;
             return true;
         }
@@ -231,15 +243,56 @@ namespace Dosirak.Player
             label = look.Interactable != null ? look.Interactable.UseLabel : "";
             if (label.Length == 0) return null;
             if (look.Interactable is DeliveryBox box)
-                return HeldWhole == null && heldPieces.Count == 0 ? () => carrier.PickUp(box.Unpack()) : null;
+                return HeldWhole == null && heldPieces.Count == 0 ? () => PickUp(box.Unpack()) : null;
             return look.Interactable.Use;
         }
 
         // F 길게 누르기. 손이 비어 있고 가구나 조리 기구를 보고 있으면 그 기구를 든다. 통째로 드는 것(Pack)은 오른쪽 클릭이 맡는다.
+        // 가구와 큰 기구(InteriorOnly)는 인테리어 모드에서만 옮긴다.
         private Movable PlanCarry(Look look)
         {
             if (HeldWhole != null || heldPieces.Count > 0) return null;
-            return look.Movable != null && !look.Movable.IsPack ? look.Movable : null;
+            return look.Movable != null && !look.Movable.IsPack && !look.Movable.InteriorOnly ? look.Movable : null;
+        }
+
+        // B로 인테리어 모드에 들어가고 나온다. 손이 비어 있어야 들어간다. 모드에서는 Esc로도 나온다.
+        private void ToggleInterior()
+        {
+            if (InteriorMode)
+            {
+                if (interiorToggle.WasPressedThisFrame() || closeMenu.WasPressedThisFrame()) InteriorMode = false;
+                return;
+            }
+            if (!interiorToggle.WasPressedThisFrame() || HeldWhole != null || heldPieces.Count > 0) return;
+            if (pouringInto != null) CancelPour();
+            InteriorMode = true;
+        }
+
+        // 인테리어 모드. 옮길 수 있는 것을 보면 외곽선을 그리고, 왼쪽 클릭으로 든다. 다른 조작은 하지 않는다.
+        private void RefreshInterior()
+        {
+            Target = null;
+            hints.Clear();
+            rotating = false;
+            controller.LookLocked = false;
+            preview.Hide();
+            if (!controller.IsActive) return;
+            if (gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (!Physics.Raycast(ray, out var hit, reach)) return;
+            var movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null;
+            if (movable == null) return;
+            Target = hit.collider.gameObject;
+            Highlighted = movable;
+            hints.Add(new ActionHint(hand, "옮기기"));
+            if (hand.WasPressedThisFrame()) PickUp(movable);
+        }
+
+        // 그리드는 인테리어 모드에서 들었거나 모드 전용 기구(택배 상자에서 꺼낸 튀김기 등)일 때만 쓴다.
+        private void PickUp(Movable movable)
+        {
+            carrier.GridAllowed = InteriorMode || movable.InteriorOnly;
+            carrier.PickUp(movable);
         }
 
         // 기구를 들고 있는 동안. 다른 손 동작은 하지 않는다.
@@ -250,6 +303,11 @@ namespace Dosirak.Player
             preview.Hide();
             if (!controller.IsActive) return;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (InteriorMode)
+            {
+                RefreshCarryingInterior(ray);
+                return;
+            }
             // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 택배 상자는 왼쪽 클릭으로도 내려놓는다. 취소는 없다.
             if (carrier.Carried.IsPack)
             {
@@ -268,16 +326,38 @@ namespace Dosirak.Player
             }
             var canRotate = carrier.CanRotate;
             if (canRotate) UpdateRotate();
-            if (carrier.UsesGrid && gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
+            var useGrid = carrier.UsesGrid && carrier.GridAllowed;
+            if (useGrid && gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
             var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame());
             if (canPlace) hints.Add(new ActionHint(hand, "내려놓기"));
-            if (canRotate)
-            {
-                hints.Add(new ActionHint(rotate, $"{rotateStep:0}도 돌리기"));
-                hints.Add(new ActionHint(rotate, "마우스로 돌리기", true));
-            }
-            if (carrier.UsesGrid) hints.Add(new ActionHint(gridToggle, carrier.GridOn ? "그리드 끄기" : "그리드 켜기"));
+            AddRotateHints(canRotate);
+            if (useGrid) hints.Add(new ActionHint(gridToggle, carrier.GridOn ? "그리드 끄기" : "그리드 켜기"));
             hints.Add(new ActionHint(carry, "취소", alt: whole));
+        }
+
+        // 인테리어 모드에서 든 동안. 왼쪽 클릭으로 놓고, 오른쪽 클릭이나 Esc로 원래 자리에 되돌린다. 통째로 드는 것도 같다.
+        private void RefreshCarryingInterior(Ray ray)
+        {
+            if (whole.WasPressedThisFrame() || closeMenu.WasPressedThisFrame())
+            {
+                carrier.Cancel();
+                rotating = false;
+                controller.LookLocked = false;
+                return;
+            }
+            var canRotate = carrier.CanRotate;
+            if (canRotate) UpdateRotate();
+            if (gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
+            if (carrier.Tick(ray, reach, hand.WasPressedThisFrame())) hints.Add(new ActionHint(hand, "내려놓기"));
+            AddRotateHints(canRotate);
+            hints.Add(new ActionHint(whole, "취소", alt: closeMenu));
+        }
+
+        private void AddRotateHints(bool canRotate)
+        {
+            if (!canRotate) return;
+            hints.Add(new ActionHint(rotate, $"{rotateStep:0}도 돌리기"));
+            hints.Add(new ActionHint(rotate, "마우스로 돌리기", true));
         }
 
         // R을 freeRotateHoldTime보다 짧게 누르면 다음 rotateStep도 배수로 돌린다.
@@ -416,6 +496,27 @@ namespace Dosirak.Player
                     machine.Receive(held);
                 };
             }
+            // 통째로 든 용기를 쓰레기통에 대면 담긴 것을 한 번에 다 버린다 (탄 튀김이 든 바구니).
+            if (heldContainer != null && heldContainer.Last != null && look.Receiver is TrashBin bin && bin.CanReceive(heldContainer.Last))
+            {
+                label = "전부 버리기";
+                return () =>
+                {
+                    while (heldContainer.Last != null && bin.CanReceive(heldContainer.Last)) bin.Receive(heldContainer.TakeOne(held));
+                };
+            }
+            // 빈 용기(튀김 바구니)는 왼쪽 클릭으로도 통째로 넣는다 (튀김기 칸에 걸기).
+            if (heldContainer != null && heldContainer.Last == null && IsPack(held) && look.Receiver != null
+                && !ReferenceEquals(look.Receiver, heldReceiver) && look.Receiver.CanReceive(held))
+            {
+                label = "통째로 넣기";
+                var into = look.Receiver;
+                return () =>
+                {
+                    HeldWhole = null;
+                    into.Receive(held);
+                };
+            }
             // 든 용기 안의 것을 대상에 1개 넣는다 (봉지에서 바구니로, 주걱에서 보울로).
             if (heldContainer != null && heldContainer.Last != null && look.Receiver != null
                 && !ReferenceEquals(look.Receiver, heldContainer) && look.Receiver.CanReceive(heldContainer.Last))
@@ -483,7 +584,7 @@ namespace Dosirak.Player
                 {
                     label = "통째로 들기";
                     var movable = look.Movable;
-                    return () => carrier.PickUp(movable);
+                    return () => PickUp(movable);
                 }
                 // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 든다.
                 if (look.Item != null && look.Item.Single)
@@ -543,6 +644,7 @@ namespace Dosirak.Player
                 {
                     label = ReceiveLabel(look.Receiver);
                     var into = look.Receiver;
+                    if (into is IMachineInput slotInput && slotInput.TryGetPreviewPose(held, out var slotPose)) PreviewAtSlot(held, slotPose);
                     return () =>
                     {
                         HeldWhole = null;

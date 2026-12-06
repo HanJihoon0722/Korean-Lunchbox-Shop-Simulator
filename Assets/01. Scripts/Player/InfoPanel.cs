@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -74,7 +75,7 @@ namespace Dosirak.Player
 
         private void LateUpdate()
         {
-            var show = controller.IsActive && !interactor.MoveOnly && Fill();
+            var show = controller.IsActive && Fill();
             if (panel.activeSelf != show) panel.SetActive(show);
         }
 
@@ -100,6 +101,8 @@ namespace Dosirak.Player
             if (target == null) return null;
             var source = target.GetComponentInParent<IInfoSource>();
             if (source == null) return null;
+            // 인테리어 모드에서만 옮기는 가구의 이름표는 모드 밖에서는 보이지 않는다. 그 위에서 일하는 동안 쓸모없는 이름이 뜨지 않게 한다.
+            if (source is NameLabel label && !interactor.InteriorMode && label.GetComponentInParent<Movable>() is Movable m && m.InteriorOnly) return null;
             for (var t = ((Component)source).transform.parent; t != null; t = t.parent)
             {
                 t.GetComponents(found);
@@ -127,16 +130,19 @@ namespace Dosirak.Player
             shownHints = key;
             foreach (var chip in chips) Destroy(chip);
             chips.Clear();
-            foreach (var h in hints)
-            {
-                var chip = Instantiate(hintTemplate, hintTemplate.transform.parent);
-                chip.SetActive(true);
-                var inputs = chip.transform.Find("입력");
-                AddGlyph(inputs, h.Action, h.Hold);
-                if (h.Alt != null) AddGlyph(inputs, h.Alt, h.Hold);
-                chip.transform.Find("문구").GetComponent<TMP_Text>().text = h.Label;
-                chips.Add(chip);
-            }
+            foreach (var h in hints) chips.Add(MakeChip(hintTemplate.transform.parent, h));
+        }
+
+        // 조작 안내 칩 하나를 parent 아래에 만든다. 인테리어 모드 띠도 같은 칩을 쓴다.
+        public GameObject MakeChip(Transform parent, ActionHint h)
+        {
+            var chip = Instantiate(hintTemplate, parent);
+            chip.SetActive(true);
+            var inputs = chip.transform.Find("입력");
+            AddGlyph(inputs, h.Action, h.Hold);
+            if (h.Alt != null) AddGlyph(inputs, h.Alt, h.Hold);
+            chip.transform.Find("문구").GetComponent<TMP_Text>().text = h.Label;
+            return chip;
         }
 
         // 마우스 버튼이면 그 버튼만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 고리를 두른다.
