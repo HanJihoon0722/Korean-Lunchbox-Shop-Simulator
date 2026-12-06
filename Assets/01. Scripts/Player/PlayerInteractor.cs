@@ -60,6 +60,8 @@ namespace Dosirak.Player
         public GameObject Target { get; private set; }
         // 지금 할 수 있는 조작 안내. 설명 패널 맨 위에 보인다.
         public IReadOnlyList<ActionHint> Hints => hints;
+        // 조준한 것이 옮기기(F)밖에 할 게 없고 F를 누르고 있지 않다. 이때는 설명 패널을 띄우지 않는다.
+        public bool MoveOnly { get; private set; }
         // PoC 씬 IMGUI용 글줄. Hints와 같은 내용이다.
         public string Prompt
         {
@@ -109,6 +111,7 @@ namespace Dosirak.Player
             // 든 봉지를 다 비워 쓰레기로 바뀌었으면 그 쓰레기를 든다.
             if (!ReferenceEquals(HeldWhole, null) && HeldWhole.ReplacedBy != null) HoldWhole(HeldWhole.ReplacedBy);
             CarryProgress = 0f;
+            MoveOnly = false;
             if (carrier.IsCarrying)
             {
                 RefreshCarrying();
@@ -172,7 +175,8 @@ namespace Dosirak.Player
                 if (wholeAction != null) hints.Add(new ActionHint(whole, wholeLabel));
             }
             if (useAction != null) hints.Add(new ActionHint(use, useLabel));
-            if (movable != null) hints.Add(new ActionHint(carry, "옮기기", true));
+            MoveOnly = movable != null && pourTarget == null && handAction == null && wholeAction == null && useAction == null && !carry.IsInProgress();
+            if (movable != null && !MoveOnly) hints.Add(new ActionHint(carry, "옮기기", true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
 
             if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);

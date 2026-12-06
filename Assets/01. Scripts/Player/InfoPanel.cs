@@ -74,7 +74,7 @@ namespace Dosirak.Player
 
         private void LateUpdate()
         {
-            var show = controller.IsActive && Fill();
+            var show = controller.IsActive && !interactor.MoveOnly && Fill();
             if (panel.activeSelf != show) panel.SetActive(show);
         }
 

@@ -280,6 +280,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `Item.Describe`: 이름은 자기 `ItemData`. 용기면 담긴 것을 종류별로 묶어 줄로 보이고, 담긴 것 중 가장 차가운 것의 온도를 체온계로, 익힘이 다르면 "익힘 섞임"을 메모로 보인다. 낱개면 자기 온도와 익힘. 자기나 담긴 것에 `needsFridge`가 있으면 눈송이를 켠다.
 - `FryerSlot.Describe`: 이름 "튀김기 바구니", 바구니에 담긴 것 줄, 튀김 정도 게이지(담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값, 막대 안 왼쪽에 %). `InfoPanel`은 게이지 막대를 `GaugeMarks`(`goodFrom`, `burntFrom`)로 세 구간(`rawZone` 연한 노랑, `goodZone` 주황 갈색, `burntZone` 검붉은색, 색은 각 Image 값)으로 나누고, 진행률부터 끝까지를 반투명 먹색 덮개(`gaugeCover`)로 덮는다. % 글씨는 `gaugeTextFlip`(0.12)보다 차면 먹색, 덜 차면 크림색이다. 바구니가 없으면 "바구니 없음" 메모. 체온계는 보이지 않는다.
 - 이름만 있는 기구(작업대, 냉장고, 쓰레기통, PC, 워머, 밥솥 등)는 `NameLabel`(`displayName` 하나)을 붙인다. 기구 프리팹에도 붙인다.
+- 조준한 것이 옮기기(F)밖에 할 게 없고 F를 누르고 있지 않으면 `PlayerInteractor.MoveOnly`가 참이 되고, `InfoPanel`은 패널을 띄우지 않는다. F를 누르기 시작하면 거짓이 되어 이름과 "옮기기" 안내가 뜬다.
 - 이전의 `FoodStatusPanel`과 `PlayerHud`의 아래 안내 글줄은 지웠다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
 
 ---
