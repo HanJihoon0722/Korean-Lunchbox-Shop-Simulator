@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 3381945053209030059}
   - component: {fileID: 5302136271153133351}
   - component: {fileID: 1610711867395397181}
+  - component: {fileID: 8818402287622234964}
+  - component: {fileID: 2550349206602404726}
   m_Layer: 0
   m_Name: P_Pack_RiceSack
   m_TagString: Untagged
@@ -54,8 +56,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.47349176, y: 0.86, z: 0.16416678}
-  m_Center: {x: 0.00007119775, y: 0.43, z: 0.00014350191}
+  m_Size: {x: 0.47349176, y: 0.21214041, z: 0.86}
+  m_Center: {x: 0.00007119775, y: 0.106070206, z: 0}
 --- !u!114 &5302136271153133351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71,8 +73,8 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: a85d796bd014f7e418ffdf6d491aa162, type: 2}
   visual: {fileID: 7456369398679158938}
   keepBox: 0
-  holdOffset: {x: 0.2, y: -0.85, z: 0.35}
-  holdYaw: 200
+  holdOffset: {x: 0.25, y: -0.5, z: 0.3}
+  holdYaw: 180
   holdPitch: 0
   placeYaw: 0
   single: 1
@@ -103,6 +105,35 @@ MonoBehaviour:
   scoopGrams: 0
   fill: {fileID: 0}
   emptyResult: {fileID: 655688711492120892, guid: 14ab2475144df4e4799ce23a7b22da3b, type: 3}
+--- !u!114 &8818402287622234964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4324947962994843426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
+  pushIterations: 4
+  kind: 0
+--- !u!114 &2550349206602404726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4324947962994843426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bae41be25dc2d944da83a52f1389df54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
+  riderHeight: 1.5
+  riderTolerance: 0.03
 --- !u!1 &4406674029390994658
 GameObject:
   m_ObjectHideFlags: 0

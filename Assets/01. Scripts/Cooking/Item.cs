@@ -1,6 +1,7 @@
 // 손에 들 수 있는 물건 하나의 상태(익힘 시간, 온도)와 위치 이동을 관리하고, 설명 패널에 이름과 온도, 담긴 것을 알려 주는 컴포넌트
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -126,6 +127,8 @@ namespace Dosirak.Cooking
 
         public void Hold(Transform holdPoint)
         {
+            // 위에 쌓인 것(누운 쌀 포대 위)은 충돌체가 켜져 있을 때 찾아 함께 든다.
+            if (TryGetComponent<StackTop>(out var stack)) stack.Lift();
             transform.SetParent(holdPoint, false);
             transform.localPosition = holdOffset;
             transform.localRotation = Quaternion.Euler(holdPitch, holdYaw, 0f);
@@ -141,6 +144,7 @@ namespace Dosirak.Cooking
             transform.SetParent(null, true);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             box.enabled = true;
+            if (TryGetComponent<StackTop>(out var stack)) stack.Drop();
         }
 
         // hittable이면 넣은 뒤에도 시선에 맞아 다시 집을 수 있다 (튀김기 칸의 바구니, 워머 칸의 트레이).

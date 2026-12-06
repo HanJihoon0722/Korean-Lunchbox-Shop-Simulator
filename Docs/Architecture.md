@@ -42,7 +42,7 @@
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음) |
-| `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 남은 시간, 안의 내솥 상태), `NameLabel`(이름만) |
+| `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 진행률, 다 지으면 보온 중, 그 전에는 안의 내솥 상태), `NameLabel`(이름만) |
 | `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
@@ -131,7 +131,7 @@
 
 ## 5-1. 내려놓기
 
-- 물건은 `PlaceSurface`가 붙은 면에만 내려놓는다. `PlaceSurface`는 같은 오브젝트의 `BoxCollider` 윗면을 놓는 범위로 쓴다. 기구 위, 물건 위, 바닥처럼 `PlaceSurface`가 없는 곳에는 놓이지 않는다.
+- 물건은 `PlaceSurface`가 붙은 면에만 내려놓는다. `PlaceSurface`는 같은 오브젝트의 `BoxCollider` 윗면을 놓는 범위로 쓴다. 기구 위, 물건 위, 바닥처럼 `PlaceSurface`가 없는 곳에는 놓이지 않는다. 누운 쌀 포대는 루트에 `PlaceSurface`(`Top`)를 달아 위에 놓을 수 있다.
   - 이유. 예전에는 시선이 닿은 면이 위를 향하기만 하면 놓았다. 그래서 기구 위에 올라가거나, 충돌체와 모델이 어긋나 떠 보이는 문제가 생길 수 있었다.
 - 놓을 자리는 `PlaceSurface.TryGetPose` 하나로만 계산한다. 미리보기와 실제 내려놓기가 같은 결과를 쓰므로 둘이 어긋나지 않는다.
   - 시선과 윗면 평면이 만나는 점을 물건 충돌 상자의 바닥 중심으로 쓴다. 그 점이 윗면 범위 안이면 물건이 면 밖으로 걸쳐도 된다. 회전은 면의 방향을 따른다.
@@ -139,6 +139,8 @@
   - `ComputePenetration`은 켜진 충돌체가 있어야 해서, `PlaceSurface`가 처음 쓸 때 Ignore Raycast 층의 트리거 상자("놓기 겹침 검사")를 하나 만든다. 시선 레이캐스트와 겹침 검사에는 잡히지 않는다.
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
 - 복제한 메시마다 깊이만 쓰는 사본(`depthMaterial`, `Dosirak/DepthOnly` 셰이더, 큐 Transparent-1)을 먼저 그린다. 그래서 반투명 미리보기는 맨 앞 면만 보이고, 앞면에 가려진 안쪽(내솥 속 쌀, 뒤쪽 벽)이 비쳐 보이지 않는다.
+- `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 그 위에 쌓인 것도 같은 기둥 안이라 함께 잡힌다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
+  - 위에 쌓인 것을 든 포대(`HasRiders`)는 `PlayerInteractor.PlanRice`가 붓기를 막는다. 놓인 포대가 되박에 다 떠져 빈 포대로 바뀔 때는 `RiceStock`이 `LowerRiders`로 위에 쌓인 것을 두 충돌 상자 윗면 높이 차이만큼 내린다.
 - 바닥과 벽도 `PlaceSurface`다. 면 종류(`SurfaceKind`)는 `Top`(기구 윗면), `Floor`(바닥), `Wall`(벽) 세 가지다. 가구, 바닥 장식, 깔개는 `Floor`에만, 벽 장식은 `Wall`에만 놓는다. 물건과 조리 기구는 `Wall`에 놓지 않는다.
   - 예전 `isFloor`(bool)는 `FormerlySerializedAs`로 `kind`에 이어 읽는다. 0은 `Top`, 1은 `Floor`가 된다.
 

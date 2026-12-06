@@ -439,6 +439,8 @@ namespace Dosirak.Player
         {
             label = "";
             if (HeldWhole == null || !HeldWhole.TryGetComponent<RiceStock>(out var stock)) return null;
+            // 위에 다른 것을 쌓은 채 든 포대는 옮기기만 한다.
+            if (HeldWhole.TryGetComponent<StackTop>(out var stack) && stack.HasRiders) return null;
             var pot = target.GetComponentInParent<RicePot>();
             if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
             if (pot == null && target.GetComponentInParent<SinkBasin>() is SinkBasin sink) pot = sink.Pot;

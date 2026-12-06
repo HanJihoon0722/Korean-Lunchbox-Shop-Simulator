@@ -57,8 +57,11 @@ namespace Dosirak.Cooking
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = displayName;
-            if (Cooking) sheet.Note = $"밥 짓는 중, {Mathf.CeilToInt(cookLeft)}초 남음";
-            else if (pot != null) pot.GetComponent<RicePot>().Describe(sheet);
+            var rice = pot != null ? pot.GetComponent<RicePot>() : null;
+            // 짓는 동안은 0%에서 올라가는 진행률, 다 지으면 보온 중.
+            if (Cooking) sheet.Note = $"조리 중 : {Mathf.FloorToInt((1f - cookLeft / cookSeconds) * 100f)}%";
+            else if (rice != null && rice.Cooked) sheet.Note = "보온 중";
+            else if (rice != null) rice.Describe(sheet);
         }
 
         public void ToggleLid() => LidOpen = !LidOpen;

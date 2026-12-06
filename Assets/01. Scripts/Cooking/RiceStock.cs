@@ -1,5 +1,6 @@
 // 쌀을 그램으로 담는 쌀 포대와 되박. 포대는 내솥에 정한 양씩 붓고, 되박은 포대에서 떠서 내솥에 전부 붓는다
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -59,7 +60,16 @@ namespace Dosirak.Cooking
         {
             grams -= amount;
             Refresh();
-            if (grams <= 0 && emptyResult != null) item.ReplaceWith(emptyResult);
+            if (grams <= 0 && emptyResult != null)
+            {
+                // 놓인 채 다 쓰면 납작한 빈 포대가 되므로, 위에 쌓인 것을 그 높이만큼 내린다.
+                if (TryGetComponent<StackTop>(out var stack))
+                {
+                    var emptyBox = emptyResult.GetComponent<BoxCollider>();
+                    stack.LowerRiders(item.LocalBox.max.y - (emptyBox.center.y + emptyBox.size.y * 0.5f));
+                }
+                item.ReplaceWith(emptyResult);
+            }
         }
 
         private void Refresh()
