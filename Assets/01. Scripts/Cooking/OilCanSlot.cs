@@ -1,10 +1,10 @@
-// 튀김기 배유 밸브 아래 식용유 통 칸. 빈 통을 넣고 빼며, 밸브로 뺀 기름을 넣어 둔 통에 담는다
+// 튀김기 배유 밸브 아래 식용유 통 칸. 빈 통을 넣고 빼며, 통에 대고 E를 누르면 밸브를 열어 뺀 기름을 그 통에 담는다
 using Dosirak.Interaction;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class OilCanSlot : MonoBehaviour, IMachineInput
+    public class OilCanSlot : MonoBehaviour, IMachineInput, IInteractable
     {
         [Tooltip("통이 놓이는 자리. 통 바닥 가운데가 이 점에 온다.")]
         [SerializeField] private Transform socket;
@@ -14,6 +14,14 @@ namespace Dosirak.Cooking
 
         private OilCan can;
         private bool draining;
+        private FryerOil oil;
+
+        // 작은 밸브 대신 아래 통을 보고 E를 눌러도 밸브를 연다.
+        public string UseLabel => can != null && oil != null ? oil.ValveLabel : "";
+
+        public void Use() => oil.OpenValve();
+
+        private void Awake() => oil = GetComponentInParent<FryerOil>();
 
         public bool HasEmptyCan => can != null && can.IsEmpty;
 

@@ -59,7 +59,8 @@ namespace Dosirak.Orders
                 if (food.IsCookable)
                 {
                     doneCount++;
-                    doneSum += food.Doneness == Doneness.Good ? 1f : food.Doneness == Doneness.Raw ? rawScore : burntScore;
+                    // 많이 쓴 기름에서 튀긴 것은 익힘 점수에 OilScore를 곱한다.
+                    doneSum += (food.Doneness == Doneness.Good ? 1f : food.Doneness == Doneness.Raw ? rawScore : burntScore) * food.OilScore;
                 }
                 if (food.Data.UsesTemperature)
                 {

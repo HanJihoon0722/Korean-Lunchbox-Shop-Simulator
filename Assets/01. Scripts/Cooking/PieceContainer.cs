@@ -39,7 +39,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float tilt;
         [Tooltip("이 용기 안에서만 낱개를 이 배율로 보인다. 꺼내면 원래 크기로 돌아온다 (봉지 안에서 조금 작게).")]
         [SerializeField] private float pieceScale = 1f;
-        [Tooltip("씬에 미리 놓아 둔 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
+        [Tooltip("씬에서 미리 넣어 둔 낱개. 시작할 때 이것들을 담는다. 있으면 fillPiece로 채우지 않는다.")]
+        [SerializeField] private List<Item> startPieces = new List<Item>();
+        [Tooltip("택배로 오는 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
         [SerializeField] private Item fillPiece;
         [Tooltip("다 비면 이 물건으로 바뀐다 (가라아게 봉지가 쪼그라든 빈 봉지 쓰레기로). 비워 두면 그대로 남는다.")]
         [SerializeField] private Item emptyResult;
@@ -71,6 +73,8 @@ namespace Dosirak.Cooking
 
         private void Start()
         {
+            foreach (var piece in startPieces)
+                if (piece != null) Receive(piece);
             if (fillPiece == null || fixedKind == null || pieces.Count > 0) return;
             for (var i = 0; i < fixedKind.PerBag; i++)
             {

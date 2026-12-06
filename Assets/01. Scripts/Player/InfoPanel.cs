@@ -50,6 +50,9 @@ namespace Dosirak.Player
         [SerializeField] private float gaugeTextFlip = 0.12f;
         [SerializeField] private Color gaugeTextOnFill = new Color(0.17f, 0.13f, 0.09f);
         [SerializeField] private Color gaugeTextOnCover = new Color(0.96f, 0.93f, 0.87f);
+        [Tooltip("기름 게이지의 두 구간 색. 깨끗한 기름(뒤 구간)과 거의 다 쓴 기름(앞 구간).")]
+        [SerializeField] private Color oilCleanColor = new Color(0.96f, 0.8f, 0.36f);
+        [SerializeField] private Color oilDirtyColor = new Color(0.55f, 0.29f, 0.09f);
         [Header("체온계")]
         [SerializeField] private GameObject thermometer;
         [Tooltip("Filled Vertical, 아래에서 위로 찬다.")]
@@ -64,9 +67,13 @@ namespace Dosirak.Player
         private readonly List<IInfoSource> found = new List<IInfoSource>();
         private readonly StringBuilder hintKey = new StringBuilder();
         private string shownHints = "";
+        private Color rawColor;
+        private Color burntColor;
 
         private void Awake()
         {
+            rawColor = rawZone.GetComponent<Image>().color;
+            burntColor = burntZone.GetComponent<Image>().color;
             hintTemplate.SetActive(false);
             rowTemplate.SetActive(false);
             mouseGlyph.gameObject.SetActive(false);
@@ -209,6 +216,10 @@ namespace Dosirak.Player
             if (sheet.HasGauge)
             {
                 gaugeName.text = sheet.GaugeName;
+                // 기름 게이지는 앞 구간(얼마 안 남음)을 어두운 색, 뒤 구간을 깨끗한 색으로 칠한다. 가운데 구간은 두 선이 겹쳐 사라진다.
+                var oil = sheet.GaugeKind == GaugeKind.Oil;
+                rawZone.GetComponent<Image>().color = oil ? oilDirtyColor : rawColor;
+                burntZone.GetComponent<Image>().color = oil ? oilCleanColor : burntColor;
                 SetSpan(rawZone, 0f, sheet.GaugeMarks.x);
                 SetSpan(goodZone, sheet.GaugeMarks.x, sheet.GaugeMarks.y);
                 SetSpan(burntZone, sheet.GaugeMarks.y, 1f);
@@ -216,7 +227,8 @@ namespace Dosirak.Player
                 SetLine(goodLine, sheet.GaugeMarks.x);
                 SetLine(burntLine, sheet.GaugeMarks.y);
                 gaugeText.text = sheet.GaugeText;
-                gaugeText.color = sheet.Gauge >= gaugeTextFlip ? gaugeTextOnFill : gaugeTextOnCover;
+                // 기름 게이지의 글씨 자리는 늘 어두운 구간이라 밝게 쓴다.
+                gaugeText.color = !oil && sheet.Gauge >= gaugeTextFlip ? gaugeTextOnFill : gaugeTextOnCover;
             }
 
             if (sheet.HasThermometer)

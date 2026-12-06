@@ -15,12 +15,15 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform backFlap;
         [SerializeField] private float openAngle = 120f;
         [Tooltip("날개 한 쌍이 다 열리거나 닫히는 데 걸리는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
-        [SerializeField] private float openSeconds = 0.5f;
+        [SerializeField] private float openSeconds = 0.38f;
         [Header("내용물")]
         [SerializeField] private Item bagPrefab;
         [SerializeField] private ItemData bagKind;
         [SerializeField] private ItemData fillKind;
         [SerializeField] private Item piecePrefab;
+        [Tooltip("씬에서 미리 넣어 둔 봉지. 있으면 startCount만큼 새로 만들지 않는다.")]
+        [SerializeField] private Item[] startBags = new Item[0];
+        [Tooltip("택배로 온 상자만. 시작할 때 이 개수만큼 봉지를 새로 만든다.")]
         [SerializeField] private int startCount = 4;
         [Tooltip("설명 패널에 보이는 내용물 이름과 아이콘. 택배로 오면 상품 값으로 채운다.")]
         [SerializeField] private string contentsName;
@@ -82,6 +85,12 @@ namespace Dosirak.Cooking
         private void Start()
         {
             slots = new Item[perLayer * layers];
+            if (startBags.Length > 0)
+            {
+                for (var i = 0; i < Mathf.Min(startBags.Length, slots.Length); i++)
+                    if (startBags[i] != null) Place(i, startBags[i]);
+                return;
+            }
             for (var i = 0; i < Mathf.Min(startCount, slots.Length); i++)
                 Place(i, ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab));
         }

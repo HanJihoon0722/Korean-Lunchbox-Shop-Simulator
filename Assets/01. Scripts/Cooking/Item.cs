@@ -58,6 +58,8 @@ namespace Dosirak.Cooking
         public bool Frozen { get; private set; }
         public float CookSeconds { get; private set; }
         public float Temperature { get; private set; }
+        // 튀긴 기름 상태에 따른 익힘 점수 배율. 깨끗한 기름이면 1이고, 더러운 기름에서 튀긴 적이 있으면 그중 가장 낮은 값이다.
+        public float OilScore { get; private set; } = 1f;
         public bool IsCookable => profile != null;
         public Doneness Doneness => profile != null ? profile.Evaluate(CookSeconds) : Doneness.Good;
         // 보온 기구 안에 있는 동안 켜진다. 켜져 있으면 온도가 떨어지지 않는다.
@@ -85,6 +87,7 @@ namespace Dosirak.Cooking
             CookSeconds = 0f;
             hotTimer = 0f;
             Frozen = false;
+            OilScore = 1f;
             Temperature = itemData.StartsHot ? 1f : 0f;
             profile = itemData.CookProfile;
             ApplyData(itemData);
@@ -103,6 +106,8 @@ namespace Dosirak.Cooking
             if (Frozen || data == null || !data.UsesTemperature) return;
             Temperature = Mathf.Min(1f, Temperature + amount);
         }
+
+        public void MarkOil(float factor) => OilScore = Mathf.Min(OilScore, factor);
 
         public void Cook(float deltaTime)
         {

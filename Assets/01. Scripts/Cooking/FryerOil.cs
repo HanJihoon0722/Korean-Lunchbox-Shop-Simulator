@@ -26,8 +26,14 @@ namespace Dosirak.Cooking
         [SerializeField] private float tiltPortion = 0.15f;
         [Tooltip("가득 찬 기름을 배유 밸브로 다 빼는 데 걸리는 시간(초). 다 빼면 밸브가 저절로 닫힌다.")]
         [SerializeField] private float drainSeconds = 2f;
+        [Tooltip("켜져 있으면 새 기름이 가득 찬 채로 시작한다.")]
+        [SerializeField] private bool startsFull = true;
         [Tooltip("튀김 1개를 넣고 바구니를 내릴 때마다 더러워지는 양. 1이 되면 바구니를 내릴 수 없다. 봉지 하나(10개)에 2.7%다.")]
         [SerializeField] private float dirtPerPiece = 0.0027f;
+        [Tooltip("이만큼(0~1) 쓸 때까지는 깨끗한 기름이다. 넘으면 튀긴 튀김의 익힘 점수가 깎인다.")]
+        [SerializeField] private float cleanUntil = 0.8f;
+        [Tooltip("다 쓴 기름(1)에서 튀겼을 때의 익힘 점수 배율. cleanUntil부터 여기까지 점점 줄어든다.")]
+        [SerializeField] private float dirtiestScore = 0.5f;
         [Tooltip("기름 색. 알파가 낮으면 잠긴 튀김의 익는 색이 비쳐 보인다.")]
         [SerializeField] private Color cleanColor = new Color(1f, 0.86f, 0.42f, 0.2f);
         [SerializeField] private Color dirtyColor = new Color(0.22f, 0.11f, 0.04f, 0.9f);
@@ -48,12 +54,22 @@ namespace Dosirak.Cooking
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = displayName;
-            sheet.AddRow(null, "기름", ValveOpen ? "빼는 중" : !HasOil ? "없음" : StateText(Dirt));
+            if (ValveOpen || !HasOil) sheet.AddRow(null, "기름", ValveOpen ? "빼는 중" : "없음");
+            else DescribeGauge(sheet, Dirt, cleanUntil);
         }
 
-        // 더러움을 패널 글로 바꾼다. 계산은 소수로 하고 보이는 %는 내림한 정수다.
-        public static string StateText(float dirt) =>
-            dirt >= 1f ? "갈아야 함" : $"깨끗함 {Mathf.FloorToInt((1f - dirt) * 100f + 0.0001f)}%";
+        // 남은 깨끗함이 100%에서 줄어드는 기름 게이지. 앞쪽 (1 - cleanUntil) 구간은 어두운 색, 그 뒤는 깨끗한 색이다. %는 반올림한 정수다.
+        public static void DescribeGauge(InfoSheet sheet, float dirt, float cleanUntil)
+        {
+            var left = 1f - dirt;
+            var text = dirt >= 1f ? "갈아야 함" : $"{Mathf.RoundToInt(left * 100f)}%";
+            var mark = 1f - cleanUntil;
+            sheet.SetGauge("기름", left, new Vector2(mark, mark), text, GaugeKind.Oil);
+        }
+
+        // 지금 기름으로 튀긴 튀김의 익힘 점수 배율. 깨끗한 구간은 1이다.
+        public float ScoreFactor => Dirt <= cleanUntil ? 1f : Mathf.Lerp(1f, dirtiestScore, (Dirt - cleanUntil) / (1f - cleanUntil));
+        public float CleanUntil => cleanUntil;
         // 가득 차 있으면 튀긴다. 바구니를 새로 내리려면 기름이 덜 더러워야 한다.
         public bool HasOil => Level >= 1f;
         public bool CanLower => HasOil && Dirt < 1f;
@@ -66,6 +82,7 @@ namespace Dosirak.Cooking
         private void Awake()
         {
             block = new MaterialPropertyBlock();
+            if (startsFull) Level = 1f;
             RefreshOil();
         }
 

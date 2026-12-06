@@ -36,6 +36,8 @@ namespace Dosirak.Interaction
         // 게이지에 긋는 선 두 개의 자리(0~1). 잘 익기 시작하는 곳과 타기 시작하는 곳.
         public Vector2 GaugeMarks { get; private set; }
         public string GaugeText { get; private set; } = "";
+        // 게이지 모양. 튀김(세 구간)과 기름(깨끗함, 더러움 두 구간)이 있다.
+        public GaugeKind GaugeKind { get; private set; }
 
         public bool HasThermometer { get; private set; }
         public float Temperature { get; private set; }
@@ -45,8 +47,9 @@ namespace Dosirak.Interaction
 
         public void AddRow(Texture2D icon, string name, string value = "") => rows.Add(new Row(icon, name, value));
 
-        public void SetGauge(string name, float value, Vector2 marks, string text)
+        public void SetGauge(string name, float value, Vector2 marks, string text, GaugeKind kind = GaugeKind.Cooking)
         {
+            GaugeKind = kind;
             HasGauge = true;
             GaugeName = name;
             Gauge = Mathf.Clamp01(value);
@@ -70,5 +73,11 @@ namespace Dosirak.Interaction
             HasGauge = false;
             HasThermometer = false;
         }
+    }
+
+    public enum GaugeKind
+    {
+        Cooking,
+        Oil,
     }
 }

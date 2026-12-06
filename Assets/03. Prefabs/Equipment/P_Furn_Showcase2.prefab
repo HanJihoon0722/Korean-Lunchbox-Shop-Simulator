@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8749351720219532017
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      propertyPath: m_Name
+      value: P_Furn_Showcase2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6137571600231233708}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6662895931736734214}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6865321288796048778}
+    - targetCorrespondingSourceObject: {fileID: -4025363935121838823, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6241228451514891653}
+    - targetCorrespondingSourceObject: {fileID: -4025363935121838823, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 125641614048778271}
+    - targetCorrespondingSourceObject: {fileID: -5409393851900347892, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7107343229137331654}
+    - targetCorrespondingSourceObject: {fileID: -5409393851900347892, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5060964343216218681}
+  m_SourcePrefab: {fileID: 100100000, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+--- !u!1 &3551363032049760232 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4025363935121838823, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+  m_PrefabInstance: {fileID: 8749351720219532017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &6241228451514891653
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3551363032049760232}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6860001, y: 1.606, z: 0.03399998}
+  m_Center: {x: 0.003000021, y: 0.803, z: 0.004999995}
+--- !u!114 &125641614048778271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3551363032049760232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10f0862b73061cb4cb97f2848965980f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.FridgeDoor
+  sliding: 1
+  openAngle: 100
+  slideDistance: 0.636
+  openSeconds: 0.35
+--- !u!1 &5586163362480218365 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5409393851900347892, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+  m_PrefabInstance: {fileID: 8749351720219532017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &7107343229137331654
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5586163362480218365}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6860001, y: 1.606, z: 0.03399998}
+  m_Center: {x: -0.003000021, y: 0.803, z: 0.004999995}
+--- !u!114 &5060964343216218681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5586163362480218365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10f0862b73061cb4cb97f2848965980f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.FridgeDoor
+  sliding: 1
+  openAngle: 100
+  slideDistance: 0.636
+  openSeconds: 0.35
+--- !u!1 &8478757308244846496 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 56751780e3ba37f43a9a545dc6bdbada, type: 3}
+  m_PrefabInstance: {fileID: 8749351720219532017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &6137571600231233708
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8478757308244846496}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4101648, y: 1.95, z: 0.631}
+  m_Center: {x: 0.00008249283, y: 0.975, z: -0.034499973}
+--- !u!114 &6662895931736734214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8478757308244846496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
+  kind: 0
+  placeWithHand: 0
+  interiorOnly: 1
+--- !u!114 &6865321288796048778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8478757308244846496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uC1FC\uCF00\uC774\uC2A4 \uB0C9\uC7A5\uACE0 2\uCE78"

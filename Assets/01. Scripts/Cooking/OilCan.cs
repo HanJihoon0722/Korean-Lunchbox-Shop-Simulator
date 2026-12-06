@@ -9,8 +9,10 @@ namespace Dosirak.Cooking
     public class OilCan : MonoBehaviour
     {
         [SerializeField] private ItemData emptyKind;
-        [Tooltip("튀김기에서 뺀 기름이 담긴 통. 쓰레기라 쓰레기통에 버린다.")]
+        [Tooltip("튀김기에서 뺀 기름이 담긴 통. 이름은 새 통과 같고, 쓰레기라 쓰레기통에 버린다.")]
         [SerializeField] private ItemData usedKind;
+        [Tooltip("기름 게이지에서 깨끗한 구간이 끝나는 자리(0~1). 튀김기의 값과 맞춘다.")]
+        [SerializeField] private float cleanUntil = 0.8f;
         [Tooltip("부을 때 보이는 기름 줄기. 원점이 통 입구이고 아래로 1m 뻗은 모델이다.")]
         [SerializeField] private Transform stream;
 
@@ -23,9 +25,11 @@ namespace Dosirak.Cooking
         // 담긴 기름의 더러움(0~1). 새 통은 0이다.
         public float Dirt { get; private set; }
 
-        // 설명 패널의 기름 줄. 빈 통은 없음이다.
-        public void DescribeOil(InfoSheet sheet) =>
-            sheet.AddRow(null, "기름", IsEmpty ? "없음" : FryerOil.StateText(Dirt));
+        // 기름이 든 통은 튀김기와 같은 기름 게이지를 보인다. 빈 통은 이름만 보인다.
+        public void DescribeOil(InfoSheet sheet)
+        {
+            if (!IsEmpty) FryerOil.DescribeGauge(sheet, Dirt, cleanUntil);
+        }
 
         private void Awake()
         {

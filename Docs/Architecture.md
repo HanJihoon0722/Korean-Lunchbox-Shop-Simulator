@@ -43,10 +43,10 @@
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음) |
 | `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`(빈 칸), `FryerOil`(튀김기, 기름), `NameLabel`(이름만) |
-| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기) |
+| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
-- 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, `CardboardBox`가 쓴다).
+- 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, 택배로 온 `CardboardBox`가 쓴다). 씬에 처음부터 있는 것은 코드로 만들지 않고 씬에 미리 놓는다. `CardboardBox.startBags`(미리 넣은 봉지)가 있으면 `startCount`만큼 새로 만들지 않고, `PieceContainer.startPieces`(미리 넣은 낱개)는 `Start`에서 그대로 받는다.
 - "밥은 반찬 칸에 들어가지 않는다" 같은 규칙은 `IItemReceiver.CanReceive`에서 처리한다.
 
 ---
@@ -100,12 +100,14 @@
   - 켜져 있는 동안 좌우 두 드럼은 로컬 Z축(앞뒤로 뻗은 축)으로 서로 반대로 돌아 윗면이 가운데로 말려 들어간다. 방향은 드럼의 로컬 x 부호로 정한다.
   - 누름 뚜껑(`pusher`)은 평소에 숨겨 두고, 도는 동안에만 보이며 치킨과 함께 `pushDepth`만큼 내려간다. 시간이 다 되면 치킨 전부가 `ChangeData`로 슬라이스가 되어 트레이에 담기고 뚜껑은 다시 숨는다.
   - 공용 트레이는 튀김과 슬라이스를 함께 담는 용도로 쓸 예정이다. 지금은 `capacity` 5(슬라이스 5인분)로 고정했다. 종류마다 최대량이 달라야 하면 그때 정한다.
-- `FryerOil`은 Main 씬 튀김기 루트에 붙어 기름통 하나의 기름 양(`Level`, 0~1)과 더러움(`Dirt`, 0~1)을 가진다. 바구니 칸 3개(`FryerSlot.oil`)가 같은 `FryerOil`을 본다. PoC 씬의 칸은 `oil`이 비어 있어 기름 없이 예전처럼 튀긴다.
+- `FryerOil`은 Main 씬 튀김기 루트에 붙어 기름통 하나의 기름 양(`Level`, 0~1)과 더러움(`Dirt`, 0~1)을 가진다. `startsFull`이 켜져 있으면 가득 찬 새 기름으로 시작한다. 바구니 칸 3개(`FryerSlot.oil`)가 같은 `FryerOil`을 본다. PoC 씬의 칸은 `oil`이 비어 있어 기름 없이 예전처럼 튀긴다.
   - 붓기. 가득 찬 `OilCan`을 들고 비어 있고 밸브가 닫힌 튀김기를 보며 왼쪽 클릭을 누르고 있으면 `PlayerInteractor`가 `BeginPour`, `SetPour(진행률)`, `FinishPour`를 부른다. 통은 `pourPoint`로 떠서 `tiltAxis` 축으로 `pourTilt`만큼 기울고, 기름 줄기가 입구에서 기름 면까지 곧장 내려간다. `pourSeconds`(3초)를 다 채우면 기름이 가득 차고 통은 `ChangeData`로 빈 통이 되어 손으로 돌아온다. 도중에 손을 떼거나 시선이 벗어나면 `CancelPour`로 처음 상태로 돌아간다. 진행률은 F 길게 누르기와 같은 `CarryProgress` 원형 게이지에 보인다.
   - 튀기기. 바구니는 `CanLower`(가득 차 있고 `Dirt` 1 미만)일 때만 내린다. 내릴 때마다 바구니 안 개수 x `dirtPerPiece`만큼 `Dirt`가 오른다. 내린 바구니는 `HasOil`일 때만 익는다.
   - 배유. `FryerValve`(아래 통 안 밸브 손잡이, 자체 충돌체)는 `FryerOil.CanOpenValve`(기름이 있고 `drainSlot`에 빈 통이 있음)일 때만 E로 연다. 열면 `drainSeconds`(2초) 동안 기름이 줄고, 다 빠지면 `OilCanSlot.FinishDrain(Dirt)`로 통에 지금 더러움을 담은 뒤 `Dirt`를 0으로 돌리고 밸브를 닫는다. 밸브가 열려 있으면 붓지 못한다.
-  - `OilCanSlot`(튀김기 루트 아래 "기름통 칸")은 `IMachineInput`이다. 빈 `OilCan`만 받아 `socket`에 두고, 비어 있을 때만 시선 상자(`emptyHitBox`)를 켠다. 통이 들어오면 통을 직접 집고(`single`이라 왼쪽, 오른쪽 클릭 모두), 넣기 전에는 `TryGetPreviewPose`로 자리 미리보기를 띄운다(오른쪽 클릭 넣기에도 띄운다). 시작할 때 `startingCan`(빈 통)을 넣는다. 튀김기 모델의 통 메시(`SM_Equip_Fryer_DrainCan`)는 껐다. 빠지는 동안은 통의 충돌 상자를 끈다.
-  - `OilCan`은 `emptyKind`(빈 통)와 `usedKind`(폐식용유 통, `trash`)를 안다. `FillUsed(dirt)`로 폐식용유 통이 되고 `Dirt`를 기억한다. `Item.Describe`가 `OilCan.DescribeOil`로 "기름" 줄(없음, 깨끗함 N%, 갈아야 함)을 보인다. %는 `FryerOil.StateText`가 내림한 정수로 만든다.
+  - `OilCanSlot`(튀김기 루트 아래 "기름통 칸")은 `IMachineInput`이자 `IInteractable`이다. 통이 들어 있으면 통을 보고 E를 눌러도 부모 `FryerOil.OpenValve`를 부른다(작은 밸브를 앉아서 겨누지 않게). 빈 `OilCan`만 받아 `socket`에 두고, 비어 있을 때만 시선 상자(`emptyHitBox`)를 켠다. 통이 들어오면 통을 직접 집고(`single`이라 왼쪽, 오른쪽 클릭 모두), 넣기 전에는 `TryGetPreviewPose`로 자리 미리보기를 띄운다(오른쪽 클릭 넣기에도 띄운다). 시작할 때 `startingCan`(빈 통)을 넣는다. 튀김기 모델의 통 메시(`SM_Equip_Fryer_DrainCan`)는 껐다. 빠지는 동안은 통의 충돌 상자를 끈다.
+  - `OilCan`은 `emptyKind`(빈 통)와 `usedKind`(폐식용유 통, `trash`)를 안다. `FillUsed(dirt)`로 폐식용유 통이 되고 `Dirt`를 기억한다. `Item.Describe`가 `OilCan.DescribeOil`로 기름 게이지를 보인다(빈 통은 이름만). 새 통과 기름을 받은 통은 이름이 같은 "식용유 통"이고 데이터(`ID_OilCan`, `ID_OilCanUsed`)만 다르다.
+  - 기름 게이지는 `FryerOil.DescribeGauge`가 `InfoSheet.SetGauge(..., GaugeKind.Oil)`로 만든다. 값은 남은 양(1 - `Dirt`)이라 100%에서 줄어들고, 두 선은 모두 1 - `cleanUntil`(0.2)이다. `InfoPanel`은 `GaugeKind.Oil`이면 앞 구간을 `oilDirtyColor`, 뒤 구간을 `oilCleanColor`로 칠하고 % 글씨는 늘 밝게 쓴다(튀김 게이지 색은 Awake에서 기억해 되돌린다). %는 반올림, 0이 되면 "갈아야 함"이다.
+  - 점수. `FryerOil.ScoreFactor`는 `Dirt`가 `cleanUntil` 이하면 1, 넘으면 1에서 `dirtiestScore`(0.5)까지 선형으로 준다. `FryerSlot`이 익히는 프레임마다 담긴 낱개에 `Item.MarkOil`로 최솟값을 남기고(`Item.OilScore`), `Customer.Evaluate`가 익힘 점수에 곱한다.
   - `dirtPerPiece`는 0.0027(봉지 하나 10개에 2.7%)이다.
   - 기름 덩어리(`SM_Equip_FryerOil`)는 원점이 기름통 바닥이라 y 배율로 양을 보인다. 색은 `MaterialPropertyBlock`으로 깨끗한 색에서 더러운 색으로 섞고, 반투명이라 잠긴 튀김이 비쳐 보인다.
   - 튀김기 충돌체는 루트 상자 하나가 아니라 `충돌체` 아래 벽과 판 여러 개다. 기름통 안의 바구니 칸과 아래 통 안의 밸브를 시선으로 고를 수 있어야 하기 때문이다. 바구니 칸 충돌체는 기름 속(내린 바구니 높이)에 있고, 올린 바구니는 그 위에 있어 올린 바구니를 먼저 고른다.
@@ -136,7 +138,8 @@
 
 - `Movable`(`Dosirak.Placement`)이 붙은 오브젝트가 옮길 수 있는 기구다. 기구의 루트에 붙인다. 종류(`MoveKind`)는 다섯 가지다. `Wall`, `Rug`는 5-3절에서 설명한다.
   - `Furniture`. 테이블, 선반, 냉장고처럼 바닥에 그리드로 놓는 가구. F 길게 누르기로 든다.
-  - `interiorOnly`가 켜진 것(튀김기, 냉장고, 작업대 셋, 포장대, 싱크대, 재료 선반과 그 프리팹)은 인테리어 모드에서만 옮긴다. 모드 밖에서는 `PlanCarry`가 고르지 않고, `InfoPanel`은 그 `NameLabel`을 보이지 않는다.
+  - 냉장고 문은 `FridgeDoor`(문마다 하나, 자체 `BoxCollider`)다. 여닫이는 문 메시가 원점(경첩 축)에서 뻗은 쪽이 앞(+Z)으로 나오게 `openAngle`만큼 돌고, 미닫이(`sliding`)는 냉장고 가운데 쪽으로 `slideDistance`만큼 밀린다. 미닫이는 한 장만 열린다. 미닫이의 `Use`는 열린 장이 있으면 그 장을 닫고, 없으면 자기 장을 연다(`UseLabel`도 열린 장이 있으면 "문 닫기"). 루트 `BoxCollider`는 몸통만 덮어 시선이 문 충돌체에 먼저 맞는다. 쇼케이스 2칸은 유리문이 몸통 칸 안에 있어 루트 상자 앞면을 유리문 뒤까지 줄였다. `Movable.LocalBox`는 문 충돌체까지 합친다.
+  - `interiorOnly`가 켜진 것(튀김기, 냉장고, 새 냉장고 넷 `P_Furn_Showcase1`, `P_Furn_Showcase2`, `P_Furn_Fridge2Door`, `P_Furn_Fridge4Door`, 작업대 셋, 포장대, 싱크대, 재료 선반과 그 프리팹)은 인테리어 모드에서만 옮긴다. 모드 밖에서는 `PlanCarry`가 고르지 않고, `InfoPanel`은 그 `NameLabel`을 보이지 않는다.
 - 인테리어 모드. `PlayerInteractor.InteriorMode`. 손이 비었을 때 B(`InteriorMode`)로 들어가고 B나 Esc(`CloseMenu`)로 나온다.
   - 모드 동안 `RefreshInterior`가 `Refresh` 대신 돈다. 물건(`Item`)에 속하지 않은 `Movable`을 조준하면 `Highlighted`로 알리고 왼쪽 클릭으로 든다. 다른 손 동작과 E는 하지 않는다.
   - 든 동안은 `RefreshCarryingInterior`. 왼쪽 클릭으로 놓고, 오른쪽 클릭이나 Esc로 취소한다. `Pack`도 같다.
@@ -210,7 +213,7 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 - 바닥재와 벽지는 재료 봉지와 같은 구조다. 롤 하나가 낱개 `Item`이고, 봉투는 `Item`과 `PieceContainer`(`takeByHand`)다. 봉투 프리팹은 `P_FinishBag`이다.
   - 낱개의 `ItemData.finish`에 바를 `FinishData`를 넣는다. 이 칸이 있는 낱개만 바를 수 있다. 1봉지 개수(`perBag`)가 봉투에 든 개수다(지금 4개).
   - 꺼내기, 손에 최대 3개 들기, 다시 넣기, 봉투째 들기와 내려놓기는 다른 봉지와 같다.
-  - 씬에 미리 놓아 둔 봉투는 `PieceContainer.fillPiece`로 시작할 때 채운다. PC 구매로 꺼낼 때는 `ItemFactory.Create`로 채운다.
+  - 씬에 미리 놓아 둔 봉투는 롤을 씬에 미리 넣고 `PieceContainer.startPieces`로 받는다. PC 구매로 꺼낼 때는 `ItemFactory.Create`로 채운다. `P_FinishBag`은 `hidePieces`가 켜져 있어 봉투 안의 롤이 보이지 않는다.
 - `PlayerInteractor.PlanPaint`가 왼쪽 클릭의 다른 동작보다 먼저 바르기를 본다. 손에 든 낱개(없으면 든 봉투의 맨 위 낱개)에 `finish`가 있고 `FinishPainter.Preview`가 바를 수 있다고 하면, 그 낱개 하나를 없애고 바른다.
   - 이미 같은 재질인 면을 보면 바르기가 잡히지 않으므로, 원래 왼쪽 클릭 동작(내려놓기 등)을 한다.
   - 다 쓴 봉투는 다른 봉지처럼 빈 채로 남는다.
@@ -247,7 +250,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 기구 상자는 `DeliveryBox`(`P_DeliveryBox_Fixture`)다. 상품 크기에 맞춰 상자 크기를 바꾼다. `IInteractable`의 `Use`는 아무것도 하지 않고, `PlayerInteractor`가 E 입력에서 `DeliveryBox`를 보면 `Unpack`(상자를 없애고 그 자리에 기구를 만듦)한 기구를 `FixtureCarrier.PickUp`에 넘긴다. 취소하면 `FixtureCarrier`가 원래 자리, 곧 상자가 있던 자리에 놓는다.
 - 상자 모양은 `BoxModel`(`Dosirak.Shop`)이 `size`에 맞춰 코드로 만든다. 몸통, 위 이음매를 따라 끝면으로 내려오는 테이프, 긴 옆면 두 곳 오른쪽 아래의 취급주의 인쇄, 경첩에 달린 윗날개 네 장이다. 긴 바깥 날개 둘(`LeftFlap`, `RightFlap`)은 긴 벽 위에, 짧은 안쪽 날개 둘(`FrontFlap`, `BackFlap`)은 두께 하나만큼 낮은 짧은 벽 위에 얹혀 긴 날개 밑에 접힌다. 짧은 날개는 `w/2` 깊이라 긴 상자는 가운데가 빈다. 테이프는 날개 끝면에도 이어 붙인다. UV는 미터를 `textureMeters`로 나눈 값이라 상자 크기가 바뀌어도 종이 결과 테이프 폭이 그대로이고, 인쇄도 실제 크기(`markSize`, 약 12cm)를 지킨다. 봉지 상자(`Flat` 0.35x0.20x0.55, `Tall` 0.43x0.31x0.53)는 `partColliders`로 벽과 바닥과 날개에 충돌체를 단다. 기구 상자는 `DeliveryBox.Init`이 상품 크기로 `BoxModel.Build`를 부르고, 날개는 열리지 않는다(E로 바로 풂). 머티리얼은 `M_Pack_Cardboard`, `M_Pack_Tape`, `M_Pack_FragileMark`(알파 클립)다.
 - 상자 면에는 아이콘을 붙이지 않는다. 내용물은 `IInfoSource`로 설명 패널에 보인다.
-- `CardboardBox`는 `BoxModel`이 있으면 그 날개를 쓴다(PoC 상자는 인스펙터 날개 그대로). 날개 쌍마다 0~1 진행값을 두고, 열 때는 긴 날개를 다 연 뒤 짧은 날개를, 닫을 때는 짧은 날개를 다 닫은 뒤 긴 날개를 `openSeconds`(쌍마다 0.5초) 동안 움직인다. 각도는 진행값을 이즈인(여는 쪽 t제곱, 닫는 쪽 1-(1-t)제곱)으로 바꾼 값이고, 도중에 방향을 바꾸면 같은 각도에서 이어지게 진행값을 바꾼다.
+- `CardboardBox`는 `BoxModel`이 있으면 그 날개를 쓴다(PoC 상자는 인스펙터 날개 그대로). 날개 쌍마다 0~1 진행값을 두고, 열 때는 긴 날개를 다 연 뒤 짧은 날개를, 닫을 때는 짧은 날개를 다 닫은 뒤 긴 날개를 `openSeconds`(쌍마다 0.38초) 동안 움직인다. 각도는 진행값을 이즈인(여는 쪽 t제곱, 닫는 쪽 1-(1-t)제곱)으로 바꾼 값이고, 도중에 방향을 바꾸면 같은 각도에서 이어지게 진행값을 바꾼다.
 
 **놓을 수 없는 자리 표시**
 - `PlaceSurface`의 `TryGetPose`, `TryGetGridPose`, `TryGetWallPose`는 겹쳐서 놓지 못할 때도 마지막으로 계산한 자리를 `pose`에 넣어 돌려준다. 면을 못 찾았거나 면보다 커서 자리를 계산하지 못했으면 `pose`는 기본값이다.
@@ -287,7 +290,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
   - 조작 안내: `PlayerInteractor.Hints`(`IReadOnlyList<ActionHint>`). `ActionHint`는 액션, 함께 보일 다른 액션(`Alt`, 취소의 F와 오른쪽 클릭), 문구, 길게 누르기 여부다. 지금 그 대상에 실제로 할 수 있는 것만 들어 있으므로, 상관없는 물건을 들고 밥솥을 보면 안내 없이 밥솥 설명만 보인다. PoC용 `Prompt` 문자열은 같은 목록에서 만든다.
   - 대상 설명: 맞은 충돌체에서 부모 쪽으로 가장 가까운 `IInfoSource`. 그 위에 `CoversHeldItems`인 것이 있으면 그것을 쓴다(튀김기 칸에 걸린 바구니는 칸이 설명).
 - 보이는 규칙. 대상 설명이 있으면 안내와 설명을 함께, 설명은 없고 안내만 있으면(바닥에 놓기) 안내 칩만, 둘 다 없으면 손에 든 것의 설명만 보인다. 커서가 풀려 있으면 숨긴다. 기구를 들고 배치하는 동안은 대상이 없으니 안내 칩만 보인다.
-- `InfoSheet`(`Dosirak.Interaction`, 일반 클래스)는 한 장의 설명을 담는다. `Title`, `Cold`(눈송이), 줄 목록(아이콘, 이름, 오른쪽 값 "x6"), `Note`(익힘 같은 한 줄), 게이지(이름, 0~1 값, 선 자리 둘, 막대 안 글씨), 체온계(0~1 온도, 얼어붙음). 패널은 매 프레임 같은 `InfoSheet`를 비우고 다시 받는다.
+- `InfoSheet`(`Dosirak.Interaction`, 일반 클래스)는 한 장의 설명을 담는다. 게이지는 `GaugeKind`(Cooking, Oil)로 구간 색을 고른다. `Title`, `Cold`(눈송이), 줄 목록(아이콘, 이름, 오른쪽 값 "x6"), `Note`(익힘 같은 한 줄), 게이지(이름, 0~1 값, 선 자리 둘, 막대 안 글씨), 체온계(0~1 온도, 얼어붙음). 패널은 매 프레임 같은 `InfoSheet`를 비우고 다시 받는다.
 - `Item.Describe`: 이름은 자기 `ItemData`. 용기면 담긴 것을 종류별로 묶어 줄로 보이고, 담긴 것 중 가장 차가운 것의 온도를 체온계로, 익힘이 다르면 "익힘 섞임"을 메모로 보인다. 낱개면 자기 온도와 익힘. 자기나 담긴 것에 `needsFridge`가 있으면 눈송이를 켠다.
 - `FryerSlot.Describe`: 이름 "튀김기 바구니", 바구니에 담긴 것 줄, 튀김 정도 게이지(담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값, 막대 안 왼쪽에 %). `InfoPanel`은 게이지 막대를 `GaugeMarks`(`goodFrom`, `burntFrom`)로 세 구간(`rawZone` 연한 노랑, `goodZone` 주황 갈색, `burntZone` 검붉은색, 색은 각 Image 값)으로 나누고, 진행률부터 끝까지를 반투명 먹색 덮개(`gaugeCover`)로 덮는다. % 글씨는 `gaugeTextFlip`(0.12)보다 차면 먹색, 덜 차면 크림색이다. 바구니가 없으면 "바구니 없음" 메모. 체온계는 보이지 않는다.
 - 이름만 있는 기구(작업대, 냉장고, 쓰레기통, PC, 워머, 밥솥 등)는 `NameLabel`(`displayName` 하나)을 붙인다. 기구 프리팹에도 붙인다.
