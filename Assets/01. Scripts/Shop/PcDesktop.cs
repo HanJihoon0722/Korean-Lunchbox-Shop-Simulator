@@ -1,4 +1,4 @@
-// 가게 PC 화면. 켜면 카메라가 모니터 앞으로 다가가고, 잠깐 부팅한 뒤 앱 아이콘이 있는 바탕화면을 띄운다
+// 가게 PC 화면. 모니터 위 월드 캔버스에 바탕화면이 늘 켜져 있고, 켜면 카메라가 모니터 앞으로 다가가 마우스로 쓸 수 있게 된다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Player;
@@ -10,12 +10,14 @@ namespace Dosirak.Shop
 {
     public class PcDesktop : MonoBehaviour
     {
-        private enum State { Off, ZoomIn, Boot, Desktop, ZoomOut }
+        private enum State { Off, ZoomIn, Desktop, ZoomOut }
 
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private PlayerController controller;
         [SerializeField] private Camera cam;
         [SerializeField] private ShopWindow window;
+        [Tooltip("모니터 위 캔버스의 클릭 판정. 쓰는 동안에만 켠다.")]
+        [SerializeField] private GraphicRaycaster raycaster;
         [Header("시점")]
         [Tooltip("모니터 화면 가운데. 앞(z)이 화면 안쪽을 본다.")]
         [SerializeField] private Transform viewAnchor;
@@ -24,14 +26,6 @@ namespace Dosirak.Shop
         [Tooltip("다가간 뒤 모니터 화면이 게임 화면에서 차지하는 비율.")]
         [SerializeField] private float fill = 0.85f;
         [SerializeField] private float zoomSeconds = 0.6f;
-        [Header("화면")]
-        [Tooltip("모니터 화면 자리에 맞춰 놓는 UI 영역. 부팅 화면과 바탕화면, 앱 창이 이 안에 있다.")]
-        [SerializeField] private RectTransform screen;
-        [SerializeField] private GameObject boot;
-        [Tooltip("Filled Horizontal 로딩 막대.")]
-        [SerializeField] private Image bootBar;
-        [SerializeField] private float bootSeconds = 0.9f;
-        [SerializeField] private GameObject desktop;
         [Header("앱")]
         [SerializeField] private Button ingredientApp;
         [SerializeField] private string ingredientTitle = "재료 주문";
@@ -54,7 +48,7 @@ namespace Dosirak.Shop
         private void Awake()
         {
             closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
-            screen.gameObject.SetActive(false);
+            raycaster.enabled = false;
             ingredientApp.onClick.AddListener(() => window.Open(ingredientTitle, ingredientCategories));
             shopApp.onClick.AddListener(() => window.Open(shopTitle, shopCategories));
         }
@@ -78,18 +72,9 @@ namespace Dosirak.Shop
             switch (state)
             {
                 case State.ZoomIn:
-                    if (Move(homePosition, homeRotation, viewPosition, viewRotation)) StartBoot();
-                    break;
-                case State.Boot:
-                    timer += Time.deltaTime;
-                    bootBar.fillAmount = Mathf.Clamp01(timer / bootSeconds);
-                    if (timer >= bootSeconds)
-                    {
-                        boot.SetActive(false);
-                        desktop.SetActive(true);
-                        state = State.Desktop;
-                    }
-                    else if (closeMenu.WasPressedThisFrame()) TurnOff();
+                    if (!Move(homePosition, homeRotation, viewPosition, viewRotation)) break;
+                    raycaster.enabled = true;
+                    state = State.Desktop;
                     break;
                 case State.Desktop:
                     if (!closeMenu.WasPressedThisFrame()) break;
@@ -129,41 +114,12 @@ namespace Dosirak.Shop
             return timer >= 1f;
         }
 
-        private void StartBoot()
-        {
-            FitScreen();
-            screen.gameObject.SetActive(true);
-            boot.SetActive(true);
-            desktop.SetActive(false);
-            bootBar.fillAmount = 0f;
-            Begin(State.Boot);
-        }
-
+        // 앱을 닫고 바탕화면으로 둔 채 시선을 되돌린다.
         private void TurnOff()
         {
             if (window.IsOpen) window.Close();
-            screen.gameObject.SetActive(false);
+            raycaster.enabled = false;
             Begin(State.ZoomOut);
-        }
-
-        // 모니터 화면 네 모서리를 화면 좌표로 바꿔 UI 영역을 그 자리에 맞춘다.
-        private void FitScreen()
-        {
-            var parent = (RectTransform)screen.parent;
-            var min = new Vector2(float.MaxValue, float.MaxValue);
-            var max = new Vector2(float.MinValue, float.MinValue);
-            for (var i = 0; i < 4; i++)
-            {
-                var corner = viewAnchor.position
-                    + viewAnchor.right * (screenSize.x * ((i & 1) == 0 ? -0.5f : 0.5f))
-                    + viewAnchor.up * (screenSize.y * ((i & 2) == 0 ? -0.5f : 0.5f));
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, cam.WorldToScreenPoint(corner), null, out var local);
-                min = Vector2.Min(min, local);
-                max = Vector2.Max(max, local);
-            }
-            screen.anchorMin = screen.anchorMax = screen.pivot = new Vector2(0.5f, 0.5f);
-            screen.anchoredPosition = (min + max) * 0.5f;
-            screen.sizeDelta = max - min;
         }
     }
 }

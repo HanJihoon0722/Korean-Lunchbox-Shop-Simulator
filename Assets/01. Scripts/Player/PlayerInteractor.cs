@@ -246,11 +246,12 @@ namespace Dosirak.Player
             preview.Hide();
             if (!controller.IsActive) return;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
-            // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 취소는 없다.
+            // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 택배 상자는 왼쪽 클릭으로도 내려놓는다. 취소는 없다.
             if (carrier.Carried.IsPack)
             {
-                if (carrier.Tick(ray, reach, whole.WasPressedThisFrame()))
-                    hints.Add(new ActionHint(whole, "통째로 내려놓기"));
+                var either = carrier.Carried.PlaceWithHand;
+                if (carrier.Tick(ray, reach, whole.WasPressedThisFrame() || (either && hand.WasPressedThisFrame())))
+                    hints.Add(either ? new ActionHint(hand, "내려놓기", alt: whole) : new ActionHint(whole, "통째로 내려놓기"));
                 return;
             }
             // F를 다시 누르거나 오른쪽 클릭으로 취소한다.

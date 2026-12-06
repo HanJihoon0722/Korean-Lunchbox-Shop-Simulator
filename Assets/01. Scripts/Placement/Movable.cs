@@ -21,8 +21,11 @@ namespace Dosirak.Placement
     public class Movable : MonoBehaviour
     {
         [SerializeField] private MoveKind kind = MoveKind.Appliance;
+        [Tooltip("통째로 든 것(Pack)을 왼쪽 클릭으로도 내려놓는다 (택배 상자). 디스펜서는 든 채 왼쪽 클릭으로 꺼내 쓸 수 있게 끈다.")]
+        [SerializeField] private bool placeWithHand;
 
         public MoveKind Kind => kind;
+        public bool PlaceWithHand => placeWithHand;
         public bool IsPack => kind == MoveKind.Pack;
         // 들면 제자리에서 숨기고 그리드 미리보기로 놓는 것.
         public bool UsesGrid => kind == MoveKind.Furniture || kind == MoveKind.Wall || kind == MoveKind.Rug;

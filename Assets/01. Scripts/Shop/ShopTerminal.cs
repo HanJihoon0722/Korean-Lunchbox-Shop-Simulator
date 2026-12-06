@@ -8,7 +8,7 @@ namespace Dosirak.Shop
     {
         [SerializeField] private PcDesktop desktop;
 
-        public string UseLabel => "PC 켜기";
+        public string UseLabel => "PC 쓰기";
 
         public void Use() => desktop.Open();
     }
