@@ -1,4 +1,4 @@
-// 재료 작업대 윗면의 홈 하나. 공용 트레이를 꽂아 두기만 하고 다른 효과는 없다
+// 작업대 상판에 판 홈 하나. 공용 트레이를 꽂아 두기만 하고 다른 효과는 없다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
@@ -18,6 +18,9 @@ namespace Dosirak.Cooking
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.traySlot");
 
         private Item tray;
+
+        // 트레이가 꽂혀 있는지. 꽂힌 홈은 메우지 못한다.
+        public bool HasTray => tray != null && tray.transform.parent == socket;
 
         public void Describe(InfoSheet sheet)
         {

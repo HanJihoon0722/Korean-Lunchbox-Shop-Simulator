@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 밥솥 뚜껑과 쌀 붓기(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)를 처리하는 컴포넌트
+// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 밥솥 뚜껑과 쌀 붓기(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)와 작업대 홈 파기(모드에서 E)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -64,6 +64,8 @@ namespace Dosirak.Player
         // 식용유 통을 붓고 있는 튀김기와 누르고 있던 시간.
         private FryerOil pouringInto;
         private float pourTimer;
+        // 인테리어 모드에서 작업대를 보고 E를 누르면 켜진다. 상판에 트레이 홈을 파거나 메운다. 홈 방향은 itemYaw를 쓴다.
+        private bool wellMode;
 
         // 손에 든 물건 하나 (봉지, 바구니, 트레이, 보울, 봉투, 주걱).
         public Item HeldWhole { get; private set; }
@@ -313,7 +315,11 @@ namespace Dosirak.Player
         {
             if (InteriorMode)
             {
-                if (interiorToggle.WasPressedThisFrame() || closeMenu.WasPressedThisFrame()) InteriorMode = false;
+                if (interiorToggle.WasPressedThisFrame() || closeMenu.WasPressedThisFrame())
+                {
+                    InteriorMode = false;
+                    wellMode = false;
+                }
                 return;
             }
             if (!interiorToggle.WasPressedThisFrame() || HeldWhole != null || heldPieces.Count > 0) return;
@@ -326,19 +332,60 @@ namespace Dosirak.Player
         {
             Target = null;
             hints.Clear();
-            rotating = false;
-            controller.LookLocked = false;
+            // 홈 파기에서는 R 누르기가 여러 프레임에 걸치므로 UpdateRotate가 상태를 이어 간다.
+            if (!wellMode)
+            {
+                rotating = false;
+                controller.LookLocked = false;
+            }
             preview.Hide();
             if (!controller.IsActive) return;
-            if (gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
             var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (wellMode)
+            {
+                RefreshWell(ray);
+                return;
+            }
+            if (gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
             if (!Physics.Raycast(ray, out var hit, reach)) return;
             var movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null;
             if (movable == null) return;
             Target = hit.collider.gameObject;
             Highlighted = movable;
             hints.Add(new ActionHint(hand, Loc.Get("hint.move")));
+            var wells = movable.GetComponent<TrayWellTop>();
+            if (wells != null) hints.Add(new ActionHint(use, Loc.Get("hint.wellMode")));
             if (hand.WasPressedThisFrame()) PickUp(movable);
+            else if (wells != null && use.WasPressedThisFrame())
+            {
+                wellMode = true;
+                itemYaw = 0f;
+            }
+        }
+
+        // 홈 파기. 작업대 상판을 보면 팔 자리(이미 판 홈이면 메울 자리) 미리보기를 띄우고 왼쪽 클릭으로 파거나 메운다.
+        // R로 홈을 돌리고, E나 오른쪽 클릭으로 그만둔다.
+        private void RefreshWell(Ray ray)
+        {
+            if (use.WasPressedThisFrame() || whole.WasPressedThisFrame())
+            {
+                wellMode = false;
+                rotating = false;
+                controller.LookLocked = false;
+                return;
+            }
+            UpdateRotate();
+            AddRotateHints(true);
+            hints.Add(new ActionHint(use, Loc.Get("hint.cancel"), alt: whole));
+            if (!Physics.Raycast(ray, out var hit, reach)) return;
+            var wells = hit.collider.GetComponentInParent<TrayWellTop>();
+            if (wells == null || !wells.TryAim(ray, reach, itemYaw, out var aim)) return;
+            Target = hit.collider.gameObject;
+            var filling = aim.Hole >= 0;
+            preview.Show(filling ? wells.PatchGhost : wells.HoleGhost, aim.Pose, !aim.Valid);
+            if (!aim.Valid) return;
+            hints.Insert(0, new ActionHint(hand, Loc.Get(filling ? "hint.fillWell" : "hint.cutWell")));
+            if (hand.WasPressedThisFrame()) wells.Apply(aim);
         }
 
         // 그리드는 인테리어 모드에서 들었거나 모드 전용 기구(택배 상자에서 꺼낸 튀김기 등)일 때만 쓴다.
