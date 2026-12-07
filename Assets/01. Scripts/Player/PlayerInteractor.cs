@@ -104,6 +104,8 @@ namespace Dosirak.Player
             public IPieceSource Source;
             public IInteractable Interactable;
             public PieceContainer Container;
+            // 빈 트레이를 겹쳐 넣을 트레이 더미.
+            public TrayNest Nest;
             public Item Item;
             // 물건이 아닌 옮길 수 있는 기구.
             public Movable Movable;
@@ -188,6 +190,7 @@ namespace Dosirak.Player
                 Source = hit.collider.GetComponentInParent<IPieceSource>(),
                 Interactable = hit.collider.GetComponentInParent<IInteractable>(),
                 Container = hit.collider.GetComponentInParent<PieceContainer>(),
+                Nest = hit.collider.GetComponentInParent<TrayNest>(),
                 // 물을 받는 중인 내솥은 조준해 설명은 보지만 집지는 못한다.
                 Item = hit.collider.GetComponent<Item>() is Item aimed && !(aimed.TryGetComponent<RicePot>(out var filling) && filling.Filling) ? aimed : null,
                 Movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null,
@@ -617,6 +620,13 @@ namespace Dosirak.Player
                     else HoldWhole(item);
                 };
             }
+            // 빈 공용 트레이는 왼쪽 클릭으로도 든다. 겹친 더미는 시선에 맞는 맨 위 하나만 든다.
+            if (look.Item != null && look.Item.TryGetComponent<TrayNest>(out var tray) && tray.IsEmpty)
+            {
+                label = Loc.Get("hint.pickUp");
+                var top = look.Item;
+                return () => HoldWhole(top);
+            }
             // 봉지, 바구니, 트레이는 오른쪽 클릭으로만 통째로 든다.
             if (look.Item != null && !IsPack(look.Item))
             {
@@ -671,6 +681,8 @@ namespace Dosirak.Player
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
+            if (PlanNest(look, held, out label) is Action nest) return nest;
+            if (IsTrayStack(held)) return PlanPlaceStack(look, held, out label);
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(held))
             {
@@ -793,6 +805,8 @@ namespace Dosirak.Player
                 if (look.Item == null || !IsPack(look.Item)) return null;
                 label = Loc.Get("hint.pickUpWhole");
                 var item = look.Item;
+                // 겹친 트레이 더미는 통째로 든다(맨 아래 트레이를 들면 위 트레이가 자식으로 함께 온다).
+                if (item.TryGetComponent<TrayNest>(out var stack) && stack.InStack) item = stack.BottomItem;
                 return () => HoldWhole(item);
             }
 
@@ -847,6 +861,8 @@ namespace Dosirak.Player
                     held.PlaceAt(canPose);
                 };
             }
+            if (PlanNest(look, held, out label) is Action nestWhole) return nestWhole;
+            if (IsTrayStack(held)) return PlanPlaceStack(look, held, out label);
             var heldContainer = held.GetComponent<PieceContainer>();
             if (look.Receiver != null && !ReferenceEquals(look.Receiver, heldContainer) && look.Receiver.CanReceive(held))
             {
@@ -872,6 +888,38 @@ namespace Dosirak.Player
                     held.Home.Receive(held);
                 };
             }
+            if (!look.CanPlace) return null;
+            label = Loc.Get("hint.placeWhole");
+            placing = held;
+            var pose = look.PlacePose;
+            return () =>
+            {
+                HeldWhole = null;
+                held.PlaceAt(pose);
+            };
+        }
+
+        // 빈 트레이를 들고 빈 트레이(더미)를 보면 안에 겹쳐 넣는다. 왼쪽 클릭과 오른쪽 클릭이 같다.
+        private Action PlanNest(Look look, Item held, out string label)
+        {
+            label = "";
+            if (look.Nest == null || !held.TryGetComponent<TrayNest>(out var mine) || !look.Nest.CanNest(mine)) return null;
+            label = Loc.Get("hint.nest");
+            var nest = look.Nest;
+            PreviewAtSlot(held, nest.NestPose());
+            return () =>
+            {
+                HeldWhole = null;
+                nest.Nest(mine);
+            };
+        }
+
+        // 든 것이 겹친 트레이 더미인지. 더미는 다른 더미에 겹치거나 면에 내려놓기만 한다(워머 칸, 슬라이서, 홈, 상자에는 넣지 않는다).
+        private static bool IsTrayStack(Item held) => held.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper;
+
+        private Action PlanPlaceStack(Look look, Item held, out string label)
+        {
+            label = "";
             if (!look.CanPlace) return null;
             label = Loc.Get("hint.placeWhole");
             placing = held;

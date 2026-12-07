@@ -34,7 +34,7 @@ namespace Dosirak.Shop
         [SerializeField] private List<ShopCategory> ingredientCategories = new List<ShopCategory> { ShopCategory.Ingredient };
         [SerializeField] private Button shopApp;
         [SerializeField] private LocalizedString shopTitle = new LocalizedString(Loc.UiTable, "pc.shopApp");
-        [SerializeField] private List<ShopCategory> shopCategories = new List<ShopCategory> { ShopCategory.Equipment, ShopCategory.Interior, ShopCategory.Finish };
+        [SerializeField] private List<ShopCategory> shopCategories = new List<ShopCategory> { ShopCategory.Cooking, ShopCategory.Storage, ShopCategory.Interior, ShopCategory.Finish };
 
         private InputAction closeMenu;
         // 오른쪽 클릭도 Esc처럼 뒤로 간다(앱 닫기, 바탕화면에서는 PC 나가기).

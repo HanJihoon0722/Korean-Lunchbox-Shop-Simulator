@@ -7,12 +7,14 @@ using UnityEngine;
 
 namespace Dosirak.Data
 {
+    // 값은 에셋에 저장된 숫자라 바꾸지 않는다. 탭 순서는 PcDesktop의 분류 목록 순서다.
     public enum ShopCategory
     {
-        Equipment,
-        Interior,
-        Finish,
-        Ingredient,
+        Cooking = 0,
+        Interior = 1,
+        Finish = 2,
+        Ingredient = 3,
+        Storage = 4,
     }
 
     [CreateAssetMenu(menuName = "Dosirak/Shop Item")]

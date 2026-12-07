@@ -114,6 +114,8 @@ namespace Dosirak.Placement
                     r.transform.localRotation = Quaternion.identity;
                     r.transform.localScale = Vector3.one;
                 }
+                // 편집 중 씬 창에 보이지 않게 렌더러를 꺼 두고, 플레이에서는 켜되 그리지 않는다.
+                r.enabled = true;
                 r.forceRenderingOff = true;
             }
         }

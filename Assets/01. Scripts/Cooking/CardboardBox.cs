@@ -57,7 +57,9 @@ namespace Dosirak.Cooking
                 return;
             }
             sheet.Title = Loc.Get("box.title", Loc.Get(contentsText));
-            sheet.AddRow(contentsIcon, Loc.Get("box.bags", Loc.Get(contentsText)), $"x{count}");
+            // 채울 것이 없는 물건(트레이 등)은 "봉지"를 붙이지 않는다.
+            var name = Loc.Get(contentsText);
+            sheet.AddRow(contentsIcon, fillKind != null ? Loc.Get("box.bags", name) : name, $"x{count}");
             sheet.Cold = fillKind != null && fillKind.NeedsFridge;
         }
 
