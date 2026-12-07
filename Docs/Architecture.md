@@ -165,7 +165,8 @@
     - `TrayWellTop`(`Dosirak.Placement`, 작업대 루트)은 상판 메시(`top`, 몸통과 따로 나눈 `SM_Furn_WorkTable_Top`, `SM_Furn_WorkTableHalf_Top`)의 윗면에 시선 광선을 대어 `Aim`을 돌려준다. 기존 홈 안이면 메우기(`Hole` 0 이상), 아니면 새로 팔 자리다.
     - 팔 수 있는지는 상판 가장자리(`edgeMargin`), 네 모서리 다리 자리(`cornerKeepout`), 다른 홈과의 간격(`holeGap`, 분리축 검사), 홈 위 `clearHeight` 안의 다른 충돌체(이 작업대 자식은 뺀다)로 정한다. 수치는 모두 인스펙터 값이다.
     - 파면 `wellPrefab`(`P_Furn_TrayWell`)을 상판 아래에 만들고, `PolygonMesh.Build`로 구멍 뚫린 상판 메시를 새로 만든다(바깥 테두리 반시계, 구멍 시계 방향 고리를 이어 붙인 뒤 귀 자르기). 홈이 없으면 원래 메시로 돌린다.
-    - 미리보기는 작업대 자식 "홈 미리보기"(어두운 판 `M_Ghost_Hole`)와 "메움 미리보기"(밝은 판 `M_Ghost_Patch`)를 `PlacementPreview.Show`로 복제한다. 본 렌더러는 `forceRenderingOff`로 숨긴다. 팔 수 없으면 빨갛게 보인다.
+    - 구멍은 `cornerRadius`(트레이 윗면 모서리에 맞춘 2.5cm), `cornerSegments`로 모서리를 둥글린 고리다. 겹침 검사는 둥글리기 전 사각형으로 한다.
+    - 미리보기는 작업대 자식 "홈 미리보기"(어두운 판 `M_Ghost_Hole`)와 "메움 미리보기"(밝은 판 `M_Ghost_Patch`)를 `PlacementPreview.Show`로 복제한다. `Awake`에서 두 판의 메시를 구멍과 같은 둥근 사각형으로 바꾼다. 본 렌더러는 `forceRenderingOff`로 숨긴다. 팔 수 없으면 빨갛게 보인다.
     - 판 홈은 아직 저장되지 않는다. 상판의 놓는 면(`PlaceSurface`)은 그대로라 홈 위에도 물건을 놓을 수 있다.
   - `MoveHighlight`(플레이어)가 `Highlighted`의 메시(담긴 `Item`과 올려 둔 다른 `Movable` 제외)를 `Graphics.RenderMesh`로 두 번 그린다. 먼저 `M_Outline_Mark`(`Dosirak/OutlineMark`)로 스텐실 64번 비트에 자리를 표시하고, `M_Outline_Shell`(`Dosirak/OutlineShell`)로 같은 메시를 여덟 방향으로 `width`(1080p 기준 3픽셀)씩 밀어 표시 밖만 칠한다. 화면 픽셀 기준이라 거리와 상관없이 두께가 같고 모서리가 끊기지 않는다.
   - `InteriorModeBand`(HUD)가 모드 동안 화면 위 가운데 띠를 켠다. 키 안내 칩은 `InfoPanel.MakeChip`으로 만든다. 든 동안에는 Esc가 취소라 나가기 칩을 뺀다.

@@ -28,6 +28,10 @@ namespace Dosirak.Placement
         [SerializeField] private MeshFilter top;
         [Tooltip("상판에 뚫는 구멍 크기(m). 트레이 테두리가 구멍 가장자리에 걸리도록 트레이 윗면보다 조금 작다.")]
         [SerializeField] private Vector2 holeSize = new Vector2(0.318f, 0.222f);
+        [Tooltip("구멍 네 모서리의 둥근 반지름(m). 트레이 윗면 모서리에 맞춘다.")]
+        [SerializeField] private float cornerRadius = 0.025f;
+        [Tooltip("둥근 모서리 하나를 나누는 조각 수.")]
+        [SerializeField] private int cornerSegments = 6;
         [Tooltip("홈 벽 두께(m). 홈끼리, 상판 끝과의 거리를 잴 때 구멍 바깥으로 더한다.")]
         [SerializeField] private float wallThickness = 0.002f;
         [Tooltip("상판 가장자리에서 홈 벽까지 비워 둘 거리(m). 상판 아래 테두리와 겹치지 않게 한다.")]
@@ -50,6 +54,7 @@ namespace Dosirak.Placement
         private readonly Collider[] overlaps = new Collider[16];
         private Mesh originalMesh;
         private Mesh cutMesh;
+        private readonly List<Mesh> ghostMeshes = new List<Mesh>();
         // 상판 메시 기준 윗면 사각형과 아랫면, 윗면 높이.
         private Rect topRect;
         private float bottomY;
@@ -65,14 +70,73 @@ namespace Dosirak.Placement
             topRect = Rect.MinMaxRect(b.min.x, b.min.z, b.max.x, b.max.z);
             bottomY = b.min.y;
             topY = b.max.y;
-            foreach (var ghost in new[] { holeGhost, patchGhost })
-                if (ghost != null)
-                    foreach (var r in ghost.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = true;
+            // 미리보기 판을 구멍과 같은 둥근 사각형으로 바꾼다. 메움 판은 홈 벽까지 덮도록 벽 두께만큼 크다.
+            ShapeGhost(holeGhost, holeSize * 0.5f, cornerRadius);
+            ShapeGhost(patchGhost, holeSize * 0.5f + Vector2.one * wallThickness, cornerRadius + wallThickness);
         }
 
         private void OnDestroy()
         {
             if (cutMesh != null) Destroy(cutMesh);
+            foreach (var m in ghostMeshes) Destroy(m);
+        }
+
+
+        // 본의 판 렌더러(Quad)를 위를 보는 둥근 사각형 판으로 바꾸고 숨긴다.
+        private void ShapeGhost(Transform ghost, Vector2 half, float radius)
+        {
+            if (ghost == null) return;
+            var loop = RoundedLoop(Vector2.zero, 0f, half, radius);
+            var vertices = new List<Vector3> { Vector3.zero };
+            foreach (var p in loop) vertices.Add(new Vector3(p.x, 0f, p.y));
+            var indices = new List<int>();
+            // 반시계 고리라 위에서 보이도록 (0, i+1, i) 순서로 잇는다.
+            for (var i = 0; i < loop.Count; i++)
+            {
+                indices.Add(0);
+                indices.Add((i + 1) % loop.Count + 1);
+                indices.Add(i + 1);
+            }
+            var mesh = new Mesh { name = "WellGhost" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(indices, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            ghostMeshes.Add(mesh);
+            foreach (var r in ghost.GetComponentsInChildren<Renderer>())
+            {
+                var filter = r.GetComponent<MeshFilter>();
+                if (filter != null)
+                {
+                    filter.sharedMesh = mesh;
+                    r.transform.localRotation = Quaternion.identity;
+                    r.transform.localScale = Vector3.one;
+                }
+                r.forceRenderingOff = true;
+            }
+        }
+
+        // 둥근 사각형 윤곽. 반시계(위에서 볼 때 x에서 z 방향)로 돈다.
+        private List<Vector2> RoundedLoop(Vector2 center, float yaw, Vector2 half, float radius)
+        {
+            var rad = yaw * Mathf.Deg2Rad;
+            var u = new Vector2(Mathf.Cos(rad), -Mathf.Sin(rad));
+            var v = new Vector2(Mathf.Sin(rad), Mathf.Cos(rad));
+            var r = Mathf.Min(radius, half.x, half.y);
+            var segments = Mathf.Max(1, cornerSegments);
+            var loop = new List<Vector2>();
+            var corners = new[] { new Vector2(1f, 1f), new Vector2(-1f, 1f), new Vector2(-1f, -1f), new Vector2(1f, -1f) };
+            for (var c = 0; c < 4; c++)
+            {
+                var o = new Vector2(corners[c].x * (half.x - r), corners[c].y * (half.y - r));
+                for (var i = 0; i <= segments; i++)
+                {
+                    var a = (c * 90f + 90f * i / segments) * Mathf.Deg2Rad;
+                    var p = o + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                    loop.Add(center + u * p.x + v * p.y);
+                }
+            }
+            return loop;
         }
 
         // 시선이 상판 윗면에 닿은 자리. yaw는 상판 기준으로 돌린 각도(도)다. 윗면 밖이면 false.
@@ -207,9 +271,8 @@ namespace Dosirak.Placement
             var loops = new List<List<Vector2>> { outer };
             foreach (var h in holes)
             {
-                // 구멍은 바깥 테두리와 반대 방향(시계 방향)으로 돈다.
-                var c = Corners(h.Center, h.Yaw, holeSize * 0.5f);
-                var loop = new List<Vector2>(c);
+                // 구멍은 모서리가 둥근 사각형이고, 바깥 테두리와 반대 방향(시계 방향)으로 돈다.
+                var loop = RoundedLoop(h.Center, h.Yaw, holeSize * 0.5f, cornerRadius);
                 if (SignedArea(loop) > 0f) loop.Reverse();
                 loops.Add(loop);
             }
