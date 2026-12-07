@@ -21,22 +21,26 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  meshVariants: []
-  scale: {x: 0.13, y: 0.01, z: 0.13}
-  color: {r: 0.95, g: 0.7, b: 0.2, a: 1}
-  materials: []
-  icon: {fileID: 0}
+  mesh: {fileID: 8328068365205823991, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  meshVariants:
+  - {fileID: 8328068365205823991, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  - {fileID: 1485757489404262064, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  - {fileID: 3297611614127062968, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: f299d269eed93da4b869d972f2a5ddef, type: 2}
+  icon: {fileID: 2800000, guid: f448614c465d9fc44ba93ed78063875f, type: 3}
   usesTemperature: 0
   startsHot: 0
   holdSeconds: 60
   coolPerSecond: 0.05
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
-  perBag: 1
+  perBag: 10
   finish: {fileID: 0}
   trash: 0
-  needsFridge: 0
+  needsFridge: 1
   references:
     version: 2
     RefIds: []

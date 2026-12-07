@@ -91,7 +91,7 @@ namespace Dosirak.Shop
                     if (!Move(viewPosition, viewRotation, homePosition, homeRotation)) break;
                     cam.transform.localPosition = localPosition;
                     cam.transform.localRotation = localRotation;
-                    controller.MenuOpen = false;
+                    controller.Frozen = false;
                     state = State.Off;
                     break;
             }
@@ -120,11 +120,13 @@ namespace Dosirak.Shop
             return timer >= 1f;
         }
 
-        // 앱을 닫고 바탕화면으로 둔 채 시선을 되돌린다.
+        // 앱을 닫고 바탕화면으로 둔 채 시선을 되돌린다. 커서는 곧바로 잠그고, 시선이 다 돌아올 때까지 조작만 멈춘다.
         private void TurnOff()
         {
             if (window.IsOpen) window.Close();
             raycaster.enabled = false;
+            controller.Frozen = true;
+            controller.MenuOpen = false;
             Begin(State.ZoomOut);
         }
     }

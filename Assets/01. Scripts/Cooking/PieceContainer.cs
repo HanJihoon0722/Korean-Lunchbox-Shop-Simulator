@@ -12,6 +12,8 @@ namespace Dosirak.Cooking
     {
         [SerializeField] private ItemData fixedKind;
         [SerializeField] private int capacity;
+        [Tooltip("종류마다 최대량과 쌓는 방식을 따로 정한다. 목록에 없거나 0인 값은 아래 용기 값을 따른다 (공용 트레이에 지단 10인분).")]
+        [SerializeField] private List<KindLayout> kindLayouts = new List<KindLayout>();
         [SerializeField] private bool acceptsPieces = true;
         [SerializeField] private bool goodOnly;
         [Tooltip("튀김 바구니와 워머 트레이처럼 조리하는 재료만 받는다.")]
@@ -68,7 +70,30 @@ namespace Dosirak.Cooking
         // 고정 종류가 없으면 처음 들어온 낱개의 종류를 따른다.
         public ItemData Kind => fixedKind != null ? fixedKind : Last != null ? Last.Data : null;
         // capacity가 0이면 담긴 종류의 1봉지 개수가 최대량이다.
-        public int Capacity => capacity > 0 ? capacity : Kind != null ? Kind.PerBag : 0;
+        public int Capacity => Kind != null ? CapacityFor(Kind) : capacity;
+
+        // 종류별 값이 있으면 그 값, 없으면 용기 값.
+        private float LayerHeightFor(ItemData kind)
+        {
+            foreach (var entry in kindLayouts)
+                if (entry.kind == kind && entry.layerHeight > 0f) return entry.layerHeight;
+            return layerHeight;
+        }
+
+        private int PerLayerFor(ItemData kind)
+        {
+            foreach (var entry in kindLayouts)
+                if (entry.kind == kind && entry.perLayer > 0) return entry.perLayer;
+            return perLayer;
+        }
+
+        // 종류별 최대량이 있으면 그 값, 없으면 capacity, capacity가 0이면 그 종류의 1봉지 개수.
+        private int CapacityFor(ItemData kind)
+        {
+            foreach (var entry in kindLayouts)
+                if (entry.kind == kind && entry.capacity > 0) return entry.capacity;
+            return capacity > 0 ? capacity : kind.PerBag;
+        }
 
         public ItemData NextKind => Last != null ? Last.Data : null;
 
@@ -90,8 +115,7 @@ namespace Dosirak.Cooking
             if (!acceptsPieces || kind == null) return false;
             if (cookableOnly && kind.CookProfile == null) return false;
             if (Kind != null && Kind != kind) return false;
-            var max = capacity > 0 ? capacity : kind.PerBag;
-            return pieces.Count < max;
+            return pieces.Count < CapacityFor(kind);
         }
 
         public bool CanReceive(Item item) =>
@@ -119,7 +143,7 @@ namespace Dosirak.Cooking
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>
-            takeByHand && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < (capacity > 0 ? capacity : item.Data.PerBag);
+            takeByHand && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
 
         public void Return(Item item) => Receive(item);
 
@@ -223,7 +247,8 @@ namespace Dosirak.Cooking
         private void Layout()
         {
             // 층을 나누면 한 층의 칸 배치는 개수와 상관없이 고정이다. 꺼내도 남은 것이 제자리에 있다.
-            var layerSize = perLayer > 0 ? perLayer : Mathf.Max(1, pieces.Count);
+            var kindPerLayer = PerLayerFor(Kind);
+            var layerSize = kindPerLayer > 0 ? kindPerLayer : Mathf.Max(1, pieces.Count);
             var rows = Mathf.Max(1, Mathf.CeilToInt(layerSize / (float)columns));
             var zStep = rowSpacing > 0f ? rowSpacing : spacing;
             for (var i = 0; i < pieces.Count; i++)
@@ -232,7 +257,7 @@ namespace Dosirak.Cooking
                 var j = i % layerSize;
                 var x = (j % columns - (columns - 1) / 2f) * spacing;
                 var z = (j / columns - (rows - 1) / 2f) * zStep;
-                var position = new Vector3(x, baseHeight + layer * layerHeight, z);
+                var position = new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z);
                 var rotation = Quaternion.identity;
                 if (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f)
                 {
@@ -261,5 +286,17 @@ namespace Dosirak.Cooking
 
         // -range에서 range 사이의 값.
         private static float Spread(System.Random rng, float range) => ((float)rng.NextDouble() * 2f - 1f) * range;
+    }
+
+    [System.Serializable]
+    public struct KindLayout
+    {
+        public ItemData kind;
+        [Tooltip("0이면 용기의 capacity를 쓴다.")]
+        public int capacity;
+        [Tooltip("0이면 용기의 perLayer를 쓴다.")]
+        public int perLayer;
+        [Tooltip("0이면 용기의 layerHeight를 쓴다.")]
+        public float layerHeight;
     }
 }
