@@ -50,7 +50,7 @@ namespace Dosirak.Cooking
             var count = 0;
             if (slots != null)
                 foreach (var bag in slots)
-                    if (bag != null) count++;
+                    if (bag != null) count += bag.TryGetComponent<TrayNest>(out var stack) ? stack.Count : 1;
             if (count == 0)
             {
                 sheet.Title = Loc.Get("box.emptyTitle");
@@ -93,6 +93,16 @@ namespace Dosirak.Cooking
             {
                 for (var i = 0; i < Mathf.Min(startBags.Length, slots.Length); i++)
                     if (startBags[i] != null) Place(i, startBags[i]);
+                return;
+            }
+            // 공용 트레이는 한 더미로 겹쳐 상자 가운데에 담는다.
+            if (bagPrefab.GetComponent<TrayNest>() != null && startCount > 0)
+            {
+                var bottom = ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab);
+                for (var i = 1; i < startCount; i++)
+                    bottom.GetComponent<TrayNest>().Nest(ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab).GetComponent<TrayNest>());
+                Place(0, bottom);
+                bottom.transform.localPosition = new Vector3(0f, floorHeight, 0f);
                 return;
             }
             for (var i = 0; i < Mathf.Min(startCount, slots.Length); i++)

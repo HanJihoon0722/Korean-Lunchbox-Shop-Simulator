@@ -620,11 +620,11 @@ namespace Dosirak.Player
                     else HoldWhole(item);
                 };
             }
-            // 빈 공용 트레이는 왼쪽 클릭으로도 든다. 겹친 더미는 시선에 맞는 맨 위 하나만 든다.
+            // 빈 공용 트레이는 왼쪽 클릭으로도 든다. 겹친 더미는 맨 위 하나만 든다.
             if (look.Item != null && look.Item.TryGetComponent<TrayNest>(out var tray) && tray.IsEmpty)
             {
                 label = Loc.Get("hint.pickUp");
-                var top = look.Item;
+                var top = tray.TopItem;
                 return () => HoldWhole(top);
             }
             // 봉지, 바구니, 트레이는 오른쪽 클릭으로만 통째로 든다.

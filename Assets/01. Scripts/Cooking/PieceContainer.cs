@@ -113,6 +113,8 @@ namespace Dosirak.Cooking
         public bool AcceptsKind(ItemData kind)
         {
             if (!acceptsPieces || kind == null) return false;
+            // 다른 트레이가 겹쳐 들어간 트레이에는 담지 않는다.
+            if (TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) return false;
             if (cookableOnly && kind.CookProfile == null) return false;
             if (Kind != null && Kind != kind) return false;
             return pieces.Count < CapacityFor(kind);
@@ -143,7 +145,7 @@ namespace Dosirak.Cooking
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>
-            takeByHand && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
+            takeByHand && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
 
         public void Return(Item item) => Receive(item);
 

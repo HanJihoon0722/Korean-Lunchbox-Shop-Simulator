@@ -1,4 +1,4 @@
-// 빈 공용 트레이끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 놓인 더미는 맨 위 트레이만 시선에 맞는다
+// 빈 공용 트레이끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 맨 아래 트레이의 충돌 상자가 더미 전체를 덮는다
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -7,13 +7,15 @@ namespace Dosirak.Cooking
     public class TrayNest : MonoBehaviour
     {
         [Tooltip("겹친 위 트레이가 아래 트레이보다 높이 앉는 높이(m).")]
-        [SerializeField] private float nestHeight = 0.014f;
+        [SerializeField] private float nestHeight = 0.025f;
         [Tooltip("한 더미에 겹칠 수 있는 트레이 수.")]
         [SerializeField] private int maxCount = 5;
 
         private Item item;
         private PieceContainer contents;
         private BoxCollider box;
+        // 지금 충돌 상자를 위로 늘려 둔 높이. 원래 크기는 Item이 데이터로 정하므로 늘린 만큼만 기억한다.
+        private float stretch;
         private TrayNest upper;
 
         public bool IsEmpty => contents.Last == null;
@@ -21,8 +23,19 @@ namespace Dosirak.Cooking
         public bool HasUpper => upper != null && upper.transform.parent == transform;
         // 2개 이상 겹친 더미에 속해 있는지.
         public bool InStack => HasUpper || Lower != null;
+        // 이 트레이부터 위로 겹친 트레이 수(자기 포함).
+        public int Count
+        {
+            get
+            {
+                Top(out var count);
+                return count;
+            }
+        }
         // 더미 맨 아래 트레이. 더미를 통째로 들 때 이것을 든다.
         public Item BottomItem => Bottom().item;
+        // 더미 맨 위 트레이. 하나만 들 때 이것을 든다.
+        public Item TopItem => Bottom().Top(out _).item;
 
         private TrayNest Lower => transform.parent != null && transform.parent.TryGetComponent<TrayNest>(out var below) && below.upper == this ? below : null;
 
@@ -33,19 +46,12 @@ namespace Dosirak.Cooking
             box = GetComponent<BoxCollider>();
         }
 
-        // 놓인 더미는 맨 위 트레이만 시선에 맞고, 손에 든 더미는 하나도 맞지 않는다.
-        // 위 트레이를 집어 가 혼자 남으면, 놓여 있을 때 다시 맞게 한다.
+        // 위 트레이를 집어 가면 그만큼 충돌 상자를 줄인다.
         private void LateUpdate()
         {
-            var wasStacked = upper != null;
-            if (upper != null && upper.transform.parent != transform) upper = null;
-            if (upper == null && Lower == null)
-            {
-                if (wasStacked) box.enabled = transform.parent == null;
-                return;
-            }
-            var hittable = upper == null && Bottom().transform.parent == null;
-            if (box.enabled != hittable) box.enabled = hittable;
+            if (upper == null || upper.transform.parent == transform) return;
+            upper = null;
+            Bottom().Fit();
         }
 
         // 든 트레이나 더미(held)를 이 트레이 더미 맨 위에 겹칠 수 있는지. 놓인 더미여야 하고(워머 칸, 상자 안은 안 된다), 합쳐서 maxCount개까지다.
@@ -66,12 +72,24 @@ namespace Dosirak.Cooking
             return new Pose(t.position + t.up * nestHeight, t.rotation);
         }
 
+        // 든 트레이나 더미를 맨 위에 겹친다. 겹친 트레이는 충돌 상자를 끄고, 맨 아래 트레이가 더미 높이만큼 덮는다.
         public void Nest(TrayNest held)
         {
-            var top = Bottom().Top(out _);
-            held.item.PutInto(top.transform, Vector3.up * nestHeight, true);
+            var bottom = Bottom();
+            var top = bottom.Top(out _);
+            held.item.PutInto(top.transform, Vector3.up * nestHeight);
             top.upper = held;
-            top.box.enabled = false;
+            for (var t = held; t != null; t = t.HasUpper ? t.upper : null) t.Fit();
+            bottom.Fit();
+        }
+
+        // 맨 아래면 더미 높이만큼, 겹친 트레이면 원래 크기로 충돌 상자를 맞춘다. 켜고 끄는 것은 Item이 정한다.
+        private void Fit()
+        {
+            var extra = Lower == null ? (Count - 1) * nestHeight : 0f;
+            box.center += Vector3.up * ((extra - stretch) * 0.5f);
+            box.size += Vector3.up * (extra - stretch);
+            stretch = extra;
         }
 
         private TrayNest Bottom()
