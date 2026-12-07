@@ -24,6 +24,8 @@ namespace Dosirak.Player
         [SerializeField] private FixtureCarrier carrier;
         [SerializeField] private FinishPainter painter;
         [SerializeField] private int maxPieces = 3;
+        [Tooltip("쌀 포대 위에 포대를 올릴 때, 아래 포대 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
+        [SerializeField] private float stackMargin = 0.002f;
         [SerializeField] private float pieceSpacing = 0.08f;
         // R을 짧게 눌렀을 때 돌리는 단위 각도.
         [SerializeField] private float rotateStep = 45f;
@@ -195,8 +197,25 @@ namespace Dosirak.Player
                 var yaw = toPlace == HeldWhole ? toPlace.PlaceYaw + itemYaw : toPlace.PlaceYaw;
                 // 통째로 든 물건으로 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
-                if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
-                if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, push ? (Vector3?)null : hit.point);
+                var blockedAt = push ? (Vector3?)null : hit.point;
+                // 쌀 포대를 들고 놓인 포대의 윗면을 보면 아래 포대 가운데에 방향까지 맞춰 올린다.
+                if (toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
+                {
+                    look.CanPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, toPlace.LocalBox, stackMargin, out look.PlacePose);
+                    surface = null;
+                }
+                else
+                {
+                    if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
+                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, blockedAt, hit.normal);
+                    // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
+                    if (!push && toPlace == HeldWhole && !PlaceSurface.HasPose(look.PlacePose)
+                        && PlaceSurface.FindBelow(hit, reach, behindHits, toPlace.LocalBox, out var start) is PlaceSurface under)
+                    {
+                        surface = under;
+                        look.CanPlace = under.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, start, hit.normal);
+                    }
+                }
                 aimingSurface = surface != null;
             }
             placePose = look.PlacePose;
@@ -491,6 +510,15 @@ namespace Dosirak.Player
                 return cooker.StartCook;
             }
             return null;
+        }
+
+        // 든 쌀 포대(StackTop)로 놓인 쌀 포대의 윗면을 보고 있으면 그 아래 포대.
+        private static Item StackBelow(RaycastHit hit, Item held)
+        {
+            if (!held.TryGetComponent<StackTop>(out _)) return null;
+            var below = hit.collider.GetComponentInParent<Item>();
+            if (below == null || below == held || !below.TryGetComponent<StackTop>(out _)) return null;
+            return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? below : null;
         }
 
         // 왼쪽 클릭. 개수대의 물 받기는 E와 왼쪽 클릭 둘 다 된다.

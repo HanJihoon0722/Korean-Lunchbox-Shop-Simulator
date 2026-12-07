@@ -25,6 +25,8 @@ namespace Dosirak.Player
         [SerializeField] private float riderTolerance = 0.03f;
         // 허공을 겨눴을 때 시선 끝 아래 바닥을 찾으려고 발밑 높이에서 이만큼 위에서 아래로 쏜다.
         [SerializeField] private float aimDropHeight = 0.5f;
+        [Tooltip("택배 상자 위에 상자를 올릴 때, 아래 상자 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
+        [SerializeField] private float stackMargin = 0.002f;
 
         private Movable carried;
         private Transform carriedParent;
@@ -169,12 +171,21 @@ namespace Dosirak.Player
             {
                 // 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
-                if (!push) surface = PlaceSurface.FindBehind(ray, reach, hits);
                 var blockedAt = push ? (Vector3?)null : hit.point;
-                if (surface != null)
-                    canPlace = carried.CanRotate
-                        ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, blockedAt)
-                        : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, blockedAt);
+                // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다.
+                if (StackBelow(hit) is Movable below)
+                {
+                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose);
+                    surface = null;
+                }
+                else
+                {
+                    if (!push) surface = PlaceSurface.FindBehind(ray, reach, hits);
+                    if (surface != null) canPlace = PoseOn(surface, ray, reach, blockedAt, hit.normal, out pose);
+                    // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
+                    if (!push && !PlaceSurface.HasPose(pose) && PlaceSurface.FindBelow(hit, reach, hits, carried.LocalBox, out var start) is PlaceSurface under)
+                        canPlace = PoseOn(under, ray, reach, start, hit.normal, out pose);
+                }
             }
 
             lastPose = pose;
@@ -195,6 +206,21 @@ namespace Dosirak.Player
             }
             preview.Show(carried.transform, pose);
             return true;
+        }
+
+        // 든 택배 상자로 놓인 택배 상자의 윗면을 보고 있으면 그 아래 상자.
+        // 면 위 자리. 돌릴 수 있는 것은 R로 돌린 방향 그대로 놓는다.
+        private bool PoseOn(PlaceSurface surface, Ray ray, float reach, Vector3? blockedAt, Vector3 blockedNormal, out Pose pose) =>
+            carried.CanRotate
+                ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, blockedAt, blockedNormal)
+                : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, blockedAt, blockedNormal);
+
+        private Movable StackBelow(RaycastHit hit)
+        {
+            if (!carried.TryGetComponent<CardboardBox>(out _)) return null;
+            var below = hit.collider.GetComponentInParent<Movable>();
+            if (below == null || below == carried || !below.TryGetComponent<CardboardBox>(out _)) return null;
+            return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? below : null;
         }
 
         // 놓을 면이 없을 때 빨간 미리보기를 보일 자리. 시선이 발밑 높이 평면에 닿으면(reach 안) 그곳, 아니면 시선 끝 아래 발밑 높이에 둔다.

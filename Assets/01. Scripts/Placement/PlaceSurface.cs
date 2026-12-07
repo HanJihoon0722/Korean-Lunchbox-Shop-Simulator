@@ -84,16 +84,17 @@ namespace Dosirak.Placement
         // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
         // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
-        // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리에서 보는 쪽으로 물러나며
+        // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리에서 물러나며
         // 겹치지 않는 첫 자리에 딱 붙인다(물건 바닥 윤곽 대각선만큼까지). 그 안에 빈자리가 없으면 그 자리를 pose에 넣고 false를 돌려준다(겹친 빨간 미리보기용).
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null) =>
+        // blockedNormal은 맞은 면의 법선이다. 옆면을 가리켰으면 그 면에서 곧장 물러나(벽에 붙일 때처럼) 앞뒤로 어긋나지 않게 붙고, 윗면이거나 없으면 보는 쪽으로 물러난다.
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null, Vector3 blockedNormal = default) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
-                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, out pose);
+                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, blockedNormal, out pose);
 
         // 조리 기구처럼 돌려서 놓는 것. rotation은 놓일 방향이다. 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓아,
         // 돌려도 모델 몸통이 제자리에서 돈다. 손잡이 등으로 충돌 상자가 한쪽으로 치우친 모델도 흔들리지 않는다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, Vector3? blockedAt = null) =>
-            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), blockedAt, out pose);
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, Vector3? blockedAt = null, Vector3 blockedNormal = default) =>
+            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), blockedAt, blockedNormal, out pose);
 
         // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
         public static bool HasPose(Pose pose) =>
@@ -114,10 +115,48 @@ namespace Dosirak.Placement
             return null;
         }
 
+        // 기구 안쪽 벽이나 천장(냉장고 맨 위 칸의 뒷벽 등)을 가리켰을 때 그 점 바로 아래의 선반을, 바깥 옆면이나 문을 가리켰을 때 그 앞 바닥을 찾는다.
+        // start는 맞은 점에서 벽 바깥쪽으로 놓을 물건 바닥 윤곽의 짧은 변 절반(itemBox)만큼 떨어진 점이다. 선반과 뒷벽 사이 틈으로 빠지지 않게 한다.
+        // TryGetPose의 blockedAt으로 넘기면 그 칸에 벽에 붙여 놓인다.
+        public static PlaceSurface FindBelow(RaycastHit hit, float reach, RaycastHit[] buffer, Bounds itemBox, out Vector3 start)
+        {
+            var outward = Vector3.ProjectOnPlane(hit.normal, Vector3.up);
+            var inset = Mathf.Min(itemBox.extents.x, itemBox.extents.z);
+            start = hit.point + hit.normal * 0.001f + (outward.sqrMagnitude > 1e-4f ? outward.normalized * inset : Vector3.zero);
+            var owner = hit.collider.GetComponentInParent<Movable>();
+            if (owner == null || hit.collider.GetComponentInParent<Item>() != null) return null;
+            var count = Physics.RaycastNonAlloc(new Ray(start, Vector3.down), buffer, reach);
+            System.Array.Sort(buffer, 0, count, ByDistance);
+            for (var i = 0; i < count; i++)
+            {
+                var c = buffer[i].collider;
+                if (c.TryGetComponent<PlaceSurface>(out var surface))
+                    return surface.kind != SurfaceKind.Wall ? surface : null;
+                // 선반 위의 물건이나 다른 기구는 지나치고, 그 밖의 것(기구의 다른 벽 등)에 막히면 없다.
+                var mover = c.GetComponentInParent<Movable>();
+                if (c.GetComponentInParent<Item>() == null && (mover == null || mover == owner)) return null;
+            }
+            return null;
+        }
+
+        // 아래 것(below 루트, belowBox는 그 루트 위치와 방향 기준 상자) 윗면 가운데에 방향까지 맞춰 올리는 자리.
+        // 택배 상자 위의 상자, 쌀 포대 위의 포대에 쓴다. 올린 자리가 다른 것(위 선반, 천장)과 겹치면 그 자리를 pose에 넣고 false다.
+        // margin은 아래 것 윗면에 딱 붙은 것을 겹침으로 보지 않도록 줄이는 여유다.
+        public static bool TryGetStackPose(Transform below, Bounds belowBox, Bounds itemBox, float margin, out Pose pose)
+        {
+            var rotation = below.rotation;
+            var top = below.position + rotation * new Vector3(belowBox.center.x, belowBox.max.y, belowBox.center.z);
+            var position = top - rotation * new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z);
+            pose = new Pose(position, rotation);
+            var center = position + rotation * (itemBox.center + Vector3.up * margin);
+            var half = itemBox.extents - Vector3.one * margin;
+            return !Physics.CheckBox(center, half, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
         private static readonly IComparer<RaycastHit> ByDistance = Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
         // pivot은 시선이 닿은 점에 놓을 물건 기준 점이다.
-        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, Vector3? blockedAt, out Pose pose)
+        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, Vector3? blockedAt, Vector3 blockedNormal, out Pose pose)
         {
             pose = default;
             if (kind == SurfaceKind.Wall) return false;
@@ -132,14 +171,18 @@ namespace Dosirak.Placement
             var position = point - rotation * pivot;
             if (!blockedAt.HasValue)
             {
+                var start = position;
                 var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
                 pose = new Pose(position, rotation);
-                return pushed && IsOnTop(position + rotation * pivot, top);
+                if (pushed && IsOnTop(position + rotation * pivot, top)) return true;
+                // 옆으로 밀어 풀지 못하면(냉장고 문 아래 턱처럼 위아래로 빠지는 겹침) 아래 방법대로 보는 쪽으로 물러나 붙인다.
+                position = start;
             }
 
-            // 가리킨 물건 쪽에서 보는 쪽으로 물러나며 처음 빈 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다.
+            // 가리킨 면에서 곧장(윗면이면 보는 쪽으로) 물러나며 처음 빈 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다.
             pose = new Pose(position, rotation);
-            var back = Vector3.ProjectOnPlane(-ray.direction, t.up);
+            var back = Vector3.ProjectOnPlane(blockedNormal, t.up);
+            if (back.sqrMagnitude < 0.25f) back = Vector3.ProjectOnPlane(-ray.direction, t.up);
             if (back.sqrMagnitude < 1e-6f || pullStep <= 0f) return false;
             back.Normalize();
             var limit = new Vector2(itemBox.size.x, itemBox.size.z).magnitude;
@@ -157,7 +200,8 @@ namespace Dosirak.Placement
                 if (Overlaps(position + back * mid, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false)) blocked = mid;
                 else free = mid;
             }
-            position += back * free;
+            // 겹침 검사는 상자를 여유만큼 줄여 보므로, 물러난 경우 그만큼 더 물러나야 실제 상자가 파고들지 않고 딱 붙는다.
+            position += back * (free > 0f ? free + overlapMargin : 0f);
             pose = new Pose(position, rotation);
             return IsOnTop(position + rotation * pivot, top);
         }
