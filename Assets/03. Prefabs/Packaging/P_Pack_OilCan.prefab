@@ -83,6 +83,8 @@ MonoBehaviour:
   frostGlow: 0.12
   iceMesh: {fileID: 0}
   iceMaterial: {fileID: 0}
+  blueIceMaterial: {fileID: 0}
+  blueIceShare: 0.35
   iceCount: 28
   iceScale: {x: 1, y: 1.6}
 --- !u!114 &4704147302148241122
@@ -99,6 +101,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.OilCan
   emptyKind: {fileID: 11400000, guid: 7dcb878fc272ecf48a55484696b999bd, type: 2}
   usedKind: {fileID: 11400000, guid: b9df46761d2fdef4fba73b0fe8c7b9b5, type: 2}
+  cleanUntil: 0.8
   stream: {fileID: 2671864529500859115}
 --- !u!1 &6203716521447670316
 GameObject:
@@ -168,6 +171,7 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: a53df0caf1374b9498858e20c087b4fa, type: 2}
   - {fileID: 2100000, guid: 128e754196becb44db38f0e1ba5be822, type: 2}
+  - {fileID: 2100000, guid: 6bf1459b776e43f41a15c5b6986424ff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
