@@ -36,8 +36,8 @@ namespace Dosirak.Placement
         [SerializeField] private float wallThickness = 0.002f;
         [Tooltip("상판 가장자리에서 홈 벽까지 비워 둘 거리(m). 상판 아래 테두리와 겹치지 않게 한다.")]
         [SerializeField] private float edgeMargin = 0.02f;
-        [Tooltip("상판 네 모서리에서 비워 둘 정사각형 한 변(m). 다리와 겹치지 않게 한다.")]
-        [SerializeField] private float cornerKeepout = 0.07f;
+        [Tooltip("상판 네 모서리에서 비워 둘 정사각형 한 변(m). 다리 기둥(상판 끝에서 5.9cm 안쪽까지)이 홈 안에 보이지 않게 한다.")]
+        [SerializeField] private float cornerKeepout = 0.13f;
         [Tooltip("홈과 홈 사이 최소 간격(m).")]
         [SerializeField] private float holeGap = 0.01f;
         [Tooltip("팔 수 없는 자리를 겨누면 가장 가까운 팔 수 있는 자리로 이 거리(m)까지 밀어 붙인다(홈 가운데 기준이라 상판 구석을 겨눠도 붙도록 홈 크기보다 넉넉히). 상판 끝과 모서리, 다른 홈 옆에 딱 붙게 한다.")]
@@ -226,8 +226,15 @@ namespace Dosirak.Placement
                 c.x = ClampAxis(c.x, topRect.xMin + edgeMargin + extent.x, topRect.xMax - edgeMargin - extent.x);
                 c.y = ClampAxis(c.y, topRect.yMin + edgeMargin + extent.y, topRect.yMax - edgeMargin - extent.y);
                 var k = cornerKeepout * 0.5f;
+                // 모서리 다리 자리에서는 홈의 긴 변 방향으로 민다. 구석 홈이 끝에 붙은 채 옆으로 비켜 다른 홈과 한 줄로 선다.
                 foreach (var corner in new[] { topRect.min, topRect.max, new Vector2(topRect.xMin, topRect.yMax), new Vector2(topRect.xMax, topRect.yMin) })
-                    c += PushOut(Corners(c, yaw, half), c, Corners(corner, 0f, Vector2.one * k), corner);
+                {
+                    var dx = k + extent.x - Mathf.Abs(c.x - corner.x);
+                    var dy = k + extent.y - Mathf.Abs(c.y - corner.y);
+                    if (dx <= 0f || dy <= 0f) continue;
+                    if (extent.x >= extent.y) c.x += Mathf.Sign(c.x - corner.x) * dx;
+                    else c.y += Mathf.Sign(c.y - corner.y) * dy;
+                }
                 var spaced = half + Vector2.one * (holeGap * 0.5f);
                 foreach (var h in holes)
                     c += PushOut(Corners(c, yaw, spaced), c, Corners(h.Center, h.Yaw, holeSize * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)), h.Center);

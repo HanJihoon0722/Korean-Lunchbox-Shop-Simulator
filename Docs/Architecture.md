@@ -163,7 +163,7 @@
   - 든 동안은 `RefreshCarryingInterior`. 왼쪽 클릭으로 놓고, 오른쪽 클릭이나 Esc로 취소한다. `Pack`도 같다.
   - 홈 파기. 조준한 `Movable`에 `TrayWellTop`이 있으면 E로 `wellMode`에 들어가고, 그동안 `RefreshWell`이 돈다. E나 오른쪽 클릭으로 나온다. 돌리기는 기구 배치와 같은 `UpdateRotate`와 `itemYaw`를 쓴다.
     - `TrayWellTop`(`Dosirak.Placement`, 작업대 루트)은 상판 메시(`top`, 몸통과 따로 나눈 `SM_Furn_WorkTable_Top`, `SM_Furn_WorkTableHalf_Top`)의 윗면에 시선 광선을 대어 `Aim`을 돌려준다. 기존 홈 안이면 메우기(`Hole` 0 이상), 아니면 새로 팔 자리다.
-    - 새로 팔 자리는 `Snap`이 고친다. 팔 수 없는 자리면 돌린 홈을 감싸는 사각형으로 상판 끝 안쪽에 맞추고, 모서리 다리 자리와 다른 홈에서는 분리축 기준 가장 짧은 거리로 밀어낸다(최대 4번 반복). 밀린 거리가 `snapDistance`(30cm, 홈 가운데 기준)를 넘으면 겨눈 자리를 그대로 쓴다.
+    - 새로 팔 자리는 `Snap`이 고친다. 팔 수 없는 자리면 돌린 홈을 감싸는 사각형으로 상판 끝 안쪽에 맞추고, 모서리 다리 자리(`cornerKeepout` 13cm, 다리 기둥이 상판 끝에서 5.9cm 안쪽까지 와서 홈 안에 보이지 않게)에서는 홈의 긴 변 방향으로, 다른 홈에서는 분리축 기준 가장 짧은 거리로 밀어낸다(최대 4번 반복). 밀린 거리가 `snapDistance`(30cm, 홈 가운데 기준)를 넘으면 겨눈 자리를 그대로 쓴다.
     - 팔 수 있는지는 상판 가장자리(`edgeMargin`), 네 모서리 다리 자리(`cornerKeepout`), 다른 홈과의 간격(`holeGap`, 분리축 검사), 홈 위 `clearHeight` 안의 다른 충돌체(이 작업대 자식과 플레이어 `CharacterController`는 뺀다)로 정한다. 수치는 모두 인스펙터 값이다.
     - 파면 `wellPrefab`(`P_Furn_TrayWell`)을 상판 아래에 만들고, `PolygonMesh.Build`로 구멍 뚫린 상판 메시를 새로 만든다(바깥 테두리 반시계, 구멍 시계 방향 고리를 이어 붙인 뒤 귀 자르기). 홈이 없으면 원래 메시로 돌린다.
     - 구멍은 `cornerRadius`(트레이 윗면 모서리에 맞춘 2.5cm), `cornerSegments`로 모서리를 둥글린 고리다. 겹침 검사는 둥글리기 전 사각형으로 한다.
