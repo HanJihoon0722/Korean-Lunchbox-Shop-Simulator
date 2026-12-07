@@ -40,6 +40,8 @@ namespace Dosirak.Placement
         [SerializeField] private float cornerKeepout = 0.07f;
         [Tooltip("홈과 홈 사이 최소 간격(m).")]
         [SerializeField] private float holeGap = 0.01f;
+        [Tooltip("팔 수 없는 자리를 겨누면 가장 가까운 팔 수 있는 자리로 이 거리(m)까지 밀어 붙인다(홈 가운데 기준이라 상판 구석을 겨눠도 붙도록 홈 크기보다 넉넉히). 상판 끝과 모서리, 다른 홈 옆에 딱 붙게 한다.")]
+        [SerializeField] private float snapDistance = 0.3f;
         [Tooltip("홈 위로 이 높이(m)까지 다른 물건이나 기구가 있으면 파지 못한다.")]
         [SerializeField] private float clearHeight = 0.08f;
         [Tooltip("새로 만드는 상판 메시의 UV 배율(1m당).")]
@@ -156,8 +158,9 @@ namespace Dosirak.Placement
                 aim = new Aim { Hole = i, Center = holes[i].Center, Yaw = holes[i].Yaw, Pose = HolePose(holes[i].Center, holes[i].Yaw), Valid = !holes[i].Slot.HasTray };
                 return true;
             }
-            aim = new Aim { Hole = -1, Center = point, Yaw = yaw, Pose = HolePose(point, yaw) };
-            aim.Valid = Fits(point, yaw) && !Blocked(aim.Pose);
+            var center = Snap(point, yaw);
+            aim = new Aim { Hole = -1, Center = center, Yaw = yaw, Pose = HolePose(center, yaw) };
+            aim.Valid = Fits(center, yaw) && !Blocked(aim.Pose);
             return true;
         }
 
@@ -206,6 +209,59 @@ namespace Dosirak.Placement
             return true;
         }
 
+        // 팔 수 없는 자리면 상판 끝, 모서리 다리 자리, 다른 홈에서 겹친 만큼 밀어낸다. 너무 멀리 밀려야 하면 겨눈 자리를 그대로 돌려준다.
+        private Vector2 Snap(Vector2 point, float yaw)
+        {
+            if (Fits(point, yaw)) return point;
+            var half = holeSize * 0.5f + Vector2.one * wallThickness;
+            var rad = yaw * Mathf.Deg2Rad;
+            var cos = Mathf.Abs(Mathf.Cos(rad));
+            var sin = Mathf.Abs(Mathf.Sin(rad));
+            // 돌린 홈을 감싸는 축 정렬 사각형의 반 크기.
+            // 끝에 딱 맞춘 값이 계산 오차로 밖에 걸리지 않게 0.5mm 안쪽으로 둔다.
+            var extent = new Vector2(cos * half.x + sin * half.y, sin * half.x + cos * half.y) + Vector2.one * 0.0005f;
+            var c = point;
+            for (var pass = 0; pass < 4; pass++)
+            {
+                c.x = ClampAxis(c.x, topRect.xMin + edgeMargin + extent.x, topRect.xMax - edgeMargin - extent.x);
+                c.y = ClampAxis(c.y, topRect.yMin + edgeMargin + extent.y, topRect.yMax - edgeMargin - extent.y);
+                var k = cornerKeepout * 0.5f;
+                foreach (var corner in new[] { topRect.min, topRect.max, new Vector2(topRect.xMin, topRect.yMax), new Vector2(topRect.xMax, topRect.yMin) })
+                    c += PushOut(Corners(c, yaw, half), c, Corners(corner, 0f, Vector2.one * k), corner);
+                var spaced = half + Vector2.one * (holeGap * 0.5f);
+                foreach (var h in holes)
+                    c += PushOut(Corners(c, yaw, spaced), c, Corners(h.Center, h.Yaw, holeSize * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)), h.Center);
+                if (Fits(c, yaw)) break;
+            }
+            return Fits(c, yaw) && (c - point).magnitude <= snapDistance ? c : point;
+        }
+
+        // 범위가 뒤집혀 있으면(상판보다 홈이 크면) 가운데로 둔다.
+        private static float ClampAxis(float value, float min, float max) =>
+            min > max ? (min + max) * 0.5f : Mathf.Clamp(value, min, max);
+
+        // 볼록 사각형 a가 b와 겹치면, a를 b 밖으로 내보내는 가장 짧은 이동(분리축 기준). 겹치지 않으면 0.
+        private static Vector2 PushOut(Vector2[] a, Vector2 aCenter, Vector2[] b, Vector2 bCenter)
+        {
+            var best = float.MaxValue;
+            var push = Vector2.zero;
+            foreach (var poly in new[] { a, b })
+                for (var i = 0; i < 4; i++)
+                {
+                    var e = poly[(i + 1) % 4] - poly[i];
+                    if (e.sqrMagnitude < 1e-12f) continue;
+                    var axis = new Vector2(-e.y, e.x).normalized;
+                    Project(a, axis, out var aMin, out var aMax);
+                    Project(b, axis, out var bMin, out var bMax);
+                    var overlap = Mathf.Min(aMax - bMin, bMax - aMin);
+                    if (overlap <= 0f) return Vector2.zero;
+                    if (overlap >= best) continue;
+                    best = overlap;
+                    push = axis * ((Vector2.Dot(aCenter - bCenter, axis) < 0f ? -1f : 1f) * (overlap + 0.0005f));
+                }
+            return push;
+        }
+
         // 홈 위에 이 작업대 밖의 물건이나 기구가 걸쳐 있는지.
         private bool Blocked(Pose pose)
         {
@@ -213,7 +269,8 @@ namespace Dosirak.Placement
             var center = pose.position + pose.rotation * new Vector3(0f, clearHeight * 0.5f + 0.002f, 0f);
             var count = Physics.OverlapBoxNonAlloc(center, half, overlaps, pose.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
-                if (!overlaps[i].transform.IsChildOf(transform)) return true;
+                // 플레이어 몸(CharacterController)은 작업대 앞에 붙어 서 있어도 막지 않는다.
+                if (!overlaps[i].transform.IsChildOf(transform) && !(overlaps[i] is CharacterController)) return true;
             return false;
         }
 

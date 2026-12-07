@@ -14513,10 +14513,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.TrayWellTop
   top: {fileID: 973552717}
   holeSize: {x: 0.318, y: 0.222}
+  cornerRadius: 0.025
+  cornerSegments: 6
   wallThickness: 0.002
   edgeMargin: 0.02
   cornerKeepout: 0.07
   holeGap: 0.01
+  snapDistance: 0.3
   clearHeight: 0.08
   uvScale: 1
   wellPrefab: {fileID: 7971876571716963430, guid: bb90e75589855294bbfb4ffabe649e50, type: 3}
@@ -20182,10 +20185,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.TrayWellTop
   top: {fileID: 286715325}
   holeSize: {x: 0.318, y: 0.222}
+  cornerRadius: 0.025
+  cornerSegments: 6
   wallThickness: 0.002
   edgeMargin: 0.02
   cornerKeepout: 0.07
   holeGap: 0.01
+  snapDistance: 0.3
   clearHeight: 0.08
   uvScale: 1
   wellPrefab: {fileID: 7971876571716963430, guid: bb90e75589855294bbfb4ffabe649e50, type: 3}
