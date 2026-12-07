@@ -34,10 +34,10 @@ namespace Dosirak.Placement
         [SerializeField] private int cornerSegments = 6;
         [Tooltip("홈 벽 두께(m). 홈끼리, 상판 끝과의 거리를 잴 때 구멍 바깥으로 더한다.")]
         [SerializeField] private float wallThickness = 0.002f;
-        [Tooltip("상판 가장자리에서 홈 벽까지 비워 둘 거리(m). 상판 아래 테두리와 겹치지 않게 한다.")]
-        [SerializeField] private float edgeMargin = 0.02f;
-        [Tooltip("상판 네 모서리에서 비워 둘 정사각형 한 변(m). 다리 기둥(상판 끝에서 5.9cm 안쪽까지)이 홈 안에 보이지 않게 한다.")]
-        [SerializeField] private float cornerKeepout = 0.13f;
+        [Tooltip("상판 네 변에서 홈 벽까지 비워 둘 거리(m). 다리 기둥이 상판 끝에서 5.9cm 안쪽까지 오므로, 그 줄 전체를 비워 기둥과 상판 아래 테두리가 홈 안에 보이지 않게 한다.")]
+        [SerializeField] private float edgeMargin = 0.065f;
+        [Tooltip("상판 네 모서리에서 따로 더 비워 둘 정사각형 한 변(m). edgeMargin이 기둥 줄을 이미 비우므로 지금은 0이다.")]
+        [SerializeField] private float cornerKeepout = 0f;
         [Tooltip("홈과 홈 사이 최소 간격(m).")]
         [SerializeField] private float holeGap = 0.01f;
         [Tooltip("팔 수 없는 자리를 겨누면 가장 가까운 팔 수 있는 자리로 이 거리(m)까지 밀어 붙인다(홈 가운데 기준이라 상판 구석을 겨눠도 붙도록 홈 크기보다 넉넉히). 상판 끝과 모서리, 다른 홈 옆에 딱 붙게 한다.")]
