@@ -115,16 +115,17 @@ namespace Dosirak.Placement
             return null;
         }
 
-        // 기구 안쪽 벽이나 천장(냉장고 맨 위 칸의 뒷벽 등)을 가리켰을 때 그 점 바로 아래의 선반을, 바깥 옆면이나 문을 가리켰을 때 그 앞 바닥을 찾는다.
+        // 기구 안쪽 벽이나 천장(냉장고 맨 위 칸의 뒷벽 등)을 가리켰을 때 그 점 바로 아래의 선반을, 바깥 옆면이나 문, 가게 벽(Wall)을 가리켰을 때 그 앞 바닥을 찾는다.
         // start는 맞은 점에서 벽 바깥쪽으로 놓을 물건 바닥 윤곽의 짧은 변 절반(itemBox)만큼 떨어진 점이다. 선반과 뒷벽 사이 틈으로 빠지지 않게 한다.
-        // TryGetPose의 blockedAt으로 넘기면 그 칸에 벽에 붙여 놓인다.
+        // start에서 아래로 쏜 시선으로 TryGetPose를 부르면 바닥에 시선을 댄 것처럼 옆으로 밀려(구석이면 두 벽에) 딱 붙는다.
         public static PlaceSurface FindBelow(RaycastHit hit, float reach, RaycastHit[] buffer, Bounds itemBox, out Vector3 start)
         {
             var outward = Vector3.ProjectOnPlane(hit.normal, Vector3.up);
             var inset = Mathf.Min(itemBox.extents.x, itemBox.extents.z);
             start = hit.point + hit.normal * 0.001f + (outward.sqrMagnitude > 1e-4f ? outward.normalized * inset : Vector3.zero);
             var owner = hit.collider.GetComponentInParent<Movable>();
-            if (owner == null || hit.collider.GetComponentInParent<Item>() != null) return null;
+            var wall = hit.collider.TryGetComponent<PlaceSurface>(out var hitSurface) && hitSurface.kind == SurfaceKind.Wall;
+            if ((owner == null && !wall) || hit.collider.GetComponentInParent<Item>() != null) return null;
             var count = Physics.RaycastNonAlloc(new Ray(start, Vector3.down), buffer, reach);
             System.Array.Sort(buffer, 0, count, ByDistance);
             for (var i = 0; i < count; i++)
@@ -175,7 +176,7 @@ namespace Dosirak.Placement
                 var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
                 pose = new Pose(position, rotation);
                 if (pushed && IsOnTop(position + rotation * pivot, top)) return true;
-                // 옆으로 밀어 풀지 못하면(냉장고 문 아래 턱처럼 위아래로 빠지는 겹침) 아래 방법대로 보는 쪽으로 물러나 붙인다.
+                // 옆으로 밀어 풀지 못하면(냉장고 문 아래 턱처럼 위아래로 빠지는 겹침) 아래 방법대로 blockedNormal 쪽(없으면 보는 쪽)으로 물러나 붙인다.
                 position = start;
             }
 

@@ -169,8 +169,8 @@ namespace Dosirak.Player
             }
             else if (Physics.Raycast(ray, out var hit, reach))
             {
-                // 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
-                var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
+                // 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
+                var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
                 // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다.
                 if (StackBelow(hit) is Movable below)
@@ -184,7 +184,7 @@ namespace Dosirak.Player
                     if (surface != null) canPlace = PoseOn(surface, ray, reach, blockedAt, hit.normal, out pose);
                     // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
                     if (!push && !PlaceSurface.HasPose(pose) && PlaceSurface.FindBelow(hit, reach, hits, carried.LocalBox, out var start) is PlaceSurface under)
-                        canPlace = PoseOn(under, ray, reach, start, hit.normal, out pose);
+                        canPlace = PoseOn(under, new Ray(start, Vector3.down), reach, null, hit.normal, out pose);
                 }
             }
 

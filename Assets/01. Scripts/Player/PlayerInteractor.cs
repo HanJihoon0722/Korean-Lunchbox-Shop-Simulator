@@ -195,8 +195,8 @@ namespace Dosirak.Player
             if (toPlace != null)
             {
                 var yaw = toPlace == HeldWhole ? toPlace.PlaceYaw + itemYaw : toPlace.PlaceYaw;
-                // 통째로 든 물건으로 다른 물건이나 기구를 가리키면 그 뒤의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
-                var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface);
+                // 통째로 든 물건으로 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
+                var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
                 // 쌀 포대를 들고 놓인 포대의 윗면을 보면 아래 포대 가운데에 방향까지 맞춰 올린다.
                 if (toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
@@ -213,7 +213,7 @@ namespace Dosirak.Player
                         && PlaceSurface.FindBelow(hit, reach, behindHits, toPlace.LocalBox, out var start) is PlaceSurface under)
                     {
                         surface = under;
-                        look.CanPlace = under.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, start, hit.normal);
+                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, yaw, null, hit.normal);
                     }
                 }
                 aimingSurface = surface != null;
