@@ -36,6 +36,8 @@ namespace Dosirak.Cooking
                 return count;
             }
         }
+        // 이 트레이가 속한 더미 전체의 트레이 수(맨 아래부터 맨 위까지).
+        public int StackCount => Bottom().Count;
         // 더미 맨 아래 트레이. 더미를 통째로 들 때 이것을 든다.
         public Item BottomItem => Bottom().item;
         // 더미 맨 위 트레이. 하나만 들 때 이것을 든다.
