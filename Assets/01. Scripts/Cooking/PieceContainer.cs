@@ -12,7 +12,7 @@ namespace Dosirak.Cooking
     {
         [SerializeField] private ItemData fixedKind;
         [SerializeField] private int capacity;
-        [Tooltip("종류마다 최대량과 쌓는 방식을 따로 정한다. 목록에 없거나 0인 값은 아래 용기 값을 따른다 (공용 트레이에 지단 10인분).")]
+        [Tooltip("종류마다 최대량과 쌓는 방식을 따로 정한다. 목록에 없거나 0인 값은 아래 용기 값을 따른다 (공용 트레이에 지단 20인분).")]
         [SerializeField] private List<KindLayout> kindLayouts = new List<KindLayout>();
         [SerializeField] private bool acceptsPieces = true;
         [SerializeField] private bool goodOnly;
@@ -311,7 +311,11 @@ namespace Dosirak.Cooking
         private static float Within(float t, float offset, float lo, float hi) =>
             lo > hi ? (lo + hi) * 0.5f : Mathf.Clamp(Mathf.Lerp(lo, hi, t) + offset, lo, hi);
 
-        // 낱개를 rotation으로 돌리고 pieceScale을 곱했을 때 메시가 차지하는 좌우(x), 앞뒤(y) 범위. 낱개 루트가 원점이다.
+        // 메시마다 정점 목록. 펼 때마다 메시에서 다시 읽지 않게 한 번만 읽어 둔다.
+        private static readonly Dictionary<Mesh, Vector3[]> vertexCache = new Dictionary<Mesh, Vector3[]>();
+
+        // 낱개를 rotation으로 돌리고 pieceScale을 곱했을 때 메시 정점이 차지하는 좌우(x), 앞뒤(y) 범위. 낱개 루트가 원점이다.
+        // 경계 상자 꼭짓점 대신 실제 정점으로 재야 둥근 지단 덩이가 돌아가도 크기를 부풀려 잡지 않는다.
         private void Footprint(Item piece, Quaternion rotation, out Vector2 min, out Vector2 max)
         {
             min = Vector2.zero;
@@ -320,19 +324,32 @@ namespace Dosirak.Cooking
             var toPiece = piece.transform.worldToLocalMatrix;
             foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (filter.sharedMesh == null) continue;
-                var b = filter.sharedMesh.bounds;
-                var m = toPiece * filter.transform.localToWorldMatrix;
-                for (var c = 0; c < 8; c++)
+                var mesh = filter.sharedMesh;
+                if (mesh == null) continue;
+                if (!vertexCache.TryGetValue(mesh, out var vertices))
                 {
-                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
-                    var p = rotation * m.MultiplyPoint3x4(corner) * pieceScale;
+                    vertices = mesh.isReadable ? mesh.vertices : BoundsCorners(mesh.bounds);
+                    vertexCache[mesh] = vertices;
+                }
+                var m = toPiece * filter.transform.localToWorldMatrix;
+                foreach (var vertex in vertices)
+                {
+                    var p = rotation * m.MultiplyPoint3x4(vertex) * pieceScale;
                     var flat = new Vector2(p.x, p.z);
                     min = first ? flat : Vector2.Min(min, flat);
                     max = first ? flat : Vector2.Max(max, flat);
                     first = false;
                 }
             }
+        }
+
+        // 정점을 읽을 수 없는 메시는 경계 상자 여덟 꼭짓점으로 잰다.
+        private static Vector3[] BoundsCorners(Bounds b)
+        {
+            var corners = new Vector3[8];
+            for (var c = 0; c < 8; c++)
+                corners[c] = b.center + Vector3.Scale(b.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+            return corners;
         }
 
         // -range에서 range 사이의 값.
