@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &796274629499219014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7951291337908314733}
+  - component: {fileID: 8734326624482613877}
+  - component: {fileID: 8627976408804824900}
+  - component: {fileID: 8168296108204662541}
+  m_Layer: 0
+  m_Name: P_DeliveryBox_Bowl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7951291337908314733
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796274629499219014}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8734326624482613877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796274629499219014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22c5759a874da4a418ea0ddf6f001e99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.CardboardBox
+  leftFlap: {fileID: 0}
+  rightFlap: {fileID: 0}
+  frontFlap: {fileID: 0}
+  backFlap: {fileID: 0}
+  openAngle: 120
+  openSeconds: 0.38
+  bagPrefab: {fileID: 0}
+  bagKind: {fileID: 0}
+  fillKind: {fileID: 0}
+  piecePrefab: {fileID: 0}
+  startBags: []
+  startCount: 4
+  contentsText:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  contentsIcon: {fileID: 0}
+  perLayer: 2
+  layers: 1
+  floorHeight: 0.01
+  layerHeight: 0.088
+  rowSpacing: 0.135
+  nestPerSlot: 20
+  nestEuler: {x: 0, y: 0, z: -90}
+  nestOffset: {x: -0.118, y: 0.0641, z: 0}
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &8627976408804824900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796274629499219014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
+  kind: 2
+  placeWithHand: 1
+  interiorOnly: 0
+--- !u!114 &8168296108204662541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796274629499219014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99d47ba732cf4d74d8d6f8b4d831e034, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.BoxModel
+  size: {x: 0.27, y: 0.15, z: 0.29}
+  thickness: 0.005
+  textureMeters: 0.5
+  kraft: {fileID: 2100000, guid: 46f233fc9a7d2c64eb3c06672e17b4e3, type: 2}
+  tape: {fileID: 2100000, guid: ad8233575f79ddf4099039ce89e95c95, type: 2}
+  mark: {fileID: 2100000, guid: 4de3cfaf6c8e14a45bb8b21c72b0c8fa, type: 2}
+  tapeWidth: 0.048
+  tapeDrop: 0.07
+  markSize: {x: 0.12, y: 0.075}
+  markMargin: 0.03
+  partColliders: 1

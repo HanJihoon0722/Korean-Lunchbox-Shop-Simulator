@@ -1,24 +1,28 @@
-// 빈 공용 트레이끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 맨 아래 트레이의 충돌 상자가 더미 전체를 덮는다
+// 빈 공용 트레이끼리, 빈 일회용 보울끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 맨 아래 트레이의 충돌 상자가 더미 전체를 덮는다
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    [RequireComponent(typeof(Item), typeof(PieceContainer))]
+    [RequireComponent(typeof(Item))]
     public class TrayNest : MonoBehaviour
     {
         [Tooltip("겹친 위 트레이가 아래 트레이보다 높이 앉는 높이(m).")]
         [SerializeField] private float nestHeight = 0.025f;
         [Tooltip("한 더미에 겹칠 수 있는 트레이 수.")]
         [SerializeField] private int maxCount = 5;
+        [Tooltip("씬에 미리 놓은 것. 시작할 때 이 순서대로 이 더미 위에 겹친다(작업대의 보울 더미).")]
+        [SerializeField] private TrayNest[] startNested = new TrayNest[0];
 
         private Item item;
         private PieceContainer contents;
+        private RiceBowl bowl;
         private BoxCollider box;
         // 지금 충돌 상자를 위로 늘려 둔 높이. 원래 크기는 Item이 데이터로 정하므로 늘린 만큼만 기억한다.
         private float stretch;
         private TrayNest upper;
 
-        public bool IsEmpty => contents.Last == null;
+        // 트레이는 담긴 낱개로, 보울은 밥과 얹은 것으로 빈지 본다.
+        public bool IsEmpty => contents != null ? contents.Last == null : bowl == null || bowl.IsEmpty;
         // 이 트레이 안에 다른 트레이가 겹쳐 있는지(이 트레이가 더미의 맨 위가 아닌지).
         public bool HasUpper => upper != null && upper.transform.parent == transform;
         // 2개 이상 겹친 더미에 속해 있는지.
@@ -43,7 +47,15 @@ namespace Dosirak.Cooking
         {
             item = GetComponent<Item>();
             contents = GetComponent<PieceContainer>();
+            bowl = GetComponent<RiceBowl>();
             box = GetComponent<BoxCollider>();
+        }
+
+        // Item.Awake가 끝난 뒤에 겹쳐야 해서 Start에서 처리한다.
+        private void Start()
+        {
+            foreach (var t in startNested)
+                if (t != null) Nest(t);
         }
 
         // 위 트레이를 집어 가면 그만큼 충돌 상자를 줄인다.

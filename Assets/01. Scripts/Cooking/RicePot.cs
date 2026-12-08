@@ -1,4 +1,4 @@
-// 밥솥 내솥. 쌀(g)과 물을 담고, 양에 맞춰 쌀 면과 물 면의 높이를 바꾼다. 밥을 지으면 면이 부풀고 밥 재질로 바뀌며 김이 난다
+// 밥솥 내솥. 쌀(g)과 물을 담고, 양에 맞춰 쌀 면과 물 면의 높이를 바꾼다. 밥을 지으면 면이 부풀고 밥 재질로 바뀌며 김이 나고, 주걱으로 밥을 덜거나 되돌린다
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -10,6 +10,8 @@ namespace Dosirak.Cooking
     {
         [Tooltip("담을 수 있는 쌀(g). 쌀은 지으면 두 배가 되므로 3000이면 밥 6kg이다.")]
         [SerializeField] private int maxGrams = 3000;
+        [Tooltip("0보다 크면 이만큼(쌀 기준 g) 밥이 된 채로 시작한다.")]
+        [SerializeField] private int startCookedGrams;
         [Tooltip("쌀 면. 원점이 면 높이다.")]
         [SerializeField] private Transform riceSurface;
         [SerializeField] private Transform waterSurface;
@@ -49,10 +51,15 @@ namespace Dosirak.Cooking
         // 물줄기가 닿는 면의 높이(월드). 물이 쌀 속에 있으면 쌀 면이다.
         public float SurfaceY => (waterSurface.gameObject.activeSelf ? waterSurface : riceSurface).position.y;
 
+        private Material rawMaterial;
+
         private void Awake()
         {
             Item = GetComponent<Item>();
-            Refresh();
+            rawMaterial = riceSurface.GetComponent<Renderer>().sharedMaterial;
+            Grams = Mathf.Min(maxGrams, startCookedGrams);
+            if (Grams > 0) Cook();
+            else Refresh();
         }
 
         private void Update()
@@ -108,6 +115,30 @@ namespace Dosirak.Cooking
             Water = 0f;
             riceSurface.GetComponent<Renderer>().sharedMaterial = cookedMaterial;
             Refresh();
+        }
+
+        // 밥을 grams만큼(남은 것이 적으면 남은 만큼) 덜어 내고 덜어 낸 양을 돌려준다. 다 비면 다시 쌀을 넣을 수 있는 빈 내솥이 된다.
+        public int TakeCooked(int grams)
+        {
+            var taken = Mathf.Min(grams, Grams);
+            Grams -= taken;
+            if (Grams <= 0)
+            {
+                Cooked = false;
+                riceSurface.GetComponent<Renderer>().sharedMaterial = rawMaterial;
+            }
+            Refresh();
+            return taken;
+        }
+
+        // 밥이 든 내솥이나 물 없는 빈 내솥에 자리가 있으면 밥을 되돌린다.
+        public bool CanReturnCooked(int grams) => (Cooked || (Grams <= 0 && Water <= 0f)) && grams <= Room;
+
+        public void ReturnCooked(int grams)
+        {
+            Grams += grams;
+            if (!Cooked) Cook();
+            else Refresh();
         }
 
         private void Refresh()

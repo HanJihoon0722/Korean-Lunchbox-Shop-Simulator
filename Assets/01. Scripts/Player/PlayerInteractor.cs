@@ -585,6 +585,7 @@ namespace Dosirak.Player
         private Action PlanRice(Collider target, out string label)
         {
             label = "";
+            if (HeldWhole != null && HeldWhole.TryGetComponent<RicePaddle>(out var paddle)) return PlanPaddle(paddle, target, out label);
             if (HeldWhole == null || !HeldWhole.TryGetComponent<RiceStock>(out var stock)) return null;
             // 위에 다른 것을 쌓은 채 든 포대는 옮기기만 한다.
             if (HeldWhole.TryGetComponent<StackTop>(out var stack) && stack.HasRiders) return null;
@@ -603,6 +604,23 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.
+        // 왼쪽 클릭. 빈 주걱으로 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 한 번 푸고, 밥이 든 주걱으로 빈 보울을 보면 담는다.
+        private Action PlanPaddle(RicePaddle paddle, Collider target, out string label)
+        {
+            label = "";
+            var pot = target.GetComponentInParent<RicePot>();
+            if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
+            if (pot != null && paddle.CanScoop(pot))
+            {
+                label = Loc.Get("hint.scoopCooked");
+                return () => paddle.Scoop(pot);
+            }
+            var bowl = target.GetComponentInParent<RiceBowl>();
+            if (bowl == null || !paddle.CanServe(bowl)) return null;
+            label = Loc.Get("hint.serveRice");
+            return () => paddle.Serve(bowl);
+        }
+
         private Action PlanHand(Look look, out string label)
         {
             label = "";
@@ -651,6 +669,16 @@ namespace Dosirak.Player
                 label = Loc.Get("hint.takeOneMore");
                 var source = look.Source;
                 return () => AddPiece(source.TakeOne(null), source);
+            }
+            // 밥이 담긴 보울에는 썬 치킨과 계란지단을 왼쪽 클릭으로 얹는다.
+            if (look.Receiver is RiceBowl bowl && bowl.CanReceive(last))
+            {
+                label = Loc.Get("hint.putKind", last.Data.DisplayName);
+                return () =>
+                {
+                    RemoveLastPiece();
+                    bowl.Receive(last);
+                };
             }
             // 기계 투입구(슬라이서)는 꺼낼 곳이 아니라 헷갈리지 않으므로 왼쪽 클릭으로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(last))
@@ -802,7 +830,8 @@ namespace Dosirak.Player
                         else HoldWhole(unloaded);
                     };
                 }
-                if (look.Item == null || !IsPack(look.Item)) return null;
+                // 겹친 보울 더미는 용기가 아니어도 통째로 든다.
+                if (look.Item == null || !(IsPack(look.Item) || (look.Item.TryGetComponent<TrayNest>(out var nested) && nested.InStack))) return null;
                 label = Loc.Get("hint.pickUpWhole");
                 var item = look.Item;
                 // 겹친 트레이 더미는 통째로 든다(맨 아래 트레이를 들면 위 트레이가 자식으로 함께 온다).
@@ -836,6 +865,17 @@ namespace Dosirak.Player
             }
 
             var held = HeldWhole;
+            // 밥이 든 주걱으로 내솥이나 뚜껑이 열린 밥솥을 보면 밥을 되돌린다.
+            if (held.TryGetComponent<RicePaddle>(out var paddle) && paddle.HasRice)
+            {
+                var pot = look.Item != null ? look.Item.GetComponent<RicePot>() : null;
+                if (pot == null && look.Receiver is RiceCooker cooker) pot = cooker.Pot;
+                if (pot != null && paddle.CanReturn(pot))
+                {
+                    label = Loc.Get("hint.returnRice");
+                    return () => paddle.ReturnTo(pot);
+                }
+            }
             if (!IsPack(held))
             {
                 // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고(쓰레기통에 버리기) 내려놓는다.

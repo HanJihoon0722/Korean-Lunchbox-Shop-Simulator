@@ -39,6 +39,8 @@ namespace Dosirak.Data
         [SerializeField] private ItemData fillKind;
         [SerializeField] private Item piecePrefab;
         [SerializeField] private int bagsPerBox = 4;
+        [Tooltip("하나를 사면 오는 물건 수. 일회용 보울은 10개 묶음이다.")]
+        [SerializeField] private int piecesPerUnit = 1;
 
         public string DisplayName => Loc.Get(nameText);
         public LocalizedString NameText => nameText;
@@ -54,5 +56,6 @@ namespace Dosirak.Data
         public ItemData FillKind => fillKind;
         public Item PiecePrefab => piecePrefab;
         public int BagsPerBox => bagsPerBox;
+        public int PiecesPerUnit => Mathf.Max(1, piecesPerUnit);
     }
 }

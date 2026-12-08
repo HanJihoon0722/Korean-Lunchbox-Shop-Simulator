@@ -36,6 +36,12 @@ namespace Dosirak.Cooking
         [SerializeField] private float floorHeight = 0.02f;
         [SerializeField] private float layerHeight = 0.08f;
         [SerializeField] private float rowSpacing = 0.23f;
+        [Header("겹쳐 쌓는 물건(TrayNest)")]
+        [Tooltip("0보다 크면 칸마다 이만큼씩 겹친 더미로 나눠 담는다. 0이면 전부 한 더미로 상자 가운데에 담는다(공용 트레이).")]
+        [SerializeField] private int nestPerSlot;
+        [Tooltip("칸에 담는 더미의 회전(도)과 칸 자리에서 더 옮기는 거리(m). 보울은 옆으로 눕힌다.")]
+        [SerializeField] private Vector3 nestEuler;
+        [SerializeField] private Vector3 nestOffset;
 
         private Item[] slots;
         // 날개 쌍마다 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
@@ -96,13 +102,22 @@ namespace Dosirak.Cooking
                 return;
             }
             // 공용 트레이는 한 더미로 겹쳐 상자 가운데에 담는다.
-            if (bagPrefab.GetComponent<TrayNest>() != null && startCount > 0)
+            if (bagPrefab.GetComponent<TrayNest>() != null && startCount > 0 && nestPerSlot <= 0)
             {
-                var bottom = ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab);
-                for (var i = 1; i < startCount; i++)
-                    bottom.GetComponent<TrayNest>().Nest(ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab).GetComponent<TrayNest>());
-                Place(0, bottom);
-                bottom.transform.localPosition = new Vector3(0f, floorHeight, 0f);
+                Place(0, MakeStack(startCount));
+                slots[0].transform.localPosition = new Vector3(0f, floorHeight, 0f);
+                return;
+            }
+            // 보울은 칸마다 nestPerSlot개씩 겹친 더미로 담는다.
+            if (bagPrefab.GetComponent<TrayNest>() != null)
+            {
+                var left = startCount;
+                for (var i = 0; i < slots.Length && left > 0; i++)
+                {
+                    var count = Mathf.Min(nestPerSlot, left);
+                    left -= count;
+                    Place(i, MakeStack(count));
+                }
                 return;
             }
             for (var i = 0; i < Mathf.Min(startCount, slots.Length); i++)
@@ -162,10 +177,22 @@ namespace Dosirak.Cooking
             backFlap.localRotation = Quaternion.Euler(inner, 0f, 0f);
         }
 
-        public bool CanReceive(Item item) => IsOpen && item.Data == bagKind && FreeSlot() >= 0;
+        // 칸마다 나눠 담는 더미는 칸 개수보다 많이 겹친 것을 받지 않는다.
+        public bool CanReceive(Item item) =>
+            IsOpen && item.Data == bagKind && FreeSlot() >= 0
+            && (nestPerSlot <= 0 || !item.TryGetComponent<TrayNest>(out var stack) || stack.Count <= nestPerSlot);
 
         // 아래층부터 채운다.
         public void Receive(Item item) => Place(FreeSlot(), item);
+
+        // count개를 겹친 더미를 만들고 맨 아래 것을 돌려준다.
+        private Item MakeStack(int count)
+        {
+            var bottom = ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab);
+            for (var i = 1; i < count; i++)
+                bottom.GetComponent<TrayNest>().Nest(ItemFactory.Create(bagPrefab, bagKind, fillKind, piecePrefab).GetComponent<TrayNest>());
+            return bottom;
+        }
 
         private int FreeSlot() => System.Array.IndexOf(slots, null);
 
@@ -176,6 +203,9 @@ namespace Dosirak.Cooking
             var row = index % perLayer;
             var z = (row - (perLayer - 1) / 2f) * rowSpacing;
             bag.PutInto(transform, new Vector3(0f, floorHeight + layer * layerHeight, z), IsOpen);
+            if (nestPerSlot <= 0 || !bag.TryGetComponent<TrayNest>(out _)) return;
+            bag.transform.localPosition += nestOffset;
+            bag.transform.localRotation = Quaternion.Euler(nestEuler);
         }
     }
 }

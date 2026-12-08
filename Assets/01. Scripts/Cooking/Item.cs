@@ -178,6 +178,9 @@ namespace Dosirak.Cooking
             // 쌀 포대, 되박, 내솥은 담긴 쌀(과 물)을 보인다.
             if (TryGetComponent<RiceStock>(out var rice)) rice.Describe(sheet);
             if (TryGetComponent<RicePot>(out var pot)) pot.Describe(sheet);
+            // 보울은 담긴 밥과 얹은 것을, 주걱은 뜬 밥을 보인다.
+            if (TryGetComponent<RiceBowl>(out var bowl)) bowl.Describe(sheet);
+            if (TryGetComponent<RicePaddle>(out var paddle)) paddle.Describe(sheet);
             if (IsCookable) sheet.Note = DonenessLabel(Doneness);
             if (data.UsesTemperature) sheet.SetThermometer(Temperature, Frozen);
         }
