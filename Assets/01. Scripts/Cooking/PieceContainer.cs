@@ -31,6 +31,9 @@ namespace Dosirak.Cooking
         [Tooltip("0이면 한 층에 모두 깐다. 0보다 크면 한 층에 이 개수씩 깔고 위로 쌓는다 (가라아게 봉지 2층).")]
         [SerializeField] private int perLayer;
         [SerializeField] private float layerHeight = 0.04f;
+        [Header("고루 펴 담기. 0이 아니면 격자 대신 이 넓이 전체에 고루 편다")]
+        [Tooltip("낱개 가운데가 놓일 수 있는 넓이(m, x는 좌우, y는 앞뒤). 칸 번호마다 넓이 안에서 앞 칸들의 빈틈을 메우는 자리를 받고, 한 층(perLayer) 개수마다 layerHeight만큼 조금씩 높아진다 (공용 트레이).")]
+        [SerializeField] private Vector2 spreadArea;
         [Header("흩어 담기. 모두 0이면 격자에 반듯하게 놓는다")]
         [Tooltip("격자 자리에서 좌우, 앞뒤로 흩트리는 최대 거리(m).")]
         [SerializeField] private float scatter;
@@ -260,6 +263,7 @@ namespace Dosirak.Cooking
                 var x = (j % columns - (columns - 1) / 2f) * spacing;
                 var z = (j / columns - (rows - 1) / 2f) * zStep;
                 var position = new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z);
+                if (spreadArea != Vector2.zero) position = SpreadPosition(i, layerSize);
                 var rotation = Quaternion.identity;
                 if (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f)
                 {
@@ -284,6 +288,19 @@ namespace Dosirak.Cooking
             if (asPile)
                 foreach (var item in pieces) item.HideAll();
             pile.Show(asPile ? pieces : System.Array.Empty<Item>());
+        }
+
+        // 2차원 저불일치 수열(R2)로 칸마다 넓이 안의 자리를 준다. 앞 칸들의 빈틈을 차례로 메워 개수와 상관없이 고루 퍼지고,
+        // 칸 번호로만 정해져 꺼내도 남은 것이 제자리에 있다. 시작점은 용기마다 달라 트레이마다 모양이 다르다.
+        private Vector3 SpreadPosition(int index, int layerSize)
+        {
+            const float a1 = 0.7548777f;
+            const float a2 = 0.5698403f;
+            var n = index + scatterSeed % 997;
+            var u = Mathf.Repeat(0.5f + n * a1, 1f) - 0.5f;
+            var v = Mathf.Repeat(0.5f + n * a2, 1f) - 0.5f;
+            var height = baseHeight + index * LayerHeightFor(Kind) / layerSize;
+            return new Vector3(u * spreadArea.x, height, v * spreadArea.y);
         }
 
         // -range에서 range 사이의 값.
