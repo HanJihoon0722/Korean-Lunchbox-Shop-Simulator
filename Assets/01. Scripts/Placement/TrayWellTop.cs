@@ -75,12 +75,18 @@ namespace Dosirak.Placement
             // 미리보기 판을 구멍과 같은 둥근 사각형으로 바꾼다. 메움 판은 홈 벽까지 덮도록 벽 두께만큼 크다.
             ShapeGhost(holeGhost, holeSize * 0.5f, cornerRadius);
             ShapeGhost(patchGhost, holeSize * 0.5f + Vector2.one * wallThickness, cornerRadius + wallThickness);
+            // 미리보기 판은 본으로만 쓰므로 작업대에서 떼어 둔다. 자식으로 두면 작업대를 옮길 때 미리보기에 함께 복제되고,
+            // 내려놓으며 숨김(forceRenderingOff)이 풀려 상판 아래에 판이 보인다.
+            if (holeGhost != null) holeGhost.SetParent(null, true);
+            if (patchGhost != null) patchGhost.SetParent(null, true);
         }
 
         private void OnDestroy()
         {
             if (cutMesh != null) Destroy(cutMesh);
             foreach (var m in ghostMeshes) Destroy(m);
+            if (holeGhost != null) Destroy(holeGhost.gameObject);
+            if (patchGhost != null) Destroy(patchGhost.gameObject);
         }
 
 
