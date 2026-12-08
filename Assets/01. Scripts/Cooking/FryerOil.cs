@@ -140,6 +140,8 @@ namespace Dosirak.Cooking
         public void BeginPour(OilCan can)
         {
             pouring = can;
+            // 뺐던 기름을 다시 부으면 그 더러움 그대로 찬다. 새 통은 0이다.
+            Dirt = can.Dirt;
             can.Item.PutInto(pourPoint, Vector3.zero);
         }
 
@@ -153,11 +155,10 @@ namespace Dosirak.Cooking
             else pouring.HideStream();
         }
 
-        // 끝까지 부으면 가득 찬 새 기름이 되고 통은 빈 통이 된다.
+        // 끝까지 부으면 통에 담겨 있던 기름으로 가득 차고 통은 빈 통이 된다.
         public void FinishPour()
         {
             Level = 1f;
-            Dirt = 0f;
             RefreshOil();
             pouring.Empty();
             pouring = null;
@@ -167,6 +168,7 @@ namespace Dosirak.Cooking
         public void CancelPour()
         {
             Level = 0f;
+            Dirt = 0f;
             RefreshOil();
             pouring.HideStream();
             pouring = null;

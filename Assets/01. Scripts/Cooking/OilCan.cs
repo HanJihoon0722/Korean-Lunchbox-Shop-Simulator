@@ -1,4 +1,4 @@
-// 18L 식용유 통. 가득 찬 통을 튀김기에 부으면 같은 자리에 빈 통이 남고, 빈 통에 튀김기 기름을 빼 담으면 버릴 폐식용유 통이 된다
+// 18L 식용유 통. 기름이 든 통을 튀김기에 부으면 같은 자리에 빈 통이 남고, 빈 통에 튀김기 기름을 빼 담으면 그 더러움 그대로 담긴 통이 된다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
@@ -9,7 +9,7 @@ namespace Dosirak.Cooking
     public class OilCan : MonoBehaviour
     {
         [SerializeField] private ItemData emptyKind;
-        [Tooltip("튀김기에서 뺀 기름이 담긴 통. 이름은 새 통과 같고, 쓰레기라 쓰레기통에 버린다.")]
+        [Tooltip("튀김기에서 뺀 기름이 담긴 통. 이름은 새 통과 같다. 다시 튀김기에 부으면 담긴 더러움 그대로 들어가고, 쓰레기통에 버릴 수도 있다.")]
         [SerializeField] private ItemData usedKind;
         [Tooltip("기름 게이지에서 깨끗한 구간이 끝나는 자리(0~1). 튀김기의 값과 맞춘다.")]
         [SerializeField] private float cleanUntil = 0.8f;
@@ -19,8 +19,6 @@ namespace Dosirak.Cooking
         private Item item;
 
         public Item Item => item;
-        // 새 기름이 가득 든 통. 튀김기에 붓는다.
-        public bool IsFull => item.Data != emptyKind && item.Data != usedKind;
         public bool IsEmpty => item.Data == emptyKind;
         // 담긴 기름의 더러움(0~1). 새 통은 0이다.
         public float Dirt { get; private set; }

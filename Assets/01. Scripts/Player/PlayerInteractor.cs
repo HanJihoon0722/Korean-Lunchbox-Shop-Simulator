@@ -258,10 +258,10 @@ namespace Dosirak.Player
             return true;
         }
 
-        // 왼쪽 클릭 길게. 가득 찬 식용유 통을 들고 비어 있는 튀김기를 보면 붓는다. 붓고 있는 튀김기는 계속 대상이다.
+        // 왼쪽 클릭 길게. 기름이 든 식용유 통(새 통, 튀김기에서 뺀 기름을 받은 통)을 들고 비어 있는 튀김기를 보면 붓는다. 붓고 있는 튀김기는 계속 대상이다.
         private FryerOil PlanPour(FryerOil fryer)
         {
-            if (fryer == null || HeldWhole == null || !HeldWhole.TryGetComponent<OilCan>(out var can) || !can.IsFull) return null;
+            if (fryer == null || HeldWhole == null || !HeldWhole.TryGetComponent<OilCan>(out var can) || can.IsEmpty) return null;
             return fryer == pouringInto || fryer.CanPour ? fryer : null;
         }
 
