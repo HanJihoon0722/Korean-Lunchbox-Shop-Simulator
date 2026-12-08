@@ -228,7 +228,10 @@ namespace Dosirak.Player
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
             var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
+            var handPlaces = placing != null;
             var wholeAction = PlanWhole(look, out var wholeLabel);
+            // 왼쪽 클릭이 내려놓기가 아닌 조작(밥 푸기, 담기, 뚜껑 열기 등)이면 오른쪽 클릭 내려놓기 실루엣은 띄우지 않는다. 헷갈리기 때문이다.
+            if (handAction != null && !handPlaces && !slotPreview) placing = null;
             var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
             if (slotPreview) placePose = slotPose;

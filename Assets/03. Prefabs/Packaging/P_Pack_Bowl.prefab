@@ -102,6 +102,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.TrayNest
   nestHeight: 0.009
   maxCount: 30
+  startNested: []
 --- !u!114 &3954717227619255676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,12 +118,37 @@ MonoBehaviour:
   rice: {fileID: 4290575304942962990}
   chickenKind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   jidanKind: {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
-  chickenPosition: {x: 0, y: 0.036, z: 0}
-  chickenEuler: {x: 0, y: 0, z: 0}
-  chickenScale: 0.8
+  chickenPosition: {x: 0, y: 0, z: 0}
+  chickenPieceMeshes:
+  - {fileID: -4278837868413518893, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: 4730247034371729254, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: 4972350588045490158, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: 6047902776026760656, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: 7414068966397797064, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: -1309436890085657358, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: -1407686586698131315, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: 2910954903581966394, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  chickenEndMeshes:
+  - {fileID: -3623472885638590432, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: -7356515555593832132, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: -7561921620120359626, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  - {fileID: -5855637912842344561, guid: 9f38b87c43733ef4f916522deb270664, type: 3}
+  chickenPieces: 7
+  chickenRadius: {x: 0.016, y: 0.024}
+  chickenTilt: {x: 20, y: 34}
+  chickenBaseY: 0.036
   jidanPosition: {x: 0, y: 0.032, z: 0}
   jidanEuler: {x: 0, y: 0, z: 0}
   jidanScale: 0.8
+  jidanTopMeshes:
+  - {fileID: 8328068365205823991, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  - {fileID: 1485757489404262064, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  - {fileID: 3297611614127062968, guid: 9a56d31bf0660da48ae19acab71d262a, type: 3}
+  jidanTopCount: 3
+  jidanTopScale: 0.4
+  jidanTopRadius: {x: 0.008, y: 0.03}
+  jidanTopOnChicken: 0.055
+  jidanTopOnRice: 0.04
 --- !u!1 &4290575304942962990
 GameObject:
   m_ObjectHideFlags: 0
