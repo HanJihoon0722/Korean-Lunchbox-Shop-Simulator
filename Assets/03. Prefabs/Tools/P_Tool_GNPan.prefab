@@ -197,6 +197,23 @@ MonoBehaviour:
     capacity: 20
     perLayer: 4
     layerHeight: 0.006
+    grid: 0
+    columns: 0
+    spacing: {x: 0, y: 0}
+  - kind: {fileID: 11400000, guid: 70b9341053305d548af98810ccfd0f83, type: 2}
+    capacity: 30
+    perLayer: 4
+    layerHeight: 0.0056
+    grid: 1
+    columns: 2
+    spacing: {x: 0.13, y: 0.096}
+  - kind: {fileID: 11400000, guid: fddbb349a1076684b8e9390d9c24189d, type: 2}
+    capacity: 10
+    perLayer: 6
+    layerHeight: 0.02
+    grid: 0
+    columns: 0
+    spacing: {x: 0, y: 0}
   acceptsPieces: 1
   goodOnly: 0
   cookableOnly: 0
@@ -216,6 +233,7 @@ MonoBehaviour:
   tilt: 6
   pieceScale: 1
   startPieces: []
+  startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 0}
 --- !u!114 &6694892109541424482
@@ -543,3 +561,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.TrayNest
   nestHeight: 0.025
   maxCount: 5
+  startNested: []

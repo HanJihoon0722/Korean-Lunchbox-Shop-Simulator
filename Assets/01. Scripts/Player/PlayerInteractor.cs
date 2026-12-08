@@ -27,6 +27,12 @@ namespace Dosirak.Player
         [Tooltip("쌀 포대 위에 포대를 올릴 때, 아래 포대 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
         [SerializeField] private float stackMargin = 0.002f;
         [SerializeField] private float pieceSpacing = 0.08f;
+        [Tooltip("든 낱개 사이 틈(m). 옆으로 놓을 때는 폭에 이 틈을 더한 만큼(pieceSpacing보다 좁지는 않게) 벌린다.")]
+        [SerializeField] private float pieceGap = 0.004f;
+        [Tooltip("든 자세에서 가장 얇은 쪽이 나머지 두 쪽보다 이 비율 이하로 얇으면(납작한 소스) 옆이 아니라 그 쪽으로 겹쳐 든다.")]
+        [SerializeField] private float flatRatio = 0.5f;
+        [Tooltip("겹쳐 든 낱개마다 옆(x, 음수가 왼쪽)과 위(y)로 비껴 놓는 거리(m). 뒤의 것이 조금씩 보인다.")]
+        [SerializeField] private Vector2 pieceFanShift = new Vector2(-0.012f, 0.012f);
         // R을 짧게 눌렀을 때 돌리는 단위 각도.
         [SerializeField] private float rotateStep = 45f;
         // R을 이만큼(초) 넘게 누르고 있으면 마우스로 돌린다. 그 전에 떼면 rotateStep만큼 돌린다. 연타가 끊기지 않을 만큼 짧게 둔다.
@@ -1035,11 +1041,36 @@ namespace Dosirak.Player
             LayoutPieces();
         }
 
-        // 손에 든 낱개를 화면 오른쪽 아래에서 왼쪽으로 한 칸씩 늘려 보여 준다.
+        // 손에 든 낱개를 화면 오른쪽 아래에서 왼쪽으로 폭만큼 한 칸씩 늘려 보여 준다.
+        // 납작한 것(커플 소스)은 옆이 아니라 얇은 쪽(뒤나 위)으로 카드처럼 겹치고, 조금씩 비껴 뒤의 것도 보이게 한다.
         private void LayoutPieces()
         {
+            if (heldPieces.Count == 0) return;
+            var size = HeldSize(heldPieces[0]);
+            var step = Vector3.left * Mathf.Max(pieceSpacing, size.x + pieceGap);
+            if (size.z <= Mathf.Min(size.x, size.y) * flatRatio)
+                step = new Vector3(pieceFanShift.x, pieceFanShift.y, size.z + pieceGap);
+            else if (size.y <= Mathf.Min(size.x, size.z) * flatRatio)
+                step = new Vector3(pieceFanShift.x, size.y + pieceGap, -pieceFanShift.y);
             for (var i = 0; i < heldPieces.Count; i++)
-                heldPieces[i].transform.localPosition = Vector3.left * (i * pieceSpacing);
+                heldPieces[i].transform.localPosition = step * i;
+        }
+
+        // 든 자세(손 기준 회전과 배율)에서 낱개 충돌 상자가 차지하는 크기.
+        private static Vector3 HeldSize(Item piece)
+        {
+            var box = piece.LocalBox;
+            var t = piece.transform;
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            for (var c = 0; c < 8; c++)
+            {
+                var corner = box.center + Vector3.Scale(box.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+                var p = t.localRotation * Vector3.Scale(t.localScale, corner);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
+            return max - min;
         }
     }
 }

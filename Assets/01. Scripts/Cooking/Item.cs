@@ -168,9 +168,9 @@ namespace Dosirak.Cooking
             if (data == null) return;
             sheet.Title = data.DisplayName;
             if (data.NeedsFridge && CookSeconds <= 0f) sheet.Cold = true;
-            // 겹친 더미(보울, 뚜껑, 트레이)는 모두 몇 개인지 보인다.
+            // 겹친 더미(보울, 뚜껑, 트레이)는 이름 오른쪽에 모두 몇 개인지 보인다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.InStack)
-                sheet.AddRow(null, Loc.Get("stack.count"), Loc.Get("stack.pieces", nest.StackCount));
+                sheet.Title = Loc.Get("stack.title", data.DisplayName, nest.StackCount);
             if (TryGetComponent<PieceContainer>(out var contents))
             {
                 contents.DescribeContents(sheet, true);

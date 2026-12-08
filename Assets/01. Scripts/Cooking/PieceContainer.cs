@@ -47,6 +47,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float pieceScale = 1f;
         [Tooltip("씬에서 미리 넣어 둔 낱개. 시작할 때 이것들을 담는다. 있으면 fillPiece로 채우지 않는다.")]
         [SerializeField] private List<Item> startPieces = new List<Item>();
+        [Tooltip("0보다 크면 startPieces를 이 시간(초)만큼 튀긴 채로 담는다. 시험하면서 매번 튀기지 않도록 워머에 둔 잘 튀긴 가라아게에 쓴다.")]
+        [SerializeField] private float startCookSeconds;
         [Tooltip("택배로 오는 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
         [SerializeField] private Item fillPiece;
         [Tooltip("다 비면 이 물건으로 바뀐다 (가라아게 봉지가 쪼그라든 빈 봉지 쓰레기로). 비워 두면 그대로 남는다.")]
@@ -83,6 +85,14 @@ namespace Dosirak.Cooking
             return layerHeight;
         }
 
+        // 종류별로 격자에 반듯이 담는 값. 없으면 null이다 (공용 트레이에 커플 소스).
+        private KindLayout? GridFor(ItemData kind)
+        {
+            foreach (var entry in kindLayouts)
+                if (entry.kind == kind && entry.grid) return entry;
+            return null;
+        }
+
         private int PerLayerFor(ItemData kind)
         {
             foreach (var entry in kindLayouts)
@@ -103,7 +113,11 @@ namespace Dosirak.Cooking
         private void Start()
         {
             foreach (var piece in startPieces)
-                if (piece != null) Receive(piece);
+            {
+                if (piece == null) continue;
+                if (startCookSeconds > 0f) piece.Cook(startCookSeconds);
+                Receive(piece);
+            }
             if (fillPiece == null || fixedKind == null || pieces.Count > 0) return;
             for (var i = 0; i < fixedKind.PerBag; i++)
             {
@@ -254,24 +268,28 @@ namespace Dosirak.Cooking
             // 층을 나누면 한 층의 칸 배치는 개수와 상관없이 고정이다. 꺼내도 남은 것이 제자리에 있다.
             var kindPerLayer = PerLayerFor(Kind);
             var layerSize = kindPerLayer > 0 ? kindPerLayer : Mathf.Max(1, pieces.Count);
-            var rows = Mathf.Max(1, Mathf.CeilToInt(layerSize / (float)columns));
-            var zStep = rowSpacing > 0f ? rowSpacing : spacing;
+            // 격자 종류는 흩트리거나 펴지 않고 종류별 줄 수와 간격으로 칸마다 반듯이 쌓는다.
+            var grid = GridFor(Kind);
+            var cols = grid.HasValue && grid.Value.columns > 0 ? grid.Value.columns : columns;
+            var xStep = grid.HasValue ? grid.Value.spacing.x : spacing;
+            var rows = Mathf.Max(1, Mathf.CeilToInt(layerSize / (float)cols));
+            var zStep = grid.HasValue ? grid.Value.spacing.y : rowSpacing > 0f ? rowSpacing : spacing;
             for (var i = 0; i < pieces.Count; i++)
             {
                 var layer = i / layerSize;
                 var j = i % layerSize;
-                var x = (j % columns - (columns - 1) / 2f) * spacing;
-                var z = (j / columns - (rows - 1) / 2f) * zStep;
+                var x = (j % cols - (cols - 1) / 2f) * xStep;
+                var z = (j / cols - (rows - 1) / 2f) * zStep;
                 var position = new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z);
                 var rotation = Quaternion.identity;
-                if (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f)
+                if (!grid.HasValue && (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f))
                 {
                     var rng = new System.Random(scatterSeed + i * 7919);
                     position += new Vector3(Spread(rng, scatter), Mathf.Abs(Spread(rng, scatterHeight)), Spread(rng, scatter));
                     var yaw = randomYaw ? (float)rng.NextDouble() * 360f : 0f;
                     rotation = Quaternion.Euler(Spread(rng, tilt), yaw, Spread(rng, tilt));
                 }
-                if (spreadArea != Vector2.zero) position = SpreadPosition(i, layerSize, pieces[i], rotation, position - new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z));
+                if (spreadArea != Vector2.zero && !grid.HasValue) position = SpreadPosition(i, layerSize, pieces[i], rotation, position - new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z));
                 pieces[i].PutInto(transform, position);
                 var t = pieces[i].transform;
                 t.localRotation = rotation;
@@ -366,5 +384,11 @@ namespace Dosirak.Cooking
         public int perLayer;
         [Tooltip("0이면 용기의 layerHeight를 쓴다.")]
         public float layerHeight;
+        [Tooltip("켜져 있으면 흩트리거나 펴지 않고 아래 줄 수와 간격의 격자에 반듯이 쌓는다. 한 층은 perLayer개다.")]
+        public bool grid;
+        [Tooltip("격자 한 줄의 칸 수. 0이면 용기의 columns를 쓴다.")]
+        public int columns;
+        [Tooltip("격자 칸 사이 거리(m, x는 좌우, y는 앞뒤).")]
+        public Vector2 spacing;
     }
 }
