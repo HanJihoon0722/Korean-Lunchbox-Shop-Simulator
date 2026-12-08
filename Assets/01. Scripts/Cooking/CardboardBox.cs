@@ -49,6 +49,8 @@ namespace Dosirak.Cooking
         private float shortTimer;
 
         public bool IsOpen { get; private set; }
+        // 안에 든 것이 없는지. 빈 상자는 쓰레기통에 버린다.
+        public bool IsEmpty => slots == null || System.Array.TrueForAll(slots, bag => bag == null);
         public string UseLabel => IsOpen ? Loc.Get("box.close") : Loc.Get("box.open");
 
         public void Describe(InfoSheet sheet)

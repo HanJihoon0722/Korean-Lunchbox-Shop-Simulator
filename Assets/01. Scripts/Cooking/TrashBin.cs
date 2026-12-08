@@ -35,7 +35,10 @@ namespace Dosirak.Cooking
         public void Receive(Item item)
         {
             Destroy(item.gameObject);
-            swingTimer = swingSeconds;
+            Swing();
         }
+
+        // 물건이 아닌 것(빈 택배 상자)을 버릴 때도 뚜껑을 흔든다.
+        public void Swing() => swingTimer = swingSeconds;
     }
 }

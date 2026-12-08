@@ -1,4 +1,4 @@
-// 일회용 보울. 주걱으로 밥을 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹는다
+// 일회용 보울. 주걱으로 밥을 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹으면 테이프로 붙인다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -49,6 +49,8 @@ namespace Dosirak.Cooking
         [Tooltip("소스 원점(아래 가운데)의 자리(보울 로컬 m)와 돌리는 각도(도).")]
         [SerializeField] private Vector3 saucePosition = new Vector3(0f, 0.0843f, 0f);
         [SerializeField] private float sauceYaw = 8f;
+        [Tooltip("소스를 얹으면 켜지는 투명 테이프. 원점이 보울 바닥이고, 보울 옆면 중간 높이에서 올라와 소스 긴 쪽을 따라 가로지른다. 소스와 같은 각도로 돌린다.")]
+        [SerializeField] private GameObject sauceTape;
 
         private TrayNest nest;
         private Item chicken;
@@ -74,6 +76,7 @@ namespace Dosirak.Cooking
             seed = Random.Range(0, int.MaxValue - 1);
             rice.SetActive(false);
             jidanLayer.SetActive(false);
+            sauceTape.SetActive(false);
         }
 
         public void AddRice(int grams)
@@ -98,6 +101,9 @@ namespace Dosirak.Cooking
                 sauce = item;
                 item.PutInto(transform, saucePosition);
                 item.transform.localRotation = Quaternion.Euler(0f, sauceYaw, 0f);
+                // 소스가 떨어지지 않게 테이프로 붙인다.
+                sauceTape.transform.localRotation = Quaternion.Euler(0f, sauceYaw, 0f);
+                sauceTape.SetActive(true);
                 return;
             }
             if (item.Data == lidKind)

@@ -21,6 +21,8 @@ namespace Dosirak.Cooking
         [Tooltip("얼어붙은 음식을 받지 않는다 (튀김 바구니). 워머 칸에 든 동안에는 이 값과 상관없이 받지 않는다.")]
         [SerializeField] private bool rejectFrozen;
         [SerializeField] private bool hidePieces;
+        [Tooltip("켜져 있으면 내용물 줄에 개수를 \"7/10\"처럼 그 종류의 최대량과 함께 보인다 (트레이, 튀김 바구니). 꺼져 있으면 \"x10\"이다 (봉지).")]
+        [SerializeField] private bool showCapacity;
         [Tooltip("켜져 있으면 왼쪽 클릭으로 1개씩 꺼내고 오른쪽 클릭으로 통째로 든다 (봉지, 바구니, 트레이). 꺼져 있으면 왼쪽 클릭으로 든다 (주걱).")]
         [SerializeField] private bool takeByHand = true;
         [SerializeField] private int columns = 4;
@@ -248,7 +250,7 @@ namespace Dosirak.Cooking
             }
             for (var i = 0; i < kinds.Count; i++)
             {
-                sheet.AddRow(kinds[i].Icon, kinds[i].DisplayName, $"x{counts[i]}");
+                sheet.AddRow(kinds[i].Icon, kinds[i].DisplayName, showCapacity ? $"{counts[i]}/{CapacityFor(kinds[i])}" : $"x{counts[i]}");
             }
             if (!withState) return;
 

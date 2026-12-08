@@ -317,6 +317,17 @@ namespace Dosirak.Player
         // 원래 자리로 되돌린다.
         public void Cancel() => Drop(carriedPose);
 
+        // 위에 얹혀 함께 든 것이 없을 때만 버릴 수 있다.
+        public bool CanDiscard => carried != null && riders.Count == 0;
+
+        // 든 것을 내려놓지 않고 없앤다 (빈 택배 상자를 쓰레기통에).
+        public void Discard()
+        {
+            var go = carried.gameObject;
+            Drop(carriedPose);
+            Destroy(go);
+        }
+
         private void Drop(Pose pose)
         {
             var t = carried.transform;

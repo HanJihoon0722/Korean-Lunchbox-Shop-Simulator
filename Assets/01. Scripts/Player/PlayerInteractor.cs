@@ -133,6 +133,40 @@ namespace Dosirak.Player
             closeMenu = map.FindAction("CloseMenu", true);
         }
 
+        // 손에 든 물건(통째로 든 것, 낱개)과 그 자식을 HeldItem 층으로 옮긴 오브젝트와 원래 층.
+        private readonly Dictionary<GameObject, int> heldLayers = new Dictionary<GameObject, int>();
+        private readonly HashSet<GameObject> heldNow = new HashSet<GameObject>();
+        private readonly List<Transform> heldScan = new List<Transform>();
+        private readonly List<GameObject> heldGone = new List<GameObject>();
+
+        // 손에 든 물건은 택배 상자처럼 HeldItem 층으로 옮겨 손 카메라가 그린다. 벽에 다가가도 벽에 잘리지 않는다.
+        // 손을 떠나면(내려놓기, 넣기, 붓는 자리로 옮기기) 원래 층으로 돌린다. 기구와 택배 상자는 FixtureCarrier가 따로 맡는다.
+        private void LateUpdate()
+        {
+            var heldLayer = LayerMask.NameToLayer(FixtureCarrier.HeldLayer);
+            heldNow.Clear();
+            foreach (Transform child in holdPoint)
+            {
+                if (carrier.IsCarrying && child == carrier.Carried.transform) continue;
+                child.GetComponentsInChildren(true, heldScan);
+                foreach (var t in heldScan) heldNow.Add(t.gameObject);
+            }
+            heldGone.Clear();
+            foreach (var pair in heldLayers)
+                if (pair.Key == null || !heldNow.Contains(pair.Key)) heldGone.Add(pair.Key);
+            foreach (var go in heldGone)
+            {
+                if (go != null) go.layer = heldLayers[go];
+                heldLayers.Remove(go);
+            }
+            foreach (var go in heldNow)
+            {
+                if (heldLayers.ContainsKey(go)) continue;
+                heldLayers[go] = go.layer;
+                go.layer = heldLayer;
+            }
+        }
+
         private void Update()
         {
             // 든 봉지를 다 비워 쓰레기로 바뀌었으면 그 쓰레기를 든다.
@@ -426,11 +460,24 @@ namespace Dosirak.Player
                 var packRotate = carrier.CanRotate;
                 if (packRotate) UpdateRotate();
                 // 든 채로 냉장고 문을 보면 왼쪽 클릭이나 E로 연다. 그동안 왼쪽 클릭으로 내려놓지 않는다.
-                var door = Physics.Raycast(ray, out var doorHit, reach) ? doorHit.collider.GetComponentInParent<FridgeDoor>() : null;
+                var aimed = Physics.Raycast(ray, out var packHit, reach) ? packHit.collider : null;
+                var door = aimed != null ? aimed.GetComponentInParent<FridgeDoor>() : null;
                 if (door != null)
                 {
                     hints.Add(new ActionHint(hand, door.UseLabel, alt: use));
                     if (hand.WasPressedThisFrame() || use.WasPressedThisFrame()) door.Use();
+                }
+                // 빈 택배 상자를 든 채 쓰레기통을 보면 왼쪽 클릭이나 오른쪽 클릭으로 버린다.
+                var bin = aimed != null ? aimed.GetComponentInParent<TrashBin>() : null;
+                if (bin != null && carrier.CanDiscard && carrier.Carried.TryGetComponent<CardboardBox>(out var emptyBox) && emptyBox.IsEmpty)
+                {
+                    hints.Add(new ActionHint(hand, Loc.Get("hint.throwAway"), alt: whole));
+                    if (hand.WasPressedThisFrame() || whole.WasPressedThisFrame())
+                    {
+                        carrier.Discard();
+                        bin.Swing();
+                    }
+                    return;
                 }
                 var either = carrier.Carried.PlaceWithHand && door == null;
                 if (carrier.Tick(ray, reach, whole.WasPressedThisFrame() || (either && hand.WasPressedThisFrame())))
