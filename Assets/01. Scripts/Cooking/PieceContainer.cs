@@ -32,7 +32,7 @@ namespace Dosirak.Cooking
         [SerializeField] private int perLayer;
         [SerializeField] private float layerHeight = 0.04f;
         [Header("고루 펴 담기. 0이 아니면 격자 대신 이 넓이 전체에 고루 편다")]
-        [Tooltip("낱개 가운데가 놓일 수 있는 넓이(m, x는 좌우, y는 앞뒤). 칸 번호마다 넓이 안에서 앞 칸들의 빈틈을 메우는 자리를 받고, 한 층(perLayer) 개수마다 layerHeight만큼 조금씩 높아진다 (공용 트레이).")]
+        [Tooltip("낱개를 펼 바닥 넓이(m, x는 좌우, y는 앞뒤). 용기 벽 안쪽 크기를 넣는다. 칸 번호마다 앞 칸들의 빈틈을 메우는 자리를 받되, 낱개를 돌린 모양 전체가 이 넓이 안에 들어오게 놓는다. 한 층(perLayer) 개수마다 layerHeight만큼 조금씩 높아진다 (공용 트레이).")]
         [SerializeField] private Vector2 spreadArea;
         [Header("흩어 담기. 모두 0이면 격자에 반듯하게 놓는다")]
         [Tooltip("격자 자리에서 좌우, 앞뒤로 흩트리는 최대 거리(m).")]
@@ -263,7 +263,6 @@ namespace Dosirak.Cooking
                 var x = (j % columns - (columns - 1) / 2f) * spacing;
                 var z = (j / columns - (rows - 1) / 2f) * zStep;
                 var position = new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z);
-                if (spreadArea != Vector2.zero) position = SpreadPosition(i, layerSize);
                 var rotation = Quaternion.identity;
                 if (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f)
                 {
@@ -272,6 +271,7 @@ namespace Dosirak.Cooking
                     var yaw = randomYaw ? (float)rng.NextDouble() * 360f : 0f;
                     rotation = Quaternion.Euler(Spread(rng, tilt), yaw, Spread(rng, tilt));
                 }
+                if (spreadArea != Vector2.zero) position = SpreadPosition(i, layerSize, pieces[i], rotation, position - new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z));
                 pieces[i].PutInto(transform, position);
                 var t = pieces[i].transform;
                 t.localRotation = rotation;
@@ -292,15 +292,47 @@ namespace Dosirak.Cooking
 
         // 2차원 저불일치 수열(R2)로 칸마다 넓이 안의 자리를 준다. 앞 칸들의 빈틈을 차례로 메워 개수와 상관없이 고루 퍼지고,
         // 칸 번호로만 정해져 꺼내도 남은 것이 제자리에 있다. 시작점은 용기마다 달라 트레이마다 모양이 다르다.
-        private Vector3 SpreadPosition(int index, int layerSize)
+        // 낱개를 돌린 모양(rotation)의 윤곽이 넓이(벽 안쪽) 밖으로 나가지 않는 범위에서만 고르고, 흩트린 값(offset)을 더한 뒤에도 그 범위 안으로 되돌린다.
+        private Vector3 SpreadPosition(int index, int layerSize, Item piece, Quaternion rotation, Vector3 offset)
         {
             const float a1 = 0.7548777f;
             const float a2 = 0.5698403f;
             var n = index + scatterSeed % 997;
-            var u = Mathf.Repeat(0.5f + n * a1, 1f) - 0.5f;
-            var v = Mathf.Repeat(0.5f + n * a2, 1f) - 0.5f;
-            var height = baseHeight + index * LayerHeightFor(Kind) / layerSize;
-            return new Vector3(u * spreadArea.x, height, v * spreadArea.y);
+            var u = Mathf.Repeat(0.5f + n * a1, 1f);
+            var v = Mathf.Repeat(0.5f + n * a2, 1f);
+            Footprint(piece, rotation, out var min, out var max);
+            var x = Within(u, offset.x, -spreadArea.x * 0.5f - min.x, spreadArea.x * 0.5f - max.x);
+            var z = Within(v, offset.z, -spreadArea.y * 0.5f - min.y, spreadArea.y * 0.5f - max.y);
+            var height = baseHeight + index * LayerHeightFor(Kind) / layerSize + offset.y;
+            return new Vector3(x, height, z);
+        }
+
+        // lo에서 hi 사이 t 자리에 offset을 더하고 범위 안으로 되돌린다. 범위가 없으면(낱개가 넓이보다 크면) 가운데.
+        private static float Within(float t, float offset, float lo, float hi) =>
+            lo > hi ? (lo + hi) * 0.5f : Mathf.Clamp(Mathf.Lerp(lo, hi, t) + offset, lo, hi);
+
+        // 낱개를 rotation으로 돌리고 pieceScale을 곱했을 때 메시가 차지하는 좌우(x), 앞뒤(y) 범위. 낱개 루트가 원점이다.
+        private void Footprint(Item piece, Quaternion rotation, out Vector2 min, out Vector2 max)
+        {
+            min = Vector2.zero;
+            max = Vector2.zero;
+            var first = true;
+            var toPiece = piece.transform.worldToLocalMatrix;
+            foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null) continue;
+                var b = filter.sharedMesh.bounds;
+                var m = toPiece * filter.transform.localToWorldMatrix;
+                for (var c = 0; c < 8; c++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+                    var p = rotation * m.MultiplyPoint3x4(corner) * pieceScale;
+                    var flat = new Vector2(p.x, p.z);
+                    min = first ? flat : Vector2.Min(min, flat);
+                    max = first ? flat : Vector2.Max(max, flat);
+                    first = false;
+                }
+            }
         }
 
         // -range에서 range 사이의 값.
