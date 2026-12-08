@@ -124,7 +124,7 @@ namespace Dosirak.Shop
                 card.SetActive(true);
                 var t = card.transform;
                 t.Find("아이콘").GetComponent<RawImage>().texture = item.Icon;
-                t.Find("이름").GetComponent<TMP_Text>().text = ItemName(item);
+                t.Find("이름").GetComponent<TMP_Text>().text = item.DisplayName;
                 t.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price);
                 var count = t.Find("수량/수").GetComponent<TMP_Text>();
                 count.text = Picked(item).ToString();
@@ -178,7 +178,7 @@ namespace Dosirak.Shop
                 row.SetActive(true);
                 var t = row.transform;
                 t.Find("아이콘").GetComponent<RawImage>().texture = line.Item.Icon;
-                t.Find("이름").GetComponent<TMP_Text>().text = ItemName(line.Item);
+                t.Find("이름").GetComponent<TMP_Text>().text = line.Item.DisplayName;
                 t.Find("개수와 가격").GetComponent<TMP_Text>().text = Loc.Get("shop.cartLine", line.Count, Wallet.Format(line.Item.Price * line.Count));
                 var removed = line;
                 t.Find("빼기").GetComponent<Button>().onClick.AddListener(() =>
@@ -200,11 +200,15 @@ namespace Dosirak.Shop
         }
 
         // 장바구니를 한 번에 산다. 상자는 모두 같은 때에 주문되어 함께 도착한다.
+        // 기구는 하나에 한 상자, 봉지와 낱개는 한 상자에 BagsPerBox개까지 담아 남는 만큼 상자를 더 보낸다.
         private void Purchase()
         {
             if (cart.Count == 0 || !wallet.TrySpend(Total())) return;
             foreach (var line in cart)
-                for (var i = 0; i < line.Count; i++) delivery.Order(line.Item);
+            {
+                var perBox = line.Item.IsFixture ? 1 : Mathf.Max(1, line.Item.BagsPerBox);
+                for (var left = line.Count; left > 0; left -= perBox) delivery.Order(line.Item, Mathf.Min(left, perBox));
+            }
             cart.Clear();
             ShowCart();
             statusText.text = Loc.Get("shop.ordered");
@@ -218,10 +222,6 @@ namespace Dosirak.Shop
             totalText.text = Loc.Get("shop.total", Wallet.Format(total));
             purchaseButton.interactable = cart.Count > 0 && total <= wallet.Money;
         }
-
-        // 봉지 상자는 봉지 수를, 채울 것이 없는 물건(트레이 등)은 낱개 수를 붙인다.
-        private static string ItemName(ShopItemData item) => item.IsFixture ? item.DisplayName
-            : Loc.Get(item.FillKind != null ? "shop.bagCount" : "shop.itemCount", item.DisplayName, item.BagsPerBox);
 
         private static string CategoryName(ShopCategory category) => category switch
         {

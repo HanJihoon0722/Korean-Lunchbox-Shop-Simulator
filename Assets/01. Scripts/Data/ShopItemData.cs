@@ -1,4 +1,4 @@
-// PC 구매 목록 한 줄. 이름, 아이콘, 가격, 분류와 택배 상자에서 나올 것(기구 하나 또는 봉지 여러 개)을 정의하는 데이터
+// PC 구매 목록 한 줄. 이름, 아이콘, 하나의 가격, 분류와 택배 상자에서 나올 것(기구 하나 또는 봉지 여러 개)을 정의하는 데이터
 using Dosirak.Cooking;
 using Dosirak.Placement;
 using Dosirak.Texts;
@@ -22,6 +22,7 @@ namespace Dosirak.Data
     {
         [SerializeField] private LocalizedString nameText;
         [SerializeField] private Texture2D icon;
+        [Tooltip("하나(기구 하나, 봉지 하나, 낱개 하나)의 값.")]
         [SerializeField] private int price;
         [Tooltip("아직 쓰지 않는다.")]
         [SerializeField] private int unlockLevel;
@@ -30,7 +31,7 @@ namespace Dosirak.Data
         [Header("기구와 장식. 채우면 상자를 풀 때 이 프리팹이 나온다")]
         [SerializeField] private Movable fixturePrefab;
 
-        [Header("봉지로 파는 것. bagBox 상자 하나에 bagsPerBox봉지")]
+        [Header("봉지로 파는 것. 한 봉지(낱개)씩 사고, bagBox 상자 하나에 bagsPerBox개까지 담겨 온다")]
         [Tooltip("봉지 모양에 맞는 상자 프리팹. 납작한 봉지는 2층, 롤이 선 봉투는 1층으로 담는다.")]
         [SerializeField] private CardboardBox bagBox;
         [SerializeField] private Item bagPrefab;

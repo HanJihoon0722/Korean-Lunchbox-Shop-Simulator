@@ -21,25 +21,27 @@ namespace Dosirak.Shop
         private struct Pending
         {
             public ShopItemData Item;
+            public int Count;
             public float ArriveTime;
         }
 
         private readonly List<Pending> pending = new List<Pending>();
 
-        public void Order(ShopItemData item) =>
-            pending.Add(new Pending { Item = item, ArriveTime = Time.time + deliverySeconds });
+        // 상자 하나를 주문한다. count는 봉지 상자에 담을 봉지(낱개) 수다.
+        public void Order(ShopItemData item, int count) =>
+            pending.Add(new Pending { Item = item, Count = count, ArriveTime = Time.time + deliverySeconds });
 
         // 도착할 때가 된 주문을 순서대로 내려놓는다. 자리가 없으면 다음 프레임에 다시 본다.
         private void Update()
         {
             while (pending.Count > 0 && pending[0].ArriveTime <= Time.time)
             {
-                if (!Deliver(pending[0].Item)) break;
+                if (!Deliver(pending[0].Item, pending[0].Count)) break;
                 pending.RemoveAt(0);
             }
         }
 
-        private bool Deliver(ShopItemData item)
+        private bool Deliver(ShopItemData item, int count)
         {
             if (item.IsFixture)
             {
@@ -48,7 +50,7 @@ namespace Dosirak.Shop
                 return Settle(box.gameObject, box.Size);
             }
             var bagBox = Instantiate(item.BagBox);
-            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, item.BagsPerBox, item.NameText, item.Icon);
+            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count, item.NameText, item.Icon);
             return Settle(bagBox.gameObject, BoxSize(bagBox.transform));
         }
 
