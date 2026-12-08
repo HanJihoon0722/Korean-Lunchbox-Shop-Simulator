@@ -1,4 +1,4 @@
-// 일회용 보울. 주걱으로 밥을 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다
+// 일회용 보울. 주걱으로 밥을 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹는다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -40,17 +40,31 @@ namespace Dosirak.Cooking
         [SerializeField] private GameObject jidanLayer;
         [Tooltip("지단 층이 있으면 치킨을 이만큼(m) 더 올린다.")]
         [SerializeField] private float jidanLift = 0.003f;
+        [Header("뚜껑과 소스. 담긴 것이 메뉴 중 하나와 맞아야 뚜껑을 덮는다")]
+        [Tooltip("이 보울로 만드는 메뉴. 메뉴의 재료(steps)와 담긴 것이 같아야 뚜껑을 덮는다.")]
+        [SerializeField] private MenuData[] menus = new MenuData[0];
+        [SerializeField] private ItemData lidKind;
+        [Tooltip("덮은 뚜껑 원점(테두리 아래 끝)의 자리(보울 로컬 m).")]
+        [SerializeField] private Vector3 lidPosition = new Vector3(0f, 0.0598f, 0f);
+        [Tooltip("소스 원점(아래 가운데)의 자리(보울 로컬 m)와 돌리는 각도(도).")]
+        [SerializeField] private Vector3 saucePosition = new Vector3(0f, 0.0843f, 0f);
+        [SerializeField] private float sauceYaw = 8f;
 
         private TrayNest nest;
         private Item chicken;
         private Item jidan;
+        private Item lid;
+        private Item sauce;
         // 담긴 밥(쌀 기준 g). 밥 무게는 두 배다.
         private int riceGrams;
         // 보울마다 조각 모양이 다르도록 정한 씨앗. 다시 놓아도 같은 모양이다.
         private int seed;
         private readonly List<MeshRenderer> chickenShown = new List<MeshRenderer>();
 
-        public bool IsEmpty => riceGrams <= 0 && chicken == null && jidan == null;
+        public bool IsEmpty => riceGrams <= 0 && chicken == null && jidan == null && lid == null;
+        // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
+        public MenuData Menu { get; private set; }
+        public bool HasSauce => sauce != null;
         // 다른 보울이 위에 겹친 보울에는 담지 않는다.
         public bool CanAddRice => riceGrams <= 0 && (nest == null || !nest.HasUpper);
 
@@ -68,12 +82,31 @@ namespace Dosirak.Cooking
             rice.SetActive(true);
         }
 
-        public bool CanReceive(Item item) =>
-            riceGrams > 0 && item.IsPiece
-            && ((item.Data == chickenKind && chicken == null) || (item.Data == jidanKind && jidan == null));
+        // 뚜껑을 덮기 전에는 재료를, 덮은 뒤에는 메뉴의 소스만 받는다. 한 번 얹은 것은 다시 빼지 않는다.
+        public bool CanReceive(Item item)
+        {
+            if (riceGrams <= 0) return false;
+            if (lid != null) return item.IsPiece && sauce == null && Menu.Sauce != null && item.Data == Menu.Sauce;
+            if (item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null;
+            return item.IsPiece && ((item.Data == chickenKind && chicken == null) || (item.Data == jidanKind && jidan == null));
+        }
 
         public void Receive(Item item)
         {
+            if (lid != null)
+            {
+                sauce = item;
+                item.PutInto(transform, saucePosition);
+                item.transform.localRotation = Quaternion.Euler(0f, sauceYaw, 0f);
+                return;
+            }
+            if (item.Data == lidKind)
+            {
+                lid = item;
+                Menu = FindMenu();
+                item.PutInto(transform, lidPosition);
+                return;
+            }
             if (item.Data == chickenKind) chicken = item;
             else
             {
@@ -86,12 +119,32 @@ namespace Dosirak.Cooking
             ShowChicken();
         }
 
+        // 담긴 재료(썬 치킨, 계란지단)가 재료 목록과 똑같은 메뉴. 밥은 늘 담겨 있으므로 따로 보지 않는다.
+        private MenuData FindMenu()
+        {
+            foreach (var menu in menus)
+            {
+                if (menu == null) continue;
+                var steps = menu.Steps;
+                var count = (chicken != null ? 1 : 0) + (jidan != null ? 1 : 0);
+                if (steps.Count != count) continue;
+                var match = true;
+                foreach (var step in steps)
+                    if (!(chicken != null && step == chicken.Data) && !(jidan != null && step == jidan.Data)) match = false;
+                if (match) return menu;
+            }
+            return null;
+        }
+
         public void Describe(InfoSheet sheet)
         {
             if (IsEmpty) return;
+            // 뚜껑을 덮으면 메뉴 이름으로 보인다.
+            if (Menu != null) sheet.Title = Menu.DisplayName;
             sheet.AddRow(null, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
             if (jidan != null) sheet.AddRow(jidan.Data.Icon, jidan.Data.DisplayName);
             if (chicken != null) sheet.AddRow(chicken.Data.Icon, chicken.Data.DisplayName);
+            if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
         }
 
         // 조각마다 가운데를 둘러싼 원에 놓고, 긴 쪽을 원을 따라 비스듬히 눕힌다. 한쪽 옆을 들어 옆 조각과 기와처럼 겹친다.

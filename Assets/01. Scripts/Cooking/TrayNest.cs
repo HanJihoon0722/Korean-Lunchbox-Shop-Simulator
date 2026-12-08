@@ -1,4 +1,4 @@
-// 빈 공용 트레이끼리, 빈 일회용 보울끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 맨 아래 트레이의 충돌 상자가 더미 전체를 덮는다
+// 빈 공용 트레이끼리, 빈 일회용 보울끼리, 보울 뚜껑끼리 안에 겹쳐 쌓는 컴포넌트. 위 트레이는 아래 트레이의 자식이 되고, 맨 아래 트레이의 충돌 상자가 더미 전체를 덮는다
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -69,7 +69,8 @@ namespace Dosirak.Cooking
         // 든 트레이나 더미(held)를 이 트레이 더미 맨 위에 겹칠 수 있는지. 놓인 더미여야 하고(워머 칸, 상자 안은 안 된다), 합쳐서 maxCount개까지다.
         public bool CanNest(TrayNest held)
         {
-            if (held == null || held.Lower != null) return false;
+            // 보울 더미에 뚜껑을 겹치지 않도록 같은 종류끼리만 겹친다.
+            if (held == null || held.Lower != null || held.item.Data != item.Data) return false;
             var bottom = Bottom();
             if (bottom.transform.parent != null || bottom == held) return false;
             var top = bottom.Top(out var count);

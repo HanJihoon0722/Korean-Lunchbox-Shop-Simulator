@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_BowlLid
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 672191173689344
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  icon: {fileID: 2800000, guid: 40f43c8b3eecc5f4f88eccf76d7ef8eb, type: 3}
+  price: 2000
+  unlockLevel: 0
+  category: 3
+  fixturePrefab: {fileID: 0}
+  bagBox: {fileID: 8734326624482613877, guid: 6b5e2d872ce19b24781eada20c4c705b, type: 3}
+  bagPrefab: {fileID: 8809204782186580732, guid: 4a36a570f8751de4bb4b4590569967bb, type: 3}
+  bagKind: {fileID: 11400000, guid: d5178f06ba3efed4b86f990d01791b95, type: 2}
+  fillKind: {fileID: 0}
+  piecePrefab: {fileID: 0}
+  bagsPerBox: 4
+  piecesPerUnit: 10
+  references:
+    version: 2
+    RefIds: []

@@ -673,10 +673,10 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => AddPiece(source.TakeOne(null), source);
             }
-            // 밥이 담긴 보울에는 썬 치킨과 계란지단을 왼쪽 클릭으로 얹는다.
+            // 밥이 담긴 보울에는 썬 치킨과 계란지단을, 뚜껑을 덮은 보울에는 소스를 왼쪽 클릭으로 얹는다.
             if (look.Receiver is RiceBowl bowl && bowl.CanReceive(last))
             {
-                label = Loc.Get("hint.putKind", last.Data.DisplayName);
+                label = bowl.Menu != null ? Loc.Get("hint.putOn", last.Data.DisplayName) : Loc.Get("hint.putKind", last.Data.DisplayName);
                 return () =>
                 {
                     RemoveLastPiece();
@@ -713,6 +713,16 @@ namespace Dosirak.Player
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
             if (PlanNest(look, held, out label) is Action nest) return nest;
+            // 뚜껑 하나를 들고 담긴 것이 메뉴와 맞는 보울을 보면 덮는다. 메뉴가 아니면 덮지 않는다.
+            if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(held))
+            {
+                label = Loc.Get("hint.closeLid");
+                return () =>
+                {
+                    HeldWhole = null;
+                    lidBowl.Receive(held);
+                };
+            }
             if (IsTrayStack(held)) return PlanPlaceStack(look, held, out label);
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(held))
