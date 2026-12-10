@@ -148,7 +148,7 @@
 ---
 - 포장 **[초안]**. 새 인터페이스와 SO 종류는 없다. 모두 `Dosirak.Cooking`이다. PoC 씬의 `BagContainer`는 건드리지 않고 메인 씬은 `TakeoutBag`을 쓴다.
   - 수저 세트(`ID_CutlerySet`, `P_Pack_CutlerySet`)와 물티슈(`ID_WetWipe`, `P_Pack_WetWipe`)는 낱개(`IsPiece`)다.
-  - 수저 세트 봉지(`P_Pack_CutleryBag`)는 가라아게 봉지처럼 `PieceContainer`(`fixedKind` 수저 세트, 50개, `scatter`, `yawJitter`, `tilt`로 흐트러 담기. `yawJitter`는 `randomYaw`와 달리 정해진 방향에서 이 각도 안으로만 돌린다, `emptyResult` 빈 봉지)다. 봉지 모델 가운데 투명 창으로 안의 낱개가 보인다.
+  - 수저 세트 봉지(`P_Pack_CutleryBag`)는 가라아게 봉지처럼 `PieceContainer`(`fixedKind` 수저 세트, 30개, `scatter`, `yawJitter`, `tilt`로 흐트러 담기. `yawJitter`는 `randomYaw`와 달리 정해진 방향에서 이 각도 안으로만 돌린다, `emptyResult` 빈 봉지)다. 봉지 모델 가운데 투명 창으로 안의 낱개가 보인다.
   - 물티슈 상자(`P_Pack_WipeBox`)는 `PieceContainer`(`fixedKind` 물티슈, 100개, 격자로 층층이)와 `PackLid`를 함께 쓴다. `PackLid`(`IInteractable`)는 닫혀 있으면 E(`box.open`)로 뚜껑(`lid`)을 끄고 `Open`이 된다. 다시 닫는 길은 없다. `PieceContainer.CanTake`는 같은 물체에 `PackLid`가 있으면 `Open`일 때만 참이다.
   - `BagStack`(`IPieceSource`, `Item`과 함께)은 접힌 비닐봉투 더미다. 남은 장수(`count`, 처음 `startCount` 100)만 숫자로 들고, 꺼낼 때 `ItemFactory.Create`로 빈 봉투(`P_Pack_TakeoutBag`)를 만든다. 두께 모델(`stackVisual`)의 y 배율을 `count / startCount`로 줄인다. 빈 봉투는 되돌려 받는다(`CanReturn`). 설명 패널 제목 옆에 남은 장수를 붙인다(`stack.title`). 마지막 한 장을 꺼내면 더미를 없앤다.
   - `TakeoutBag`(`IItemReceiver`, `IPieceSource`, `Item`과 함께)은 비닐봉투다. 받는 것은 `extras`에 든 낱개 종류(수저 세트, 물티슈)와 메뉴가 정해진(`RiceBowl.Menu`) 보울이다. 음식은 `volumeCapacity`(4)까지, 하나당 부피 1이다. 담은 것은 봉투의 자식으로 넣고(`Item.PutInto`) 그 렌더러 중 켜져 있던 것만 꺼 두었다가 꺼낼 때 그대로 되살린다(보울 안에 숨긴 치킨 낱개가 다시 보이지 않게). 꺼내는 순서는 음식(담은 순서의 역순) 다음 낱개다.

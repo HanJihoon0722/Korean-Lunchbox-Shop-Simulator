@@ -26,9 +26,9 @@ MonoBehaviour:
   scale: {x: 1, y: 1, z: 1}
   color: {r: 1, g: 1, b: 1, a: 1}
   materials:
-  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
-  - {fileID: 2100000, guid: b5f646137cfb8614ca7bf06f96b3b610, type: 2}
   - {fileID: 2100000, guid: 374bebb8e2a0cfd4faddb4d50c70e699, type: 2}
+  - {fileID: 2100000, guid: b5f646137cfb8614ca7bf06f96b3b610, type: 2}
+  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
   icon: {fileID: 2800000, guid: 07527e6306507f142829183a74c7e52f, type: 3}
   usesTemperature: 0
   startsHot: 0
@@ -36,7 +36,7 @@ MonoBehaviour:
   coolPerSecond: 0.05
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
-  perBag: 50
+  perBag: 30
   finish: {fileID: 0}
   trash: 0
   needsFridge: 0
