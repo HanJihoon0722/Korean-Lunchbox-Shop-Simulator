@@ -1,0 +1,142 @@
+// 포장 비닐봉투. 수저 세트, 물티슈, 완성 음식을 담고 담긴 음식 부피만큼 부푼다. 꺼낼 때는 음식이 먼저 나오고 수저와 물티슈는 마지막이다
+using System.Collections.Generic;
+using Dosirak.Data;
+using Dosirak.Interaction;
+using UnityEngine;
+
+namespace Dosirak.Cooking
+{
+    [RequireComponent(typeof(Item))]
+    public class TakeoutBag : MonoBehaviour, IItemReceiver, IPieceSource
+    {
+        [Tooltip("음식 말고 담는 낱개 종류(수저 세트, 물티슈). 개수 제한 없이 담고 부피에 넣지 않는다.")]
+        [SerializeField] private List<ItemData> extras = new List<ItemData>();
+        [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
+        [SerializeField] private int volumeCapacity = 4;
+        [Tooltip("봉투 모델에서 가득 찬 모양의 셰이프 키 이름. 음식 부피 / volumeCapacity만큼 섞는다.")]
+        [SerializeField] private string fullShape = "Full";
+
+        private readonly List<Item> foods = new List<Item>();
+        private readonly List<Item> others = new List<Item>();
+        // 담을 때 켜져 있던 렌더러. 꺼낼 때 이것만 다시 켜서 보울 안에 숨긴 낱개는 숨긴 채 둔다.
+        private readonly Dictionary<Item, List<Renderer>> shown = new Dictionary<Item, List<Renderer>>();
+
+        private MeshFilter filter;
+        private BoxCollider box;
+        private Mesh morph;
+        private Vector3[] baseVertices, deltaVertices, baseNormals, deltaNormals, vertices, normals;
+
+        public bool IsEmpty => foods.Count == 0 && others.Count == 0;
+        public IReadOnlyList<Item> Foods => foods;
+        public IReadOnlyList<Item> Others => others;
+        private Item Next => foods.Count > 0 ? foods[foods.Count - 1] : others.Count > 0 ? others[others.Count - 1] : null;
+        public ItemData NextKind => Next != null ? Next.Data : null;
+
+        private void Awake()
+        {
+            filter = GetComponentInChildren<MeshFilter>();
+            box = GetComponent<BoxCollider>();
+        }
+
+        public bool AcceptsKind(ItemData kind) => kind != null && extras.Contains(kind);
+
+        public bool CanReceive(Item item)
+        {
+            if (item.IsPiece) return AcceptsKind(item.Data);
+            return foods.Count < volumeCapacity && item.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null
+                && !(item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper);
+        }
+
+        public void Receive(Item item)
+        {
+            item.PutInto(transform, Vector3.zero);
+            var list = new List<Renderer>();
+            foreach (var r in item.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled) continue;
+                r.enabled = false;
+                list.Add(r);
+            }
+            shown[item] = list;
+            (item.IsPiece ? others : foods).Add(item);
+            RefreshShape();
+        }
+
+        public bool CanTake(Item tool) => Next != null;
+
+        public Item TakeOne(Item tool)
+        {
+            var item = Next;
+            if (item == null) return null;
+            (foods.Count > 0 ? foods : others).RemoveAt((foods.Count > 0 ? foods : others).Count - 1);
+            foreach (var r in shown[item]) r.enabled = true;
+            shown.Remove(item);
+            RefreshShape();
+            return item;
+        }
+
+        public bool CanReturn(Item item) => CanReceive(item);
+
+        public void Return(Item item) => Receive(item);
+
+        // 담긴 것을 이름별로 모아 "치킨마요 x2"처럼 줄로 보인다. 음식은 메뉴 이름이다.
+        public void Describe(InfoSheet sheet)
+        {
+            var counts = new Dictionary<string, int>();
+            var order = new List<string>();
+            foreach (var list in new[] { foods, others })
+                foreach (var item in list)
+                {
+                    var name = item.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null ? bowl.Menu.DisplayName : item.Data.DisplayName;
+                    if (!counts.ContainsKey(name)) order.Add(name);
+                    counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
+                }
+            foreach (var name in order) sheet.AddRow(null, name, $"x{counts[name]}");
+        }
+
+        // 셰이프 키를 직접 섞어 봉투 모양을 바꾼다. Item이 MeshFilter로 그리므로 SkinnedMeshRenderer 대신 정점을 옮긴다.
+        private void RefreshShape()
+        {
+            if (!PrepareMorph()) return;
+            var w = volumeCapacity > 0 ? Mathf.Clamp01((float)foods.Count / volumeCapacity) : 0f;
+            for (var i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = baseVertices[i] + deltaVertices[i] * w;
+                normals[i] = (baseNormals[i] + deltaNormals[i] * w).normalized;
+            }
+            morph.vertices = vertices;
+            morph.normals = normals;
+            morph.RecalculateBounds();
+            var bounds = morph.bounds;
+            var scale = filter.transform.localScale;
+            box.center = Vector3.Scale(bounds.center, scale);
+            box.size = Vector3.Scale(bounds.size, scale);
+        }
+
+        // Item이 모델을 바꿀 수 있으므로(Init) 그때마다 원본에서 섞을 사본을 새로 만든다.
+        private bool PrepareMorph()
+        {
+            if (morph != null && filter.sharedMesh == morph) return true;
+            var source = filter.sharedMesh;
+            var index = source.GetBlendShapeIndex(fullShape);
+            if (index < 0) return false;
+            if (morph != null) Destroy(morph);
+            morph = Instantiate(source);
+            baseVertices = source.vertices;
+            baseNormals = source.normals;
+            deltaVertices = new Vector3[baseVertices.Length];
+            deltaNormals = new Vector3[baseVertices.Length];
+            source.GetBlendShapeFrameVertices(index, source.GetBlendShapeFrameCount(index) - 1, deltaVertices, deltaNormals, null);
+            morph.ClearBlendShapes();
+            vertices = new Vector3[baseVertices.Length];
+            normals = new Vector3[baseVertices.Length];
+            filter.sharedMesh = morph;
+            return true;
+        }
+
+        private void OnDestroy()
+        {
+            if (morph != null) Destroy(morph);
+        }
+    }
+}

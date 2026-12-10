@@ -171,6 +171,9 @@ namespace Dosirak.Cooking
             // 겹친 더미(보울, 뚜껑, 트레이)는 이름 오른쪽에 모두 몇 개인지 보인다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.InStack)
                 sheet.Title = Loc.Get("stack.title", data.DisplayName, nest.StackCount);
+            // 비닐봉투 더미는 남은 장수를, 비닐봉투는 담긴 것을 보인다.
+            if (TryGetComponent<BagStack>(out var bags)) sheet.Title = Loc.Get("stack.title", data.DisplayName, bags.Count);
+            if (TryGetComponent<TakeoutBag>(out var takeout)) takeout.Describe(sheet);
             if (TryGetComponent<PieceContainer>(out var contents))
             {
                 contents.DescribeContents(sheet, true);

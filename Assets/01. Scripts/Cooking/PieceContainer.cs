@@ -43,6 +43,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float scatterHeight;
         [Tooltip("켜져 있으면 낱개마다 방향을 무작위로 돌린다.")]
         [SerializeField] private bool randomYaw;
+        [Tooltip("randomYaw가 꺼져 있을 때 낱개마다 방향을 이 각도(도) 안에서만 조금씩 돌린다. 긴 낱개(수저 세트)가 봉지 밖으로 나가지 않게 한다.")]
+        [SerializeField] private float yawJitter;
         [Tooltip("낱개를 기울이는 최대 각도(도).")]
         [SerializeField] private float tilt;
         [Tooltip("이 용기 안에서만 낱개를 이 배율로 보인다. 꺼내면 원래 크기로 돌아온다 (봉지 안에서 조금 작게).")]
@@ -63,12 +65,17 @@ namespace Dosirak.Cooking
 
         // 있으면 그 종류(썬 치킨)를 낱개 조각 더미로 보인다 (공용 밧드).
         private PiecePile pile;
+        // 있으면 뚜껑을 연 뒤에만 꺼내고 되돌린다 (물티슈 상자).
+        private PackLid lid;
 
         private void Awake()
         {
             scatterSeed = Random.Range(0, int.MaxValue / 2);
             pile = GetComponent<PiecePile>();
+            lid = GetComponent<PackLid>();
         }
+
+        private bool Closed => lid != null && !lid.Open;
 
         public IReadOnlyList<Item> Pieces => pieces;
         public bool TakeByHand => takeByHand;
@@ -160,11 +167,11 @@ namespace Dosirak.Cooking
         }
 
         // 맨손이나 다른 물건을 들고 하나씩 꺼낼 수 있는 용기만 꺼내 준다. 주걱은 꺼내지 않고 담아 옮긴다.
-        public bool CanTake(Item tool) => takeByHand && pieces.Count > 0;
+        public bool CanTake(Item tool) => takeByHand && !Closed && pieces.Count > 0;
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>
-            takeByHand && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
+            takeByHand && !Closed && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
 
         public void Return(Item item) => Receive(item);
 
@@ -284,11 +291,11 @@ namespace Dosirak.Cooking
                 var z = (j / cols - (rows - 1) / 2f) * zStep;
                 var position = new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z);
                 var rotation = Quaternion.identity;
-                if (!grid.HasValue && (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f))
+                if (!grid.HasValue && (scatter > 0f || scatterHeight > 0f || randomYaw || yawJitter > 0f || tilt > 0f))
                 {
                     var rng = new System.Random(scatterSeed + i * 7919);
                     position += new Vector3(Spread(rng, scatter), Mathf.Abs(Spread(rng, scatterHeight)), Spread(rng, scatter));
-                    var yaw = randomYaw ? (float)rng.NextDouble() * 360f : 0f;
+                    var yaw = randomYaw ? (float)rng.NextDouble() * 360f : Spread(rng, yawJitter);
                     rotation = Quaternion.Euler(Spread(rng, tilt), yaw, Spread(rng, tilt));
                 }
                 if (spreadArea != Vector2.zero && !grid.HasValue) position = SpreadPosition(i, layerSize, pieces[i], rotation, position - new Vector3(x, baseHeight + layer * LayerHeightFor(Kind), z));

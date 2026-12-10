@@ -40,11 +40,11 @@
 
 | 이름 | 역할 | 구현 |
 |---|---|---|
-| `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
-| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `RiceBowl`(썬 치킨, 계란지단), `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
+| `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것), `TakeoutBag`(봉투 안의 것), `BagStack`(접힌 비닐봉투 더미) |
+| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `RiceBowl`(썬 치킨, 계란지단), `BagContainer`, `TakeoutBag`(수저 세트, 물티슈, 완성 음식), `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `TraySlot`(작업대에 판 트레이 홈, 공용 트레이 미리보기, 트레이는 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음) |
 | `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`과 `TraySlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 진행률, 다 지으면 보온 중, 그 전에는 안의 내솥 상태), `NameLabel`(이름만) |
-| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기, 왼쪽 클릭으로도), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
+| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기, 왼쪽 클릭으로도), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기), `PackLid`(물티슈 상자 열기. 한 번 열면 끝) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
 - 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, 택배로 온 `CardboardBox`가 쓴다). 씬에 처음부터 있는 것은 코드로 만들지 않고 씬에 미리 놓는다. `CardboardBox.startBags`(미리 넣은 봉지)가 있으면 `startCount`만큼 새로 만들지 않고, `PieceContainer.startPieces`(미리 넣은 낱개)는 `Start`에서 그대로 받는다.
@@ -146,6 +146,15 @@
   - `SinkBasin`(싱크대 루트)은 `IMachineInput`이자 `IInteractable`이다. 내솥을 개수대 `socket`에 받고, 쌀이 있고 물이 없으면 E(물 받기)로 수도꼭지 물줄기(`stream`)를 켜고(`PlayerInteractor.PlanSink`가 왼쪽 클릭에도 같은 `Use`를 걸어, 안내 칩 하나에 왼쪽 클릭과 E가 함께 보인다) `secondsPerKg`(1초) x 쌀 kg 동안 물을 채운다. 채우는 동안은 `RicePot.Filling`이 켜져, `PlayerInteractor`가 그 내솥을 조준해도 `Look.Item`으로 잡지 않는다. 그래서 설명 패널은 보이지만 집지는 못한다. 싱크대 충돌체는 개수대를 비워 두고 상판, 몸통, 개수대 바닥, 수도꼭지로 나눴다.
 
 ---
+- 포장 **[초안]**. 새 인터페이스와 SO 종류는 없다. 모두 `Dosirak.Cooking`이다. PoC 씬의 `BagContainer`는 건드리지 않고 메인 씬은 `TakeoutBag`을 쓴다.
+  - 수저 세트(`ID_CutlerySet`, `P_Pack_CutlerySet`)와 물티슈(`ID_WetWipe`, `P_Pack_WetWipe`)는 낱개(`IsPiece`)다.
+  - 수저 세트 봉지(`P_Pack_CutleryBag`)는 가라아게 봉지처럼 `PieceContainer`(`fixedKind` 수저 세트, 50개, `scatter`, `yawJitter`, `tilt`로 흐트러 담기. `yawJitter`는 `randomYaw`와 달리 정해진 방향에서 이 각도 안으로만 돌린다, `emptyResult` 빈 봉지)다. 봉지 모델 가운데 투명 창으로 안의 낱개가 보인다.
+  - 물티슈 상자(`P_Pack_WipeBox`)는 `PieceContainer`(`fixedKind` 물티슈, 100개, 격자로 층층이)와 `PackLid`를 함께 쓴다. `PackLid`(`IInteractable`)는 닫혀 있으면 E(`box.open`)로 뚜껑(`lid`)을 끄고 `Open`이 된다. 다시 닫는 길은 없다. `PieceContainer.CanTake`는 같은 물체에 `PackLid`가 있으면 `Open`일 때만 참이다.
+  - `BagStack`(`IPieceSource`, `Item`과 함께)은 접힌 비닐봉투 더미다. 남은 장수(`count`, 처음 `startCount` 100)만 숫자로 들고, 꺼낼 때 `ItemFactory.Create`로 빈 봉투(`P_Pack_TakeoutBag`)를 만든다. 두께 모델(`stackVisual`)의 y 배율을 `count / startCount`로 줄인다. 빈 봉투는 되돌려 받는다(`CanReturn`). 설명 패널 제목 옆에 남은 장수를 붙인다(`stack.title`). 마지막 한 장을 꺼내면 더미를 없앤다.
+  - `TakeoutBag`(`IItemReceiver`, `IPieceSource`, `Item`과 함께)은 비닐봉투다. 받는 것은 `extras`에 든 낱개 종류(수저 세트, 물티슈)와 메뉴가 정해진(`RiceBowl.Menu`) 보울이다. 음식은 `volumeCapacity`(4)까지, 하나당 부피 1이다. 담은 것은 봉투의 자식으로 넣고(`Item.PutInto`) 그 렌더러 중 켜져 있던 것만 꺼 두었다가 꺼낼 때 그대로 되살린다(보울 안에 숨긴 치킨 낱개가 다시 보이지 않게). 꺼내는 순서는 음식(담은 순서의 역순) 다음 낱개다.
+  - 봉투 모델(`SM_Pack_TakeoutBag`)은 셰이프 키 `Full` 하나를 가진다. `Item`이 `MeshFilter`를 쓰므로 `SkinnedMeshRenderer` 대신 `TakeoutBag`이 메시 사본의 정점을 음식 부피 합 / `volumeCapacity` 비율로 직접 섞고 `BoxCollider`도 맞춘다. FBX는 `isReadable`을 켠다.
+  - 설명 패널은 `Item.Describe`가 `TakeoutBag.Describe`를 불러 담긴 것을 이름별 줄(`x2`)로 보인다. 음식은 메뉴 이름이다.
+  - `PlayerInteractor`는 봉투 전용 분기를 따로 두지 않고 기존 흐름을 쓴다. 봉투를 들고 `IPieceSource`를 보면 "대상에서 1개 꺼내 든 것에 담는다"(`HolderAccepts`에 `TakeoutBag` 추가), 놓인 보울을 보면 "놓여 있는 것을 든 것에 담는다"(라벨은 메뉴 이름), 빈 봉투로 `BagStack`을 보면 `CanReturn`으로 되돌린다. 라벨은 `hint.fillKind`다. 수저 세트나 물티슈를 들고 놓인 봉투를 보면 `PlanHandHoldingPieces`의 왼쪽 클릭 분기로 담는다. 맨손으로 놓인 봉투를 보면 기존 꺼내기(`IPieceSource`)로 하나 꺼내고, 빈 봉투면 그대로 든다.
 
 ## 5-1. 내려놓기
 

@@ -748,6 +748,16 @@ namespace Dosirak.Player
                     bowl.Receive(last);
                 };
             }
+            // 놓인 비닐봉투에는 수저 세트와 물티슈를 왼쪽 클릭으로 담는다.
+            if (look.Receiver is TakeoutBag bag && bag.CanReceive(last))
+            {
+                label = Loc.Get("hint.fillKind", last.Data.DisplayName);
+                return () =>
+                {
+                    RemoveLastPiece();
+                    bag.Receive(last);
+                };
+            }
             // 기계 투입구(슬라이서)는 꺼낼 곳이 아니라 헷갈리지 않으므로 왼쪽 클릭으로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(last))
             {
@@ -841,7 +851,9 @@ namespace Dosirak.Player
             if (heldReceiver != null && look.Item != null && look.Item != held && heldReceiver.CanReceive(look.Item))
             {
                 var item = look.Item;
-                label = item.TryGetComponent<BowlContainer>(out var bowl) ? Loc.Get("hint.fillKind", bowl.Menu.DisplayName) : Loc.Get("hint.fillKind", item.Data.DisplayName);
+                label = item.TryGetComponent<BowlContainer>(out var bowl) ? Loc.Get("hint.fillKind", bowl.Menu.DisplayName)
+                    : item.TryGetComponent<RiceBowl>(out var riceBowl) && riceBowl.Menu != null ? Loc.Get("hint.fillKind", riceBowl.Menu.DisplayName)
+                    : Loc.Get("hint.fillKind", item.Data.DisplayName);
                 return () => heldReceiver.Receive(item);
             }
             // 봉지, 바구니, 트레이는 넣을 곳이 없고 놓을 수 있는 면을 보면 오른쪽 클릭처럼 통째로 내려놓는다.
@@ -1073,6 +1085,7 @@ namespace Dosirak.Player
             {
                 PieceContainer c => c.AcceptsKind(kind),
                 BagContainer bag => bag.AcceptsKind(kind),
+                TakeoutBag takeout => takeout.AcceptsKind(kind),
                 BowlContainer bowl => bowl.AcceptsKind(kind),
                 _ => false,
             };
