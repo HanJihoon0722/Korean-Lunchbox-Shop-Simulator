@@ -17,6 +17,8 @@ namespace Dosirak.Cooking
         [SerializeField] private string fullShape = "Full";
         [Tooltip("음식이 하나 들었을 때 가득 찬 모양으로 섞는 비율. 음식이 늘수록 1까지 고르게 늘어난다. 비어 있으면 0(납작)이다.")]
         [SerializeField, Range(0f, 1f)] private float firstFoodFill = 0.6f;
+        [Tooltip("음식이 없을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 음식이 들면 데이터 모델(선 봉투)로 바꿔 섞는다.")]
+        [SerializeField] private Mesh emptyMesh;
 
         private readonly List<Item> foods = new List<Item>();
         private readonly List<Item> others = new List<Item>();
@@ -103,6 +105,13 @@ namespace Dosirak.Cooking
         private void RefreshShape()
         {
             if (!PrepareMorph()) return;
+            if (foods.Count == 0 && emptyMesh != null)
+            {
+                filter.sharedMesh = emptyMesh;
+                FitBox(emptyMesh.bounds);
+                return;
+            }
+            filter.sharedMesh = morph;
             var w = foods.Count == 0 ? 0f
                 : volumeCapacity > 1 ? Mathf.Lerp(firstFoodFill, 1f, Mathf.Clamp01((foods.Count - 1f) / (volumeCapacity - 1f))) : 1f;
             for (var i = 0; i < vertices.Length; i++)
@@ -113,17 +122,22 @@ namespace Dosirak.Cooking
             morph.vertices = vertices;
             morph.normals = normals;
             morph.RecalculateBounds();
-            var bounds = morph.bounds;
+            FitBox(morph.bounds);
+        }
+
+        private void FitBox(Bounds bounds)
+        {
             var scale = filter.transform.localScale;
             box.center = Vector3.Scale(bounds.center, scale);
             box.size = Vector3.Scale(bounds.size, scale);
         }
 
-        // Item이 모델을 바꿀 수 있으므로(Init) 그때마다 원본에서 섞을 사본을 새로 만든다.
+        // Item이 모델을 바꿀 수 있으므로(Init) filter에 섞은 사본도 빈 모델도 아닌 모델이 들어 있으면 그 모델에서 사본을 새로 만든다.
         private bool PrepareMorph()
         {
-            if (morph != null && filter.sharedMesh == morph) return true;
-            var source = filter.sharedMesh;
+            var current = filter.sharedMesh;
+            if (morph != null && (current == morph || current == emptyMesh)) return true;
+            var source = current;
             var index = source.GetBlendShapeIndex(fullShape);
             if (index < 0) return false;
             if (morph != null) Destroy(morph);
