@@ -642,6 +642,7 @@ namespace Dosirak.Player
         {
             label = "";
             if (HeldWhole != null && HeldWhole.TryGetComponent<RicePaddle>(out var paddle)) return PlanPaddle(paddle, target, out label);
+            if (HeldWhole != null && HeldWhole.TryGetComponent<RiceBowl>(out var heldBowl)) return PlanBowlScoop(heldBowl, target, out label);
             if (HeldWhole == null || !HeldWhole.TryGetComponent<RiceStock>(out var stock)) return null;
             // 위에 다른 것을 쌓은 채 든 포대는 옮기기만 한다.
             if (HeldWhole.TryGetComponent<StackTop>(out var stack) && stack.HasRiders) return null;
@@ -675,6 +676,17 @@ namespace Dosirak.Player
             if (bowl == null || !paddle.CanServe(bowl)) return null;
             label = Loc.Get("hint.serveRice");
             return () => paddle.Serve(bowl);
+        }
+
+        // 왼쪽 클릭. 빈 보울을 들고 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 주걱 없이 바로 한 번 담는다.
+        private Action PlanBowlScoop(RiceBowl bowl, Collider target, out string label)
+        {
+            label = "";
+            var pot = target.GetComponentInParent<RicePot>();
+            if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
+            if (pot == null || !bowl.CanScoopFrom(pot)) return null;
+            label = Loc.Get("hint.serveRice");
+            return () => bowl.ScoopFrom(pot);
         }
 
         private Action PlanHand(Look look, out string label)

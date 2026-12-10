@@ -1,4 +1,4 @@
-// 일회용 보울. 주걱으로 밥을 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹으면 테이프로 붙인다
+// 일회용 보울. 주걱으로 밥을 담거나 보울을 들고 밥솥에 대어 바로 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹으면 테이프로 붙인다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -52,6 +52,9 @@ namespace Dosirak.Cooking
         [Tooltip("소스를 얹으면 켜지는 투명 테이프. 원점이 보울 바닥이고, 보울 옆면 중간 높이에서 올라와 소스 긴 쪽을 따라 가로지른다. 소스와 같은 각도로 돌린다.")]
         [SerializeField] private GameObject sauceTape;
 
+        [Tooltip("보울을 들고 밥솥(내솥)에 대면 바로 담기는 양(쌀 기준 g). 밥은 두 배라 100이면 밥 200g이다.")]
+        [SerializeField] private int scoopGrams = 100;
+
         private TrayNest nest;
         private Item chicken;
         private Item jidan;
@@ -78,6 +81,11 @@ namespace Dosirak.Cooking
             jidanLayer.SetActive(false);
             sauceTape.SetActive(false);
         }
+
+        public bool CanScoopFrom(RicePot pot) => CanAddRice && pot.Cooked && pot.Grams > 0;
+
+        // 들고 있는 보울로 내솥에서 밥을 바로 한 번 담는다.
+        public void ScoopFrom(RicePot pot) => AddRice(pot.TakeCooked(scoopGrams));
 
         public void AddRice(int grams)
         {
