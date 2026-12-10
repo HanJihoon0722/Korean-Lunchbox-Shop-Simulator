@@ -80,6 +80,16 @@ namespace Dosirak.Cooking
             return top.IsEmpty && heldTop.IsEmpty && held.IsEmpty && count + heldCount <= maxCount;
         }
 
+        // 든 더미의 맨 위 하나(top)만 떼어 이 더미 맨 위에 겹칠 수 있는지. 든 더미 자기 자신에는 겹치지 않는다.
+        public bool CanNestOne(TrayNest top)
+        {
+            if (top == null || top.HasUpper || top.item.Data != item.Data) return false;
+            var bottom = Bottom();
+            if (bottom.transform.parent != null || bottom == top.Bottom()) return false;
+            var mine = bottom.Top(out var count);
+            return mine.IsEmpty && top.IsEmpty && count < maxCount;
+        }
+
         // 겹쳐 넣을 자리(미리보기용).
         public Pose NestPose()
         {

@@ -789,6 +789,7 @@ namespace Dosirak.Player
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
+            if (IsTrayStack(held)) return PlanStackOne(look, held, out label);
             if (PlanNest(look, held, out label) is Action nest) return nest;
             // 뚜껑 하나를 들고 담긴 것이 메뉴와 맞는 보울을 보면 덮는다. 메뉴가 아니면 덮지 않는다.
             if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(held))
@@ -800,7 +801,6 @@ namespace Dosirak.Player
                     lidBowl.Receive(held);
                 };
             }
-            if (IsTrayStack(held)) return PlanPlaceStack(look, held, out label);
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(held))
             {
@@ -968,6 +968,8 @@ namespace Dosirak.Player
                     return () => paddle.ReturnTo(pot);
                 }
             }
+            // 겹친 더미(보울, 뚜껑, 트레이)는 오른쪽 클릭으로 더미째 겹치거나 내려놓는다.
+            if (IsTrayStack(held)) return PlanNest(look, held, out label) ?? PlanPlaceStack(look, held, out label);
             if (!IsPack(held))
             {
                 // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고(쓰레기통에 버리기) 내려놓는다.
@@ -994,7 +996,6 @@ namespace Dosirak.Player
                 };
             }
             if (PlanNest(look, held, out label) is Action nestWhole) return nestWhole;
-            if (IsTrayStack(held)) return PlanPlaceStack(look, held, out label);
             var heldContainer = held.GetComponent<PieceContainer>();
             if (look.Receiver != null && !ReferenceEquals(look.Receiver, heldContainer) && look.Receiver.CanReceive(held))
             {
@@ -1031,14 +1032,40 @@ namespace Dosirak.Player
             };
         }
 
-        // 빈 트레이를 들고 빈 트레이(더미)를 보면 안에 겹쳐 넣는다. 왼쪽 클릭과 오른쪽 클릭이 같다.
+        // 겹친 더미(보울, 뚜껑, 트레이)를 들고 왼쪽 클릭하면 맨 위 하나만 낱개처럼 내려놓거나, 다른 더미에 겹치거나, 보울에 덮는다. 더미째는 오른쪽 클릭이다.
+        private Action PlanStackOne(Look look, Item held, out string label)
+        {
+            label = "";
+            var one = held.GetComponent<TrayNest>().TopItem;
+            var oneNest = one.GetComponent<TrayNest>();
+            if (look.Nest != null && look.Nest.CanNestOne(oneNest))
+            {
+                label = Loc.Get("hint.nest");
+                var nest = look.Nest;
+                PreviewAtSlot(one, nest.NestPose());
+                return () => nest.Nest(oneNest);
+            }
+            if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(one))
+            {
+                label = Loc.Get("hint.closeLid");
+                return () => lidBowl.Receive(one);
+            }
+            if (!look.CanPlace) return null;
+            label = Loc.Get("hint.place");
+            placing = one;
+            var pose = look.PlacePose;
+            return () => one.PlaceAt(pose);
+        }
+
+        // 빈 트레이를 들고 빈 트레이(더미)를 보면 안에 겹쳐 넣는다. 하나면 왼쪽 클릭과 오른쪽 클릭이 같고, 더미는 오른쪽 클릭으로 더미째 겹친다.
         private Action PlanNest(Look look, Item held, out string label)
         {
             label = "";
             if (look.Nest == null || !held.TryGetComponent<TrayNest>(out var mine) || !look.Nest.CanNest(mine)) return null;
-            label = Loc.Get("hint.nest");
+            label = Loc.Get(mine.HasUpper ? "hint.nestWhole" : "hint.nest");
             var nest = look.Nest;
-            PreviewAtSlot(held, nest.NestPose());
+            // 왼쪽 클릭이 하나를 겹치는 미리보기를 이미 띄웠으면 그것을 둔다.
+            if (!slotPreview) PreviewAtSlot(held, nest.NestPose());
             return () =>
             {
                 HeldWhole = null;
@@ -1054,7 +1081,8 @@ namespace Dosirak.Player
             label = "";
             if (!look.CanPlace) return null;
             label = Loc.Get("hint.placeWhole");
-            placing = held;
+            // 왼쪽 클릭이 맨 위 하나를 놓는 실루엣을 띄웠으면 그것을 둔다.
+            if (placing == null) placing = held;
             var pose = look.PlacePose;
             return () =>
             {
