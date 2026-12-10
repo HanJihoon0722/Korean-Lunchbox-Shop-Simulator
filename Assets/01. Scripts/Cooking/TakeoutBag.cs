@@ -13,8 +13,10 @@ namespace Dosirak.Cooking
         [SerializeField] private List<ItemData> extras = new List<ItemData>();
         [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
         [SerializeField] private int volumeCapacity = 4;
-        [Tooltip("봉투 모델에서 가득 찬 모양의 셰이프 키 이름. 음식 부피 / volumeCapacity만큼 섞는다.")]
+        [Tooltip("봉투 모델에서 가득 찬 모양의 셰이프 키 이름.")]
         [SerializeField] private string fullShape = "Full";
+        [Tooltip("음식이 하나 들었을 때 가득 찬 모양으로 섞는 비율. 음식이 늘수록 1까지 고르게 늘어난다. 비어 있으면 0(납작)이다.")]
+        [SerializeField, Range(0f, 1f)] private float firstFoodFill = 0.6f;
 
         private readonly List<Item> foods = new List<Item>();
         private readonly List<Item> others = new List<Item>();
@@ -37,6 +39,9 @@ namespace Dosirak.Cooking
             filter = GetComponentInChildren<MeshFilter>();
             box = GetComponent<BoxCollider>();
         }
+
+        // 모델 크기는 가득 찬 셰이프 키까지 감싸므로, 빈 봉투의 충돌 상자를 납작한 모양에 맞춘다. Item.Awake가 모델을 입힌 뒤다.
+        private void Start() => RefreshShape();
 
         public bool AcceptsKind(ItemData kind) => kind != null && extras.Contains(kind);
 
@@ -98,7 +103,8 @@ namespace Dosirak.Cooking
         private void RefreshShape()
         {
             if (!PrepareMorph()) return;
-            var w = volumeCapacity > 0 ? Mathf.Clamp01((float)foods.Count / volumeCapacity) : 0f;
+            var w = foods.Count == 0 ? 0f
+                : volumeCapacity > 1 ? Mathf.Lerp(firstFoodFill, 1f, Mathf.Clamp01((foods.Count - 1f) / (volumeCapacity - 1f))) : 1f;
             for (var i = 0; i < vertices.Length; i++)
             {
                 vertices[i] = baseVertices[i] + deltaVertices[i] * w;

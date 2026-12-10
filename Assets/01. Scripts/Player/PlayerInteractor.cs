@@ -52,7 +52,7 @@ namespace Dosirak.Player
         private InputAction closeMenu;
         private bool freeRotating;
         private float rotateHeldTime;
-        // 통째로 든 물건을 R로 더 돌린 각도(도). 물건의 PlaceYaw에 더한다. 다른 물건을 들면 0으로 돌아간다.
+        // 통째로 든 물건을 R로 더 돌린 각도(도). 집기 전 방향(Item.PickedYaw)에 더한다. 다른 물건을 들면 0으로 돌아간다.
         private float itemYaw;
         private Item yawItem;
         // 이번 프레임에 든 물건을 놓을 면을 보고 있는지(회전 안내용), 놓을 수 없는 자리라 빨간 미리보기를 띄울지.
@@ -184,7 +184,7 @@ namespace Dosirak.Player
                 RefreshInterior();
                 return;
             }
-            // 통째로 든 물건은 R로 돌린다. 새로 들면 처음 방향(PlaceYaw)에서 시작한다.
+            // 통째로 든 물건은 R로 돌린다. 새로 들면 집기 전 방향에서 시작한다.
             if (HeldWhole != yawItem)
             {
                 yawItem = HeldWhole;
@@ -239,7 +239,9 @@ namespace Dosirak.Player
             var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
             if (toPlace != null)
             {
-                var yaw = toPlace == HeldWhole ? toPlace.PlaceYaw + itemYaw : toPlace.PlaceYaw;
+                // 집기 전 놓여 있던 월드 방향 그대로 놓는다(통째로 든 물건은 R로 돌린 각도를 더한다). 면마다 면 방향을 빼서 면 기준 각도로 바꾼다.
+                var worldYaw = toPlace.PickedYaw + (toPlace == HeldWhole ? itemYaw : 0f);
+                float YawOn(PlaceSurface s) => worldYaw - Quaternion.LookRotation(s.transform.forward, s.transform.up).eulerAngles.y;
                 // 통째로 든 물건으로 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
@@ -252,13 +254,13 @@ namespace Dosirak.Player
                 else
                 {
                     if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
-                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, yaw, blockedAt, hit.normal);
+                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, YawOn(surface), blockedAt, hit.normal);
                     // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
                     if (!push && toPlace == HeldWhole && !PlaceSurface.HasPose(look.PlacePose)
                         && PlaceSurface.FindBelow(hit, reach, behindHits, toPlace.LocalBox, out var start) is PlaceSurface under)
                     {
                         surface = under;
-                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, yaw, null, hit.normal);
+                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, YawOn(under), null, hit.normal);
                     }
                 }
                 aimingSurface = surface != null;

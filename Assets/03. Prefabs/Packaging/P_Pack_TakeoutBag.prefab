@@ -144,8 +144,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.3040662, y: 0.38, z: 0.1785}
-  m_Center: {x: 0, y: 0.19, z: 0}
+  m_Size: {x: 0.31764212, y: 0.45, z: 0.21353346}
+  m_Center: {x: 0, y: 0.225, z: 0}
 --- !u!114 &5223763309785552143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -164,7 +164,6 @@ MonoBehaviour:
   holdOffset: {x: 0, y: 0, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 1
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -193,3 +192,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a702f0721ee85f543b7c7fc1b9f951e3, type: 2}
   volumeCapacity: 4
   fullShape: Full
+  firstFoodFill: 0.6

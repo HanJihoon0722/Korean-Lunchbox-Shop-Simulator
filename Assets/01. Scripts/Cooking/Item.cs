@@ -19,8 +19,6 @@ namespace Dosirak.Cooking
         [SerializeField] private float holdYaw;
         [Tooltip("손에 들 때 앞뒤로 기울이는 각도(도). 양수면 앞쪽이 내려간다.")]
         [SerializeField] private float holdPitch;
-        [Tooltip("면에 내려놓을 때 면 방향에서 더 돌리는 각도(도). 튀김 바구니는 튀김기에 걸린 방향 그대로 놓이게 0도.")]
-        [SerializeField] private float placeYaw;
         [Tooltip("용기가 아니어도 낱개처럼 여러 개 들지 않고 하나만 드는 물건(식용유 통, 쓰레기). 오른쪽 클릭으로도 들고 내려놓는다.")]
         [SerializeField] private bool single;
         [Header("얼어붙음. 다 식은 음식은 서리빛이 돌고 겉에 얼음 조각이 붙는다")]
@@ -72,7 +70,6 @@ namespace Dosirak.Cooking
         public bool IsPiece => GetComponent<IItemReceiver>() == null && !single;
         // 하나만 드는 물건. 왼쪽 클릭과 오른쪽 클릭 모두 들고 내려놓는다.
         public bool Single => single;
-        public float PlaceYaw => placeYaw;
         // 다른 물건으로 바뀌었으면 그 물건 (다 쓴 봉지가 쓰레기로). 손에 들고 있었으면 새 물건을 대신 든다.
         public Item ReplacedBy { get; private set; }
 
@@ -126,8 +123,12 @@ namespace Dosirak.Cooking
             RefreshLook();
         }
 
+        // 들기 직전에 놓여 있던 월드 방향(도). 통째로 든 물건은 이 방향 그대로 실루엣을 보이고 내려놓는다.
+        public float PickedYaw { get; private set; }
+
         public void Hold(Transform holdPoint)
         {
+            PickedYaw = transform.eulerAngles.y;
             // 위에 쌓인 것(누운 쌀 포대 위)은 충돌체가 켜져 있을 때 찾아 함께 든다.
             if (TryGetComponent<StackTop>(out var stack)) stack.Lift();
             transform.SetParent(holdPoint, false);
