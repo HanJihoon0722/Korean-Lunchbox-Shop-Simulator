@@ -6,6 +6,19 @@
 
 ---
 
+## 2026-12-11 [Art] VARCO 3D로 만든 가라아게 비교용 모델 추가
+
+### 추가
+- VARCO 3D(NC AI)로 가라아게 한 조각을 생성해 Blender로 정리한 `SM_Food_KaraageVarco`를 더했다. 공모전용 AI 활용 첫 테스트다. 글 프롬프트로 이미지를 만들고(GenerateImage), 그 이미지로 3D를 만들었다(Generate3D). 250포인트, 전체 약 7분 걸렸다.
+- 정리한 내용: 실제 크기(9.5 x 9.2 x 5.85cm)로 축소, 원점 바닥 가운데, UV 이음매에서 갈라진 정점 용접(섬 341개를 닫힌 메시 1개로), 노멀맵 2048을 1024로, Roughness 0.75. 삼각형 7,156개이고 blender-asset-qa를 오류와 경고 없이 통과했다.
+- 텍스처 `T_Food_KaraageVarco_BC`, `_N`과 머티리얼 `M_Food_KaraageVarco`를 더했다. 기존 가라아게는 흑백 텍스처에 익힘 색을 곱하는데 VARCO 텍스처는 이미 황금색이라 덜 익음도 주황색으로 보여서, 밝기만 남긴 `T_Food_KaraageVarco_BCGray`를 따로 만들었다.
+- 프롬프트, 원본 이미지와 GLB, 비교 스크린샷, 기록을 `ArtSource/VARCO/Karaage/`에 보관했다.
+
+### 메모
+- `ID_Chicken`의 모델은 아직 기존 `SM_Food_Karaage` 그대로다. 교체 여부는 비교해 보고 정한다.
+
+---
+
 ## 2026-12-11 [Feat] 물건 든 채 밥솥 열기, 작업대 아래 철판, 사각 도시락에 밥 담기
 
 ### 추가
