@@ -126,9 +126,13 @@ namespace Dosirak.Cooking
         // 들기 직전에 놓여 있던 월드 방향(도). 통째로 든 물건은 이 방향 그대로 실루엣을 보이고 내려놓는다.
         public float PickedYaw { get; private set; }
 
+        // 손에 들려 있는지. 놓거나 어디에 넣으면 꺼진다. 빈 비닐봉투는 들면 손잡이를 위로 세운 모양으로 바뀐다.
+        public bool InHand { get; private set; }
+
         public void Hold(Transform holdPoint)
         {
             PickedYaw = transform.eulerAngles.y;
+            InHand = true;
             // 위에 쌓인 것(누운 쌀 포대 위)은 충돌체가 켜져 있을 때 찾아 함께 든다.
             if (TryGetComponent<StackTop>(out var stack)) stack.Lift();
             transform.SetParent(holdPoint, false);
@@ -146,6 +150,7 @@ namespace Dosirak.Cooking
             transform.SetParent(null, true);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             box.enabled = true;
+            InHand = false;
             if (TryGetComponent<StackTop>(out var stack)) stack.Drop();
         }
 
@@ -156,6 +161,7 @@ namespace Dosirak.Cooking
             transform.localPosition = localPosition;
             transform.localRotation = Quaternion.identity;
             box.enabled = hittable;
+            InHand = false;
         }
 
         public void SetHittable(bool hittable) => box.enabled = hittable;

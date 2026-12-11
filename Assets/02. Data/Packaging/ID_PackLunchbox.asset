@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_PackLunchbox
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 1724023262216192
+      m_Key: ID_PackLunchbox
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  mesh: {fileID: -4550049762876317430, guid: 0db8434674c48614987048f6d90a5ab1, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 8591eb062b244bd46ae6e3759cfb0082, type: 2}
+  icon: {fileID: 2800000, guid: cc8b8db5a2a8d794ea36bd7fb2daf229, type: 3}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 1
+  finish: {fileID: 0}
+  trash: 0
+  needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

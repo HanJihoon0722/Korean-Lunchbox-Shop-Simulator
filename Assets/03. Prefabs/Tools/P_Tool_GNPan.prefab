@@ -163,10 +163,9 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: b54523a26eaf28e4ea3fb32de75a439e, type: 2}
   visual: {fileID: 2084998264164993830}
   keepBox: 0
-  holdOffset: {x: 0, y: 0, z: 0}
+  holdOffset: {x: 0, y: -0.052, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 0
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -238,6 +237,7 @@ MonoBehaviour:
   scatter: 0.012
   scatterHeight: 0.004
   randomYaw: 0
+  yawJitter: 0
   tilt: 6
   pieceScale: 1
   startPieces: []

@@ -17,7 +17,7 @@ namespace Dosirak.Cooking
         [SerializeField] private string fullShape = "Full";
         [Tooltip("음식이 하나 들었을 때 가득 찬 모양으로 섞는 비율. 음식이 늘수록 1까지 고르게 늘어난다. 비어 있으면 0(납작)이다.")]
         [SerializeField, Range(0f, 1f)] private float firstFoodFill = 0.6f;
-        [Tooltip("음식이 없을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 음식이 들면 데이터 모델(선 봉투)로 바꿔 섞는다.")]
+        [Tooltip("음식이 없고 놓여 있을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 음식이 들거나 손에 들면 데이터 모델(손잡이가 위로 선 봉투)로 바꿔 섞는다.")]
         [SerializeField] private Mesh emptyMesh;
 
         private readonly List<Item> foods = new List<Item>();
@@ -25,8 +25,11 @@ namespace Dosirak.Cooking
         // 담을 때 켜져 있던 렌더러. 꺼낼 때 이것만 다시 켜서 보울 안에 숨긴 낱개는 숨긴 채 둔다.
         private readonly Dictionary<Item, List<Renderer>> shown = new Dictionary<Item, List<Renderer>>();
 
+        private Item item;
         private MeshFilter filter;
         private BoxCollider box;
+        // 마지막으로 모양을 맞출 때 손에 들려 있었는지. 바뀌면 모양을 다시 맞춘다.
+        private bool shapedInHand;
         private Mesh morph;
         private Vector3[] baseVertices, deltaVertices, baseNormals, deltaNormals, vertices, normals;
 
@@ -38,12 +41,18 @@ namespace Dosirak.Cooking
 
         private void Awake()
         {
+            item = GetComponent<Item>();
             filter = GetComponentInChildren<MeshFilter>();
             box = GetComponent<BoxCollider>();
         }
 
         // 모델 크기는 가득 찬 셰이프 키까지 감싸므로, 빈 봉투의 충돌 상자를 납작한 모양에 맞춘다. Item.Awake가 모델을 입힌 뒤다.
         private void Start() => RefreshShape();
+
+        private void LateUpdate()
+        {
+            if (item.InHand != shapedInHand) RefreshShape();
+        }
 
         public bool AcceptsKind(ItemData kind) => kind != null && extras.Contains(kind);
 
@@ -104,8 +113,9 @@ namespace Dosirak.Cooking
         // 셰이프 키를 직접 섞어 봉투 모양을 바꾼다. Item이 MeshFilter로 그리므로 SkinnedMeshRenderer 대신 정점을 옮긴다.
         private void RefreshShape()
         {
+            shapedInHand = item.InHand;
             if (!PrepareMorph()) return;
-            if (foods.Count == 0 && emptyMesh != null)
+            if (foods.Count == 0 && emptyMesh != null && !shapedInHand)
             {
                 filter.sharedMesh = emptyMesh;
                 FitBox(emptyMesh.bounds);
@@ -122,7 +132,8 @@ namespace Dosirak.Cooking
             morph.vertices = vertices;
             morph.normals = normals;
             morph.RecalculateBounds();
-            FitBox(morph.bounds);
+            // 손에 든 빈 봉투는 모양만 세우고, 내려놓을 자리는 바닥에 깔린 모양으로 계산한다.
+            FitBox(foods.Count == 0 && emptyMesh != null ? emptyMesh.bounds : morph.bounds);
         }
 
         private void FitBox(Bounds bounds)
