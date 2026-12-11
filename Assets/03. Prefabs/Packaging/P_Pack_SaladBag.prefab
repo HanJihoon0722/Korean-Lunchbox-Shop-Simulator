@@ -54,8 +54,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.27, y: 0.037573144, z: 0.22}
-  m_Center: {x: 0, y: 0.018786572, z: 0}
+  m_Size: {x: 0.20250002, y: 0.028179858, z: 0.16499999}
+  m_Center: {x: 0, y: 0.014089929, z: 0}
 --- !u!114 &8460723671915575288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112,14 +112,14 @@ MonoBehaviour:
   baseHeight: 0.003
   rowSpacing: 0.045
   perLayer: 20
-  layerHeight: 0.006
-  spreadArea: {x: 0.21, y: 0.165}
+  layerHeight: 0.009
+  spreadArea: {x: 0.185, y: 0.145}
   scatter: 0.012
   scatterHeight: 0.003
   randomYaw: 1
   yawJitter: 0
   tilt: 8
-  pieceScale: 0.75
+  pieceScale: 0.85
   startPieces: []
   startCookSeconds: 0
   fillPiece: {fileID: 0}
@@ -152,7 +152,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2618439895382852261}

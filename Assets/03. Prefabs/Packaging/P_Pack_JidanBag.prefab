@@ -54,8 +54,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.20250002, y: 0.028179858, z: 0.16499999}
+  m_Center: {x: 0, y: 0.014089929, z: 0}
 --- !u!114 &8460723671915575288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74,7 +74,6 @@ MonoBehaviour:
   holdOffset: {x: 0, y: 0, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 0
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -106,19 +105,23 @@ MonoBehaviour:
   cookableOnly: 0
   rejectFrozen: 0
   hidePieces: 0
+  showCapacity: 0
   takeByHand: 1
   columns: 5
-  spacing: 0.033
+  spacing: 0.025
   baseHeight: 0.002
-  rowSpacing: 0.065
+  rowSpacing: 0.049
   perLayer: 10
   layerHeight: 0.007
+  spreadArea: {x: 0, y: 0}
   scatter: 0.006
   scatterHeight: 0.004
   randomYaw: 1
+  yawJitter: 0
   tilt: 5
   pieceScale: 0.75
   startPieces: []
+  startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 7116936772832554884, guid: f505cd646954d0842aa7596c87e59724, type: 3}
 --- !u!1 &7182349416332379335
@@ -149,7 +152,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2618439895382852261}
@@ -161,7 +164,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7182349416332379335}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 7615452471224355443, guid: 3ef539c27dfefa949adfa76239c4f529, type: 3}
 --- !u!23 &1955457347996864224
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -187,7 +190,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 899d4b0d87cc95d4cbb87930706bf85f, type: 2}
+  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
+  - {fileID: 2100000, guid: 6bf1459b776e43f41a15c5b6986424ff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
