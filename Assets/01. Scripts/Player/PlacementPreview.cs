@@ -78,11 +78,19 @@ namespace Dosirak.Player
                     colors.Add(ghostMaterials[i].GetColor("_BaseColor"));
                 }
                 ghost.sharedMaterials = ghostMaterials;
-                if (depthMaterial != null) AddDepthPrime(go.transform, filter.sharedMesh, ghostMaterials.Length);
+                // 원래 투명한 것(봉지 필름 등)은 깊이를 먼저 그리지 않는다. 그리면 안에 든 낱개가 가려진다.
+                if (depthMaterial != null && !IsTransparent(sourceMaterials)) AddDepthPrime(go.transform, filter.sharedMesh, ghostMaterials.Length);
             }
             source = target;
             sourceRendererCount = renderers.Count;
             shownBlocked = false;
+        }
+
+        private static bool IsTransparent(Material[] sourceMaterials)
+        {
+            foreach (var m in sourceMaterials)
+                if (m != null && m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) return true;
+            return false;
         }
 
         // 같은 메시를 깊이만 먼저 그려, 반투명 면은 맨 앞 면만 보이게 한다.
