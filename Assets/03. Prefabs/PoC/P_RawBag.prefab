@@ -74,7 +74,6 @@ MonoBehaviour:
   holdOffset: {x: 0, y: 0, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 0
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -82,6 +81,8 @@ MonoBehaviour:
   frostGlow: 0.12
   iceMesh: {fileID: 0}
   iceMaterial: {fileID: 0}
+  blueIceMaterial: {fileID: 0}
+  blueIceShare: 0.35
   iceCount: 28
   iceScale: {x: 1, y: 1.6}
 --- !u!114 &871989329132375019
@@ -98,23 +99,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.PieceContainer
   fixedKind: {fileID: 11400000, guid: fddbb349a1076684b8e9390d9c24189d, type: 2}
   capacity: 0
+  kindLayouts: []
   acceptsPieces: 0
   goodOnly: 0
   cookableOnly: 0
   rejectFrozen: 0
   hidePieces: 0
+  showCapacity: 0
   takeByHand: 1
   columns: 2
   spacing: 0.075
-  baseHeight: 0.008
+  baseHeight: 0.02
   rowSpacing: 0.05
   perLayer: 6
   layerHeight: 0.026
+  spreadArea: {x: 0, y: 0}
   scatter: 0.015
   scatterHeight: 0.004
   randomYaw: 1
+  yawJitter: 0
   tilt: 8
-  pieceScale: 0.8
+  pieceScale: 0.75
+  startPieces: []
+  startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 7116936772832554884, guid: c15462d3ad7b28b428dba124aa0804d9, type: 3}
 --- !u!1 &7182349416332379335
