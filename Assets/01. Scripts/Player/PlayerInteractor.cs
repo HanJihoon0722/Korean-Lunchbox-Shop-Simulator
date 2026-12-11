@@ -756,6 +756,16 @@ namespace Dosirak.Player
                     bowl.Receive(last);
                 };
             }
+            // 사각 도시락 용기의 샐러드 칸에는 샐러드를 왼쪽 클릭으로 넣는다.
+            if (look.Receiver is SquareLunchbox lunchbox && lunchbox.CanReceive(last))
+            {
+                label = Loc.Get("hint.putKind", last.Data.DisplayName);
+                return () =>
+                {
+                    RemoveLastPiece();
+                    lunchbox.Receive(last);
+                };
+            }
             // 놓인 비닐봉투에는 수저 세트와 물티슈를 왼쪽 클릭으로 담는다.
             if (look.Receiver is TakeoutBag bag && bag.CanReceive(last))
             {

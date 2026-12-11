@@ -75,7 +75,22 @@ VARCO 3D MCP 플로(`6f412a20-78e7-4049-911d-1927671ece50`)에 노드 3개를 �
 
 비교 장면은 Main 씬에 임시로 놓고 찍은 뒤 저장하지 않고 다시 열었다. `ID_Chicken`의 모델은 바꾸지 않았다.
 
-## 남은 판단
+## 2차: 삼각형 줄이기와 교체 (같은 날)
+
+- 아트 가이드 A 등급 상한을 8k에서 5k로 낮췄다(사용자 결정).
+- 7,156개 메시를 원본(`SM_Food_KaraageVarco_High`, .blend 안에 숨김)으로 남기고, Decimate(Collapse, UV 경계 유지)로 3,500개로 줄였다.
+- 노멀맵을 원본에서 줄인 메시로 다시 구웠다(Cycles, 탐색 거리 6mm, 1024). 베이스 컬러는 UV가 그대로라 같은 것을 쓴다.
+- 변형 5개를 만들었다. 01은 그대로, 02~05는 거울, Z 회전, 가로세로높이 비율을 조금씩 바꿨다. 모두 삼각형 3,500개, QA 통과.
+- `ID_Chicken`의 모델과 변형을 VARCO 5개로, `CP_Karaage`의 익힘 머티리얼을 `M_Food_KaraageVarco_Raw/Good/Burnt`로 바꿨다. Main 씬 워머 트레이에 놓인 가라아게 10개의 Visual과 충돌 상자도 새 모델에 맞췄다.
+- 플레이해 보니 워머 공용 트레이 안에서 10개가 한 덩어리로 뭉쳐 보이고, 워머 불빛 아래에서 기존보다 노랗고 옅어 보였다 (`screens/08_play_warmer_close.png`, 같은 자리 기존 모델은 `09_play_warmer_close_old.png`).
+
+## 결론
+
+- 사용자가 기존 Blender 가라아게가 더 마음에 든다고 해서 `ID_Chicken`, `CP_Karaage`, Main 씬을 커밋된 상태로 되돌렸다 (`screens/10_reverted_check.png`).
+- 게임에서 쓰지 않게 된 VARCO 가라아게 파일(FBX, 머티리얼, 텍스처)은 Assets에서 지웠다. 텍스처는 `textures/`에 옮겨 두었고(`T_Food_KaraageVarco_N`은 7,156개 원본용, `_N_Low3500`은 줄인 메시용), `ArtSource/Blend/Food/SM_Food_KaraageVarco.blend` 안에도 모든 이미지를 묶어 두었다.
+- VARCO는 필요한 것에만 쓴다. 다음 대상은 반찬류(예: 김치 단품, 사각 도시락 칸에 담긴 김치 모양)다.
+
+## 남은 판단 (가라아게 1차 비교 당시)
 
 - 교체 여부 (사용자 결정)
 - 교체한다면 변형 1개만으로 충분한지, VARCO로 몇 개 더 만들지
