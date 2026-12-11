@@ -21,7 +21,7 @@ namespace Dosirak.Cooking
         [Tooltip("내솥이 놓이는 자리. 내솥 바닥 가운데가 이 점에 온다.")]
         [SerializeField] private Transform socket;
         [SerializeField] private Item startingPot;
-        [Tooltip("손에 들고 있어도 뚜껑을 열고 닫을 수 있는 것(주걱).")]
+        [Tooltip("손에 들고 있어도 밥 짓기 패널을 누를 수 있는 것(주걱). 뚜껑은 무엇을 들고 있든 열고 닫는다.")]
         [SerializeField] private ItemData[] lidTools;
         [Tooltip("밥 짓는 데 걸리는 시간(초).")]
         [SerializeField] private float cookSeconds = 12f;
@@ -41,7 +41,7 @@ namespace Dosirak.Cooking
 
         public bool IsLid(Collider c) => c == lidCollider;
 
-        // 맨손이나 주걱을 든 채로 뚜껑과 패널을 누른다.
+        // 맨손이나 주걱을 든 채로 패널을 누른다.
         public bool CanUseWith(Item held) => held == null || (lidTools != null && Array.IndexOf(lidTools, held.Data) >= 0);
 
         // 짓는 동안은 뚜껑이 열리지 않는다.

@@ -1,4 +1,4 @@
-// 밥 주걱. 밥이 든 내솥에서 한 번 푸는 양만큼 떠서 빈 보울에 담거나 내솥에 되돌린다. 뜬 밥은 주걱 위 밥 덩이로 보인다
+// 밥 주걱. 밥이 든 내솥에서 한 번 푸는 양만큼 떠서 빈 보울이나 사각 도시락 용기에 담거나 내솥에 되돌린다. 뜬 밥은 주걱 위 밥 덩이로 보인다
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -28,6 +28,14 @@ namespace Dosirak.Cooking
         public void Serve(RiceBowl bowl)
         {
             bowl.AddRice(Grams);
+            SetGrams(0);
+        }
+
+        public bool CanServe(SquareLunchbox lunchbox) => HasRice && lunchbox.CanAddRice;
+
+        public void Serve(SquareLunchbox lunchbox)
+        {
+            lunchbox.AddRice(Grams);
             SetGrams(0);
         }
 

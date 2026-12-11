@@ -591,7 +591,7 @@ namespace Dosirak.Player
             };
         }
 
-        // 왼쪽 클릭. 밥솥 뚜껑을 보면 열고 닫고, 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는다. 맨손이거나 주걱을 든 채로 한다.
+        // 왼쪽 클릭. 밥솥 뚜껑을 보면 무엇을 들고 있든 열고 닫는다. 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는데, 이것은 맨손이거나 주걱을 든 채로만 한다.
         // 왼쪽 클릭. 냉장고 문과 PC는 무엇을 들고 있든 E처럼 쓴다.
         private static Action PlanClickUse(IInteractable target, out string label)
         {
@@ -604,14 +604,14 @@ namespace Dosirak.Player
         private Action PlanLid(Collider target, out string label)
         {
             label = "";
-            if (heldPieces.Count > 0) return null;
             var cooker = target.GetComponentInParent<RiceCooker>();
-            if (cooker == null || !cooker.CanUseWith(HeldWhole)) return null;
+            if (cooker == null) return null;
             if (cooker.IsLid(target) && cooker.CanToggleLid)
             {
                 label = cooker.LidLabel;
                 return cooker.ToggleLid;
             }
+            if (heldPieces.Count > 0 || !cooker.CanUseWith(HeldWhole)) return null;
             if (cooker.CanCook)
             {
                 label = Loc.Get("hint.cookRice");
@@ -663,7 +663,7 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.
-        // 왼쪽 클릭. 빈 주걱으로 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 한 번 푸고, 밥이 든 주걱으로 빈 보울을 보면 담는다.
+        // 왼쪽 클릭. 빈 주걱으로 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 한 번 푸고, 밥이 든 주걱으로 빈 보울이나 사각 도시락 용기를 보면 담는다.
         private Action PlanPaddle(RicePaddle paddle, Collider target, out string label)
         {
             label = "";
@@ -673,6 +673,12 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.scoopCooked");
                 return () => paddle.Scoop(pot);
+            }
+            var lunchbox = target.GetComponentInParent<SquareLunchbox>();
+            if (lunchbox != null && paddle.CanServe(lunchbox))
+            {
+                label = Loc.Get("hint.serveRice");
+                return () => paddle.Serve(lunchbox);
             }
             var bowl = target.GetComponentInParent<RiceBowl>();
             if (bowl == null || !paddle.CanServe(bowl)) return null;

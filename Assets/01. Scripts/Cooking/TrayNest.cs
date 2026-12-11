@@ -16,13 +16,14 @@ namespace Dosirak.Cooking
         private Item item;
         private PieceContainer contents;
         private RiceBowl bowl;
+        private SquareLunchbox lunchbox;
         private BoxCollider box;
         // 지금 충돌 상자를 위로 늘려 둔 높이. 원래 크기는 Item이 데이터로 정하므로 늘린 만큼만 기억한다.
         private float stretch;
         private TrayNest upper;
 
-        // 트레이는 담긴 낱개로, 보울은 밥과 얹은 것으로 빈지 본다.
-        public bool IsEmpty => contents != null ? contents.Last == null : bowl == null || bowl.IsEmpty;
+        // 트레이는 담긴 낱개로, 보울과 사각 도시락 용기는 밥과 얹은 것으로 빈지 본다.
+        public bool IsEmpty => contents != null ? contents.Last == null : lunchbox != null ? lunchbox.IsEmpty : bowl == null || bowl.IsEmpty;
         // 이 트레이 안에 다른 트레이가 겹쳐 있는지(이 트레이가 더미의 맨 위가 아닌지).
         public bool HasUpper => upper != null && upper.transform.parent == transform;
         // 2개 이상 겹친 더미에 속해 있는지.
@@ -50,6 +51,7 @@ namespace Dosirak.Cooking
             item = GetComponent<Item>();
             contents = GetComponent<PieceContainer>();
             bowl = GetComponent<RiceBowl>();
+            lunchbox = GetComponent<SquareLunchbox>();
             box = GetComponent<BoxCollider>();
         }
 
