@@ -70,7 +70,8 @@ namespace Dosirak.Orders
         private static Material OverWallCopy(Material source)
         {
             if (source == null) return null;
-            if (!OverWall.TryGetValue(source, out var copy))
+            // 도메인을 다시 읽지 않고 플레이를 다시 시작하면 지난번 사본이 지워진 채 남아 있으므로 새로 만든다.
+            if (!OverWall.TryGetValue(source, out var copy) || copy == null)
             {
                 copy = new Material(source) { name = source.name + " (벽 위)" };
                 copy.SetInt(GuiZTestMode, (int)CompareFunction.Always);
