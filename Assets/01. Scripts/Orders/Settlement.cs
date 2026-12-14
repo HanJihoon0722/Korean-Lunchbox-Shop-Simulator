@@ -79,7 +79,7 @@ namespace Dosirak.Orders
                 ShowSummary();
                 return;
             }
-            warningText.text = Loc.Get("settle.warning", day.ClockText);
+            warningText.text = Loc.Get("settle.warning");
             warningConfirmLabel.text = Loc.Get("settle.leave");
             warningCancelLabel.text = Loc.Get("settle.cancel");
             warningPanel.SetActive(true);
