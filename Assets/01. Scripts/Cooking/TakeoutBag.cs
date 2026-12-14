@@ -39,6 +39,13 @@ namespace Dosirak.Cooking
         private Item Next => foods.Count > 0 ? foods[foods.Count - 1] : others.Count > 0 ? others[others.Count - 1] : null;
         public ItemData NextKind => Next != null ? Next.Data : null;
 
+        // 내려놓으면 보일 봉투 모델. 손에 든 빈 봉투는 세운 모양이지만 놓으면 바닥에 깔린 모양이므로, 미리보기는 이것으로 그린다.
+        public bool TryGetPlacedMesh(MeshFilter source, out Mesh mesh)
+        {
+            mesh = foods.Count == 0 && emptyMesh != null ? emptyMesh : null;
+            return source == filter && mesh != null;
+        }
+
         private void Awake()
         {
             item = GetComponent<Item>();

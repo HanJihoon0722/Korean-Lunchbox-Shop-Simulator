@@ -1,6 +1,7 @@
 // 내려놓을 자리에 든 물건의 모양과 색을 그대로 복제해 반투명하게 미리 보여 주는 컴포넌트
 using System.Collections.Generic;
 using UnityEngine;
+using Dosirak.Cooking;
 using UnityEngine.Rendering;
 
 namespace Dosirak.Player
@@ -51,10 +52,13 @@ namespace Dosirak.Player
             Clear();
             var itemTransform = target;
             var toItem = Quaternion.Inverse(itemTransform.rotation);
+            target.TryGetComponent<TakeoutBag>(out var bag);
             foreach (var r in renderers)
             {
                 var filter = r.GetComponent<MeshFilter>();
                 if (filter == null || filter.sharedMesh == null) continue;
+                // 손에 든 빈 비닐봉투는 세운 모양이라, 놓았을 때의 눕힌 모양으로 그린다.
+                var mesh = bag != null && bag.TryGetPlacedMesh(filter, out var placed) ? placed : filter.sharedMesh;
 
                 var go = new GameObject(r.name);
                 var t = go.transform;
@@ -65,7 +69,7 @@ namespace Dosirak.Player
                 t.localRotation = toItem * r.transform.rotation;
                 t.localScale = r.transform.lossyScale;
 
-                go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var ghost = go.AddComponent<MeshRenderer>();
                 ghost.shadowCastingMode = ShadowCastingMode.Off;
                 ghost.receiveShadows = false;
@@ -79,7 +83,7 @@ namespace Dosirak.Player
                 }
                 ghost.sharedMaterials = ghostMaterials;
                 // 원래 투명한 것(봉지 필름 등)은 깊이를 먼저 그리지 않는다. 그리면 안에 든 낱개가 가려진다.
-                if (depthMaterial != null && !IsTransparent(sourceMaterials)) AddDepthPrime(go.transform, filter.sharedMesh, ghostMaterials.Length);
+                if (depthMaterial != null && !IsTransparent(sourceMaterials)) AddDepthPrime(go.transform, mesh, ghostMaterials.Length);
             }
             source = target;
             sourceRendererCount = renderers.Count;

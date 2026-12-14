@@ -55,6 +55,11 @@ namespace Dosirak.Cooking
         [Tooltip("보울을 들고 밥솥(내솥)에 대면 바로 담기는 양(쌀 기준 g). 밥은 두 배라 100이면 밥 200g이다.")]
         [SerializeField] private int scoopGrams = 100;
 
+        [Tooltip("씬 시작 때 미리 담아 둘 밥(쌀 기준 g). 0이면 빈 보울이다. 완성 메뉴를 미리 놓아 둘 때 쓴다.")]
+        [SerializeField] private int startRiceGrams;
+        [Tooltip("씬 시작 때 이 순서대로 얹는 것(썬 치킨, 계란지단, 뚜껑, 소스). 밥이 있어야 얹는다.")]
+        [SerializeField] private Item[] startItems = new Item[0];
+
         private TrayNest nest;
         private Item chicken;
         private Item jidan;
@@ -80,6 +85,14 @@ namespace Dosirak.Cooking
             rice.SetActive(false);
             jidanLayer.SetActive(false);
             sauceTape.SetActive(false);
+        }
+
+        private void Start()
+        {
+            if (startRiceGrams <= 0) return;
+            AddRice(startRiceGrams);
+            foreach (var item in startItems)
+                if (item != null && CanReceive(item)) Receive(item);
         }
 
         public bool CanScoopFrom(RicePot pot) => CanAddRice && pot.Cooked && pot.Grams > 0;
