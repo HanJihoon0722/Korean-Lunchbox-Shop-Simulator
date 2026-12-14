@@ -1,4 +1,4 @@
-// 튀김기 기름통의 기름 양과 더러움. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 아래 칸에 빈 통이 있을 때 배유 밸브를 열어 뺀다
+// 튀김기 기름통의 기름 양과 더러움과 전원. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 아래 칸에 빈 통이 있을 때 배유 밸브를 열어 뺀다. 전원이 켜져 있어야 튀긴다
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine.Localization;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class FryerOil : MonoBehaviour, IInfoSource
+    public class FryerOil : MonoBehaviour, IInfoSource, IInteractable
     {
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.fryer");
         [Header("부품")]
@@ -45,12 +45,26 @@ namespace Dosirak.Cooking
         [SerializeField] private Vector3 valveAxis = Vector3.up;
         [Tooltip("배유 밸브가 다 돌아가는 데 걸리는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
         [SerializeField] private float valveSeconds = 0.3f;
+        [Header("전원")]
+        [SerializeField] private bool startsOn;
+        [Tooltip("설명 패널의 전원 상태 글씨 색. 켜짐은 연한 빨강, 꺼짐은 연한 파랑.")]
+        [SerializeField] private Color onColor = new Color(0.94f, 0.5f, 0.5f);
+        [SerializeField] private Color offColor = new Color(0.44f, 0.66f, 0.86f);
+        [Header("기름 표면")]
+        [Tooltip("기름 표면 잔물결(노멀 맵)이 흘러가는 속도(UV/초). 아주 작게 두어 살짝만 움직이게 한다.")]
+        [SerializeField] private Vector2 flowSpeed = new Vector2(0.012f, 0.005f);
+        [Tooltip("흐르는 방향이 천천히 흔들리는 폭(UV)과 한 번 흔들리는 시간(초).")]
+        [SerializeField] private float swayAmount = 0.02f;
+        [SerializeField] private float swaySeconds = 6f;
 
         private OilCan pouring;
         private MaterialPropertyBlock block;
         // 밸브가 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
         private float valveTimer;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
+        private Vector2 tiling = Vector2.one;
+        private Vector2 flow;
 
         // 0이면 비었고 1이면 가득이다.
         public float Level { get; private set; }
@@ -58,10 +72,18 @@ namespace Dosirak.Cooking
         public float Dirt { get; private set; }
         public bool ValveOpen { get; private set; }
         public float PourSeconds => pourSeconds;
+        // 켜져 있어야 내린 바구니가 튀겨진다. E나 왼쪽 클릭으로 켜고 끈다.
+        public bool PowerOn { get; private set; }
+
+        public string UseLabel => Loc.Get(PowerOn ? "fryer.powerOff" : "fryer.powerOn");
+
+        public void Use() => PowerOn = !PowerOn;
 
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = Loc.Get(nameText);
+            var state = PowerOn ? Loc.Get("fryer.on") : Loc.Get("fryer.off");
+            sheet.Note = Loc.Get("fryer.power", $"<color=#{ColorUtility.ToHtmlStringRGB(PowerOn ? onColor : offColor)}>{state}</color>");
             if (ValveOpen || !HasOil) sheet.AddRow(null, Loc.Get("oil.row"), ValveOpen ? Loc.Get("oil.draining") : Loc.Get("oil.none"));
             else DescribeGauge(sheet, Dirt, cleanUntil);
         }
@@ -90,6 +112,9 @@ namespace Dosirak.Cooking
         private void Awake()
         {
             block = new MaterialPropertyBlock();
+            var st = oilRenderer.sharedMaterial.GetVector(BaseMapSt);
+            tiling = new Vector2(st.x, st.y);
+            PowerOn = startsOn;
             if (startsFull) Level = 1f;
             RefreshOil();
         }
@@ -97,6 +122,7 @@ namespace Dosirak.Cooking
         private void Update()
         {
             AnimateValve();
+            Flow();
             if (!ValveOpen) return;
             Level = Mathf.Max(0f, Level - Time.deltaTime / drainSeconds);
             RefreshOil();
@@ -128,6 +154,17 @@ namespace Dosirak.Cooking
             valveTimer = Mathf.MoveTowards(valveTimer, target, step);
             var eased = ValveOpen ? valveTimer * valveTimer : 1f - (1f - valveTimer) * (1f - valveTimer);
             valve.localRotation = Quaternion.AngleAxis(valveOpenAngle * eased, valveAxis);
+        }
+
+        // 잔물결 노멀 맵을 한 방향으로 아주 천천히 밀고, 그 방향을 살짝 흔들어 기름이 고여 있지 않고 일렁이게 한다.
+        private void Flow()
+        {
+            if (Level <= 0f) return;
+            flow += flowSpeed * Time.deltaTime;
+            var sway = swaySeconds > 0f ? Mathf.Sin(Time.time * 2f * Mathf.PI / swaySeconds) * swayAmount : 0f;
+            oilRenderer.GetPropertyBlock(block);
+            block.SetVector(BaseMapSt, new Vector4(tiling.x, tiling.y, flow.x + sway, flow.y - sway * 0.5f));
+            oilRenderer.SetPropertyBlock(block);
         }
 
         public void AddDirt(int pieces)

@@ -47,6 +47,8 @@ namespace Dosirak.Orders
         [Header("다음 날 연출")]
         [Tooltip("화면 전체를 덮는 검은 판.")]
         [SerializeField] private CanvasGroup fade;
+        [Tooltip("다음 날로 넘어가는 동안 냉장고 밖 재료와 남은 음식을 없앤다.")]
+        [SerializeField] private Spoilage spoilage;
 
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
@@ -129,6 +131,7 @@ namespace Dosirak.Orders
             controller.Frozen = true;
             fade.blocksRaycasts = true;
             yield return Fade(0f, 1f);
+            spoilage.Run();
             day.StartNextDay();
             var point = van.ArrivePoint;
             controller.Teleport(point.position, point.eulerAngles.y);

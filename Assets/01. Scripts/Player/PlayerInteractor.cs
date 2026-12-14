@@ -77,6 +77,20 @@ namespace Dosirak.Player
         public Item HeldWhole { get; private set; }
         // 손에 든 낱개. 최대 maxPieces개.
         public IReadOnlyList<Item> HeldPieces => heldPieces;
+
+        // 다음 날 폐기로 없어질 물건을 손에서 놓는다 (든 것이 사라져도 빈손이 된다).
+        public void Forget(ICollection<GameObject> gone)
+        {
+            if (HeldWhole != null && IsGone(HeldWhole.transform, gone)) HeldWhole = null;
+            heldPieces.RemoveAll(p => p == null || IsGone(p.transform, gone));
+        }
+
+        private static bool IsGone(Transform t, ICollection<GameObject> gone)
+        {
+            for (; t != null; t = t.parent)
+                if (gone.Contains(t.gameObject)) return true;
+            return false;
+        }
         public GameObject Target { get; private set; }
         // 인테리어 모드. 손이 빈 채로 B를 누르면 들어간다. 요리 조작 대신 왼쪽 클릭으로 기구를 들고 놓는다.
         public bool InteriorMode { get; private set; }

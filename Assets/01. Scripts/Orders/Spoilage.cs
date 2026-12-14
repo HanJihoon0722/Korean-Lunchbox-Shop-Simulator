@@ -1,0 +1,128 @@
+// 다음 날로 넘어갈 때 냉장고 밖의 냉장 재료와 남은 조리 음식을 없애는 폐기 규칙
+using System.Collections.Generic;
+using Dosirak.Cooking;
+using Dosirak.Placement;
+using Dosirak.Player;
+using UnityEngine;
+
+namespace Dosirak.Orders
+{
+    // 규칙(GDD 3절 "보관과 폐기").
+    // 냉장 재료(익히기 전)는 냉장고 안에 있어야 남는다. 튀기거나 데운 음식은 어디 있든 사라진다.
+    // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 도시락과 봉투는 통째로 사라진다.
+    // 지은 밥은 내솥째 냉장고에 있어야 남는다.
+    public class Spoilage : MonoBehaviour
+    {
+        [SerializeField] private PlayerInteractor interactor;
+        [SerializeField] private FixtureCarrier carrier;
+
+        private readonly HashSet<GameObject> doomed = new HashSet<GameObject>();
+        private readonly List<(Transform root, Bounds inside)> fridges = new List<(Transform, Bounds)>();
+
+        public void Run()
+        {
+            doomed.Clear();
+            FindFridges();
+
+            foreach (var bag in FindObjectsByType<TakeoutBag>(FindObjectsSortMode.None))
+                if (!bag.IsEmpty) doomed.Add(bag.gameObject);
+            foreach (var bowl in FindObjectsByType<RiceBowl>(FindObjectsSortMode.None))
+                if (!bowl.IsEmpty && !Gone(bowl.transform)) doomed.Add(bowl.gameObject);
+            foreach (var box in FindObjectsByType<SquareLunchbox>(FindObjectsSortMode.None))
+                if (!box.IsEmpty && !Gone(box.transform)) doomed.Add(box.gameObject);
+            foreach (var box in FindObjectsByType<CardboardBox>(FindObjectsSortMode.None))
+                if (box.HoldsChilled && !InFridge(box.transform.position)) doomed.Add(box.gameObject);
+
+            foreach (var slicer in FindObjectsByType<ChickenSlicer>(FindObjectsSortMode.None)) slicer.DiscardLoaded();
+            foreach (var paddle in FindObjectsByType<RicePaddle>(FindObjectsSortMode.None))
+                if (paddle.HasRice) paddle.Spoil();
+            foreach (var pot in FindObjectsByType<RicePot>(FindObjectsSortMode.None))
+                if (pot.Cooked && !InFridge(pot.transform.position)) pot.Spoil();
+
+            foreach (var container in FindObjectsByType<PieceContainer>(FindObjectsSortMode.None))
+            {
+                if (Gone(container.transform)) continue;
+                var cold = InFridge(container.transform.position);
+                if (!HasSpoiled(container.Pieces, cold)) continue;
+                if (container.IsBag) doomed.Add(container.gameObject);
+                else container.RemoveWhere(p => Spoils(p, cold));
+            }
+
+            // 용기에 담기지 않은 낱개 (작업대 위나 손에 든 것).
+            foreach (var item in FindObjectsByType<Item>(FindObjectsSortMode.None))
+            {
+                if (!item.IsPiece || Gone(item.transform)) continue;
+                var parent = item.transform.parent;
+                if (parent != null && parent.GetComponentInParent<PieceContainer>() != null) continue;
+                if (Spoils(item, InFridge(item.transform.position))) doomed.Add(item.gameObject);
+            }
+
+            interactor.Forget(doomed);
+            foreach (var go in doomed)
+            {
+                if (carrier.Carried != null && carrier.Carried.gameObject == go) carrier.Discard();
+                else Destroy(go);
+            }
+        }
+
+        // 냉장 재료는 익히기 전이면 냉장고 안에서만 남는다. 그 밖의 음식(튀긴 것, 데운 것, 밥)은 다음 날 남지 않는다.
+        private static bool Spoils(Item item, bool inFridge)
+        {
+            var data = item.Data;
+            if (data.NeedsFridge && item.CookSeconds <= 0f) return !inFridge;
+            return data.UsesTemperature || item.CookSeconds > 0f;
+        }
+
+        private static bool HasSpoiled(IReadOnlyList<Item> pieces, bool inFridge)
+        {
+            foreach (var p in pieces)
+                if (Spoils(p, inFridge)) return true;
+            return false;
+        }
+
+        // 이미 없앨 것으로 정한 물건 안에 있는지.
+        private bool Gone(Transform t)
+        {
+            for (; t != null; t = t.parent)
+                if (doomed.Contains(t.gameObject)) return true;
+            return false;
+        }
+
+        // 문이 달린 기구(냉장고)의 몸통 충돌체를 그 기구 기준 상자 하나로 묶어 둔다. 기구를 돌려 놓아도 맞는다.
+        private void FindFridges()
+        {
+            fridges.Clear();
+            var seen = new HashSet<Movable>();
+            foreach (var door in FindObjectsByType<FridgeDoor>(FindObjectsSortMode.None))
+            {
+                var fridge = door.GetComponentInParent<Movable>();
+                if (fridge == null || !seen.Add(fridge)) continue;
+                var root = fridge.transform;
+                var inside = new Bounds();
+                var first = true;
+                foreach (var box in fridge.GetComponentsInChildren<BoxCollider>())
+                {
+                    // 문은 열려 있으면 앞으로 튀어나오므로 빼고, 안에 놓인 물건도 뺀다.
+                    if (box.GetComponentInParent<FridgeDoor>() != null || box.GetComponentInParent<Item>() != null) continue;
+                    var corner = box.center - box.size * 0.5f;
+                    for (var i = 0; i < 8; i++)
+                    {
+                        var local = corner + Vector3.Scale(box.size, new Vector3(i & 1, (i >> 1) & 1, (i >> 2) & 1));
+                        var p = root.InverseTransformPoint(box.transform.TransformPoint(local));
+                        if (first) inside = new Bounds(p, Vector3.zero);
+                        else inside.Encapsulate(p);
+                        first = false;
+                    }
+                }
+                if (!first) fridges.Add((root, inside));
+            }
+        }
+
+        private bool InFridge(Vector3 position)
+        {
+            foreach (var (root, inside) in fridges)
+                if (inside.Contains(root.InverseTransformPoint(position))) return true;
+            return false;
+        }
+    }
+}

@@ -25,6 +25,9 @@ namespace Dosirak.Orders
         [SerializeField] private float dipDepth = 0.035f;
         [Tooltip("다 내려올 때 끝에서 지나쳤다 돌아오는 길이.")]
         [SerializeField] private float lowerOvershoot = 0.02f;
+        [Tooltip("충돌 상자의 가장 작은 높이와 두께. 다 올려 천이 얇게 접혀도 위 끝부터 이만큼 아래까지, 이 두께로 조준된다.")]
+        [SerializeField] private float minHitHeight = 0.45f;
+        [SerializeField] private float minHitDepth = 0.3f;
 
         [Header("시간(초)")]
         [SerializeField] private float dipSeconds = 0.12f;
@@ -101,9 +104,9 @@ namespace Dosirak.Orders
             rail.localPosition = new Vector3(rail.localPosition.x, fabric.localPosition.y - length, rail.localPosition.z);
             if (hitBox == null) return;
             var top = fabric.localPosition.y;
-            var bottom = rail.localPosition.y - 0.04f;
+            var bottom = Mathf.Min(rail.localPosition.y - 0.04f, top - minHitHeight);
             hitBox.center = new Vector3(hitBox.center.x, (top + bottom) * 0.5f, hitBox.center.z);
-            hitBox.size = new Vector3(hitBox.size.x, top - bottom, hitBox.size.z);
+            hitBox.size = new Vector3(hitBox.size.x, top - bottom, Mathf.Max(hitBox.size.z, minHitDepth));
         }
     }
 }

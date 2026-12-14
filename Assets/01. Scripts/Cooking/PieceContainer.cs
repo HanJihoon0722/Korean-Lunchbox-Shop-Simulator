@@ -188,6 +188,21 @@ namespace Dosirak.Cooking
             return item;
         }
 
+        // 다 비면 다른 물건(빈 봉지)으로 바뀌는 봉지다. 다음 날 폐기할 때 봉지째 없앤다.
+        public bool IsBag => emptyResult != null;
+
+        // 조건에 맞는 낱개를 없앤다 (다음 날 트레이에 남은 튀김). 용기는 그대로 남는다.
+        public void RemoveWhere(System.Predicate<Item> match)
+        {
+            for (var i = pieces.Count - 1; i >= 0; i--)
+            {
+                if (!match(pieces[i])) continue;
+                Destroy(pieces[i].gameObject);
+                pieces.RemoveAt(i);
+            }
+            Layout();
+        }
+
         // 다 비었고 바뀔 물건이 정해져 있으면 그 물건으로 바뀐다.
         private void ReplaceIfEmpty()
         {

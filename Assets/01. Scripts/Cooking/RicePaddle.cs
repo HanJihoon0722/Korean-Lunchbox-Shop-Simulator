@@ -23,6 +23,9 @@ namespace Dosirak.Cooking
 
         public void Scoop(RicePot pot) => SetGrams(pot.TakeCooked(scoopGrams));
 
+        // 다음 날 주걱에 남은 밥을 버린다.
+        public void Spoil() => SetGrams(0);
+
         public bool CanServe(RiceBowl bowl) => HasRice && bowl.CanAddRice;
 
         public void Serve(RiceBowl bowl)

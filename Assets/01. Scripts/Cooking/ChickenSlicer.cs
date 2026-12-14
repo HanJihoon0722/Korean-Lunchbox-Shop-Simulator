@@ -103,6 +103,14 @@ namespace Dosirak.Cooking
             running = false;
         }
 
+        // 다음 날 기계에 남은 튀긴 치킨을 버리고 멈춘다.
+        public void DiscardLoaded()
+        {
+            foreach (var item in loaded) Destroy(item.gameObject);
+            loaded.Clear();
+            running = false;
+        }
+
         // 밧드가 이 종류를 count개 더 받을 수 있는지.
         private bool PanFits(ItemData kind, int count) =>
             panContents != null && panContents.AcceptsKind(kind) && panContents.Count + count <= panContents.Capacity;

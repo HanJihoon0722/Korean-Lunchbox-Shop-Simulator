@@ -50,6 +50,8 @@ namespace Dosirak.Cooking
 
         public bool IsOpen { get; private set; }
         // 안에 든 것이 없는지. 빈 상자는 쓰레기통에 버린다.
+        // 냉장 재료 봉지가 아직 들어 있는 상자. 냉장고 밖에서 다음 날이 되면 상자째 사라진다.
+        public bool HoldsChilled => fillKind != null && fillKind.NeedsFridge && !IsEmpty;
         public bool IsEmpty => slots == null || System.Array.TrueForAll(slots, bag => bag == null);
         public string UseLabel => IsOpen ? Loc.Get("box.close") : Loc.Get("box.open");
 

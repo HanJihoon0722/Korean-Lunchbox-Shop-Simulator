@@ -74,7 +74,7 @@ namespace Dosirak.Cooking
             }
             // 내린 뒤에 기름을 빼면 더 익지 않는다.
             // 끝까지 내려가 기름에 잠긴 뒤부터 익는다.
-            if (!IsLowered || lowered < 1f || (oil != null && !oil.HasOil)) return;
+            if (!IsLowered || lowered < 1f || (oil != null && (!oil.HasOil || !oil.PowerOn))) return;
             contents.Cook(Time.deltaTime);
             // 많이 쓴 기름에서 튀기면 익힘 점수가 깎인다.
             if (oil != null)
