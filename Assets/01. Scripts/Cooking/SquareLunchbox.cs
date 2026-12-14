@@ -11,6 +11,8 @@ namespace Dosirak.Cooking
     {
         [Tooltip("밥을 담으면 켜지는 밥 칸의 밥 모양. 원점이 용기 원점(바닥 가운데)이다.")]
         [SerializeField] private GameObject rice;
+        [Tooltip("설명 패널 밥 줄의 아이콘.")]
+        [SerializeField] private Texture2D riceIcon;
         [Tooltip("샐러드 칸에 넣을 수 있는 낱개 종류.")]
         [SerializeField] private ItemData saladKind;
         [Tooltip("샐러드를 넣으면 켜지는 샐러드 칸의 샐러드 모양.")]
@@ -54,7 +56,7 @@ namespace Dosirak.Cooking
 
         public void Describe(InfoSheet sheet)
         {
-            if (riceGrams > 0) sheet.AddRow(null, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
+            if (riceGrams > 0) sheet.AddRow(riceIcon, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
             if (saladItem != null) sheet.AddRow(saladItem.Data.Icon, saladItem.Data.DisplayName);
         }
     }

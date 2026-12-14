@@ -24,6 +24,11 @@ namespace Dosirak.Orders
         [SerializeField] private DayLedger ledger;
 
         public OrderCustomer Current { get; private set; }
+        // 새 손님을 만들어 주문을 정한 직후.
+        public event System.Action<OrderCustomer> Spawned;
+
+        // 그날 만든 손님 수. 손님 번호로 쓴다.
+        private int count;
 
         private void OnEnable()
         {
@@ -43,6 +48,7 @@ namespace Dosirak.Orders
             StopAllCoroutines();
             if (Current != null) Destroy(Current.gameObject);
             Current = null;
+            count = 0;
         }
 
         private void OnOpened() => StartCoroutine(SpawnAfter(flow.FirstDelay));
@@ -73,8 +79,10 @@ namespace Dosirak.Orders
             }
             customer.Left += OnLeft;
             if (ledger != null) customer.Served += ledger.RecordSale;
+            customer.Number = ++count;
             customer.Begin(flow, flow.RollOrder(), counterPoint, exitPoint);
             Current = customer;
+            Spawned?.Invoke(customer);
         }
 
         private void OnLeft(OrderCustomer customer)

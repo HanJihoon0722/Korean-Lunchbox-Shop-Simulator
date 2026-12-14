@@ -50,6 +50,13 @@ namespace Dosirak.Cooking
         [Tooltip("설명 패널의 전원 상태 글씨 색. 켜짐은 연한 빨강, 꺼짐은 연한 파랑.")]
         [SerializeField] private Color onColor = new Color(0.94f, 0.5f, 0.5f);
         [SerializeField] private Color offColor = new Color(0.44f, 0.66f, 0.86f);
+        [Tooltip("전원 표시등(빨간 부분)이 있는 렌더러와 그 재질 칸. 켜면 밝게 빛나고 끄면 어두워진다.")]
+        [SerializeField] private MeshRenderer lampRenderer;
+        [SerializeField] private int lampMaterialIndex = 2;
+        [SerializeField] private Color lampOnBase = new Color(1f, 0.25f, 0.15f);
+        [ColorUsage(false, true)]
+        [SerializeField] private Color lampOnGlow = new Color(6f, 0.6f, 0.25f);
+        [SerializeField] private Color lampOffBase = new Color(0.18f, 0.02f, 0.015f);
         [Header("기름 표면")]
         [Tooltip("기름 표면 잔물결(노멀 맵)이 흘러가는 속도(UV/초). 아주 작게 두어 살짝만 움직이게 한다.")]
         [SerializeField] private Vector2 flowSpeed = new Vector2(0.012f, 0.005f);
@@ -62,6 +69,9 @@ namespace Dosirak.Cooking
         // 밸브가 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
         private float valveTimer;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        // 이 튀김기만의 표시등 재질 사본. 같은 재질을 쓰는 다른 기구 표시등은 그대로 둔다.
+        private Material lamp;
         private static readonly int BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
         private Vector2 tiling = Vector2.one;
         private Vector2 flow;
@@ -77,7 +87,11 @@ namespace Dosirak.Cooking
 
         public string UseLabel => Loc.Get(PowerOn ? "fryer.powerOff" : "fryer.powerOn");
 
-        public void Use() => PowerOn = !PowerOn;
+        public void Use()
+        {
+            PowerOn = !PowerOn;
+            RefreshLamp();
+        }
 
         public void Describe(InfoSheet sheet)
         {
@@ -115,8 +129,30 @@ namespace Dosirak.Cooking
             var st = oilRenderer.sharedMaterial.GetVector(BaseMapSt);
             tiling = new Vector2(st.x, st.y);
             PowerOn = startsOn;
+            if (lampRenderer != null)
+            {
+                var materials = lampRenderer.sharedMaterials;
+                lamp = new Material(materials[lampMaterialIndex]) { name = materials[lampMaterialIndex].name + " (전원)" };
+                lamp.EnableKeyword("_EMISSION");
+                materials[lampMaterialIndex] = lamp;
+                lampRenderer.sharedMaterials = materials;
+            }
+            RefreshLamp();
             if (startsFull) Level = 1f;
             RefreshOil();
+        }
+
+        private void OnDestroy()
+        {
+            if (lamp != null) Destroy(lamp);
+        }
+
+        // 켜져 있으면 표시등을 밝게 빛내고, 꺼져 있으면 빛을 끄고 어둡게 한다.
+        private void RefreshLamp()
+        {
+            if (lamp == null) return;
+            lamp.SetColor(BaseColor, PowerOn ? lampOnBase : lampOffBase);
+            lamp.SetColor(EmissionColor, PowerOn ? lampOnGlow : Color.black);
         }
 
         private void Update()

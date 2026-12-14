@@ -12,6 +12,8 @@ namespace Dosirak.Cooking
     {
         [Tooltip("밥을 담으면 켜지는 밥 모양. 원점이 보울 바닥이다.")]
         [SerializeField] private GameObject rice;
+        [Tooltip("설명 패널 밥 줄의 아이콘.")]
+        [SerializeField] private Texture2D riceIcon;
         [SerializeField] private ItemData chickenKind;
         [SerializeField] private ItemData jidanKind;
         [Header("썬 치킨. 물건 대신 낱개 조각을 가운데를 둘러 비스듬히 눕혀 원을 그린다")]
@@ -61,6 +63,12 @@ namespace Dosirak.Cooking
         [SerializeField] private Item[] startItems = new Item[0];
 
         private TrayNest nest;
+        private Item bowlItem;
+        // 완성 메뉴의 온도. 뚜껑을 덮는 순간 가득 차고, 메뉴 재료 중 온도가 있는 것의 가장 긴 유지 시간 동안 그대로 있다가 그 재료 속도로 식는다.
+        private bool menuHot;
+        private float menuHold;
+        private float menuCool;
+        private float menuTimer;
         private Item chicken;
         private Item jidan;
         private Item lid;
@@ -75,12 +83,15 @@ namespace Dosirak.Cooking
         // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
         public MenuData Menu { get; private set; }
         public bool HasSauce => sauce != null;
+        // 완성 메뉴의 온도(0~1). 온도가 있는 재료가 없는 메뉴이거나 아직 뚜껑을 덮지 않았으면 0이다.
+        public float MenuTemperature { get; private set; }
         // 다른 보울이 위에 겹친 보울에는 담지 않는다.
         public bool CanAddRice => riceGrams <= 0 && (nest == null || !nest.HasUpper);
 
         private void Awake()
         {
             nest = GetComponent<TrayNest>();
+            bowlItem = GetComponent<Item>();
             seed = Random.Range(0, int.MaxValue - 1);
             rice.SetActive(false);
             jidanLayer.SetActive(false);
@@ -131,6 +142,7 @@ namespace Dosirak.Cooking
             {
                 lid = item;
                 Menu = FindMenu();
+                StartMenuTemperature();
                 item.PutInto(transform, lidPosition);
                 return;
             }
@@ -163,15 +175,45 @@ namespace Dosirak.Cooking
             return null;
         }
 
+        // 재료 온도를 이어받지 않고 새로 가득 채운다. 유지 시간은 메뉴 재료(steps) 중 온도가 있는 것의 가장 긴 유지 시간이다.
+        private void StartMenuTemperature()
+        {
+            menuHot = false;
+            menuHold = 0f;
+            foreach (var step in Menu.Steps)
+            {
+                if (step == null || !step.UsesTemperature || (menuHot && step.HoldSeconds <= menuHold)) continue;
+                menuHot = true;
+                menuHold = step.HoldSeconds;
+                menuCool = step.CoolPerSecond;
+            }
+            MenuTemperature = menuHot ? 1f : 0f;
+            menuTimer = 0f;
+        }
+
+        private void Update()
+        {
+            if (!menuHot || MenuTemperature <= 0f) return;
+            if (bowlItem.KeepWarm)
+            {
+                menuTimer = 0f;
+                return;
+            }
+            menuTimer += Time.deltaTime;
+            if (menuTimer <= menuHold) return;
+            MenuTemperature = Mathf.Max(0f, MenuTemperature - menuCool * Time.deltaTime);
+        }
+
         public void Describe(InfoSheet sheet)
         {
             if (IsEmpty) return;
             // 뚜껑을 덮으면 메뉴 이름으로 보인다.
             if (Menu != null) sheet.Title = Menu.DisplayName;
-            sheet.AddRow(null, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
+            sheet.AddRow(riceIcon, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
             if (jidan != null) sheet.AddRow(jidan.Data.Icon, jidan.Data.DisplayName);
             if (chicken != null) sheet.AddRow(chicken.Data.Icon, chicken.Data.DisplayName);
             if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
+            if (menuHot) sheet.SetThermometer(MenuTemperature, false);
         }
 
         // 조각마다 가운데를 둘러싼 원에 놓고, 긴 쪽을 원을 따라 비스듬히 눕힌다. 한쪽 옆을 들어 옆 조각과 기와처럼 겹친다.

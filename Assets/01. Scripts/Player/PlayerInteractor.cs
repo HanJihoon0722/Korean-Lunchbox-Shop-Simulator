@@ -611,11 +611,11 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 무엇을 들고 있든 열고 닫는다. 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는데, 이것은 맨손이거나 주걱을 든 채로만 한다.
-        // 왼쪽 클릭. 냉장고 문과 PC는 무엇을 들고 있든 E처럼 쓴다.
+        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터는 무엇을 들고 있든 E처럼 쓴다.
         private static Action PlanClickUse(IInteractable target, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is ShopBlind) && !(target is ShopVan)) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind) && !(target is ShopVan)) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
@@ -1180,7 +1180,7 @@ namespace Dosirak.Player
         }
 
         // 손에 든 낱개를 화면 오른쪽 아래에서 왼쪽으로 폭만큼 한 칸씩 늘려 보여 준다.
-        // 납작한 것(커플 소스)은 옆이 아니라 얇은 쪽(뒤나 위)으로 카드처럼 겹치고, 조금씩 비껴 뒤의 것도 보이게 한다.
+        // 납작한 것(치킨마요 소스)은 옆이 아니라 얇은 쪽(뒤나 위)으로 카드처럼 겹치고, 조금씩 비껴 뒤의 것도 보이게 한다.
         private void LayoutPieces()
         {
             if (heldPieces.Count == 0) return;

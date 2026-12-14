@@ -33,6 +33,8 @@ namespace Dosirak.Orders
         private readonly List<MenuData> order = new List<MenuData>();
 
         public IReadOnlyList<MenuData> Order => order;
+        // 그날 몇 번째 손님인지. 주문 내역 화면에 주문 번호로 보인다.
+        public int Number { get; set; }
         public float WaitSeconds { get; private set; }
         public float TimeLeft { get; private set; }
         public bool IsWaiting => phase == Phase.Waiting;

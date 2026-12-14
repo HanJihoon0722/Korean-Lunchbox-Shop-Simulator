@@ -16,6 +16,8 @@ namespace Dosirak.Orders
         public int Day { get; private set; } = 1;
         // 자정부터 센 게임 분.
         public float Minutes { get; private set; }
+        // 켜져 있는 동안 시계가 멈춘다. 퇴근 경고와 정산 창이 떠 있는 동안 쓴다.
+        public bool Paused { get; set; }
         public bool Accepting => Started && BlindUp && !Over;
         // 하루가 끝난 뒤에는 내리기만 된다.
         public bool CanToggle => BlindUp || !Over;
@@ -49,7 +51,7 @@ namespace Dosirak.Orders
 
         private void Update()
         {
-            if (!Started || Over) return;
+            if (!Started || Over || Paused) return;
             Minutes = Mathf.Min(data.CloseMinutes, Minutes + data.MinutesPerSecond * Time.deltaTime);
             if (Minutes >= data.CloseMinutes) Over = true;
         }

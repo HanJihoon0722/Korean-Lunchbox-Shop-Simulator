@@ -17,14 +17,8 @@ namespace Dosirak.Orders
         [SerializeField] private GameObject cellTemplate;
         [SerializeField] private Image timeGauge;
         [SerializeField] private TMP_Text timeText;
-        [Tooltip("남은 시간 비율이 이보다 많으면 이 색.")]
-        [SerializeField] private Color gaugeFull = new Color(0.45f, 0.72f, 0.35f);
-        [SerializeField] private Color gaugeHalf = new Color(0.95f, 0.75f, 0.25f);
-        [SerializeField] private Color gaugeLow = new Color(0.88f, 0.3f, 0.22f);
-        [Tooltip("노란색으로 바뀌는 남은 비율.")]
-        [SerializeField] private float halfRatio = 0.5f;
-        [Tooltip("빨간색으로 바뀌는 남은 비율.")]
-        [SerializeField] private float lowRatio = 0.2f;
+        [Tooltip("남은 시간 비율에 따른 게이지 색.")]
+        [SerializeField] private TimeColors timeColors = new TimeColors();
 
         private readonly List<GameObject> cells = new List<GameObject>();
         private OrderCustomer customer;
@@ -52,7 +46,7 @@ namespace Dosirak.Orders
 
             var ratio = customer.WaitSeconds > 0f ? customer.TimeLeft / customer.WaitSeconds : 0f;
             timeGauge.fillAmount = ratio;
-            timeGauge.color = ratio > halfRatio ? gaugeFull : ratio > lowRatio ? gaugeHalf : gaugeLow;
+            timeGauge.color = timeColors.Pick(ratio);
             var seconds = Mathf.CeilToInt(customer.TimeLeft);
             timeText.text = $"{seconds / 60}:{seconds % 60:00}";
         }

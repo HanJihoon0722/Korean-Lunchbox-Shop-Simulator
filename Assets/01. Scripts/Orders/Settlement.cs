@@ -74,6 +74,7 @@ namespace Dosirak.Orders
             Busy = true;
             van = from;
             controller.MenuOpen = true;
+            day.Paused = true;
             if (day.Over)
             {
                 ShowSummary();
@@ -89,6 +90,7 @@ namespace Dosirak.Orders
         {
             warningPanel.SetActive(false);
             controller.MenuOpen = false;
+            day.Paused = false;
             Busy = false;
         }
 
@@ -138,6 +140,7 @@ namespace Dosirak.Orders
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;
             controller.Frozen = false;
+            day.Paused = false;
             Busy = false;
         }
 

@@ -94,7 +94,7 @@ namespace Dosirak.Cooking
             return layerHeight;
         }
 
-        // 종류별로 격자에 반듯이 담는 값. 없으면 null이다 (공용 트레이에 커플 소스).
+        // 종류별로 격자에 반듯이 담는 값. 없으면 null이다 (공용 트레이에 치킨마요 소스).
         private KindLayout? GridFor(ItemData kind)
         {
             foreach (var entry in kindLayouts)

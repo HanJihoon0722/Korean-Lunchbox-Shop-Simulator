@@ -78,7 +78,6 @@ MonoBehaviour:
   holdOffset: {x: -0.1, y: 0.02, z: -0.15}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 0
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -118,6 +117,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.RiceBowl
   rice: {fileID: 4290575304942962990}
+  riceIcon: {fileID: 2800000, guid: fb5d7200f7d6c084b8c1aec9355a4278, type: 3}
   chickenKind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   jidanKind: {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
   chickenPosition: {x: 0, y: 0, z: 0}
@@ -152,6 +152,9 @@ MonoBehaviour:
   saucePosition: {x: 0, y: 0.0843, z: 0}
   sauceYaw: 8
   sauceTape: {fileID: 7546748092019668926}
+  scoopGrams: 100
+  startRiceGrams: 0
+  startItems: []
 --- !u!1 &4290575304942962990
 GameObject:
   m_ObjectHideFlags: 0
