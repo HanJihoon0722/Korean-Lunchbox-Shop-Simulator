@@ -14,12 +14,9 @@ namespace Dosirak.Data
         [SerializeField] private float dayRealSeconds = 420f;
         [Tooltip("다음 날로 넘어갈 때 화면이 어두워지는 시간, 다시 밝아지는 시간(초).")]
         [SerializeField] private float fadeSeconds = 0.8f;
-        [Tooltip("다음 날 \"N일차\" 글자가 화면 가운데 떠 있는 시간(초).")]
-        [SerializeField] private float dayTitleSeconds = 1.5f;
 
         public float OpenMinutes => openHour * 60f;
         public float FadeSeconds => fadeSeconds;
-        public float DayTitleSeconds => dayTitleSeconds;
         public float CloseMinutes => closeHour * 60f;
         // 현실 1초에 흐르는 게임 분.
         public float MinutesPerSecond => dayRealSeconds > 0f ? (CloseMinutes - OpenMinutes) / dayRealSeconds : 0f;

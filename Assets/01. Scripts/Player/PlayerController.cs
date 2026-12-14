@@ -114,7 +114,8 @@ namespace Dosirak.Player
         public void Teleport(Vector3 position, float yaw)
         {
             controller.enabled = false;
-            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            // 충돌 캡슐이 바닥 위에 떠 있는 틈(skinWidth)만큼 올려 둔다. 바닥에 묻혀 있다가 움직일 때 덜컥 솟지 않게 한다.
+            transform.SetPositionAndRotation(position + Vector3.up * controller.skinWidth, Quaternion.Euler(0f, yaw, 0f));
             controller.enabled = true;
             pitch = 0f;
             verticalSpeed = 0f;

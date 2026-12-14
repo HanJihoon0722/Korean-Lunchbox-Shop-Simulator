@@ -47,7 +47,6 @@ namespace Dosirak.Orders
         [Header("다음 날 연출")]
         [Tooltip("화면 전체를 덮는 검은 판.")]
         [SerializeField] private CanvasGroup fade;
-        [SerializeField] private TMP_Text dayTitle;
 
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
@@ -65,7 +64,6 @@ namespace Dosirak.Orders
             summaryPanel.SetActive(false);
             fade.alpha = 0f;
             fade.blocksRaycasts = false;
-            dayTitle.gameObject.SetActive(false);
         }
 
         public void Begin(ShopVan from)
@@ -134,13 +132,9 @@ namespace Dosirak.Orders
             day.StartNextDay();
             var point = van.ArrivePoint;
             controller.Teleport(point.position, point.eulerAngles.y);
-            dayTitle.text = Loc.Get("settle.dayTitle", day.Day);
-            dayTitle.gameObject.SetActive(true);
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;
             controller.Frozen = false;
-            yield return new WaitForSeconds(data.DayTitleSeconds);
-            dayTitle.gameObject.SetActive(false);
             Busy = false;
         }
 

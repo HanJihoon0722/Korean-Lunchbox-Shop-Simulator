@@ -59,7 +59,7 @@
 | `ItemData` | 이름, 메시, 메시 변형 목록(`meshVariants`), 크기, 색, 머티리얼 목록(`materials`), 온도 사용 여부, 조리 직후 뜨거운지, 온도 유지 시간과 식는 속도, 조리 프로필, 슬라이스 결과, 1봉지 개수(`perBag`), 설명 패널 아이콘(`icon`), 냉장 보관 표시(`needsFridge`, 패널 눈송이) |
 | `CookProfileData` | 적당함 시작 시간, 탐 시작 시간, 익힘 단계별 머티리얼 3개(덜 익음, 잘 익음, 탐), 머티리얼이 없을 때 쓰는 단계별 색 3개, 단계가 바뀔 때 섞는 시간(`blendSeconds`), 튀김 진행 게이지가 가득 차는 시간(`gaugeSeconds`) |
 | `MenuData` | 메뉴 이름, 담는 순서, 포장 구성(물건과 개수), 뚜껑 위에 얹는 소스(`sauce`, 없으면 소스 없는 메뉴), 주문 패널 아이콘(`icon`), 판매 가격(`price`, 원) |
-| `BusinessDayData` | 영업 시계 수치. 문 여는 시각과 닫는 시각(시), 그 사이를 흐르는 현실 시간(초), 다음 날로 넘어갈 때 화면이 어두워지고 밝아지는 시간과 "N일차" 글자가 떠 있는 시간(초) |
+| `BusinessDayData` | 영업 시계 수치. 문 여는 시각과 닫는 시각(시), 그 사이를 흐르는 현실 시간(초), 다음 날로 넘어갈 때 화면이 어두워지고 밝아지는 시간(초) |
 | `CustomerFlowData` | 손님 루프의 모든 수치. 첫 손님까지 기다리는 시간, 다음 손님까지 간격(최소, 최대), 손님 프리팹 목록, 메뉴 후보와 뽑힐 가중치, 주문 메뉴 개수별 가중치(1개, 2개, 3개), 기다리는 시간(기본 + 메뉴 하나당), 걷는 속도, 걷기 클립을 1배로 재생할 때 나아가는 속도(`walkClipSpeed`), 도는 속도, 나갈 때 뒤도는 속도(`turnAwaySpeed`)와 돌면서 걷기 시작할 비율(`walkStartTurnRatio`), 도착으로 보는 거리, 감속 거리와 가장 느린 걸음 비율, 곡선이 휘는 정도(`approachDepth`), 손님 충돌 캡슐 크기, 머리 위 패널 높이 |
 
 - 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 수저, 물티슈, 뚜껑, 용기도 같은 구조로 다루기 때문이다.
@@ -336,7 +336,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `BusinessDay`(씬에 하나). 블라인드가 올라가 있는지(`BlindUp`)와 게임 시각(`Minutes`, 자정부터 센 분)을 가진다. 처음 블라인드를 올린 순간 영업이 시작되고(`Started`, `Opened` 이벤트), 그때부터 `BusinessDayData`의 비율로 시계가 흐른다. 블라인드를 내려도 시계는 계속 흐른다. 닫는 시각에 닿으면 시계가 멈추고 하루가 끝난다(`Over`). 손님을 받는 때(`Accepting`)는 영업을 시작했고, 블라인드가 올라가 있고, 하루가 끝나지 않았을 때다.
 - `ShopBlind`(카운터 창 바깥 블라인드 한 장마다, `IInteractable`). 왼쪽 클릭이나 E로 `BusinessDay.ToggleBlind`를 부르고, 모든 장이 `BusinessDay.BlindUp`을 따라 움직인다. 올릴 때는 아래로 살짝 당겨졌다가(`dipDepth`, `dipSeconds`) 빠르게 말려 올라가고(`raiseSeconds`), 내릴 때는 풀려 내려와 끝에서 살짝 튄다(`lowerSeconds`). 다 올려도 아래 막대와 천 끝(`raisedVisible`)이 창 위로 보여서 주방 안에서 다시 클릭할 수 있다. 천은 지그재그 주름 메시이고 위 끝을 축으로 높이만 바꾼다. 그래서 올리면 주름이 접혀 쌓이고, 내리면 펴진다. 충돌 상자도 보이는 천 크기에 맞춘다. 하루가 끝난 뒤에는 내리기만 된다. 봉투 같은 것을 든 채 내린 블라인드를 조준했을 때 바로 뒤의 `OrderCustomer`가 그것을 받을 수 있으면, `PlayerInteractor`는 블라인드 대신 손님을 조준한 것으로 본다.
 - `CustomerSpawner`는 `BusinessDay.Opened` 뒤 `firstDelay`초에 첫 손님을 만들고, 그 뒤로는 `Accepting`일 때만 다음 손님을 만든다. 받지 않는 동안 다음 손님 차례가 되면 다시 받을 때까지 기다린다. 이미 온 손님은 그대로 기다리고 제한 시간도 그대로 흐른다.
-- `PlayerHud`가 화면 위 가운데에 `BusinessDay.Day`와 `BusinessDay.Minutes`를 "1일차 09:00"처럼 보여 준다.
+- `PlayerHud`가 화면 위 가운데에 `BusinessDay.Day`와 `BusinessDay.Minutes`를 "Day 1 09:00"처럼 보여 준다.
 
 ## 5-7. 퇴근과 정산 [초안]
 
@@ -347,7 +347,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `Wallet`에 `Earn`과, 돈을 벌고 쓸 때마다 금액을 알리는 `Earned`, `Spent` 이벤트를 더했다.
 - `CustomerSpawner`는 `DayStarted`에 기다리던 손님 생성 차례를 모두 멈추고 남은 손님을 없앤다. 다음 날 처음 블라인드를 올리면 `Opened`로 다시 시작한다.
 - `ShopVan`(뒷마당 사장 차량, `IInteractable`, `IInfoSource`). 설명 패널 이름은 `fixture.van`("봉고 차량")이다. 안내 "퇴근"은 늘 보이고, 쓰면 `CanLeave`일 때만 `Settlement.Begin`을 부른다. `CanLeave`가 아니면 `InfoSheet.Disabled`를 켜고 메모에 이유를 쓴다. 그날 영업을 시작하지 않았으면 `van.notOpened`, 블라인드가 올라가 있으면 `van.notClosed`다.
-- `Settlement`(HUD 캔버스의 퇴근 화면). 21:00 전이면 먼저 경고 창(퇴근하기, 취소)을 띄운다. 그다음 정산 창에 "N일차 정산", 메뉴별 줄(아이콘, 이름, 개수, 금액), 번 돈, 쓴 돈, 이익(흑자 초록, 적자 빨강)과 "다음 날" 버튼을 보인다. 창이 떠 있는 동안 `PlayerController.MenuOpen`으로 커서를 푼다. "다음 날"을 누르면 화면을 검게 덮고(`fadeSeconds`), 그 사이 `BusinessDay.StartNextDay`를 부르고 플레이어를 차 옆 출근 자리(`ShopVan.arrivePoint`)로 옮긴 뒤, 가운데에 "N일차"를 띄우고(`dayTitleSeconds`) 다시 밝힌다. 가게 안 물건은 그대로 둔다(다음 날 사라지는 규칙은 아직 없다).
+- `Settlement`(HUD 캔버스의 퇴근 화면). 21:00 전이면 먼저 경고 창(퇴근하기, 취소)을 띄운다. 그다음 정산 창에 "Day N 정산", 메뉴별 줄(아이콘, 이름, 개수, 금액), 번 돈, 쓴 돈, 이익(흑자 초록, 적자 빨강)과 "다음 날" 버튼을 보인다. 창이 떠 있는 동안 `PlayerController.MenuOpen`으로 커서를 푼다. "다음 날"을 누르면 화면을 검게 덮고(`fadeSeconds`), 그 사이 `BusinessDay.StartNextDay`를 부르고 플레이어를 출근 자리(`ShopVan.arrivePoint`, 택배 존과 차 앞 빈터 가운데 (0.37, 0, -5.85), 둘 쪽인 +x를 바라봄)로 옮긴 뒤 다시 밝힌다. 날짜 글자는 띄우지 않는다. `PlayerController.Teleport`는 충돌 캡슐의 `skinWidth`만큼 올려 놓아, 멈춤이 풀릴 때 바닥에서 덜컥 솟지 않는다. 가게 안 물건은 그대로 둔다(다음 날 사라지는 규칙은 아직 없다).
 
 ## 6. 입력 액션 [PoC]
 
