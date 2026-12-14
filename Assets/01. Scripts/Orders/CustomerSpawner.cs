@@ -8,6 +8,8 @@ namespace Dosirak.Orders
     public class CustomerSpawner : MonoBehaviour
     {
         [SerializeField] private CustomerFlowData flow;
+        [Tooltip("영업 상태. 영업을 시작해야 첫 손님이 오고, 손님을 받는 동안에만 다음 손님이 온다.")]
+        [SerializeField] private BusinessDay day;
         [Tooltip("손님이 나타나는 자리. 앞 방향으로 처음 서 있다.")]
         [SerializeField] private Transform spawnPoint;
         [Tooltip("손님이 걸어와 서는 자리. 앞 방향이 손님이 바라볼 쪽(카운터)이다.")]
@@ -21,11 +23,10 @@ namespace Dosirak.Orders
 
         public OrderCustomer Current { get; private set; }
 
-        private IEnumerator Start()
-        {
-            yield return new WaitForSeconds(flow.FirstDelay);
-            Spawn();
-        }
+        private void OnEnable() => day.Opened += OnOpened;
+        private void OnDisable() => day.Opened -= OnOpened;
+
+        private void OnOpened() => StartCoroutine(SpawnAfter(flow.FirstDelay));
 
         private void Spawn()
         {
@@ -59,12 +60,14 @@ namespace Dosirak.Orders
         private void OnLeft(OrderCustomer customer)
         {
             if (Current == customer) Current = null;
-            StartCoroutine(SpawnLater());
+            StartCoroutine(SpawnAfter(Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y)));
         }
 
-        private IEnumerator SpawnLater()
+        // 기다린 뒤 손님을 받지 않는 중이면 다시 받을 때까지 기다렸다가 만든다.
+        private IEnumerator SpawnAfter(float seconds)
         {
-            yield return new WaitForSeconds(Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y));
+            yield return new WaitForSeconds(seconds);
+            while (!day.Accepting) yield return null;
             Spawn();
         }
     }

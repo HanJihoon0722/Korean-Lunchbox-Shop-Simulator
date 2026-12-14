@@ -1,0 +1,52 @@
+// 블라인드를 올려 영업을 시작하고, 게임 시계를 흘리며, 손님을 받을 수 있는지 알려 주는 하루 영업 상태
+using System;
+using Dosirak.Data;
+using UnityEngine;
+
+namespace Dosirak.Orders
+{
+    public class BusinessDay : MonoBehaviour
+    {
+        [SerializeField] private BusinessDayData data;
+
+        public bool BlindUp { get; private set; }
+        public bool Started { get; private set; }
+        public bool Over { get; private set; }
+        // 자정부터 센 게임 분.
+        public float Minutes { get; private set; }
+        public bool Accepting => Started && BlindUp && !Over;
+        // 하루가 끝난 뒤에는 내리기만 된다.
+        public bool CanToggle => BlindUp || !Over;
+        public event Action Opened;
+        public event Action BlindChanged;
+
+        private void Awake() => Minutes = data.OpenMinutes;
+
+        public void ToggleBlind()
+        {
+            if (!CanToggle) return;
+            BlindUp = !BlindUp;
+            BlindChanged?.Invoke();
+            if (!BlindUp || Started) return;
+            Started = true;
+            Opened?.Invoke();
+        }
+
+        private void Update()
+        {
+            if (!Started || Over) return;
+            Minutes = Mathf.Min(data.CloseMinutes, Minutes + data.MinutesPerSecond * Time.deltaTime);
+            if (Minutes >= data.CloseMinutes) Over = true;
+        }
+
+        // "09:00"처럼 시와 분으로.
+        public string ClockText
+        {
+            get
+            {
+                var total = Mathf.FloorToInt(Minutes);
+                return $"{total / 60:00}:{total % 60:00}";
+            }
+        }
+    }
+}

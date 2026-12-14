@@ -222,6 +222,11 @@ namespace Dosirak.Player
                 if (pouringInto != null) CancelPour();
                 return false;
             }
+            // 내린 블라인드 너머 손님이 든 봉투를 받을 수 있으면 블라인드 대신 손님을 본다. 블라인드 아래로 건네는 셈이다.
+            if (HeldWhole != null && hit.collider.GetComponentInParent<ShopBlind>() != null
+                && Physics.Raycast(new Ray(hit.point + ray.direction * 0.01f, ray.direction), out var behind, reach - hit.distance)
+                && behind.collider.GetComponentInParent<OrderCustomer>() is OrderCustomer customer && customer.CanReceive(HeldWhole))
+                hit = behind;
 
             Target = hit.collider.gameObject;
             var look = new Look
@@ -596,7 +601,8 @@ namespace Dosirak.Player
         private static Action PlanClickUse(IInteractable target, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor) && !(target is ShopTerminal)) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is ShopBlind)) return null;
+            if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
         }

@@ -1,4 +1,5 @@
-// 화면 가운데 조준점과 F 길게 누르기 게이지, 오른쪽 위 가진 돈을 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
+// 화면 가운데 조준점과 F 길게 누르기 게이지, 오른쪽 위 가진 돈, 위 가운데 영업 시계를 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
+using Dosirak.Orders;
 using Dosirak.Shop;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,8 @@ namespace Dosirak.Player
         [SerializeField] private Image carryGauge;
         [SerializeField] private Wallet wallet;
         [SerializeField] private TMP_Text money;
+        [SerializeField] private BusinessDay day;
+        [SerializeField] private TMP_Text clock;
 
         private void LateUpdate()
         {
@@ -26,6 +29,11 @@ namespace Dosirak.Player
                 var progress = active ? interactor.CarryProgress : 0f;
                 carryGauge.gameObject.SetActive(progress > 0f);
                 carryGauge.fillAmount = progress;
+            }
+            if (day != null && clock != null)
+            {
+                var clockText = day.ClockText;
+                if (clock.text != clockText) clock.text = clockText;
             }
             if (wallet == null) return;
             var moneyText = Wallet.Format(wallet.Money);
