@@ -13,7 +13,7 @@ namespace Dosirak.Orders
         private static readonly int MovingParam = Animator.StringToHash("Moving");
         private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
 
-        private enum Phase { Arriving, Turning, Waiting, TurningAway, Leaving }
+        private enum Phase { Arriving, Turning, Waiting, Lingering, TurningAway, Leaving }
 
         private CustomerFlowData flow;
         private Animator animator;
@@ -28,6 +28,8 @@ namespace Dosirak.Orders
         // 나갈 때 뒤돌기에서 돌아야 할 전체 각도. 걷기 시작 뒤에도 진행 방향을 볼 때까지 빠르게 돈다.
         private float turnAwayAngle;
         private bool quickTurn;
+        // 다 받은 뒤 돌아서기까지 남은 시간.
+        private float lingerLeft;
         private readonly List<MenuData> order = new List<MenuData>();
 
         public IReadOnlyList<MenuData> Order => order;
@@ -74,6 +76,10 @@ namespace Dosirak.Orders
                 case Phase.Waiting:
                     TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
                     if (TimeLeft <= 0f) Leave();
+                    break;
+                case Phase.Lingering:
+                    lingerLeft -= Time.deltaTime;
+                    if (lingerLeft <= 0f) Leave();
                     break;
                 case Phase.TurningAway:
                     // 선 채로 나갈 곡선 쪽으로 재빨리 돌다가, 정해 둔 비율만큼 돌면 돌면서 걷기 시작한다.
@@ -189,8 +195,13 @@ namespace Dosirak.Orders
             foreach (var food in bag.Foods)
                 if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null && order.Remove(bowl.Menu)) Served?.Invoke(bowl.Menu);
             Destroy(item.gameObject);
-            if (order.Count == 0) Leave();
-            else OrderChanged?.Invoke();
+            if (order.Count == 0)
+            {
+                // 받자마자 돌아서지 않고 잠깐 서 있다가 나간다.
+                phase = Phase.Lingering;
+                lingerLeft = flow.LeaveDelay;
+            }
+            OrderChanged?.Invoke();
         }
     }
 }

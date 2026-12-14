@@ -1,4 +1,4 @@
-// 포장 비닐봉투. 수저 세트, 물티슈, 완성 음식을 담고 음식이 들면 부푼 모델로, 없으면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저와 물티슈는 마지막이다
+// 포장 비닐봉투. 수저 세트, 물티슈, 완성 음식을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저와 물티슈는 마지막이다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -13,7 +13,7 @@ namespace Dosirak.Cooking
         [SerializeField] private List<ItemData> extras = new List<ItemData>();
         [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
         [SerializeField] private int volumeCapacity = 4;
-        [Tooltip("음식이 없을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 음식이 하나라도 들면 데이터 모델(음식이 들어 부푼 봉투)로 바꾼다.")]
+        [Tooltip("비었을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 무엇이든 하나라도 들면 데이터 모델(부푼 봉투)로 바꾼다.")]
         [SerializeField] private Mesh emptyMesh;
         [Tooltip("충돌 상자의 가장 작은 높이(m). 바닥에 깔린 빈 봉투는 아주 얇아서 이만큼은 두어야 조준된다.")]
         [SerializeField] private float minBoxHeight = 0.02f;
@@ -38,7 +38,7 @@ namespace Dosirak.Cooking
         // 내려놓으면 보일 봉투 모델. 빈 봉투는 바닥에 깔린 모양으로 미리 보인다.
         public bool TryGetPlacedMesh(MeshFilter source, out Mesh mesh)
         {
-            mesh = foods.Count == 0 && emptyMesh != null ? emptyMesh : null;
+            mesh = IsEmpty && emptyMesh != null ? emptyMesh : null;
             return source == filter && mesh != null;
         }
 
@@ -114,11 +114,11 @@ namespace Dosirak.Cooking
             foreach (var name in order) sheet.AddRow(icons[name], name, $"x{counts[name]}");
         }
 
-        // 음식이 있으면 부푼 모델, 없으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
+        // 무엇이든(음식, 수저 세트, 물티슈) 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
         private void RefreshShape()
         {
             if (filter.sharedMesh != emptyMesh) fullMesh = filter.sharedMesh;
-            var mesh = foods.Count == 0 && emptyMesh != null ? emptyMesh : fullMesh;
+            var mesh = IsEmpty && emptyMesh != null ? emptyMesh : fullMesh;
             if (mesh == null) return;
             filter.sharedMesh = mesh;
             FitBox(mesh.bounds);
