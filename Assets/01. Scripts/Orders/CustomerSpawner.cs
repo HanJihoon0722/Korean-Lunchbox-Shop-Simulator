@@ -1,0 +1,71 @@
+// 시간 간격을 두고 손님을 한 명씩 등장 점에 만들어 주문을 정해 주는 스포너
+using System.Collections;
+using Dosirak.Data;
+using UnityEngine;
+
+namespace Dosirak.Orders
+{
+    public class CustomerSpawner : MonoBehaviour
+    {
+        [SerializeField] private CustomerFlowData flow;
+        [Tooltip("손님이 나타나는 자리. 앞 방향으로 처음 서 있다.")]
+        [SerializeField] private Transform spawnPoint;
+        [Tooltip("손님이 걸어와 서는 자리. 앞 방향이 손님이 바라볼 쪽(카운터)이다.")]
+        [SerializeField] private Transform counterPoint;
+        [Tooltip("손님이 떠나며 걸어가 사라지는 자리.")]
+        [SerializeField] private Transform exitPoint;
+        [Tooltip("손님 애니메이터(걷기와 서기, Moving 값).")]
+        [SerializeField] private RuntimeAnimatorController animatorController;
+        [Tooltip("손님 머리 위에 붙일 주문 패널.")]
+        [SerializeField] private OrderPanel panelPrefab;
+
+        public OrderCustomer Current { get; private set; }
+
+        private IEnumerator Start()
+        {
+            yield return new WaitForSeconds(flow.FirstDelay);
+            Spawn();
+        }
+
+        private void Spawn()
+        {
+            var prefabs = flow.CustomerPrefabs;
+            if (prefabs.Count == 0) return;
+            var body = Instantiate(prefabs[Random.Range(0, prefabs.Count)], spawnPoint.position, spawnPoint.rotation);
+            body.name = "손님";
+            var animator = body.GetComponentInChildren<Animator>();
+            if (animator != null)
+            {
+                animator.runtimeAnimatorController = animatorController;
+                animator.applyRootMotion = false;
+            }
+            // 봉투를 건넬 때 조준되도록 몸에 충돌 캡슐을 둔다.
+            var capsule = body.AddComponent<CapsuleCollider>();
+            capsule.center = Vector3.up * flow.BodyHeight * 0.5f;
+            capsule.height = flow.BodyHeight;
+            capsule.radius = flow.BodyRadius;
+            var customer = body.AddComponent<OrderCustomer>();
+            if (panelPrefab != null)
+            {
+                var panel = Instantiate(panelPrefab, body.transform);
+                panel.transform.localPosition = Vector3.up * flow.PanelHeight;
+                panel.Bind(customer);
+            }
+            customer.Left += OnLeft;
+            customer.Begin(flow, flow.RollOrder(), counterPoint, exitPoint);
+            Current = customer;
+        }
+
+        private void OnLeft(OrderCustomer customer)
+        {
+            if (Current == customer) Current = null;
+            StartCoroutine(SpawnLater());
+        }
+
+        private IEnumerator SpawnLater()
+        {
+            yield return new WaitForSeconds(Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y));
+            Spawn();
+        }
+    }
+}

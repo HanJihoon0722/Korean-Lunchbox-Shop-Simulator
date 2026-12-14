@@ -1,0 +1,106 @@
+// 손님이 오고 주문하고 떠나는 루프의 모든 수치(간격, 메뉴 확률, 기다리는 시간, 걷기)를 담는 데이터
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dosirak.Data
+{
+    [Serializable]
+    public struct MenuChance
+    {
+        [SerializeField] private MenuData menu;
+        [Tooltip("뽑힐 가중치. 다른 메뉴 가중치와의 비율로 뽑힌다.")]
+        [SerializeField] private float weight;
+
+        public MenuData Menu => menu;
+        public float Weight => weight;
+    }
+
+    [CreateAssetMenu(menuName = "Dosirak/Customer Flow")]
+    public class CustomerFlowData : ScriptableObject
+    {
+        [Header("오는 간격")]
+        [Tooltip("시작한 뒤 첫 손님이 나타날 때까지 초.")]
+        [SerializeField] private float firstDelay = 3f;
+        [Tooltip("손님이 떠난 뒤 다음 손님이 나타날 때까지 초(최소, 최대).")]
+        [SerializeField] private Vector2 spawnInterval = new Vector2(3f, 6f);
+        [Tooltip("손님 모습. 하나를 무작위로 고른다.")]
+        [SerializeField] private List<GameObject> customerPrefabs = new List<GameObject>();
+
+        [Header("주문")]
+        [Tooltip("주문할 수 있는 메뉴와 뽑힐 가중치.")]
+        [SerializeField] private List<MenuChance> menus = new List<MenuChance>();
+        [Tooltip("주문 메뉴 개수별 가중치. 첫 칸이 1개, 둘째가 2개, 셋째가 3개다. 패널 칸이 3개라 3개까지만 쓴다.")]
+        [SerializeField] private List<float> menuCountWeights = new List<float> { 6f, 3f, 1f };
+
+        [Header("기다리는 시간")]
+        [Tooltip("메뉴 개수와 상관없이 기본으로 기다리는 초.")]
+        [SerializeField] private float waitBaseSeconds = 60f;
+        [Tooltip("메뉴 하나마다 더 기다리는 초.")]
+        [SerializeField] private float waitPerMenuSeconds = 35f;
+
+        [Header("걷기")]
+        [Tooltip("걷는 속도(m/초). 걷기 애니메이션 발걸음과 맞춘다.")]
+        [SerializeField] private float walkSpeed = 1.1f;
+        [Tooltip("도는 속도(도/초).")]
+        [SerializeField] private float turnSpeed = 180f;
+        [Tooltip("목표 점에 이만큼(m) 가까워지면 도착으로 본다.")]
+        [SerializeField] private float arriveDistance = 0.05f;
+        [Tooltip("도착 전 이 거리(m)부터 걸음을 늦춘다.")]
+        [SerializeField] private float slowDownDistance = 0.6f;
+
+        [Header("몸")]
+        [Tooltip("봉투를 건넬 때 조준되는 충돌 캡슐 높이(m).")]
+        [SerializeField] private float bodyHeight = 1.7f;
+        [Tooltip("충돌 캡슐 반지름(m).")]
+        [SerializeField] private float bodyRadius = 0.25f;
+
+        [Header("주문 패널")]
+        [Tooltip("손님 발밑에서 패널 가운데까지 높이(m).")]
+        [SerializeField] private float panelHeight = 2.15f;
+
+        public float FirstDelay => firstDelay;
+        public Vector2 SpawnInterval => spawnInterval;
+        public IReadOnlyList<GameObject> CustomerPrefabs => customerPrefabs;
+        public float WaitBaseSeconds => waitBaseSeconds;
+        public float WaitPerMenuSeconds => waitPerMenuSeconds;
+        public float WalkSpeed => walkSpeed;
+        public float TurnSpeed => turnSpeed;
+        public float ArriveDistance => arriveDistance;
+        public float SlowDownDistance => slowDownDistance;
+        public float BodyHeight => bodyHeight;
+        public float BodyRadius => bodyRadius;
+        public float PanelHeight => panelHeight;
+
+        // 개수 가중치로 몇 개를 시킬지 정하고, 메뉴 가중치로 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
+        public List<MenuData> RollOrder()
+        {
+            var order = new List<MenuData>();
+            var count = Pick(Mathf.Min(menuCountWeights.Count, 3), i => menuCountWeights[i]) + 1;
+            for (var n = 0; n < count; n++)
+            {
+                var index = Pick(menus.Count, i => menus[i].Menu != null ? menus[i].Weight : 0f);
+                if (index >= 0 && menus[index].Menu != null) order.Add(menus[index].Menu);
+            }
+            return order;
+        }
+
+        public float WaitSeconds(int menuCount) => waitBaseSeconds + waitPerMenuSeconds * menuCount;
+
+        // 가중치 비율로 칸 하나를 고른다. 가중치가 모두 0이면 첫 칸이다.
+        private static int Pick(int count, Func<int, float> weightOf)
+        {
+            if (count <= 0) return -1;
+            var total = 0f;
+            for (var i = 0; i < count; i++) total += Mathf.Max(0f, weightOf(i));
+            if (total <= 0f) return 0;
+            var roll = UnityEngine.Random.value * total;
+            for (var i = 0; i < count; i++)
+            {
+                roll -= Mathf.Max(0f, weightOf(i));
+                if (roll <= 0f) return i;
+            }
+            return count - 1;
+        }
+    }
+}
