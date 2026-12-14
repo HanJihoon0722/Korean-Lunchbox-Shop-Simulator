@@ -138,10 +138,25 @@ def mat(name, rough):
 mPaint = mat("M_Veh_MicroVan", 0.45); mGlass = mat("M_Veh_MicroVan_Glass", 0.1)
 
 # 합치기: 부품마다 Weighted Normal로 큰 면을 평평하게 보이게 하고, 면마다 자기 색 칸 안쪽(가장자리 2px 띄움)에 평면 투영한 UV를 준 뒤 join으로 합친다
+# 50도보다 크게 꺾인 모서리는 날카롭게 표시해서, 큰 면의 법선이 옆 면 쪽으로 기울어 그라데이션이 번지지 않게 한다
 for o in parts:
-    for poly in o.data.polygons: poly.use_smooth = True
     wd = o.modifiers.new("Weld", "WELD"); wd.merge_threshold = 0.0008
-    wn = o.modifiers.new("WN", "WEIGHTED_NORMAL"); wn.mode = 'FACE_AREA'; wn.keep_sharp = True; wn.weight = 50
+dg = bpy.context.evaluated_depsgraph_get()
+stage = []
+for o in parts:
+    me0 = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
+    t = bmesh.new(); t.from_mesh(me0)
+    for f in t.faces: f.smooth = True
+    for e in t.edges:
+        e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(50))
+        # 몸체 옆면이 안으로 꺾이기 시작하는 줄(ZB)도 날카롭게 둔다
+        if o["pal"] == 0 and all(abs(v.co.z - ZB) < 0.002 and abs(v.co.x) > 0.5 for v in e.verts): e.smooth = False
+    t.to_mesh(me0); t.free()
+    so = bpy.data.objects.new(o.name + "_S", me0); col.objects.link(so); so.matrix_world = o.matrix_world; so["pal"] = o["pal"]
+    wn = so.modifiers.new("WN", "WEIGHTED_NORMAL"); wn.mode = 'FACE_AREA'; wn.keep_sharp = True; wn.weight = 50
+    stage.append(so)
+for o in parts: bpy.data.objects.remove(o)
+parts = stage
 dg = bpy.context.evaluated_depsgraph_get()
 baked = []
 for o in parts:
@@ -161,7 +176,8 @@ for o in parts:
             else: a2, b2 = p.x, p.y
             uv.data[li].uv = (u0 + span*((a2 + 2.0)/4.0), v0 + span*((b2 + 2.0)/4.0))
     no = bpy.data.objects.new("P", me); col.objects.link(no); baked.append(no)
-for o in parts + cutters: bpy.data.objects.remove(o)
+for o in parts: bpy.data.objects.remove(o)
+for o in cutters: bpy.data.objects.remove(o)
 van = baked[0]
 with bpy.context.temp_override(active_object=van, object=van, selected_objects=baked, selected_editable_objects=baked):
     bpy.ops.object.join()
