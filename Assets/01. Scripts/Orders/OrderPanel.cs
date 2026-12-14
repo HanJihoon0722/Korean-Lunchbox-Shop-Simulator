@@ -2,12 +2,17 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Dosirak.Orders
 {
     public class OrderPanel : MonoBehaviour
     {
+        private static readonly int GuiZTestMode = Shader.PropertyToID("unity_GUIZTestMode");
+        // 원래 재질마다 벽 위로 그리는 사본 하나. 패널끼리 함께 쓴다.
+        private static readonly Dictionary<Material, Material> OverWall = new Dictionary<Material, Material>();
+
         [Tooltip("메뉴 칸(아이콘, 이름) 견본. 주문 수만큼 복제해 가로로 늘어놓는다.")]
         [SerializeField] private GameObject cellTemplate;
         [SerializeField] private Image timeGauge;
@@ -29,6 +34,7 @@ namespace Dosirak.Orders
         {
             customer = target;
             customer.OrderChanged += Rebuild;
+            DrawOverWalls();
             cellTemplate.SetActive(false);
             gameObject.SetActive(false);
         }
@@ -49,6 +55,28 @@ namespace Dosirak.Orders
             timeGauge.color = ratio > halfRatio ? gaugeFull : ratio > lowRatio ? gaugeHalf : gaugeLow;
             var seconds = Mathf.CeilToInt(customer.TimeLeft);
             timeText.text = $"{seconds / 60}:{seconds % 60:00}";
+        }
+
+        // 창 위 벽이나 블라인드에 가리지 않게 깊이 검사 없이 그린다. 칸 견본도 바꿔 두어 복제한 칸이 그대로 물려받는다.
+        private void DrawOverWalls()
+        {
+            foreach (var graphic in GetComponentsInChildren<Graphic>(true))
+            {
+                if (graphic is TMP_Text text) text.fontSharedMaterial = OverWallCopy(text.fontSharedMaterial);
+                else graphic.material = OverWallCopy(graphic.materialForRendering);
+            }
+        }
+
+        private static Material OverWallCopy(Material source)
+        {
+            if (source == null) return null;
+            if (!OverWall.TryGetValue(source, out var copy))
+            {
+                copy = new Material(source) { name = source.name + " (벽 위)" };
+                copy.SetInt(GuiZTestMode, (int)CompareFunction.Always);
+                OverWall[source] = copy;
+            }
+            return copy;
         }
 
         // 주문이 바뀌면 칸을 다시 만든다. 기다리는 동안에만 보인다.

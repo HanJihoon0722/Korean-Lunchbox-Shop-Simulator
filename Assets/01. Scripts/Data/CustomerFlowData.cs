@@ -40,8 +40,10 @@ namespace Dosirak.Data
         [SerializeField] private float waitPerMenuSeconds = 35f;
 
         [Header("걷기")]
-        [Tooltip("걷는 속도(m/초). 걷기 애니메이션 발걸음과 맞춘다.")]
-        [SerializeField] private float walkSpeed = 1.1f;
+        [Tooltip("걷는 속도(m/초).")]
+        [SerializeField] private float walkSpeed = 1.4f;
+        [Tooltip("걷기 클립을 1배로 재생할 때 발걸음이 나아가는 속도(m/초). 클립의 루트 이동 속도에 캐릭터 크기를 곱한 값이다. 걷기 재생 빠르기를 실제 걷는 속도 / 이 값으로 맞춰 발이 미끄러지지 않게 한다.")]
+        [SerializeField] private float walkClipSpeed = 1.91f;
         [Tooltip("도는 속도(도/초).")]
         [SerializeField] private float turnSpeed = 180f;
         [Tooltip("나갈 때 제자리에서 뒤도는 속도(도/초). 서 있는 채로 재빨리 돈다.")]
@@ -74,6 +76,7 @@ namespace Dosirak.Data
         public float WaitBaseSeconds => waitBaseSeconds;
         public float WaitPerMenuSeconds => waitPerMenuSeconds;
         public float WalkSpeed => walkSpeed;
+        public float WalkClipSpeed => walkClipSpeed;
         public float TurnSpeed => turnSpeed;
         public float TurnAwaySpeed => turnAwaySpeed;
         public float WalkStartTurnRatio => walkStartTurnRatio;

@@ -11,6 +11,7 @@ namespace Dosirak.Orders
     public class OrderCustomer : MonoBehaviour, IItemReceiver
     {
         private static readonly int MovingParam = Animator.StringToHash("Moving");
+        private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
 
         private enum Phase { Arriving, Turning, Waiting, TurningAway, Leaving }
 
@@ -132,6 +133,8 @@ namespace Dosirak.Orders
             }
             var slow = flow.SlowDownDistance > 0f ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
             speed = flow.WalkSpeed * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
+            // 걷기 재생 빠르기를 실제 걸음에 맞춰 발이 바닥에서 미끄러지지 않게 한다.
+            if (animator != null && animator.runtimeAnimatorController != null && flow.WalkClipSpeed > 0f) animator.SetFloat(WalkRateParam, speed / flow.WalkClipSpeed);
             pathT = Mathf.Min(1f, pathT + speed * Time.deltaTime / Mathf.Max(0.01f, tangent.magnitude));
             var next = PathPoint(pathT);
             var step = next - transform.position;

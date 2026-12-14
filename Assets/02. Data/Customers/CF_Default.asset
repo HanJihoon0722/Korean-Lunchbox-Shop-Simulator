@@ -36,10 +36,15 @@ MonoBehaviour:
   - 1
   waitBaseSeconds: 60
   waitPerMenuSeconds: 35
-  walkSpeed: 1.1
+  walkSpeed: 1.4
+  walkClipSpeed: 1.91
   turnSpeed: 180
+  turnAwaySpeed: 400
+  walkStartTurnRatio: 0.45
   arriveDistance: 0.05
   slowDownDistance: 0.6
+  slowestSpeedRatio: 0.35
+  approachDepth: 2.5
   bodyHeight: 1.7
   bodyRadius: 0.25
   panelHeight: 1.9
