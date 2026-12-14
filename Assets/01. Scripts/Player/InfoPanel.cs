@@ -35,6 +35,11 @@ namespace Dosirak.Player
         [SerializeField] private GameObject rowTemplate;
         [SerializeField] private GameObject divider;
         [SerializeField] private TMP_Text note;
+        [Header("쓸 수 없는 대상")]
+        [Tooltip("지금 쓸 수 없는 대상(영업 전의 차량 등)을 볼 때 패널 전체의 불투명도.")]
+        [SerializeField] private float disabledAlpha = 0.6f;
+        [Tooltip("쓸 수 없는 이유 메모의 글씨 색.")]
+        [SerializeField] private Color disabledNoteColor = new Color(0.8f, 0.2f, 0.15f);
         [Header("게이지")]
         [SerializeField] private GameObject gaugeGroup;
         [SerializeField] private TMP_Text gaugeName;
@@ -70,11 +75,17 @@ namespace Dosirak.Player
         private string shownHints = "";
         private Color rawColor;
         private Color burntColor;
+        private Color noteColor;
+        private CanvasGroup panelGroup;
 
         private void Awake()
         {
             rawColor = rawZone.GetComponent<Image>().color;
             burntColor = burntZone.GetComponent<Image>().color;
+            noteColor = note.color;
+            panelGroup = panel.GetComponent<CanvasGroup>();
+            if (panelGroup == null) panelGroup = panel.AddComponent<CanvasGroup>();
+            panelGroup.blocksRaycasts = false;
             hintTemplate.SetActive(false);
             rowTemplate.SetActive(false);
             mouseGlyph.gameObject.SetActive(false);
@@ -100,6 +111,7 @@ namespace Dosirak.Player
             paper.SetActive(hasSheet);
             thermometer.SetActive(hasSheet && sheet.HasThermometer);
             if (hasSheet) ShowSheet();
+            panelGroup.alpha = hasSheet && sheet.Disabled ? disabledAlpha : 1f;
             return hints.Count > 0 || hasSheet;
         }
 
@@ -211,6 +223,7 @@ namespace Dosirak.Player
 
             note.gameObject.SetActive(sheet.Note.Length > 0);
             note.text = sheet.Note;
+            note.color = sheet.Disabled ? disabledNoteColor : noteColor;
             divider.SetActive(list.Count > 0 || sheet.Note.Length > 0 || sheet.HasGauge);
 
             gaugeGroup.SetActive(sheet.HasGauge);

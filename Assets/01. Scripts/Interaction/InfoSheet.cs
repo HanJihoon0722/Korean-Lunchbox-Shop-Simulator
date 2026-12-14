@@ -29,6 +29,8 @@ namespace Dosirak.Interaction
         public IReadOnlyList<Row> Rows => rows;
         // 내용물 아래 한 줄 (익힘 상태 등). 없으면 빈 글자.
         public string Note { get; set; } = "";
+        // 참이면 지금은 쓸 수 없는 대상이다. 패널을 흐리게 하고 메모를 빨갛게 쓴다.
+        public bool Disabled { get; set; }
 
         public bool HasGauge { get; private set; }
         public string GaugeName { get; private set; } = "";
@@ -70,6 +72,7 @@ namespace Dosirak.Interaction
             Title = "";
             Cold = false;
             Note = "";
+            Disabled = false;
             HasGauge = false;
             HasThermometer = false;
         }

@@ -346,7 +346,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `DayLedger`(씬에 하나). 그날 판 메뉴와 개수, 번 돈, 쓴 돈을 모은다. 손님이 봉투를 받아 주문에서 메뉴를 지울 때마다 `OrderCustomer.Served(메뉴)`가 나고, `CustomerSpawner`가 받아 `DayLedger.RecordSale`에 넘긴다. `RecordSale`은 `Wallet.Earn(메뉴 가격)`으로 돈을 더하고 메뉴별 개수를 센다. 쓴 돈은 `Wallet.Spent` 이벤트(PC 구매 등)로 모은다. `DayStarted`에 모두 비운다.
 - `Wallet`에 `Earn`과, 돈을 벌고 쓸 때마다 금액을 알리는 `Earned`, `Spent` 이벤트를 더했다.
 - `CustomerSpawner`는 `DayStarted`에 기다리던 손님 생성 차례를 모두 멈추고 남은 손님을 없앤다. 다음 날 처음 블라인드를 올리면 `Opened`로 다시 시작한다.
-- `ShopVan`(뒷마당 사장 차량, `IInteractable`). `CanLeave`일 때만 안내 "퇴근"을 보이고, 쓰면 `Settlement.Begin`을 부른다.
+- `ShopVan`(뒷마당 사장 차량, `IInteractable`, `IInfoSource`). 설명 패널 이름은 `fixture.van`("봉고 차량")이다. 안내 "퇴근"은 늘 보이고, 쓰면 `CanLeave`일 때만 `Settlement.Begin`을 부른다. `CanLeave`가 아니면 `InfoSheet.Disabled`를 켜고 메모에 이유를 쓴다. 그날 영업을 시작하지 않았으면 `van.notOpened`, 블라인드가 올라가 있으면 `van.notClosed`다.
 - `Settlement`(HUD 캔버스의 퇴근 화면). 21:00 전이면 먼저 경고 창(퇴근하기, 취소)을 띄운다. 그다음 정산 창에 "N일차 정산", 메뉴별 줄(아이콘, 이름, 개수, 금액), 번 돈, 쓴 돈, 이익(흑자 초록, 적자 빨강)과 "다음 날" 버튼을 보인다. 창이 떠 있는 동안 `PlayerController.MenuOpen`으로 커서를 푼다. "다음 날"을 누르면 화면을 검게 덮고(`fadeSeconds`), 그 사이 `BusinessDay.StartNextDay`를 부르고 플레이어를 차 옆 출근 자리(`ShopVan.arrivePoint`)로 옮긴 뒤, 가운데에 "N일차"를 띄우고(`dayTitleSeconds`) 다시 밝힌다. 가게 안 물건은 그대로 둔다(다음 날 사라지는 규칙은 아직 없다).
 
 ## 6. 입력 액션 [PoC]
@@ -381,7 +381,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
   - 조작 안내: `PlayerInteractor.Hints`(`IReadOnlyList<ActionHint>`). `ActionHint`는 액션, 함께 보일 다른 액션(`Alt`, 취소의 F와 오른쪽 클릭), 문구, 길게 누르기 여부다. 지금 그 대상에 실제로 할 수 있는 것만 들어 있으므로, 상관없는 물건을 들고 밥솥을 보면 안내 없이 밥솥 설명만 보인다. PoC용 `Prompt` 문자열은 같은 목록에서 만든다.
   - 대상 설명: 맞은 충돌체에서 부모 쪽으로 가장 가까운 `IInfoSource`. 그 위에 `CoversHeldItems`인 것이 있으면 그것을 쓴다(튀김기 칸에 걸린 바구니는 칸이 설명).
 - 보이는 규칙. 대상 설명이 있으면 안내와 설명을 함께, 설명은 없고 안내만 있으면(바닥에 놓기) 안내 칩만, 둘 다 없으면 손에 든 것의 설명만 보인다. 커서가 풀려 있으면 숨긴다. 기구를 들고 배치하는 동안은 대상이 없으니 안내 칩만 보인다.
-- `InfoSheet`(`Dosirak.Interaction`, 일반 클래스)는 한 장의 설명을 담는다. 게이지는 `GaugeKind`(Cooking, Oil)로 구간 색을 고른다. `Title`, `Cold`(눈송이), 줄 목록(아이콘, 이름, 오른쪽 값 "x6"), `Note`(익힘 같은 한 줄), 게이지(이름, 0~1 값, 선 자리 둘, 막대 안 글씨), 체온계(0~1 온도, 얼어붙음). 패널은 매 프레임 같은 `InfoSheet`를 비우고 다시 받는다.
+- `InfoSheet`(`Dosirak.Interaction`, 일반 클래스)는 한 장의 설명을 담는다. 게이지는 `GaugeKind`(Cooking, Oil)로 구간 색을 고른다. `Title`, `Cold`(눈송이), 줄 목록(아이콘, 이름, 오른쪽 값 "x6"), `Note`(익힘 같은 한 줄), `Disabled`(지금 쓸 수 없는 대상. `InfoPanel`이 패널 전체를 `disabledAlpha`(0.6)로 흐리게 하고 메모를 `disabledNoteColor` 빨강으로 쓴다), 게이지(이름, 0~1 값, 선 자리 둘, 막대 안 글씨), 체온계(0~1 온도, 얼어붙음). 패널은 매 프레임 같은 `InfoSheet`를 비우고 다시 받는다.
 - `Item.Describe`: 이름은 자기 `ItemData`. 용기면 담긴 것을 종류별로 묶어 줄로 보이고, 담긴 것 중 가장 차가운 것의 온도를 체온계로, 익힘이 다르면 "익힘 섞임"을 메모로 보인다. 낱개면 자기 온도와 익힘. 자기나 담긴 것에 `needsFridge`가 있으면 눈송이를 켠다.
 - `FryerSlot.Describe`: 이름 "튀김기 바구니", 바구니에 담긴 것 줄, 튀김 정도 게이지(담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값, 막대 안 왼쪽에 %). `InfoPanel`은 게이지 막대를 `GaugeMarks`(`goodFrom`, `burntFrom`)로 세 구간(`rawZone` 연한 노랑, `goodZone` 주황 갈색, `burntZone` 검붉은색, 색은 각 Image 값)으로 나누고, 진행률부터 끝까지를 반투명 먹색 덮개(`gaugeCover`)로 덮는다. % 글씨는 `gaugeTextFlip`(0.12)보다 차면 먹색, 덜 차면 크림색이다. 바구니가 없으면 "바구니 없음" 메모. 체온계는 보이지 않는다.
 - 이름만 있는 기구(작업대, 냉장고, 쓰레기통, PC, 워머, 밥솥 등)는 `NameLabel`(`displayName` 하나)을 붙인다. 기구 프리팹에도 붙인다.
