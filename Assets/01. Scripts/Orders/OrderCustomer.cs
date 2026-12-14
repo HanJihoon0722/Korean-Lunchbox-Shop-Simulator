@@ -12,7 +12,7 @@ namespace Dosirak.Orders
     {
         private static readonly int MovingParam = Animator.StringToHash("Moving");
 
-        private enum Phase { Arriving, Turning, Waiting, Leaving }
+        private enum Phase { Arriving, Turning, Waiting, TurningAway, Leaving }
 
         private CustomerFlowData flow;
         private Animator animator;
@@ -21,6 +21,9 @@ namespace Dosirak.Orders
         private Vector3 exitPosition;
         private Phase phase;
         private float speed;
+        // 지금 걷는 곡선(2차 베지어). 시작, 휘는 쪽 조절점, 끝.
+        private Vector3 pathStart, pathBend, pathEnd;
+        private float pathT, pathLength;
         private readonly List<MenuData> order = new List<MenuData>();
 
         public IReadOnlyList<MenuData> Order => order;
@@ -40,6 +43,8 @@ namespace Dosirak.Orders
             counterFacing = Quaternion.Euler(0f, counter.eulerAngles.y, 0f);
             exitPosition = exit.position;
             animator = GetComponentInChildren<Animator>();
+            // 카운터 정면 바깥쪽에서 들어오도록 조절점을 카운터 자리 뒤쪽에 둔다.
+            StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, counterPosition);
             phase = Phase.Arriving;
             SetMoving(true);
         }
@@ -50,7 +55,7 @@ namespace Dosirak.Orders
             switch (phase)
             {
                 case Phase.Arriving:
-                    if (WalkTo(counterPosition)) phase = Phase.Turning;
+                    if (WalkPath()) phase = Phase.Turning;
                     break;
                 case Phase.Turning:
                     if (TurnTo(counterFacing))
@@ -64,8 +69,14 @@ namespace Dosirak.Orders
                     TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
                     if (TimeLeft <= 0f) Leave();
                     break;
+                case Phase.TurningAway:
+                    // 제자리에서 나갈 곡선 쪽으로 먼저 돈 뒤 걷는다.
+                    var away = pathBend - transform.position;
+                    away.y = 0f;
+                    if (away.sqrMagnitude < 1e-6f || TurnTo(Quaternion.LookRotation(away))) phase = Phase.Leaving;
+                    break;
                 case Phase.Leaving:
-                    if (WalkTo(exitPosition))
+                    if (WalkPath())
                     {
                         Left?.Invoke(this);
                         Destroy(gameObject);
@@ -74,21 +85,45 @@ namespace Dosirak.Orders
             }
         }
 
-        // 목표로 걸어간다. 진행 방향으로 돌며, 다 와 가면 걸음을 늦춘다. 도착하면 참.
-        private bool WalkTo(Vector3 target)
+        private void StartPath(Vector3 start, Vector3 bend, Vector3 end)
         {
-            var to = target - transform.position;
-            to.y = 0f;
-            var distance = to.magnitude;
-            if (distance <= flow.ArriveDistance)
+            pathStart = start;
+            pathBend = new Vector3(bend.x, start.y, bend.z);
+            pathEnd = new Vector3(end.x, start.y, end.z);
+            pathT = 0f;
+            pathLength = 0f;
+            var last = start;
+            for (var i = 1; i <= 16; i++)
             {
-                transform.position = new Vector3(target.x, transform.position.y, target.z);
+                var point = PathPoint(i / 16f);
+                pathLength += Vector3.Distance(last, point);
+                last = point;
+            }
+        }
+
+        private Vector3 PathPoint(float t)
+        {
+            var u = 1f - t;
+            return u * u * pathStart + 2f * u * t * pathBend + t * t * pathEnd;
+        }
+
+        // 곡선을 따라 걷는다. 진행 방향으로 돌며, 다 와 가면 걸음을 늦춘다. 끝에 닿으면 참.
+        private bool WalkPath()
+        {
+            var left = (1f - pathT) * pathLength;
+            if (left <= flow.ArriveDistance || pathLength <= 0f)
+            {
+                transform.position = pathEnd;
                 return true;
             }
-            TurnTo(Quaternion.LookRotation(to));
-            var slow = flow.SlowDownDistance > 0f ? Mathf.Clamp01(distance / flow.SlowDownDistance) : 1f;
-            speed = flow.WalkSpeed * Mathf.Lerp(0.35f, 1f, slow);
-            transform.position += to / distance * Mathf.Min(distance, speed * Time.deltaTime);
+            var slow = flow.SlowDownDistance > 0f ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
+            speed = flow.WalkSpeed * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
+            pathT = Mathf.Min(1f, pathT + speed * Time.deltaTime / pathLength);
+            var next = PathPoint(pathT);
+            var step = next - transform.position;
+            step.y = 0f;
+            if (step.sqrMagnitude > 1e-8f) TurnTo(Quaternion.LookRotation(step));
+            transform.position = next;
             return false;
         }
 
@@ -101,7 +136,9 @@ namespace Dosirak.Orders
 
         private void Leave()
         {
-            phase = Phase.Leaving;
+            phase = Phase.TurningAway;
+            // 카운터에서 뒤로 물러나듯 바깥쪽으로 휘어 나간다.
+            StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, exitPosition);
             SetMoving(true);
             OrderChanged?.Invoke();
         }

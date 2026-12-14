@@ -48,6 +48,10 @@ namespace Dosirak.Data
         [SerializeField] private float arriveDistance = 0.05f;
         [Tooltip("도착 전 이 거리(m)부터 걸음을 늦춘다.")]
         [SerializeField] private float slowDownDistance = 0.6f;
+        [Tooltip("다 왔을 때 가장 느려진 걸음(걷는 속도에 곱하는 비율).")]
+        [SerializeField] private float slowestSpeedRatio = 0.35f;
+        [Tooltip("곡선이 휘는 정도(m). 카운터 자리에서 정면 바깥쪽으로 이만큼 떨어진 점을 향해 휘며 들어오고 나간다. 0이면 직선이다.")]
+        [SerializeField] private float approachDepth = 2.5f;
 
         [Header("몸")]
         [Tooltip("봉투를 건넬 때 조준되는 충돌 캡슐 높이(m).")]
@@ -68,6 +72,8 @@ namespace Dosirak.Data
         public float TurnSpeed => turnSpeed;
         public float ArriveDistance => arriveDistance;
         public float SlowDownDistance => slowDownDistance;
+        public float SlowestSpeedRatio => slowestSpeedRatio;
+        public float ApproachDepth => approachDepth;
         public float BodyHeight => bodyHeight;
         public float BodyRadius => bodyRadius;
         public float PanelHeight => panelHeight;
