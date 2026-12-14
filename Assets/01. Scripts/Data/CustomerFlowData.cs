@@ -44,6 +44,11 @@ namespace Dosirak.Data
         [SerializeField] private float walkSpeed = 1.1f;
         [Tooltip("도는 속도(도/초).")]
         [SerializeField] private float turnSpeed = 180f;
+        [Tooltip("나갈 때 제자리에서 뒤도는 속도(도/초). 서 있는 채로 재빨리 돈다.")]
+        [SerializeField] private float turnAwaySpeed = 400f;
+        [Tooltip("뒤돌기를 이만큼(0~1, 돌아야 할 각도에 대한 비율) 돌았을 때부터 돌면서 걷기 시작한다.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float walkStartTurnRatio = 0.45f;
         [Tooltip("목표 점에 이만큼(m) 가까워지면 도착으로 본다.")]
         [SerializeField] private float arriveDistance = 0.05f;
         [Tooltip("도착 전 이 거리(m)부터 걸음을 늦춘다.")]
@@ -70,6 +75,8 @@ namespace Dosirak.Data
         public float WaitPerMenuSeconds => waitPerMenuSeconds;
         public float WalkSpeed => walkSpeed;
         public float TurnSpeed => turnSpeed;
+        public float TurnAwaySpeed => turnAwaySpeed;
+        public float WalkStartTurnRatio => walkStartTurnRatio;
         public float ArriveDistance => arriveDistance;
         public float SlowDownDistance => slowDownDistance;
         public float SlowestSpeedRatio => slowestSpeedRatio;

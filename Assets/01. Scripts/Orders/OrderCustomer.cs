@@ -24,6 +24,9 @@ namespace Dosirak.Orders
         // 지금 걷는 곡선(2차 베지어). 시작, 휘는 쪽 조절점, 끝.
         private Vector3 pathStart, pathBend, pathEnd;
         private float pathT, pathLength;
+        // 나갈 때 뒤돌기에서 돌아야 할 전체 각도. 걷기 시작 뒤에도 진행 방향을 볼 때까지 빠르게 돈다.
+        private float turnAwayAngle;
+        private bool quickTurn;
         private readonly List<MenuData> order = new List<MenuData>();
 
         public IReadOnlyList<MenuData> Order => order;
@@ -70,10 +73,18 @@ namespace Dosirak.Orders
                     if (TimeLeft <= 0f) Leave();
                     break;
                 case Phase.TurningAway:
-                    // 제자리에서 나갈 곡선 쪽으로 먼저 돈 뒤 걷는다.
+                    // 선 채로 나갈 곡선 쪽으로 재빨리 돌다가, 정해 둔 비율만큼 돌면 돌면서 걷기 시작한다.
                     var away = pathBend - transform.position;
                     away.y = 0f;
-                    if (away.sqrMagnitude < 1e-6f || TurnTo(Quaternion.LookRotation(away))) phase = Phase.Leaving;
+                    var facing = away.sqrMagnitude < 1e-6f ? transform.rotation : Quaternion.LookRotation(away);
+                    TurnTo(facing, flow.TurnAwaySpeed);
+                    var turnedRatio = turnAwayAngle > 0.5f ? 1f - Quaternion.Angle(transform.rotation, facing) / turnAwayAngle : 1f;
+                    if (turnedRatio >= flow.WalkStartTurnRatio)
+                    {
+                        SetMoving(true);
+                        quickTurn = true;
+                        phase = Phase.Leaving;
+                    }
                     break;
                 case Phase.Leaving:
                     if (WalkPath())
@@ -110,7 +121,10 @@ namespace Dosirak.Orders
         // 곡선을 따라 걷는다. 진행 방향으로 돌며, 다 와 가면 걸음을 늦춘다. 끝에 닿으면 참.
         private bool WalkPath()
         {
-            var left = (1f - pathT) * pathLength;
+            // 곡선의 매개변수는 길이와 비례하지 않아서, 그 자리 기울기로 남은 거리와 걸음을 잰다.
+            var u = 1f - pathT;
+            var tangent = 2f * u * (pathBend - pathStart) + 2f * pathT * (pathEnd - pathBend);
+            var left = u * tangent.magnitude;
             if (left <= flow.ArriveDistance || pathLength <= 0f)
             {
                 transform.position = pathEnd;
@@ -118,28 +132,34 @@ namespace Dosirak.Orders
             }
             var slow = flow.SlowDownDistance > 0f ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
             speed = flow.WalkSpeed * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
-            pathT = Mathf.Min(1f, pathT + speed * Time.deltaTime / pathLength);
+            pathT = Mathf.Min(1f, pathT + speed * Time.deltaTime / Mathf.Max(0.01f, tangent.magnitude));
             var next = PathPoint(pathT);
             var step = next - transform.position;
             step.y = 0f;
-            if (step.sqrMagnitude > 1e-8f) TurnTo(Quaternion.LookRotation(step));
+            // 뒤돌다 걷기 시작했으면 진행 방향을 볼 때까지 빠르게 마저 돈다.
+            if (step.sqrMagnitude > 1e-8f && TurnTo(Quaternion.LookRotation(step), quickTurn ? flow.TurnAwaySpeed : flow.TurnSpeed)) quickTurn = false;
             transform.position = next;
             return false;
         }
 
         // 목표 방향으로 돈다. 다 돌면 참.
-        private bool TurnTo(Quaternion facing)
+        private bool TurnTo(Quaternion facing) => TurnTo(facing, flow.TurnSpeed);
+
+        private bool TurnTo(Quaternion facing, float degreesPerSecond)
         {
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, flow.TurnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, degreesPerSecond * Time.deltaTime);
             return Quaternion.Angle(transform.rotation, facing) < 0.5f;
         }
 
         private void Leave()
         {
             phase = Phase.TurningAway;
+            quickTurn = false;
             // 카운터에서 뒤로 물러나듯 바깥쪽으로 휘어 나간다.
             StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, exitPosition);
-            SetMoving(true);
+            var away = pathBend - transform.position;
+            away.y = 0f;
+            turnAwayAngle = away.sqrMagnitude < 1e-6f ? 0f : Quaternion.Angle(transform.rotation, Quaternion.LookRotation(away));
             OrderChanged?.Invoke();
         }
 
