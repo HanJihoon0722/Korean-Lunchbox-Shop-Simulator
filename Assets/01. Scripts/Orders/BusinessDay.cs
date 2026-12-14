@@ -1,4 +1,4 @@
-// 블라인드를 올려 영업을 시작하고, 게임 시계를 흘리며, 손님을 받을 수 있는지 알려 주는 하루 영업 상태
+// 블라인드를 올려 영업을 시작하고, 게임 시계를 흘리며, 손님을 받을 수 있는지와 퇴근할 수 있는지 알려 주는 하루 영업 상태
 using System;
 using Dosirak.Data;
 using UnityEngine;
@@ -12,13 +12,18 @@ namespace Dosirak.Orders
         public bool BlindUp { get; private set; }
         public bool Started { get; private set; }
         public bool Over { get; private set; }
+        // 몇째 날인지. 1부터 센다.
+        public int Day { get; private set; } = 1;
         // 자정부터 센 게임 분.
         public float Minutes { get; private set; }
         public bool Accepting => Started && BlindUp && !Over;
         // 하루가 끝난 뒤에는 내리기만 된다.
         public bool CanToggle => BlindUp || !Over;
+        // 그날 영업을 한 번 시작했고 블라인드가 내려가 있으면 퇴근할 수 있다.
+        public bool CanLeave => Started && !BlindUp;
         public event Action Opened;
         public event Action BlindChanged;
+        public event Action DayStarted;
 
         private void Awake() => Minutes = data.OpenMinutes;
 
@@ -30,6 +35,16 @@ namespace Dosirak.Orders
             if (!BlindUp || Started) return;
             Started = true;
             Opened?.Invoke();
+        }
+
+        // 다음 날 영업 전으로 되돌린다. 블라인드는 퇴근할 때 이미 내려가 있다.
+        public void StartNextDay()
+        {
+            Day++;
+            Minutes = data.OpenMinutes;
+            Started = false;
+            Over = false;
+            DayStarted?.Invoke();
         }
 
         private void Update()

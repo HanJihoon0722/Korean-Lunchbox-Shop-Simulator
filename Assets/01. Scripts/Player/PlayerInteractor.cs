@@ -601,7 +601,7 @@ namespace Dosirak.Player
         private static Action PlanClickUse(IInteractable target, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is ShopBlind)) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is ShopBlind) && !(target is ShopVan)) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;

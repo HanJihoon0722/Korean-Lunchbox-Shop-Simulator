@@ -20,11 +20,30 @@ namespace Dosirak.Orders
         [SerializeField] private RuntimeAnimatorController animatorController;
         [Tooltip("손님 머리 위에 붙일 주문 패널.")]
         [SerializeField] private OrderPanel panelPrefab;
+        [Tooltip("그날 판 메뉴와 번 돈을 모으는 장부.")]
+        [SerializeField] private DayLedger ledger;
 
         public OrderCustomer Current { get; private set; }
 
-        private void OnEnable() => day.Opened += OnOpened;
-        private void OnDisable() => day.Opened -= OnOpened;
+        private void OnEnable()
+        {
+            day.Opened += OnOpened;
+            day.DayStarted += OnDayStarted;
+        }
+
+        private void OnDisable()
+        {
+            day.Opened -= OnOpened;
+            day.DayStarted -= OnDayStarted;
+        }
+
+        // 다음 날로 넘어가면 기다리던 손님 차례를 멈추고 남은 손님을 없앤다.
+        private void OnDayStarted()
+        {
+            StopAllCoroutines();
+            if (Current != null) Destroy(Current.gameObject);
+            Current = null;
+        }
 
         private void OnOpened() => StartCoroutine(SpawnAfter(flow.FirstDelay));
 
@@ -53,6 +72,7 @@ namespace Dosirak.Orders
                 panel.Bind(customer);
             }
             customer.Left += OnLeft;
+            if (ledger != null) customer.Served += ledger.RecordSale;
             customer.Begin(flow, flow.RollOrder(), counterPoint, exitPoint);
             Current = customer;
         }

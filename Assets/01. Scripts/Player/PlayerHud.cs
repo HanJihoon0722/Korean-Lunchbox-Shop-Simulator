@@ -1,6 +1,7 @@
-// 화면 가운데 조준점과 F 길게 누르기 게이지, 오른쪽 위 가진 돈, 위 가운데 영업 시계를 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
+// 화면 가운데 조준점과 F 길게 누르기 게이지, 오른쪽 위 가진 돈, 위 가운데 날과 영업 시계를 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
 using Dosirak.Orders;
 using Dosirak.Shop;
+using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,10 @@ namespace Dosirak.Player
         [SerializeField] private BusinessDay day;
         [SerializeField] private TMP_Text clock;
 
+        // 마지막으로 보인 날과 시계 글자. 바뀔 때만 문자열 표를 다시 찾는다.
+        private int shownDay;
+        private string shownClock;
+
         private void LateUpdate()
         {
             // 커서를 풀어 둔 동안에는 조준점을 숨긴다.
@@ -33,7 +38,12 @@ namespace Dosirak.Player
             if (day != null && clock != null)
             {
                 var clockText = day.ClockText;
-                if (clock.text != clockText) clock.text = clockText;
+                if (day.Day != shownDay || clockText != shownClock)
+                {
+                    shownDay = day.Day;
+                    shownClock = clockText;
+                    clock.text = Loc.Get("hud.dayClock", shownDay, shownClock);
+                }
             }
             if (wallet == null) return;
             var moneyText = Wallet.Format(wallet.Money);

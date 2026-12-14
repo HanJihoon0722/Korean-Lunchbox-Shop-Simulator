@@ -110,6 +110,17 @@ namespace Dosirak.Player
             controller.Move(velocity * Time.deltaTime);
         }
 
+        // 다른 자리로 옮기고 시선을 수평으로 되돌린다. 다음 날 차 옆에서 시작할 때 쓴다.
+        public void Teleport(Vector3 position, float yaw)
+        {
+            controller.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            controller.enabled = true;
+            pitch = 0f;
+            verticalSpeed = 0f;
+            cameraRoot.localEulerAngles = Vector3.zero;
+        }
+
         // 지금 키에서 서 있는 키까지 머리 위 공간이 비어 있는지. 플레이어 자신은 Ignore Raycast 층이라 검사에 잡히지 않는다.
         private bool CanStand()
         {

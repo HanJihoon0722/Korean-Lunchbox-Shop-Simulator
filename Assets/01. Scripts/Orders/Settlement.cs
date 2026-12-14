@@ -1,0 +1,158 @@
+// 퇴근 화면. 21:00 전이면 경고를 띄우고, 하루 정산 창을 보인 뒤 화면을 어둡게 했다 밝히며 다음 날 차 옆에서 시작하게 한다
+using System.Collections;
+using System.Collections.Generic;
+using Dosirak.Data;
+using Dosirak.Player;
+using Dosirak.Shop;
+using Dosirak.Texts;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dosirak.Orders
+{
+    public class Settlement : MonoBehaviour
+    {
+        [SerializeField] private BusinessDay day;
+        [SerializeField] private BusinessDayData data;
+        [SerializeField] private DayLedger ledger;
+        [SerializeField] private PlayerController controller;
+
+        [Header("21:00 전 경고")]
+        [SerializeField] private GameObject warningPanel;
+        [SerializeField] private TMP_Text warningText;
+        [SerializeField] private Button warningConfirm;
+        [SerializeField] private TMP_Text warningConfirmLabel;
+        [SerializeField] private Button warningCancel;
+        [SerializeField] private TMP_Text warningCancelLabel;
+
+        [Header("정산 창")]
+        [SerializeField] private GameObject summaryPanel;
+        [SerializeField] private TMP_Text summaryTitle;
+        [Tooltip("메뉴 줄 견본. 아이콘(RawImage)과 글자 셋(이름, 개수, 금액)을 차례로 가진다.")]
+        [SerializeField] private GameObject rowTemplate;
+        [Tooltip("팔린 메뉴가 없을 때 보이는 글자.")]
+        [SerializeField] private TMP_Text emptyText;
+        [SerializeField] private TMP_Text earnedLabel;
+        [SerializeField] private TMP_Text earnedText;
+        [SerializeField] private TMP_Text spentLabel;
+        [SerializeField] private TMP_Text spentText;
+        [SerializeField] private TMP_Text profitLabel;
+        [SerializeField] private TMP_Text profitText;
+        [SerializeField] private Color profitColor = new Color(0.25f, 0.7f, 0.35f);
+        [SerializeField] private Color lossColor = new Color(0.85f, 0.3f, 0.3f);
+        [SerializeField] private Button nextButton;
+        [SerializeField] private TMP_Text nextLabel;
+
+        [Header("다음 날 연출")]
+        [Tooltip("화면 전체를 덮는 검은 판.")]
+        [SerializeField] private CanvasGroup fade;
+        [SerializeField] private TMP_Text dayTitle;
+
+        private readonly List<GameObject> rows = new List<GameObject>();
+        private ShopVan van;
+
+        // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
+        public bool Busy { get; private set; }
+
+        private void Awake()
+        {
+            warningConfirm.onClick.AddListener(ShowSummary);
+            warningCancel.onClick.AddListener(Cancel);
+            nextButton.onClick.AddListener(() => StartCoroutine(NextDay()));
+            rowTemplate.SetActive(false);
+            warningPanel.SetActive(false);
+            summaryPanel.SetActive(false);
+            fade.alpha = 0f;
+            fade.blocksRaycasts = false;
+            dayTitle.gameObject.SetActive(false);
+        }
+
+        public void Begin(ShopVan from)
+        {
+            if (Busy) return;
+            Busy = true;
+            van = from;
+            controller.MenuOpen = true;
+            if (day.Over)
+            {
+                ShowSummary();
+                return;
+            }
+            warningText.text = Loc.Get("settle.warning", day.ClockText);
+            warningConfirmLabel.text = Loc.Get("settle.leave");
+            warningCancelLabel.text = Loc.Get("settle.cancel");
+            warningPanel.SetActive(true);
+        }
+
+        private void Cancel()
+        {
+            warningPanel.SetActive(false);
+            controller.MenuOpen = false;
+            Busy = false;
+        }
+
+        private void ShowSummary()
+        {
+            warningPanel.SetActive(false);
+            summaryTitle.text = Loc.Get("settle.title", day.Day);
+            foreach (var row in rows) Destroy(row);
+            rows.Clear();
+            foreach (var menu in ledger.Menus)
+            {
+                var row = Instantiate(rowTemplate, rowTemplate.transform.parent);
+                row.SetActive(true);
+                row.GetComponentInChildren<RawImage>(true).texture = menu.Icon;
+                var texts = row.GetComponentsInChildren<TMP_Text>(true);
+                var count = ledger.CountOf(menu);
+                texts[0].text = menu.DisplayName;
+                texts[1].text = Loc.Get("settle.count", count);
+                texts[2].text = Wallet.Format(count * menu.Price);
+                rows.Add(row);
+            }
+            emptyText.gameObject.SetActive(rows.Count == 0);
+            emptyText.text = Loc.Get("settle.empty");
+            earnedLabel.text = Loc.Get("settle.earned");
+            spentLabel.text = Loc.Get("settle.spent");
+            profitLabel.text = Loc.Get("settle.profit");
+            earnedText.text = Wallet.Format(ledger.Earned);
+            spentText.text = ledger.Spent > 0 ? Loc.Get("settle.minus", Wallet.Format(ledger.Spent)) : Wallet.Format(0);
+            var profit = ledger.Profit;
+            profitText.text = profit < 0 ? Loc.Get("settle.minus", Wallet.Format(-profit)) : Wallet.Format(profit);
+            profitText.color = profit < 0 ? lossColor : profitColor;
+            nextLabel.text = Loc.Get("settle.next");
+            summaryPanel.SetActive(true);
+        }
+
+        private IEnumerator NextDay()
+        {
+            summaryPanel.SetActive(false);
+            controller.MenuOpen = false;
+            controller.Frozen = true;
+            fade.blocksRaycasts = true;
+            yield return Fade(0f, 1f);
+            day.StartNextDay();
+            var point = van.ArrivePoint;
+            controller.Teleport(point.position, point.eulerAngles.y);
+            dayTitle.text = Loc.Get("settle.dayTitle", day.Day);
+            dayTitle.gameObject.SetActive(true);
+            yield return Fade(1f, 0f);
+            fade.blocksRaycasts = false;
+            controller.Frozen = false;
+            yield return new WaitForSeconds(data.DayTitleSeconds);
+            dayTitle.gameObject.SetActive(false);
+            Busy = false;
+        }
+
+        private IEnumerator Fade(float from, float to)
+        {
+            var seconds = Mathf.Max(0.01f, data.FadeSeconds);
+            for (var t = 0f; t < 1f; t += Time.deltaTime / seconds)
+            {
+                fade.alpha = Mathf.Lerp(from, to, t);
+                yield return null;
+            }
+            fade.alpha = to;
+        }
+    }
+}

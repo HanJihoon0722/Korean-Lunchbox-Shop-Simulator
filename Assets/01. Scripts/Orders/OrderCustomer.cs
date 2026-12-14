@@ -36,6 +36,8 @@ namespace Dosirak.Orders
         public bool IsWaiting => phase == Phase.Waiting;
         public event Action OrderChanged;
         public event Action<OrderCustomer> Left;
+        // 봉투를 받아 주문에서 메뉴 하나를 지울 때마다.
+        public event Action<MenuData> Served;
 
         public void Begin(CustomerFlowData data, List<MenuData> menus, Transform counter, Transform exit)
         {
@@ -185,7 +187,7 @@ namespace Dosirak.Orders
         {
             if (!item.TryGetComponent<TakeoutBag>(out var bag)) return;
             foreach (var food in bag.Foods)
-                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null) order.Remove(bowl.Menu);
+                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null && order.Remove(bowl.Menu)) Served?.Invoke(bowl.Menu);
             Destroy(item.gameObject);
             if (order.Count == 0) Leave();
             else OrderChanged?.Invoke();
