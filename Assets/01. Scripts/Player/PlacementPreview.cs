@@ -17,6 +17,8 @@ namespace Dosirak.Player
         private Transform root;
         private Transform source;
         private int sourceRendererCount;
+        // 렌더러마다 복제한 모델. 비닐봉투처럼 든 채로 모델이 바뀌면(빈 봉투에 담기) 다시 만든다.
+        private readonly List<Mesh> sourceMeshes = new List<Mesh>();
         private readonly List<MeshRenderer> renderers = new List<MeshRenderer>();
         private readonly List<Material> materials = new List<Material>();
         // materials의 원래 색. 빨간색에서 되돌릴 때 쓴다.
@@ -29,7 +31,7 @@ namespace Dosirak.Player
             if (root == null) root = new GameObject("내려놓기 미리보기").transform;
             CollectVisibleRenderers(target);
             // 대상이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
-            if (target != source || renderers.Count != sourceRendererCount) Rebuild(target);
+            if (target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target);
             if (blocked != shownBlocked) Tint(blocked);
             root.SetPositionAndRotation(pose.position, pose.rotation);
             root.gameObject.SetActive(true);
@@ -47,18 +49,34 @@ namespace Dosirak.Player
             renderers.RemoveAll(r => !r.enabled);
         }
 
+        private bool MeshesChanged(Transform target)
+        {
+            target.TryGetComponent<TakeoutBag>(out var bag);
+            for (var i = 0; i < renderers.Count; i++)
+                if (MeshFor(renderers[i], bag) != sourceMeshes[i]) return true;
+            return false;
+        }
+
+        // 손에 든 빈 비닐봉투는 세운 모양이라, 놓았을 때의 눕힌 모양으로 그린다.
+        private static Mesh MeshFor(Renderer r, TakeoutBag bag)
+        {
+            var filter = r.GetComponent<MeshFilter>();
+            if (filter == null) return null;
+            return bag != null && bag.TryGetPlacedMesh(filter, out var placed) ? placed : filter.sharedMesh;
+        }
+
         private void Rebuild(Transform target)
         {
             Clear();
+            sourceMeshes.Clear();
             var itemTransform = target;
             var toItem = Quaternion.Inverse(itemTransform.rotation);
             target.TryGetComponent<TakeoutBag>(out var bag);
             foreach (var r in renderers)
             {
-                var filter = r.GetComponent<MeshFilter>();
-                if (filter == null || filter.sharedMesh == null) continue;
-                // 손에 든 빈 비닐봉투는 세운 모양이라, 놓았을 때의 눕힌 모양으로 그린다.
-                var mesh = bag != null && bag.TryGetPlacedMesh(filter, out var placed) ? placed : filter.sharedMesh;
+                var mesh = MeshFor(r, bag);
+                sourceMeshes.Add(mesh);
+                if (mesh == null) continue;
 
                 var go = new GameObject(r.name);
                 var t = go.transform;
