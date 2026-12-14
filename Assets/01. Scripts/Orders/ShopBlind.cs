@@ -8,10 +8,8 @@ namespace Dosirak.Orders
 {
     public class ShopBlind : MonoBehaviour, IInteractable
     {
-        private static readonly int BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
-
         [SerializeField] private BusinessDay day;
-        [Tooltip("천. 메시는 위 끝이 원점이고 높이가 1m다. 높이만 늘이고 줄인다.")]
+        [Tooltip("천. 메시는 위 끝이 원점이고 높이가 1m인 지그재그 주름이다. 높이만 늘이고 줄여서, 올리면 주름이 접혀 쌓인다.")]
         [SerializeField] private Transform fabric;
         [Tooltip("천 아래 끝에 붙는 막대. 원점이 막대 위 끝이다.")]
         [SerializeField] private Transform rail;
@@ -27,17 +25,12 @@ namespace Dosirak.Orders
         [SerializeField] private float dipDepth = 0.035f;
         [Tooltip("다 내려올 때 끝에서 지나쳤다 돌아오는 길이.")]
         [SerializeField] private float lowerOvershoot = 0.02f;
-        [Tooltip("줄무늬 한 벌(진한 천 줄 하나와 비치는 줄 하나)의 높이.")]
-        [SerializeField] private float stripePeriod = 0.1f;
 
         [Header("시간(초)")]
         [SerializeField] private float dipSeconds = 0.12f;
         [SerializeField] private float raiseSeconds = 0.4f;
         [SerializeField] private float lowerSeconds = 0.7f;
 
-        private MaterialPropertyBlock block;
-        private Renderer fabricRenderer;
-        private Vector4 baseSt;
         private float length;
         private Coroutine motion;
 
@@ -47,10 +40,6 @@ namespace Dosirak.Orders
 
         private void Awake()
         {
-            block = new MaterialPropertyBlock();
-            fabricRenderer = fabric.GetComponent<Renderer>();
-            var material = fabricRenderer.sharedMaterial;
-            baseSt = material != null && material.HasProperty(BaseMapSt) ? material.GetVector(BaseMapSt) : new Vector4(1f, 1f, 0f, 0f);
             SetLength(day.BlindUp ? raisedVisible : closedLength);
         }
 
@@ -110,10 +99,6 @@ namespace Dosirak.Orders
             var scale = fabric.localScale;
             fabric.localScale = new Vector3(scale.x, length, scale.z);
             rail.localPosition = new Vector3(rail.localPosition.x, fabric.localPosition.y - length, rail.localPosition.z);
-            // 줄무늬가 눌리지 않게 세로 반복을 길이에 맞춘다. 줄무늬는 아래 끝에 붙어 함께 말려 올라간다.
-            fabricRenderer.GetPropertyBlock(block);
-            block.SetVector(BaseMapSt, new Vector4(baseSt.x, stripePeriod > 0f ? length / stripePeriod : baseSt.y, baseSt.z, 0f));
-            fabricRenderer.SetPropertyBlock(block);
             if (hitBox == null) return;
             var top = fabric.localPosition.y;
             var bottom = rail.localPosition.y - 0.04f;

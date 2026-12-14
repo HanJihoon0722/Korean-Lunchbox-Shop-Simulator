@@ -334,7 +334,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 모두 `Dosirak.Orders`다. 새 인터페이스는 없고, 새 SO 종류 `BusinessDayData`를 더했다.
 
 - `BusinessDay`(씬에 하나). 블라인드가 올라가 있는지(`BlindUp`)와 게임 시각(`Minutes`, 자정부터 센 분)을 가진다. 처음 블라인드를 올린 순간 영업이 시작되고(`Started`, `Opened` 이벤트), 그때부터 `BusinessDayData`의 비율로 시계가 흐른다. 블라인드를 내려도 시계는 계속 흐른다. 닫는 시각에 닿으면 시계가 멈추고 하루가 끝난다(`Over`). 손님을 받는 때(`Accepting`)는 영업을 시작했고, 블라인드가 올라가 있고, 하루가 끝나지 않았을 때다.
-- `ShopBlind`(카운터 창 바깥 블라인드 한 장마다, `IInteractable`). 왼쪽 클릭이나 E로 `BusinessDay.ToggleBlind`를 부르고, 모든 장이 `BusinessDay.BlindUp`을 따라 움직인다. 올릴 때는 아래로 살짝 당겨졌다가(`dipDepth`, `dipSeconds`) 빠르게 말려 올라가고(`raiseSeconds`), 내릴 때는 풀려 내려와 끝에서 살짝 튄다(`lowerSeconds`). 다 올려도 아래 막대와 천 끝(`raisedVisible`)이 창 위로 보여서 주방 안에서 다시 클릭할 수 있다. 천은 위 끝을 축으로 높이만 바꾸고, 줄무늬가 눌리지 않게 텍스처 세로 반복을 높이에 맞춘다. 충돌 상자도 보이는 천 크기에 맞춘다. 하루가 끝난 뒤에는 내리기만 된다. 봉투 같은 것을 든 채 내린 블라인드를 조준했을 때 바로 뒤의 `OrderCustomer`가 그것을 받을 수 있으면, `PlayerInteractor`는 블라인드 대신 손님을 조준한 것으로 본다.
+- `ShopBlind`(카운터 창 바깥 블라인드 한 장마다, `IInteractable`). 왼쪽 클릭이나 E로 `BusinessDay.ToggleBlind`를 부르고, 모든 장이 `BusinessDay.BlindUp`을 따라 움직인다. 올릴 때는 아래로 살짝 당겨졌다가(`dipDepth`, `dipSeconds`) 빠르게 말려 올라가고(`raiseSeconds`), 내릴 때는 풀려 내려와 끝에서 살짝 튄다(`lowerSeconds`). 다 올려도 아래 막대와 천 끝(`raisedVisible`)이 창 위로 보여서 주방 안에서 다시 클릭할 수 있다. 천은 지그재그 주름 메시이고 위 끝을 축으로 높이만 바꾼다. 그래서 올리면 주름이 접혀 쌓이고, 내리면 펴진다. 충돌 상자도 보이는 천 크기에 맞춘다. 하루가 끝난 뒤에는 내리기만 된다. 봉투 같은 것을 든 채 내린 블라인드를 조준했을 때 바로 뒤의 `OrderCustomer`가 그것을 받을 수 있으면, `PlayerInteractor`는 블라인드 대신 손님을 조준한 것으로 본다.
 - `CustomerSpawner`는 `BusinessDay.Opened` 뒤 `firstDelay`초에 첫 손님을 만들고, 그 뒤로는 `Accepting`일 때만 다음 손님을 만든다. 받지 않는 동안 다음 손님 차례가 되면 다시 받을 때까지 기다린다. 이미 온 손님은 그대로 기다리고 제한 시간도 그대로 흐른다.
 - `PlayerHud`가 화면 위 가운데에 `BusinessDay.Minutes`를 "09:00"처럼 보여 준다.
 
