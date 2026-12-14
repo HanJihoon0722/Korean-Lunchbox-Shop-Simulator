@@ -93,19 +93,25 @@ namespace Dosirak.Cooking
 
         public void Return(Item item) => Receive(item);
 
-        // 담긴 것을 이름별로 모아 "치킨마요 x2"처럼 줄로 보인다. 음식은 메뉴 이름이다.
+        // 담긴 것을 이름별로 모아 "치킨마요 x2"처럼 아이콘과 함께 줄로 보인다. 음식은 메뉴 이름과 메뉴 아이콘이다.
         public void Describe(InfoSheet sheet)
         {
             var counts = new Dictionary<string, int>();
+            var icons = new Dictionary<string, Texture2D>();
             var order = new List<string>();
             foreach (var list in new[] { foods, others })
                 foreach (var item in list)
                 {
-                    var name = item.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null ? bowl.Menu.DisplayName : item.Data.DisplayName;
-                    if (!counts.ContainsKey(name)) order.Add(name);
+                    var menu = item.TryGetComponent<RiceBowl>(out var bowl) ? bowl.Menu : null;
+                    var name = menu != null ? menu.DisplayName : item.Data.DisplayName;
+                    if (!counts.ContainsKey(name))
+                    {
+                        order.Add(name);
+                        icons[name] = menu != null && menu.Icon != null ? menu.Icon : item.Data.Icon;
+                    }
                     counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
                 }
-            foreach (var name in order) sheet.AddRow(null, name, $"x{counts[name]}");
+            foreach (var name in order) sheet.AddRow(icons[name], name, $"x{counts[name]}");
         }
 
         // 음식이 있으면 부푼 모델, 없으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
