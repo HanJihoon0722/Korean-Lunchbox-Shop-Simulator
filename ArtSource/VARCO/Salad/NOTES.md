@@ -32,3 +32,6 @@
 - 눌러 펴면서 가는 가닥끼리 겹친 면(z-fighting)이 생겨, 겹친 면만 법선 방향으로 0.7mm씩 띄우고 바닥 아래로 내려간 정점은 바닥에 맞췄다. blender-asset-qa 오류와 경고 없이 통과.
 - 아이콘 `T_Icon_CabbageSalad`도 납작한 모양으로 다시 찍었다.
 - 샐러드 봉지는 봉지 안쪽에 맞춰 `spreadArea` 0.21 x 0.165, `pieceScale` 0.75로 바꿨다. 화면은 `screens/12_flat_salad_bags.png`, `13_bags_side.png`.
+
+## 칸 모양 줄임 (2026-12-15)
+- 칸 모양은 작고 위에서만 보여 삼각형 500개 아래로 다시 만들었다. VARCO 원본은 blend 안에 `...SlotHigh`로 남기고, 윗면 높이를 따른 격자와 짧은 치마로 바꿨다. 색과 노멀은 원본에서 512로 구웠다.

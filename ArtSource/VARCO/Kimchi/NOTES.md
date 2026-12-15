@@ -24,3 +24,6 @@
 - 투명 봉지에 김치 한 줌이 몰려 보이는 것이 보기 싫다는 의견으로 인쇄 봉지로 바꿨다.
 - `SM_Pack_KimchiBag`, `SM_Pack_KimchiBagEmpty`는 지단 봉지 메시를 복사해 위에서 내려다본 평면 UV를 새로 줬다(앞뒤 같은 인쇄, 원본 `ArtSource/Blend/Packaging/SM_Pack_KimchiBag.blend`). 봉합 날개 쪽이 그림의 위다.
 - 인쇄 `T_Pack_KimchiBag_BC`는 `01_image_hand.png`의 김치를 가장자리 흰 배경만 지워 오려 붙였다. 글씨는 없다.
+
+## 칸 모양 줄임 (2026-12-15)
+- 칸 모양은 작고 위에서만 보여 삼각형 500개 아래로 다시 만들었다. VARCO 원본은 blend 안에 `...SlotHigh`로 남기고, 윗면 높이를 따른 격자와 짧은 치마로 바꿨다. 색과 노멀은 원본에서 512로 구웠다.
