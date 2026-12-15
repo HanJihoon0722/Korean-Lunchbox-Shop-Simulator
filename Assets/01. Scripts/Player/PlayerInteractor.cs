@@ -280,13 +280,13 @@ namespace Dosirak.Player
                 else
                 {
                     if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
-                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, YawOn(surface), blockedAt, hit.normal);
+                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, YawOn(surface), blockedAt);
                     // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
                     if (!push && toPlace == HeldWhole && !PlaceSurface.HasPose(look.PlacePose)
                         && PlaceSurface.FindBelow(hit, reach, behindHits, toPlace.LocalBox, out var start) is PlaceSurface under)
                     {
                         surface = under;
-                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, YawOn(under), null, hit.normal);
+                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, YawOn(under));
                     }
                 }
                 aimingSurface = surface != null;
