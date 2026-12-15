@@ -24,15 +24,25 @@ namespace Dosirak.Player
         // 레벨 게이지(Image, Filled Horizontal). 가운데에 레벨 글자가 있다.
         [SerializeField] private Image levelFill;
         [SerializeField] private TMP_Text level;
+        [Tooltip("레벨 게이지가 차오르는 빠르기(초당 게이지 비율). 레벨이 오르면 끝까지 찬 뒤 비우고 다시 찬다.")]
+        [SerializeField] private float levelFillSpeed = 0.6f;
 
         // 마지막으로 보인 날과 시계 글자. 바뀔 때만 문자열 표를 다시 찾는다.
         private int shownDay;
         private string shownClock;
         private bool reputationDirty = true;
+        // 게이지가 보여 주고 있는 레벨과 채움. 실제 값을 천천히 따라간다.
+        private int shownLevel;
+        private float shownFill;
 
         private void OnEnable()
         {
-            if (reputation != null) reputation.Changed += MarkReputation;
+            if (reputation != null)
+            {
+                reputation.Changed += MarkReputation;
+                shownLevel = reputation.Level;
+                shownFill = reputation.LevelProgress;
+            }
             reputationDirty = true;
         }
 
@@ -42,6 +52,22 @@ namespace Dosirak.Player
         }
 
         private void MarkReputation() => reputationDirty = true;
+
+        // 경험치 게이지를 실제 값까지 부드럽게 채운다. 레벨이 올랐으면 끝까지 채우고 다음 레벨로 넘어가 0부터 다시 찬다.
+        private void FollowLevel()
+        {
+            var target = shownLevel < reputation.Level ? 1f : reputation.LevelProgress;
+            shownFill = Mathf.MoveTowards(shownFill, target, levelFillSpeed * Time.deltaTime);
+            if (shownLevel < reputation.Level && shownFill >= 1f)
+            {
+                shownLevel++;
+                shownFill = 0f;
+            }
+            if (shownLevel > reputation.Level) shownLevel = reputation.Level;
+            levelFill.fillAmount = shownFill;
+            var text = Loc.Get("hud.level", shownLevel);
+            if (level.text != text) level.text = text;
+        }
 
         private void LateUpdate()
         {
@@ -68,9 +94,8 @@ namespace Dosirak.Player
             {
                 reputationDirty = false;
                 rating.text = Loc.Get("hud.rating", reputation.Rating.ToString("0.00"));
-                level.text = Loc.Get("hud.level", reputation.Level);
-                levelFill.fillAmount = reputation.LevelProgress;
             }
+            if (reputation != null) FollowLevel();
             if (wallet == null) return;
             var moneyText = Wallet.Format(wallet.Money);
             if (money.text != moneyText) money.text = moneyText;
