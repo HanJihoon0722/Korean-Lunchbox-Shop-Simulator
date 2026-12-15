@@ -104,7 +104,7 @@ MonoBehaviour:
   goodOnly: 0
   cookableOnly: 0
   rejectFrozen: 0
-  hidePieces: 0
+  hidePieces: 1
   showCapacity: 0
   takeByHand: 1
   columns: 5
@@ -164,7 +164,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7182349416332379335}
-  m_Mesh: {fileID: 7615452471224355443, guid: 3ef539c27dfefa949adfa76239c4f529, type: 3}
+  m_Mesh: {fileID: 3624665914294848029, guid: 96374554722f4524693b24d45310e342, type: 3}
 --- !u!23 &1955457347996864224
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -190,7 +190,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
+  - {fileID: 2100000, guid: c29f838fc88757840b887ae138c2939d, type: 2}
   - {fileID: 2100000, guid: 359e7c5ae718a6d4eb7d258ccf787b58, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0

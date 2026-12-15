@@ -19,3 +19,8 @@
 
 ## 쓴 포인트
 - 이미지 50 x 2 + 3D 200 x 2 = 500점.
+
+## 불투명 봉지 (2026-12-15)
+- 투명 봉지에 김치 한 줌이 몰려 보이는 것이 보기 싫다는 의견으로 인쇄 봉지로 바꿨다.
+- `SM_Pack_KimchiBag`, `SM_Pack_KimchiBagEmpty`는 지단 봉지 메시를 복사해 위에서 내려다본 평면 UV를 새로 줬다(앞뒤 같은 인쇄, 원본 `ArtSource/Blend/Packaging/SM_Pack_KimchiBag.blend`). 봉합 날개 쪽이 그림의 위다.
+- 인쇄 `T_Pack_KimchiBag_BC`는 `01_image_hand.png`의 김치를 가장자리 흰 배경만 지워 오려 붙였다. 글씨는 없다.

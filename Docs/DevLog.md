@@ -6,6 +6,19 @@
 
 ---
 
+## 2026-12-15 [Art] 김치 봉지를 불투명 인쇄 봉지로 바꿈
+
+**변경**
+- 김치 봉지(`P_Pack_KimchiBag`)와 빈 봉지(`P_Pack_KimchiBagEmpty`)를 투명 봉지에서 속이 보이지 않는 인쇄 봉지로 바꿨다. 투명 봉지에 김치 한 줌 20개가 몰려 보이는 것이 보기 싫었다.
+  - 새 메시 `SM_Pack_KimchiBag`, `SM_Pack_KimchiBagEmpty`는 지단 봉지 메시를 복사해 위에서 내려다본 평면 UV를 줬다. 앞뒤가 같은 인쇄이고 봉합 날개 쪽이 그림 위다. 원본은 `ArtSource/Blend/Packaging/SM_Pack_KimchiBag.blend`.
+  - 인쇄 `T_Pack_KimchiBag_BC`, 머티리얼 `M_Pack_KimchiBag`. 글씨 없이 위쪽 짙은 초록, 아래쪽 미색 바탕에 빨간 띠, 접시에 담긴 김치 사진(VARCO 이미지에서 오림)이다.
+  - 봉지 안 낱개는 숨긴다(`hidePieces`).
+
+**메모**
+- blender-asset-qa 통과. UV 겹침 경고는 앞뒤 같은 인쇄라 의도한 것이다.
+
+---
+
 ## 2026-12-15 [Feat] VARCO로 만든 김치 반찬 추가, 사각 도시락 김치 칸
 
 **추가**
