@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 밥솥 뚜껑과 쌀 붓기(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)와 작업대 홈 파기(모드에서 E)를 처리하는 컴포넌트
+﻿// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 밥솥 뚜껑과 쌀 붓기(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게), 인테리어 모드(B)와 작업대 홈 파기(모드에서 E)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -295,7 +295,7 @@ namespace Dosirak.Player
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, pourTarget != null, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
             var handPlaces = placing != null;
             var wholeAction = PlanWhole(look, out var wholeLabel);
             // 왼쪽 클릭이 내려놓기가 아닌 조작(밥 푸기, 담기, 뚜껑 열기 등)이면 오른쪽 클릭 내려놓기 실루엣은 띄우지 않는다. 헷갈리기 때문이다.
@@ -625,11 +625,13 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 무엇을 들고 있든 열고 닫는다. 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는데, 이것은 맨손이거나 주걱을 든 채로만 한다.
-        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터는 무엇을 들고 있든 E처럼 쓴다.
-        private static Action PlanClickUse(IInteractable target, out string label)
+        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터, 튀김기 전원은 무엇을 들고 있든 E처럼 쓴다.
+        // 기름이 든 식용유 통을 들고 튀김기를 보면 왼쪽 클릭은 붓기이므로 전원은 E로만 켜고 끈다.
+        private static Action PlanClickUse(IInteractable target, bool pouring, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind)) return null;
+            var fryer = target is FryerOil && !pouring;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
