@@ -66,10 +66,12 @@ namespace Dosirak.Cooking
                 sheet.Title = Loc.Get("box.emptyTitle");
                 return;
             }
-            sheet.Title = Loc.Get("box.title", Loc.Get(contentsText));
             // 채울 것이 없는 물건(트레이 등)은 "봉지"를 붙이지 않는다.
             var name = Loc.Get(contentsText);
-            sheet.AddRow(contentsIcon, fillKind != null ? Loc.Get("box.bags", name) : name, $"x{count}");
+            // 이름이 이미 "상자"로 끝나면(물티슈 상자) 상자를 한 번 더 붙이지 않고, 봉지도 아니므로 "봉지"도 붙이지 않는다.
+            var isBox = name.EndsWith(Loc.Get("box.title", "").Trim());
+            sheet.Title = isBox ? name : Loc.Get("box.title", name);
+            sheet.AddRow(contentsIcon, fillKind != null && !isBox ? Loc.Get("box.bags", name) : name, $"x{count}");
             sheet.Cold = fillKind != null && fillKind.NeedsFridge;
         }
 

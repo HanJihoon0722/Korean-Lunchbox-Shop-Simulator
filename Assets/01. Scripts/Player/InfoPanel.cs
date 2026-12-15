@@ -99,12 +99,13 @@ namespace Dosirak.Player
         }
 
         // 대상 설명이 있으면 안내와 함께, 안내만 있으면 안내만, 둘 다 없으면 손에 든 것의 설명을 보인다.
+        // 내려놓기 실루엣이 떠 있을 때는 대상 설명이 없으면 안내와 함께 손에 든 것의 설명을 보인다.
         private bool Fill()
         {
             sheet.Clear();
             FindSource(interactor.Target)?.Describe(sheet);
             var hints = interactor.Hints;
-            if (sheet.IsEmpty && hints.Count == 0) Held()?.Describe(sheet);
+            if (sheet.IsEmpty && (hints.Count == 0 || interactor.ShowingPlacement)) Held()?.Describe(sheet);
 
             ShowHints(hints);
             var hasSheet = !sheet.IsEmpty;

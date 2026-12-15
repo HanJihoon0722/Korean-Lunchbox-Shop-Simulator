@@ -101,6 +101,8 @@ namespace Dosirak.Player
         public bool GridOn => carrier.GridOn;
         // 지금 할 수 있는 조작 안내. 설명 패널 맨 위에 보인다.
         public IReadOnlyList<ActionHint> Hints => hints;
+        // 손에 든 것의 내려놓기 실루엣이 떠 있는지. 설명 패널이 이때도 손에 든 것을 보인다.
+        public bool ShowingPlacement { get; private set; }
         // PoC 씬 IMGUI용 글줄. Hints와 같은 내용이다.
         public string Prompt
         {
@@ -190,6 +192,7 @@ namespace Dosirak.Player
             if (!ReferenceEquals(HeldWhole, null) && HeldWhole.ReplacedBy != null) HoldWhole(HeldWhole.ReplacedBy);
             CarryProgress = 0f;
             Highlighted = null;
+            ShowingPlacement = false;
             if (carrier.IsCarrying)
             {
                 RefreshCarrying();
@@ -218,6 +221,7 @@ namespace Dosirak.Player
             if (pouringInto != null && (!hand.IsPressed() || !controller.IsActive)) CancelPour();
             var acted = Refresh(out var placePose);
             if (HeldWhole != null && aimingSurface) AddRotateHints(true);
+            ShowingPlacement = !acted && (placing != null || blockedPlace);
             if (placing != null && !acted) preview.Show(placing.transform, placePose);
             else if (blockedPlace && !acted) preview.Show(HeldWhole.transform, placePose, true);
             else preview.Hide();
