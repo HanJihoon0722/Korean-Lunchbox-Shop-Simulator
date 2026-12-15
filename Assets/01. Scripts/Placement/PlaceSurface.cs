@@ -34,6 +34,8 @@ namespace Dosirak.Placement
         [SerializeField] private float overlapMargin = 0.002f;
         // 벽이나 다른 물건에 겹칠 때 옆으로 밀어내기를 반복하는 최대 횟수.
         [SerializeField] private int pushIterations = 4;
+        // 다른 물건을 가리켜 놓을 때 보는 쪽으로 물러나며 빈자리를 찾는 간격(m).
+        [SerializeField] private float pullStep = 0.02f;
         // 옆에 나란히 선 것과의 겹침을 옆으로 풀 때 물건 상자를 위아래로 늘이는 길이(m). 어떤 물건 폭보다도 커야 한다.
         [SerializeField] private float tallProbe = 4f;
         // 예전 bool isFloor(0, 1)가 그대로 Top, Floor로 읽힌다.
@@ -84,18 +86,20 @@ namespace Dosirak.Placement
 
         // 시선이 가리키는 곳에 물건을 놓을 자리. 미리보기와 실제 내려놓기가 모두 이 결과를 쓴다.
         // 시선이 면에 닿은 점이 물건 바닥 중심이 된다. 면 끝에서는 물건이 면 밖으로 걸쳐도 된다.
-        // 벽이나 다른 물건과 겹치면 옆으로 밀거나 붙이지 않고 그 자리를 pose에 넣은 채 false를 돌려준다(빨간 미리보기용).
+        // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
         // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
-        // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리를 쓴다(가린 것과 겹치면 빨간 미리보기).
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null) =>
+        // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리에서 밀거나 물러나며
+        // 겹치지 않는 첫 자리에 딱 붙인다(물건 바닥 윤곽 대각선만큼까지). 그 안에 빈자리가 없으면 그 자리를 pose에 넣고 false를 돌려준다(겹친 빨간 미리보기용).
+        // blockedNormal은 맞은 면의 법선이다. 옆면을 가리켰으면 그 면에서 곧장 물러나(벽에 붙일 때처럼) 앞뒤로 어긋나지 않게 붙고, 윗면이면 바닥을 가리킨 것처럼 겹친 만큼만 가장 얕은 쪽으로 밀어 맞닿게 한다.
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null, Vector3 blockedNormal = default) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
-                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, out pose);
+                new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, blockedNormal, out pose);
 
         // 조리 기구처럼 돌려서 놓는 것. rotation은 놓일 방향이다. 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓아,
         // 돌려도 모델 몸통이 제자리에서 돈다. 손잡이 등으로 충돌 상자가 한쪽으로 치우친 모델도 흔들리지 않는다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, Vector3? blockedAt = null) =>
-            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), blockedAt, out pose);
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, out Pose pose, Vector3? blockedAt = null, Vector3 blockedNormal = default) =>
+            TryGetPose(ray, maxDistance, itemBox, rotation, new Vector3(0f, itemBox.min.y, 0f), blockedAt, blockedNormal, out pose);
 
         // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
         public static bool HasPose(Pose pose) =>
@@ -158,7 +162,7 @@ namespace Dosirak.Placement
         private static readonly IComparer<RaycastHit> ByDistance = Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
         // pivot은 시선이 닿은 점에 놓을 물건 기준 점이다.
-        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, Vector3? blockedAt, out Pose pose)
+        private bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, Quaternion rotation, Vector3 pivot, Vector3? blockedAt, Vector3 blockedNormal, out Pose pose)
         {
             pose = default;
             if (kind == SurfaceKind.Wall) return false;
@@ -170,11 +174,67 @@ namespace Dosirak.Placement
             var point = aim.GetPoint(distance);
             if (!IsOnTop(point, top)) return false;
 
-            // 겹쳐도 옆으로 밀거나 다른 것에 붙이지 않는다. 시선 자리 그대로 두고, 겹치면 빨간 미리보기로 놓지 못한다.
             var position = point - rotation * pivot;
+            var side = Vector3.ProjectOnPlane(blockedNormal, t.up);
+            // 다른 물건의 옆면이 아니라 면(바닥, 윗면)을 가리켰으면, 겹친 만큼만 가장 얕은 쪽으로 밀어 맞닿게 한다.
+            // 다른 물건 옆면으로 옮겨 가거나 줄을 맞추지 않으므로, 시선을 옮기는 대로 미리보기가 따라오며 옆 물건에 밀착된다.
+            if (!blockedAt.HasValue || side.sqrMagnitude < 0.25f)
+            {
+                var start = position;
+                var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
+                pose = new Pose(position, rotation);
+                if (pushed && IsOnTop(position + rotation * pivot, top)) return true;
+                // 옆으로 밀어 풀지 못하면(냉장고 문 아래 턱처럼 위아래로 빠지는 겹침) 아래 방법대로 물러나 붙인다.
+                position = start;
+            }
+
+            // 다른 물건 옆면을 가리켰으면 그 면에서 곧장 물러나고, 그 밖에는 보는 쪽으로 물러나며 처음 빈 자리를 찾는다.
+            // 그 사이를 반씩 좁혀 딱 붙인다.
             pose = new Pose(position, rotation);
-            return !Overlaps(position, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false);
+            if (pullStep <= 0f) return false;
+            var view = ViewOn(ray, t.up);
+            var back = side.sqrMagnitude >= 0.25f ? side.normalized : view;
+            if (back == Vector3.zero || !Pull(position, back, rotation, itemBox, out var pulled)) return false;
+            pose = new Pose(pulled, rotation);
+            return IsOnTop(pulled + rotation * pivot, top);
         }
+
+        // 보는 쪽(시선의 수평 반대 방향). 똑바로 내려다보면 영 벡터.
+        private static Vector3 ViewOn(Ray ray, Vector3 up)
+        {
+            var view = Vector3.ProjectOnPlane(-ray.direction, up);
+            return view.sqrMagnitude > 1e-6f ? view.normalized : Vector3.zero;
+        }
+
+        // position에서 back 쪽으로 물러나며 처음 빈 자리를 찾아 딱 붙인 자리. 물건 바닥 윤곽 대각선만큼까지 빈자리가 없으면 false.
+        private bool Pull(Vector3 position, Vector3 back, Quaternion rotation, Bounds itemBox, out Vector3 pulled)
+        {
+            pulled = position;
+            var limit = new Vector2(itemBox.size.x, itemBox.size.z).magnitude;
+            float free = -1f, blocked = 0f;
+            for (var s = 0f; s <= limit; s += pullStep)
+            {
+                if (Overlaps(position + back * s, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false)) { blocked = s; continue; }
+                free = s;
+                break;
+            }
+            if (free < 0f) return false;
+            for (var i = 0; i < 6 && free > 0f; i++)
+            {
+                var mid = (blocked + free) * 0.5f;
+                if (Overlaps(position + back * mid, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false)) blocked = mid;
+                else free = mid;
+            }
+            // 겹침 검사는 상자를 여유만큼 줄여 보므로, 물러난 경우 그만큼 더 물러나야 실제 상자가 파고들지 않고 딱 붙는다.
+            pulled = position + back * (free > 0f ? free + overlapMargin : 0f);
+            return true;
+        }
+
+        // rotation으로 돈 상자(반 크기 half)가 axis 방향으로 가운데에서 뻗은 길이.
+        private static float Along(Quaternion rotation, Vector3 half, Vector3 axis) =>
+            Mathf.Abs(Vector3.Dot(rotation * Vector3.right, axis)) * half.x
+            + Mathf.Abs(Vector3.Dot(rotation * Vector3.up, axis)) * half.y
+            + Mathf.Abs(Vector3.Dot(rotation * Vector3.forward, axis)) * half.z;
 
         // 가구를 놓을 자리. 시선이 닿은 점 근처에서, 가구 바닥 윤곽의 모서리를 TopCorner 기준 cell 칸에 맞춘다. cell이 0이면 칸에 맞추지 않는다.
         // yaw는 면의 위 방향을 축으로 한 월드 기준 회전 각도(도)다. 비스듬히 돌린 가구는 돌아간 바닥 윤곽을 감싸는 사각형을 칸에 맞춘다. 다른 충돌체(플레이어 포함)와 겹치면 밀어 붙이고, 그래도 겹치면 놓지 못한다.
@@ -329,12 +389,6 @@ namespace Dosirak.Placement
             Mathf.Abs(Vector3.Dot(point - center, up)) < half;
 
         private static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
-
-        // rotation으로 돈 상자(반 크기 half)가 axis 방향으로 가운데에서 뻗은 길이.
-        private static float Along(Quaternion rotation, Vector3 half, Vector3 axis) =>
-            Mathf.Abs(Vector3.Dot(rotation * Vector3.right, axis)) * half.x
-            + Mathf.Abs(Vector3.Dot(rotation * Vector3.up, axis)) * half.y
-            + Mathf.Abs(Vector3.Dot(rotation * Vector3.forward, axis)) * half.z;
 
         private bool Overlaps(Vector3 position, Quaternion rotation, Bounds itemBox, int mask, Vector3 lift, bool rugsOnly)
         {

@@ -181,10 +181,10 @@ namespace Dosirak.Player
                 else
                 {
                     if (!push) surface = PlaceSurface.FindBehind(ray, reach, hits);
-                    if (surface != null) canPlace = PoseOn(surface, ray, reach, blockedAt, out pose);
+                    if (surface != null) canPlace = PoseOn(surface, ray, reach, blockedAt, hit.normal, out pose);
                     // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
                     if (!push && !PlaceSurface.HasPose(pose) && PlaceSurface.FindBelow(hit, reach, hits, carried.LocalBox, out var start) is PlaceSurface under)
-                        canPlace = PoseOn(under, new Ray(start, Vector3.down), reach, null, out pose);
+                        canPlace = PoseOn(under, new Ray(start, Vector3.down), reach, null, hit.normal, out pose);
                 }
             }
 
@@ -210,10 +210,10 @@ namespace Dosirak.Player
 
         // 든 택배 상자로 놓인 택배 상자의 윗면을 보고 있으면 그 아래 상자.
         // 면 위 자리. 돌릴 수 있는 것은 R로 돌린 방향 그대로 놓는다.
-        private bool PoseOn(PlaceSurface surface, Ray ray, float reach, Vector3? blockedAt, out Pose pose) =>
+        private bool PoseOn(PlaceSurface surface, Ray ray, float reach, Vector3? blockedAt, Vector3 blockedNormal, out Pose pose) =>
             carried.CanRotate
-                ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, blockedAt)
-                : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, blockedAt);
+                ? surface.TryGetPose(ray, reach, carried.LocalBox, Quaternion.Euler(0f, yaw, 0f), out pose, blockedAt, blockedNormal)
+                : surface.TryGetPose(ray, reach, carried.LocalBox, out pose, 0f, blockedAt, blockedNormal);
 
         private Movable StackBelow(RaycastHit hit)
         {
