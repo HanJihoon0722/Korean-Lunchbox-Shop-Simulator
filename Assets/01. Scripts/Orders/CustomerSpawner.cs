@@ -22,6 +22,8 @@ namespace Dosirak.Orders
         [SerializeField] private OrderPanel panelPrefab;
         [Tooltip("그날 판 메뉴와 번 돈을 모으는 장부.")]
         [SerializeField] private DayLedger ledger;
+        [Tooltip("손님 결과로 별점과 레벨을 올리고 깎는 곳.")]
+        [SerializeField] private ShopReputation reputation;
 
         public OrderCustomer Current { get; private set; }
         // 새 손님을 만들어 주문을 정한 직후.
@@ -79,6 +81,7 @@ namespace Dosirak.Orders
             }
             customer.Left += OnLeft;
             if (ledger != null) customer.Served += ledger.RecordSale;
+            if (reputation != null) customer.Finished += reputation.Record;
             customer.Number = ++count;
             customer.Begin(flow, flow.RollOrder(), counterPoint, exitPoint);
             Current = customer;

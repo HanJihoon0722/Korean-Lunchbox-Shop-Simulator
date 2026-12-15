@@ -50,6 +50,8 @@ namespace Dosirak.Data
         [SerializeField] private float turnAwaySpeed = 400f;
         [Tooltip("주문한 것을 다 받은 뒤 카운터에 서 있다가 돌아서기까지의 시간(초).")]
         [SerializeField] private float leaveDelay = 1f;
+        [Tooltip("받은 메뉴 온도(0~1)가 이보다 낮으면 식었다고 보고 별점을 깎는다. 체온계의 흰 기준선(30%)과 같은 값이다.")]
+        [SerializeField, Range(0f, 1f)] private float coldLimit = 0.3f;
         [Tooltip("뒤돌기를 이만큼(0~1, 돌아야 할 각도에 대한 비율) 돌았을 때부터 돌면서 걷기 시작한다.")]
         [Range(0f, 1f)]
         [SerializeField] private float walkStartTurnRatio = 0.45f;
@@ -82,6 +84,7 @@ namespace Dosirak.Data
         public float TurnSpeed => turnSpeed;
         public float TurnAwaySpeed => turnAwaySpeed;
         public float LeaveDelay => leaveDelay;
+        public float ColdLimit => coldLimit;
         public float WalkStartTurnRatio => walkStartTurnRatio;
         public float ArriveDistance => arriveDistance;
         public float SlowDownDistance => slowDownDistance;

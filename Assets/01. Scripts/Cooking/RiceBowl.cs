@@ -85,6 +85,8 @@ namespace Dosirak.Cooking
         public bool HasSauce => sauce != null;
         // 완성 메뉴의 온도(0~1). 온도가 있는 재료가 없는 메뉴이거나 아직 뚜껑을 덮지 않았으면 0이다.
         public float MenuTemperature { get; private set; }
+        // 완성 메뉴가 체온계를 가지는지(메뉴 재료 중 온도가 있는 것이 있는지).
+        public bool HasMenuTemperature => menuHot;
         // 다른 보울이 위에 겹친 보울에는 담지 않는다.
         public bool CanAddRice => riceGrams <= 0 && (nest == null || !nest.HasUpper);
 

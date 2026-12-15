@@ -44,6 +44,8 @@ namespace Dosirak.Player
         private InputAction whole;
         private InputAction use;
         private InputAction carry;
+        // E 길게. 사장 차량 퇴근.
+        private InputAction holdUse;
         private InputAction rotate;
         private InputAction lookInput;
         private bool rotating;
@@ -140,6 +142,7 @@ namespace Dosirak.Player
             whole = map.FindAction("Whole", true);
             use = map.FindAction("Use", true);
             carry = map.FindAction("Carry", true);
+            holdUse = map.FindAction("HoldUse", true);
             rotate = map.FindAction("Rotate", true);
             lookInput = map.FindAction("Look", true);
             gridToggle = map.FindAction("GridToggle", true);
@@ -312,12 +315,17 @@ namespace Dosirak.Player
             if (useAction != null && !(handAction != null && handLabel == useLabel)) hints.Add(new ActionHint(use, useLabel));
             if (movable != null) hints.Add(new ActionHint(carry, Loc.Get("hint.move"), true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
+            // 사장 차량은 실수로 퇴근하지 않게 E를 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
+            var van = look.Interactable is ShopVan aimedVan && aimedVan.UseLabel.Length > 0 ? aimedVan : null;
+            if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true));
+            if (van != null && holdUse.IsInProgress()) CarryProgress = holdUse.GetTimeoutCompletionPercentage();
 
             if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);
             else if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useAction != null) useAction();
             else if (carry.WasPerformedThisFrame() && movable != null) PickUp(movable);
+            else if (holdUse.WasPerformedThisFrame() && van != null) van.Use();
             else return false;
             return true;
         }
@@ -364,6 +372,8 @@ namespace Dosirak.Player
         {
             label = look.Interactable != null ? look.Interactable.UseLabel : "";
             if (label.Length == 0) return null;
+            // 사장 차량은 E 길게(holdUse)가 맡는다.
+            if (look.Interactable is ShopVan) return null;
             if (look.Interactable is DeliveryBox box)
                 return HeldWhole == null && heldPieces.Count == 0 ? () => PickUp(box.Unpack()) : null;
             return look.Interactable.Use;
@@ -615,7 +625,7 @@ namespace Dosirak.Player
         private static Action PlanClickUse(IInteractable target, out string label)
         {
             label = "";
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind) && !(target is ShopVan)) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind)) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;

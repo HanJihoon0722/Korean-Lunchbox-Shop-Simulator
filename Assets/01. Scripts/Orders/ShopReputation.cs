@@ -1,0 +1,55 @@
+// 가게 별점과 레벨(경험치)을 들고, 손님이 떠날 때의 결과(성공, 식음, 잘못 줌, 시간 초과)를 받아 올리고 깎는 컴포넌트
+using System;
+using UnityEngine;
+
+namespace Dosirak.Orders
+{
+    public class ShopReputation : MonoBehaviour
+    {
+        [Header("별점")]
+        [SerializeField] private float startRating = 3f;
+        [SerializeField] private float maxRating = 5f;
+        [Tooltip("주문을 다 받은 손님 한 명마다 오르는 별점. 주문 개수와 상관없다.")]
+        [SerializeField] private float successGain = 0.02f;
+        [Tooltip("실패(시간 초과, 덜 담은 봉투, 식은 음식) 한 번마다 깎이는 별점.")]
+        [SerializeField] private float failPenalty = 0.2f;
+        [Header("레벨")]
+        [Tooltip("레벨 1에서 2로 오르는 데 필요한 판매 손님 수.")]
+        [SerializeField] private int firstLevelCustomers = 10;
+        [Tooltip("레벨이 하나 오를 때마다 다음 레벨에 더 필요한 판매 손님 수.")]
+        [SerializeField] private int levelStep = 5;
+
+        public float Rating { get; private set; }
+        public float MaxRating => maxRating;
+        public int Level { get; private set; } = 1;
+        // 지금 레벨에서 모은 경험치(판매 손님 수)와 다음 레벨까지 필요한 양.
+        public int Exp { get; private set; }
+        public int ExpToNext => firstLevelCustomers + levelStep * (Level - 1);
+        public float LevelProgress => ExpToNext > 0 ? (float)Exp / ExpToNext : 0f;
+        // 마지막 Record로 바뀐 별점(올랐으면 양수).
+        public float LastChange { get; private set; }
+        public event Action Changed;
+
+        private void Awake() => Rating = startRating;
+
+        // 손님 한 명의 결과. 돈을 받은 손님(성공, 식음)은 경험치가 오른다.
+        public void Record(OrderCustomer customer, ServeResult result)
+        {
+            var before = Rating;
+            Rating = Mathf.Clamp(Rating + (result == ServeResult.Success ? successGain : -failPenalty), 0f, maxRating);
+            LastChange = Rating - before;
+            if (result == ServeResult.Success || result == ServeResult.Cold) AddExp();
+            Changed?.Invoke();
+        }
+
+        private void AddExp()
+        {
+            Exp++;
+            while (ExpToNext > 0 && Exp >= ExpToNext)
+            {
+                Exp -= ExpToNext;
+                Level++;
+            }
+        }
+    }
+}

@@ -335,6 +335,8 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `OrderBoard`(주문 내역 모니터 화면, 모니터 화면 앞 1mm에 붙인 World Space uGUI 캔버스 1600x900. 벽걸이 0.70m, 탁상용 0.60m 너비에 맞춰 크기만 다르다). `CustomerSpawner.Spawned`로 손님을 모으고, 떠나면(`Left`) 뺀다. 다음 날로 넘어가며 지워진 손님은 알림 없이 사라지므로 매 프레임 지워진 것을 걷어 낸다. 기다리는(`IsWaiting`) 손님만 한 줄에 `columns`(3)명씩 칸으로 보인다. 칸은 처음에 칸 견본(`cardTemplate`)을 `columns`개 복제해 두고, 보일 손님 목록이 바뀌거나 주문이 바뀌면(`OrderChanged`) 다시 채운다. 칸에는 주문 번호, 남은 시간(색은 `OrderPanel`과 같은 `TimeColors`), 남은 메뉴 줄(메뉴 하나에 한 줄, 아이콘과 이름)이 있다. `Scroll(+1/-1)`로 한 줄씩 넘기며, 줄이 둘 이상일 때만 "지금 줄 / 전체 줄"을 보인다.
 - `OrderMonitor`(주문 내역 모니터, `IInteractable`). E나 왼쪽 클릭(`PlayerInteractor.PlanClickUse`)으로 `PcDesktop`과 같은 방식으로 카메라를 `viewAnchor` 앞으로 옮긴다. 커서는 풀지 않고 `PlayerController.Frozen`만 켠다. 다 다가간 뒤 `Use`, `Hand`, `Whole`, `CloseMenu` 중 하나로 되돌아가고, 다 돌아오면 `Frozen`을 끈다. 휠(`ScrollScreen`)은 다가가 있을 때나, 조작 중에 `PlayerInteractor.Target`이 이 모니터일 때 `OrderBoard.Scroll`로 넘긴다(아래로 굴리면 다음 줄). 탁상용은 `Movable`을 가져 인테리어 모드에서 옮기고, 벽걸이는 옮기지 않는다.
 - 봉투를 든 채 손님을 왼쪽 클릭하면 `PlayerInteractor`의 통째로 넣기 경로로 `OrderCustomer.Receive`가 불린다. 안내 문구는 `hint.give`다.
+- `OrderCustomer.CanReceive`는 기다리는 동안 어떤 봉투(`TakeoutBag`)든 받는다. `Receive`가 봉투 안 완성 메뉴(`RiceBowl.Menu`)를 온도 높은 순으로 주문에 하나씩 맞춘다. 다 맞으면 주문한 메뉴마다 `Served`를 내고, 맞춘 것 중 `HasMenuTemperature`이면서 `MenuTemperature`가 `CustomerFlowData.ColdLimit`(0.3, 체온계 기준선) 아래인 것이 있으면 `ServeResult.Cold`, 아니면 `Success`다. 하나라도 못 맞추면 `Served` 없이 `Wrong`이다. 어느 경우든 봉투는 없애고 주문을 비운 뒤 `leaveDelay`만큼 서 있다가 떠난다. 시간이 다 되면 `TimedOut`으로 바로 떠난다. 결과는 `OrderCustomer.Finished(손님, ServeResult)` 한 번과 `Result`로 알린다.
+- `ShopReputation`(씬에 하나, `가게 운영`). 별점(`Rating`, `startRating` 3, 0 ~ `maxRating` 5)과 가게 레벨(`Level`, `Exp`, `ExpToNext` = `firstLevelCustomers` 10 + `levelStep` 5 x (레벨-1))을 든다. `CustomerSpawner`가 손님마다 `Finished`를 `Record`에 잇는다. `Success`면 `successGain`(0.02)만큼 올리고, 그 밖은 `failPenalty`(0.2)만큼 깎는다. `Success`와 `Cold`는 경험치 1을 더한다. 바뀌면 `Changed`를 낸다. 아직 저장하지 않는다.
 
 ## 5-6. 영업 시작과 마감 [초안]
 
@@ -353,7 +355,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `DayLedger`(씬에 하나). 그날 판 메뉴와 개수, 매출(번 돈), 지출(쓴 돈)을 모은다. 손님이 봉투를 받아 주문에서 메뉴를 지울 때마다 `OrderCustomer.Served(메뉴)`가 나고, `CustomerSpawner`가 받아 `DayLedger.RecordSale`에 넘긴다. `RecordSale`은 `Wallet.Earn(메뉴 가격)`으로 돈을 더하고 메뉴별 개수를 센다. 쓴 돈은 `Wallet.Spent` 이벤트(PC 구매 등)로 모은다. `DayStarted`에 모두 비운다.
 - `Wallet`에 `Earn`과, 돈을 벌고 쓸 때마다 금액을 알리는 `Earned`, `Spent` 이벤트를 더했다.
 - `CustomerSpawner`는 `DayStarted`에 기다리던 손님 생성 차례를 모두 멈추고 남은 손님을 없앤다. 다음 날 처음 블라인드를 올리면 `Opened`로 다시 시작한다.
-- `ShopVan`(뒷마당 사장 차량, `IInteractable`, `IInfoSource`). 설명 패널 이름은 `fixture.van`("봉고 차량")이다. 안내 "퇴근"은 늘 보이고, 쓰면 `CanLeave`일 때만 `Settlement.Begin`을 부른다. `CanLeave`가 아니면 `InfoSheet.Disabled`를 켜고 메모에 이유를 쓴다. 그날 영업을 시작하지 않았으면 `van.notOpened`, 블라인드가 올라가 있으면 `van.notClosed`다.
+- `ShopVan`(뒷마당 사장 차량, `IInteractable`, `IInfoSource`). 설명 패널 이름은 `fixture.van`("봉고 차량")이다. `PlayerInteractor`는 이 차를 `Use`(E 짧게)나 `PlanClickUse`(왼쪽 클릭)로 쓰지 않고 `HoldUse`(E 1초 길게)로만 쓰며, 누르는 동안 조준점 둘레 게이지(`CarryProgress`)를 채운다. 안내 "퇴근"(길게)은 늘 보이고, 쓰면 `CanLeave`일 때만 `Settlement.Begin`을 부른다. `CanLeave`가 아니면 `InfoSheet.Disabled`를 켜고 메모에 이유를 쓴다. 그날 영업을 시작하지 않았으면 `van.notOpened`, 블라인드가 올라가 있으면 `van.notClosed`다.
 - `Settlement`(HUD 캔버스의 퇴근 화면). 21:00 전이면 먼저 경고 창(퇴근하기, 취소)을 띄운다. 그다음 정산 창에 "Day N 정산", 메뉴별 줄(아이콘, 이름, 개수, 금액), 매출, 지출, 이익(흑자 초록, 적자 빨강)과 "다음 날" 버튼을 보인다. 창이 떠 있는 동안 `PlayerController.MenuOpen`으로 커서를 푼다. 경고 창을 띄우는 순간부터 취소하거나 다음 날 연출이 끝날 때까지 `BusinessDay.Paused`를 켜 시계를 멈춘다. "다음 날"을 누르면 화면을 검게 덮고(`fadeSeconds`), 그 사이 `BusinessDay.StartNextDay`를 부르고 플레이어를 출근 자리(`ShopVan.arrivePoint`, 택배 존과 차 앞 빈터 가운데 (0.37, 0, -5.85), 둘 쪽인 +x를 바라봄)로 옮긴 뒤 다시 밝힌다. 날짜 글자는 띄우지 않는다. 폐기는 어두운 동안 `StartNextDay` 바로 앞에서 `Spoilage.Run`이 한다. `PlayerController.Teleport`는 충돌 캡슐의 `skinWidth`만큼 올려 놓아, 멈춤이 풀릴 때 바닥에서 덜컥 솟지 않는다. 가게 안 물건은 그대로 둔다(다음 날 사라지는 규칙은 아직 없다).
 - `Spoilage`(`영업` 오브젝트, 다음 날 폐기). GDD 3절 "보관과 폐기"의 규칙을 한 번에 적용한다. 새 인터페이스와 SO 종류는 없다.
   - 냉장고는 `FridgeDoor`가 달린 `Movable`이다. 문과 안에 놓인 물건을 뺀 충돌체를 그 기구 기준 상자 하나로 묶고, 물건 위치를 기구 기준으로 바꿔 그 상자 안인지 본다. 기구를 돌려 놓아도 맞는다.
@@ -372,6 +374,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 | Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 용기에 넣기와 꺼낸 곳에 다시 넣기. 기계 투입구에서 다시 꺼내기. 식용유 통 들고 내려놓기. 디스펜서, 종이 박스, 주걱 홈(`Pack`) 통째로 들고 내려놓기 |
 | Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 배유 밸브 열기, 슬라이서 켜기, 박스 열기와 닫기, PC 구매 창 열기, 택배 상자 풀기 |
 | Carry | F (길게 누르기, Hold) | 작은 기구와 장식 들기(`interiorOnly` 제외). 들고 있을 때 짧게 누르면 취소(오른쪽 클릭으로도 취소) |
+| HoldUse | E (1초 길게 누르기, Hold) | 사장 차량 퇴근(`ShopVan`). 짧게 누르기(Use)와 왼쪽 클릭으로는 퇴근하지 않는다 |
 | Rotate | R | 가구, 깔개, 조리 기구를 든 동안 짧게 누르면 45도 돌리기, 0.2초 넘게 누르고 있으면 마우스 좌우로 제자리에서 자유롭게 돌리기 |
 | GridToggle | G | 인테리어 모드에서 그리드 끄고 켜기 |
 | InteriorMode | B | 인테리어 모드 들어가기와 나가기 |
@@ -386,7 +389,9 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.
 - 조작 안내의 키는 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다. 마우스 버튼은 회색 마우스 그림에 그 버튼만 빨갛게 칠한 그림(`T_UI_MouseLeft`, `T_UI_MouseRight`)으로, 키보드 키는 평평한 둥근 사각(`T_UI_KeyCap`) 안에 글자로 보인다. 길게 누르는 것(`ActionHint.Hold`)은 그림 본의 자식 "고리"(`T_UI_HoldRing`, 3/4 원)를 켜서 보인다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
-- 메인 씬은 `PlayerHud`가 조준점, F 길게 누르기 게이지, 돈을 보여 준다. 조작 안내는 설명 패널이 맡는다.
+- 메인 씬은 `PlayerHud`가 조준점, 길게 누르기 게이지(F 옮기기, E 퇴근), 왼쪽 위 `상태 띠`를 보여 준다. 조작 안내는 설명 패널이 맡는다.
+- `상태 띠`는 반투명 회색 Image에 HorizontalLayoutGroup과 ContentSizeFitter를 붙인 한 줄이다. 왼쪽부터 `별점`(TMP, `hud.rating` "★ {0}", 소수 둘째 자리), `레벨 게이지`(어두운 바탕 위 Filled Horizontal `채움`과 가운데 `레벨` TMP `hud.level` "Lv.{0}", 검은 테두리 흰 글씨), `돈`이다. `ShopReputation.Changed`가 나면 다시 쓴다. 바탕은 `T_UI_HudTab`(9분할, 위 끝에 붙는 탭 모양과 옅은 테두리)이고 띠는 캔버스 위 끝(y 0)에 붙는다.
+- `RewardPopup`(HUD 캔버스). `CustomerSpawner.Spawned`로 손님마다 `Finished`를 듣는다(`ShopReputation.Record`보다 뒤에 이어져 `LastChange`를 읽는다). 꺼 둔 본보기 `떠오르기`(자식 `Money` `popup.money`, `Rating` `popup.rating`)를 `떠오르기 자리`에 복제하고, 손님 위치 + `faceHeight` + 카메라 오른쪽 `sideOffset` 지점을 매 프레임 화면 좌표로 바꿔 놓는다. `seconds` 동안 `riseDistance` x t² 만큼 올리고, `fadeFrom` 이후 CanvasGroup 알파를 0까지 내린다.
 - 개발자 패널(`Dosirak.Player.DevPanel`, `Player` 오브젝트)은 ~로 여닫는 IMGUI 창이다. `Debug.isDebugBuild`가 아니면(출시 빌드) 꺼진다. 여는 동안 `PlayerController.MenuOpen`을 켜 커서를 풀고, 다른 메뉴가 열려 있으면 열지 않는다. 지금은 언어 버튼 넷(한국어, 영어, 중국어, 일본어)으로 `LocalizationSettings.SelectedLocale`을 바꾼다. 고른 언어는 저장하지 않는다.
 
 **설명 패널 (`InfoPanel`, `Dosirak.Player`)**

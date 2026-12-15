@@ -20,7 +20,8 @@
                 { "name": "CloseMenu", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000023", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "InteriorMode", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000024", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "DevPanel", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000025", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "ScrollScreen", "type": "Value", "id": "6a1d2c4e-0001-4b5a-9c00-000000000026", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "ScrollScreen", "type": "Value", "id": "6a1d2c4e-0001-4b5a-9c00-000000000026", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "HoldUse", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "Hold(duration=1)", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "6a1d2c4e-0001-4b5a-9c00-000000000101", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -32,6 +33,7 @@
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000107", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": "", "action": "Hand", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000110", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "", "action": "Whole", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000108", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "", "action": "Use", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000121", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "", "action": "HoldUse", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000109", "path": "<Keyboard>/tab", "interactions": "", "processors": "", "groups": "", "action": "ToggleCursor", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000111", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": "", "action": "Carry", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000112", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "", "action": "Rotate", "isComposite": false, "isPartOfComposite": false },

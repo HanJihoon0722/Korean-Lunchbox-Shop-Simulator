@@ -8,6 +8,19 @@ using UnityEngine;
 
 namespace Dosirak.Orders
 {
+    // 손님 한 명이 떠날 때의 결과.
+    public enum ServeResult
+    {
+        // 주문한 메뉴가 모두 든 봉투를 받았다. 더 든 것은 상관없다.
+        Success,
+        // 주문은 다 받았지만 식은 메뉴가 있었다. 돈은 낸다.
+        Cold,
+        // 주문을 다 담지 않은 봉투를 받았다. 봉투는 가져가고 돈은 내지 않는다.
+        Wrong,
+        // 기다리는 시간이 다 되어 그냥 떠났다. 돈은 내지 않는다.
+        TimedOut,
+    }
+
     public class OrderCustomer : MonoBehaviour, IItemReceiver
     {
         private static readonly int MovingParam = Animator.StringToHash("Moving");
@@ -40,8 +53,11 @@ namespace Dosirak.Orders
         public bool IsWaiting => phase == Phase.Waiting;
         public event Action OrderChanged;
         public event Action<OrderCustomer> Left;
-        // 봉투를 받아 주문에서 메뉴 하나를 지울 때마다.
+        // 주문을 다 받아 값을 낼 때 주문한 메뉴마다.
         public event Action<MenuData> Served;
+        // 결과가 정해지는 순간(봉투를 받았거나 시간이 다 됐을 때) 한 번.
+        public event Action<OrderCustomer, ServeResult> Finished;
+        public ServeResult Result { get; private set; }
 
         public void Begin(CustomerFlowData data, List<MenuData> menus, Transform counter, Transform exit)
         {
@@ -77,7 +93,11 @@ namespace Dosirak.Orders
                     break;
                 case Phase.Waiting:
                     TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
-                    if (TimeLeft <= 0f) Leave();
+                    if (TimeLeft <= 0f)
+                    {
+                        Finish(ServeResult.TimedOut);
+                        Leave();
+                    }
                     break;
                 case Phase.Lingering:
                     lingerLeft -= Time.deltaTime;
@@ -181,29 +201,44 @@ namespace Dosirak.Orders
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetBool(MovingParam, moving);
         }
 
-        // 봉투 안 완성 메뉴 중 주문에 남은 것과 맞는 것이 하나라도 있으면 받는다.
-        public bool CanReceive(Item item)
-        {
-            if (!IsWaiting || !item.TryGetComponent<TakeoutBag>(out var bag)) return false;
-            var left = new List<MenuData>(order);
-            foreach (var food in bag.Foods)
-                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null && left.Remove(bowl.Menu)) return true;
-            return false;
-        }
+        // 기다리는 동안에는 어떤 봉투든 받는다. 주문을 다 담았는지는 받은 뒤에 판정한다.
+        public bool CanReceive(Item item) => IsWaiting && item.TryGetComponent<TakeoutBag>(out _);
 
+        // 봉투 안에 주문한 메뉴가 모두 있으면 값을 내고, 그 메뉴 중 체온계 기준선(coldLimit) 아래로 식은 것이 있으면 식음이다.
+        // 메뉴마다 가장 따뜻한 것을 주문에 맞춘다. 주문을 다 담지 않았으면 봉투만 가져가고 값을 내지 않는다.
         public void Receive(Item item)
         {
             if (!item.TryGetComponent<TakeoutBag>(out var bag)) return;
+            var bowls = new List<RiceBowl>();
             foreach (var food in bag.Foods)
-                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null && order.Remove(bowl.Menu)) Served?.Invoke(bowl.Menu);
-            Destroy(item.gameObject);
-            if (order.Count == 0)
+                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null) bowls.Add(bowl);
+            bowls.Sort((x, y) => y.MenuTemperature.CompareTo(x.MenuTemperature));
+            var matched = new List<RiceBowl>();
+            foreach (var menu in order)
             {
-                // 받자마자 돌아서지 않고 잠깐 서 있다가 나간다.
-                phase = Phase.Lingering;
-                lingerLeft = flow.LeaveDelay;
+                var index = bowls.FindIndex(b => b.Menu == menu);
+                if (index < 0) break;
+                matched.Add(bowls[index]);
+                bowls.RemoveAt(index);
             }
+            Destroy(item.gameObject);
+            if (matched.Count < order.Count) Finish(ServeResult.Wrong);
+            else
+            {
+                foreach (var menu in order) Served?.Invoke(menu);
+                Finish(matched.Exists(b => b.HasMenuTemperature && b.MenuTemperature < flow.ColdLimit) ? ServeResult.Cold : ServeResult.Success);
+            }
+            order.Clear();
+            // 받자마자 돌아서지 않고 잠깐 서 있다가 나간다.
+            phase = Phase.Lingering;
+            lingerLeft = flow.LeaveDelay;
             OrderChanged?.Invoke();
+        }
+
+        private void Finish(ServeResult result)
+        {
+            Result = result;
+            Finished?.Invoke(this, result);
         }
     }
 }

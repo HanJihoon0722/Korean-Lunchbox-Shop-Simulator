@@ -1,4 +1,4 @@
-// 화면 가운데 조준점과 F 길게 누르기 게이지, 오른쪽 위 가진 돈, 위 가운데 날과 영업 시계를 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
+// 화면 가운데 조준점과 길게 누르기 게이지, 왼쪽 위 별점과 가게 레벨과 가진 돈, 위 가운데 날과 영업 시계를 보여 주는 플레이어 HUD. 조작 안내는 설명 패널(InfoPanel)이 맡는다
 using Dosirak.Orders;
 using Dosirak.Shop;
 using Dosirak.Texts;
@@ -19,10 +19,29 @@ namespace Dosirak.Player
         [SerializeField] private TMP_Text money;
         [SerializeField] private BusinessDay day;
         [SerializeField] private TMP_Text clock;
+        [SerializeField] private ShopReputation reputation;
+        [SerializeField] private TMP_Text rating;
+        // 레벨 게이지(Image, Filled Horizontal). 가운데에 레벨 글자가 있다.
+        [SerializeField] private Image levelFill;
+        [SerializeField] private TMP_Text level;
 
         // 마지막으로 보인 날과 시계 글자. 바뀔 때만 문자열 표를 다시 찾는다.
         private int shownDay;
         private string shownClock;
+        private bool reputationDirty = true;
+
+        private void OnEnable()
+        {
+            if (reputation != null) reputation.Changed += MarkReputation;
+            reputationDirty = true;
+        }
+
+        private void OnDisable()
+        {
+            if (reputation != null) reputation.Changed -= MarkReputation;
+        }
+
+        private void MarkReputation() => reputationDirty = true;
 
         private void LateUpdate()
         {
@@ -44,6 +63,13 @@ namespace Dosirak.Player
                     shownClock = clockText;
                     clock.text = Loc.Get("hud.dayClock", shownDay, shownClock);
                 }
+            }
+            if (reputation != null && reputationDirty)
+            {
+                reputationDirty = false;
+                rating.text = Loc.Get("hud.rating", reputation.Rating.ToString("0.00"));
+                level.text = Loc.Get("hud.level", reputation.Level);
+                levelFill.fillAmount = reputation.LevelProgress;
             }
             if (wallet == null) return;
             var moneyText = Wallet.Format(wallet.Money);
