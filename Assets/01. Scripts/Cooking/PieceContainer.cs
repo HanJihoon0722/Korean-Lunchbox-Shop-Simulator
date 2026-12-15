@@ -36,6 +36,9 @@ namespace Dosirak.Cooking
         [Header("고루 펴 담기. 0이 아니면 격자 대신 이 넓이 전체에 고루 편다")]
         [Tooltip("낱개를 펼 바닥 넓이(m, x는 좌우, y는 앞뒤). 용기 벽 안쪽 크기를 넣는다. 칸 번호마다 앞 칸들의 빈틈을 메우는 자리를 받되, 낱개를 돌린 모양 전체가 이 넓이 안에 들어오게 놓는다. 한 층(perLayer) 개수마다 layerHeight만큼 조금씩 높아진다 (공용 트레이).")]
         [SerializeField] private Vector2 spreadArea;
+        [Tooltip("0이면 넓이 안에서 고르게 자리를 고른다. 1에 가까울수록 가장자리 쪽 자리를 더 많이 골라 가운데에 몰리지 않는다(치킨마요 소스 봉투).")]
+        [Range(0f, 0.9f)]
+        [SerializeField] private float edgeBias;
         [Header("흩어 담기. 모두 0이면 격자에 반듯하게 놓는다")]
         [Tooltip("격자 자리에서 좌우, 앞뒤로 흩트리는 최대 거리(m).")]
         [SerializeField] private float scatter;
@@ -340,13 +343,21 @@ namespace Dosirak.Cooking
             const float a1 = 0.7548777f;
             const float a2 = 0.5698403f;
             var n = index + scatterSeed % 997;
-            var u = Mathf.Repeat(0.5f + n * a1, 1f);
-            var v = Mathf.Repeat(0.5f + n * a2, 1f);
+            var u = TowardEdge(Mathf.Repeat(0.5f + n * a1, 1f));
+            var v = TowardEdge(Mathf.Repeat(0.5f + n * a2, 1f));
             Footprint(piece, rotation, out var min, out var max);
             var x = Within(u, offset.x, -spreadArea.x * 0.5f - min.x, spreadArea.x * 0.5f - max.x);
             var z = Within(v, offset.z, -spreadArea.y * 0.5f - min.y, spreadArea.y * 0.5f - max.y);
             var height = baseHeight + index * LayerHeightFor(Kind) / layerSize + offset.y;
             return new Vector3(x, height, z);
+        }
+
+        // 0~1 자리 t를 edgeBias만큼 양 끝 쪽으로 민다. 가운데 0.5와 양 끝 0, 1은 그대로다.
+        private float TowardEdge(float t)
+        {
+            if (edgeBias <= 0f) return t;
+            var s = t * 2f - 1f;
+            return (Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), 1f - edgeBias) + 1f) * 0.5f;
         }
 
         // lo에서 hi 사이 t 자리에 offset을 더하고 범위 안으로 되돌린다. 범위가 없으면(낱개가 넓이보다 크면) 가운데.

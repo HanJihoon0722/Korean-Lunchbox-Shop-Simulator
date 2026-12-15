@@ -54,8 +54,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.27, y: 0.037573144, z: 0.22}
+  m_Center: {x: 0, y: 0.018786572, z: 0}
 --- !u!114 &8460723671915575288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74,7 +74,6 @@ MonoBehaviour:
   holdOffset: {x: 0, y: 0, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 0
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -106,20 +105,24 @@ MonoBehaviour:
   cookableOnly: 0
   rejectFrozen: 0
   hidePieces: 0
+  showCapacity: 0
   takeByHand: 1
   columns: 2
   spacing: 0.1
   baseHeight: 0.001
   rowSpacing: 0
-  perLayer: 2
-  layerHeight: 0.0046
-  spreadArea: {x: 0, y: 0}
-  scatter: 0.002
+  perLayer: 0
+  layerHeight: 0.01
+  spreadArea: {x: 0.215, y: 0.175}
+  edgeBias: 0.75
+  scatter: 0.01
   scatterHeight: 0
-  randomYaw: 0
-  tilt: 0
+  randomYaw: 1
+  yawJitter: 0
+  tilt: 3
   pieceScale: 0.85
   startPieces: []
+  startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 7116936772832554884, guid: ac4ba4021aa7b7c46a0e4c476233f3f8, type: 3}
 --- !u!1 &7182349416332379335
@@ -162,7 +165,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7182349416332379335}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 7615452471224355443, guid: 3ef539c27dfefa949adfa76239c4f529, type: 3}
 --- !u!23 &1955457347996864224
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -188,7 +191,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 899d4b0d87cc95d4cbb87930706bf85f, type: 2}
+  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
+  - {fileID: 2100000, guid: 6bf1459b776e43f41a15c5b6986424ff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
