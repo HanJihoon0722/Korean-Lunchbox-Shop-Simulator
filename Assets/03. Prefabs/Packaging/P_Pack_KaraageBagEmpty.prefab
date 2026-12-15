@@ -53,8 +53,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.10436412, y: 0.0719382, z: 0.10603793}
+  m_Center: {x: 0, y: 0.0359691, z: 0}
 --- !u!114 &7116936772832554884
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,7 +73,6 @@ MonoBehaviour:
   holdOffset: {x: 0, y: 0, z: 0}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 1
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -81,6 +80,8 @@ MonoBehaviour:
   frostGlow: 0.12
   iceMesh: {fileID: 0}
   iceMaterial: {fileID: 0}
+  blueIceMaterial: {fileID: 0}
+  blueIceShare: 0.35
   iceCount: 28
   iceScale: {x: 1, y: 1.6}
 --- !u!1 &8584137721343675271

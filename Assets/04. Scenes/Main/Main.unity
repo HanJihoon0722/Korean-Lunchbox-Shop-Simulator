@@ -3413,7 +3413,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!114 &187467347
 MonoBehaviour:
@@ -5268,7 +5267,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &256199515
 MonoBehaviour:
@@ -6998,7 +6996,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &335772279
 MonoBehaviour:
@@ -7078,7 +7075,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!23 &339971589
 MeshRenderer:
@@ -9661,7 +9657,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!65 &457431642
 BoxCollider:
@@ -13225,7 +13220,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!1001 &630241604
 PrefabInstance:
@@ -14600,6 +14594,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2769bc4621c9aa44c9e12088ff7c0915, type: 2}
   - {fileID: 11400000, guid: 6fd650430983b6649962af62c998d668, type: 2}
   - {fileID: 11400000, guid: 5a09c843832fed147b5b92fc9dc6bdd7, type: 2}
+  - {fileID: 11400000, guid: a992cdf40c7063b4e865406b5e790d93, type: 2}
   - {fileID: 11400000, guid: d6c4fca290f19f2419bf5607f2cfdc87, type: 2}
   - {fileID: 11400000, guid: b08af5cd804a444468d14305ff6f4cd6, type: 2}
   - {fileID: 11400000, guid: 2f5b9ccef0f57f746ac13b1cc1d63634, type: 2}
@@ -18169,7 +18164,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 1
 --- !u!114 &821267428
 MonoBehaviour:
@@ -18184,6 +18178,91 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.FinishSurface
   target: 0
+--- !u!1001 &827005882
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 796274629499219014, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_Name
+      value: "\uB9C8\uCE74\uB85C\uB2C8 \uC0D0\uB7EC\uB4DC \uC0C1\uC790"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.715
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.568
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: bagKind
+      value: 
+      objectReference: {fileID: 11400000, guid: 411a899abe6bd074e950b4261aa66d2d, type: 2}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: fillKind
+      value: 
+      objectReference: {fileID: 11400000, guid: 3f32d76aeae6c5944b27614bdbbc34c9, type: 2}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: bagPrefab
+      value: 
+      objectReference: {fileID: 8460723671915575288, guid: 78f7115b0d837404f9c2b785e53083a4, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: piecePrefab
+      value: 
+      objectReference: {fileID: 5223763309785552143, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsIcon
+      value: 
+      objectReference: {fileID: 2800000, guid: 65875b62632c4fa4e984cbf2e78b7e85, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsText.m_TableEntryReference.m_KeyId
+      value: 3176633643106306
+      objectReference: {fileID: 0}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsText.m_TableReference.m_TableCollectionName
+      value: Names
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
 --- !u!1 &827065413
 GameObject:
   m_ObjectHideFlags: 0
@@ -18491,7 +18570,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &834241613
 MonoBehaviour:
@@ -20496,7 +20574,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!23 &915463562
 MeshRenderer:
@@ -23702,7 +23779,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &1043109790
 MonoBehaviour:
@@ -28380,7 +28456,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!65 &1274195905
 BoxCollider:
@@ -30572,7 +30647,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!114 &1373992678
 MonoBehaviour:
@@ -33475,7 +33549,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &1471422155
 MonoBehaviour:
@@ -36375,7 +36448,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &1584184367
 MonoBehaviour:
@@ -36608,7 +36680,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!1001 &1590963133
 PrefabInstance:
@@ -38360,7 +38431,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!23 &1668884818
 MeshRenderer:
@@ -41552,7 +41622,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &1811109317
 MonoBehaviour:
@@ -42410,7 +42479,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &1844797086
 MonoBehaviour:
@@ -44317,7 +44385,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 1
 --- !u!23 &1911784109
 MeshRenderer:
@@ -45840,7 +45907,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 0
 --- !u!65 &1965659498
 BoxCollider:
@@ -48008,7 +48074,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!114 &2045386593
 MonoBehaviour:
@@ -48696,7 +48761,6 @@ MonoBehaviour:
   pushIterations: 4
   pullStep: 0.02
   tallProbe: 4
-  frontDot: 0.7
   kind: 2
 --- !u!23 &2087966243
 MeshRenderer:
@@ -49739,3 +49803,4 @@ SceneRoots:
   - {fileID: 1781522691}
   - {fileID: 288065863}
   - {fileID: 565871619}
+  - {fileID: 827005882}
