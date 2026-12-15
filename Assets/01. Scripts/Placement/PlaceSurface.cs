@@ -36,6 +36,10 @@ namespace Dosirak.Placement
         [SerializeField] private int pushIterations = 4;
         // 다른 물건을 가리켜 놓을 때 보는 쪽으로 물러나며 빈자리를 찾는 간격(m).
         [SerializeField] private float pullStep = 0.02f;
+        // 옆에 나란히 선 것과의 겹침을 옆으로 풀 때 물건 상자를 위아래로 늘이는 길이(m). 어떤 물건 폭보다도 커야 한다.
+        [SerializeField] private float tallProbe = 4f;
+        // 다른 물건 윗면을 가리켜 놓을 때 앞면으로 보고 붙일 후보에서 빼는 기준. 면 바깥 방향과 보는 쪽 사이 cos가 이보다 크면 앞면이다.
+        [SerializeField] private float frontDot = 0.7f;
         // 예전 bool isFloor(0, 1)가 그대로 Top, Floor로 읽힌다.
         [FormerlySerializedAs("isFloor")]
         [SerializeField] private SurfaceKind kind = SurfaceKind.Top;
@@ -43,6 +47,13 @@ namespace Dosirak.Placement
         private BoxCollider box;
         private BoxCollider probe;
         private readonly Collider[] overlaps = new Collider[8];
+        private readonly List<Vector3> pulls = new List<Vector3>();
+        private readonly List<Movable> packs = new List<Movable>();
+        private BoxCollider packProbe;
+        // 마지막 PushOut이 밀려 붙은 물건이나 택배 상자 충돌체와 밀린 방향. 없으면 null.
+        private Collider pushedBy;
+        private Vector3 pushedDir;
+        private readonly List<KeyValuePair<float, Vector3>> faces = new List<KeyValuePair<float, Vector3>>();
 
         public SurfaceKind Kind => kind;
         public bool IsFloor => kind == SurfaceKind.Floor;
@@ -77,6 +88,7 @@ namespace Dosirak.Placement
         private void OnDestroy()
         {
             if (probe != null) Destroy(probe.gameObject);
+            if (packProbe != null) Destroy(packProbe.gameObject);
         }
 
         // 시선이 가리키는 곳에 물건을 놓을 자리. 미리보기와 실제 내려놓기가 모두 이 결과를 쓴다.
@@ -86,7 +98,7 @@ namespace Dosirak.Placement
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
         // blockedAt은 시선이 이 면보다 먼저 다른 물건이나 기구에 맞은 점이다. 있으면 그 점 바로 아래 자리에서 물러나며
         // 겹치지 않는 첫 자리에 딱 붙인다(물건 바닥 윤곽 대각선만큼까지). 그 안에 빈자리가 없으면 그 자리를 pose에 넣고 false를 돌려준다(겹친 빨간 미리보기용).
-        // blockedNormal은 맞은 면의 법선이다. 옆면을 가리켰으면 그 면에서 곧장 물러나(벽에 붙일 때처럼) 앞뒤로 어긋나지 않게 붙고, 윗면이거나 없으면 보는 쪽으로 물러난다.
+        // blockedNormal은 맞은 면의 법선이다. 옆면을 가리켰으면 그 면에서 곧장 물러나(벽에 붙일 때처럼) 앞뒤로 어긋나지 않게 붙고, 윗면이면 가리킨 점에서 가까운 옆면 쪽부터, 그래도 안 되면 보는 쪽으로 물러난다.
         public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f, Vector3? blockedAt = null, Vector3 blockedNormal = default) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
                 new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), blockedAt, blockedNormal, out pose);
@@ -174,18 +186,55 @@ namespace Dosirak.Placement
             {
                 var start = position;
                 var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
+                // 옆 물건이나 상자에 밀려 붙었으면 그것과 안쪽 끝을 맞춰 줄을 세운다.
+                if (pushed && Align(position, pushedDir, rotation, itemBox, pushedBy, t.up, ViewOn(ray, t.up), out var lined)
+                    && IsOnTop(lined + rotation * pivot, top))
+                    position = lined;
                 pose = new Pose(position, rotation);
                 if (pushed && IsOnTop(position + rotation * pivot, top)) return true;
                 // 옆으로 밀어 풀지 못하면(냉장고 문 아래 턱처럼 위아래로 빠지는 겹침) 아래 방법대로 blockedNormal 쪽(없으면 보는 쪽)으로 물러나 붙인다.
                 position = start;
             }
 
-            // 가리킨 면에서 곧장(윗면이면 보는 쪽으로) 물러나며 처음 빈 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다.
+            // 가리킨 면에서 곧장 물러나며 처음 빈 자리를 찾고, 그 사이를 반씩 좁혀 딱 붙인다.
+            // 윗면을 가리켰으면 가리킨 점에서 가까운 옆면 쪽부터 차례로 해 본다. 내 쪽을 보는 앞면은 빼서, 상자 왼쪽을 가리키면 왼쪽에 붙는다.
+            // 상자를 줄 맞춰 붙일 때 옆 상자 윗면을 조금 가리켜도 내 쪽으로 튀어나오지 않게 하기 위해서다. 다 안 되면 보는 쪽으로 물러난다.
+            // 앞에 붙이려면 앞면이나 그 앞 바닥을 가리킨다.
             pose = new Pose(position, rotation);
-            var back = Vector3.ProjectOnPlane(blockedNormal, t.up);
-            if (back.sqrMagnitude < 0.25f) back = Vector3.ProjectOnPlane(-ray.direction, t.up);
-            if (back.sqrMagnitude < 1e-6f || pullStep <= 0f) return false;
-            back.Normalize();
+            if (pullStep <= 0f) return false;
+            pulls.Clear();
+            var side = Vector3.ProjectOnPlane(blockedNormal, t.up);
+            var view = ViewOn(ray, t.up);
+            var other = blockedAt.HasValue ? BoxBelow(blockedAt.Value, blockedNormal) : null;
+            if (side.sqrMagnitude >= 0.25f) pulls.Add(side.normalized);
+            else if (other != null) NearFaces(other, blockedAt.Value, t.up, view);
+            var faceCount = pulls.Count;
+            if (view != Vector3.zero) pulls.Add(view);
+            for (var i = 0; i < pulls.Count; i++)
+            {
+                var back = pulls[i];
+                if (!Pull(position, back, rotation, itemBox, out var pulled)) continue;
+                // 다른 물건 옆면에 붙었으면 그 물건의 안쪽(보는 쪽 반대) 끝에 줄을 맞춘다. 맞춘 자리가 겹치면 그대로 둔다.
+                if (other != null && i < faceCount && Align(pulled, back, rotation, itemBox, other, t.up, view, out var aligned)
+                    && IsOnTop(aligned + rotation * pivot, top))
+                    pulled = aligned;
+                pose = new Pose(pulled, rotation);
+                if (IsOnTop(pulled + rotation * pivot, top)) return true;
+            }
+            return false;
+        }
+
+        // 보는 쪽(시선의 수평 반대 방향). 똑바로 내려다보면 영 벡터.
+        private static Vector3 ViewOn(Ray ray, Vector3 up)
+        {
+            var view = Vector3.ProjectOnPlane(-ray.direction, up);
+            return view.sqrMagnitude > 1e-6f ? view.normalized : Vector3.zero;
+        }
+
+        // position에서 back 쪽으로 물러나며 처음 빈 자리를 찾아 딱 붙인 자리. 물건 바닥 윤곽 대각선만큼까지 빈자리가 없으면 false.
+        private bool Pull(Vector3 position, Vector3 back, Quaternion rotation, Bounds itemBox, out Vector3 pulled)
+        {
+            pulled = position;
             var limit = new Vector2(itemBox.size.x, itemBox.size.z).magnitude;
             float free = -1f, blocked = 0f;
             for (var s = 0f; s <= limit; s += pullStep)
@@ -202,9 +251,86 @@ namespace Dosirak.Placement
                 else free = mid;
             }
             // 겹침 검사는 상자를 여유만큼 줄여 보므로, 물러난 경우 그만큼 더 물러나야 실제 상자가 파고들지 않고 딱 붙는다.
-            position += back * (free > 0f ? free + overlapMargin : 0f);
-            pose = new Pose(position, rotation);
-            return IsOnTop(position + rotation * pivot, top);
+            pulled = position + back * (free > 0f ? free + overlapMargin : 0f);
+            return true;
+        }
+
+        // 시선이 맞은 점(normal은 맞은 면의 법선)의 상자 충돌체. 상자가 아니면 null.
+        private static BoxCollider BoxBelow(Vector3 point, Vector3 normal)
+        {
+            if (!Physics.Raycast(point + normal * 0.005f, -normal, out var hit, 0.02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return null;
+            return hit.collider as BoxCollider;
+        }
+
+        // 물건이나 택배 상자 충돌체(c)가 속한 상자. 택배 상자는 판 대신 상자 전체, 물건은 그 충돌 상자다. 그 밖의 것(기구 벽 등)이면 false.
+        private static bool BoxOf(Collider c, out Vector3 center, out Quaternion rotation, out Vector3 half)
+        {
+            center = default; rotation = Quaternion.identity; half = default;
+            var pack = c.GetComponentInParent<Movable>();
+            var item = c.GetComponentInParent<Item>();
+            if (item == null && pack != null && pack.IsPack)
+            {
+                var box = pack.LocalBox;
+                rotation = pack.transform.rotation;
+                center = pack.transform.position + rotation * box.center;
+                half = box.extents;
+                return true;
+            }
+            if (item == null || !(c is BoxCollider b)) return false;
+            var t = b.transform;
+            var scale = t.lossyScale;
+            rotation = t.rotation;
+            center = t.TransformPoint(b.center);
+            half = Vector3.Scale(b.size * 0.5f, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            return true;
+        }
+
+        // pulled는 other(물건이나 택배 상자)의 back 쪽 옆면에 붙은 자리다. 면을 따라 옮겨, 물건과 other의 안쪽(보는 쪽 반대) 끝을 맞춘 자리.
+        // 정면에 붙었거나(따라 옮길 방향이 보는 쪽과 직각), 너무 멀리 옮겨야 하거나, 옮긴 자리가 겹치면 false.
+        private bool Align(Vector3 pulled, Vector3 back, Quaternion rotation, Bounds itemBox, Collider other, Vector3 up, Vector3 view, out Vector3 aligned)
+        {
+            aligned = pulled;
+            if (other == null || !BoxOf(other, out var otherCenter, out var otherRotation, out var otherHalf)) return false;
+            var axis = Vector3.Cross(up, back).normalized;
+            var away = -Vector3.Dot(axis, view);
+            if (Mathf.Abs(away) < 0.3f) return false;
+            if (away < 0f) axis = -axis;
+            var otherFar = Vector3.Dot(otherCenter, axis) + Along(otherRotation, otherHalf, axis);
+            var itemFar = Vector3.Dot(pulled + rotation * itemBox.center, axis) + Along(rotation, itemBox.extents, axis);
+            var shift = otherFar - itemFar;
+            if (Mathf.Abs(shift) > new Vector2(itemBox.size.x, itemBox.size.z).magnitude) return false;
+            aligned = pulled + axis * shift;
+            return !Overlaps(aligned, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false);
+        }
+
+        // rotation으로 돈 상자(반 크기 half)가 axis 방향으로 가운데에서 뻗은 길이.
+        private static float Along(Quaternion rotation, Vector3 half, Vector3 axis) =>
+            Mathf.Abs(Vector3.Dot(rotation * Vector3.right, axis)) * half.x
+            + Mathf.Abs(Vector3.Dot(rotation * Vector3.up, axis)) * half.y
+            + Mathf.Abs(Vector3.Dot(rotation * Vector3.forward, axis)) * half.z;
+
+        // other의 옆면 바깥 방향을, 가리킨 점(point)에서 가까운 면부터 pulls에 넣는다. 보는 쪽(view)을 향한 앞면은 넣지 않는다.
+        private void NearFaces(BoxCollider other, Vector3 point, Vector3 up, Vector3 view)
+        {
+            var ot = other.transform;
+            var local = ot.InverseTransformPoint(point) - other.center;
+            var half = other.size * 0.5f;
+            var scale = ot.lossyScale;
+            faces.Clear();
+            void Add(Vector3 axis, float gap)
+            {
+                var dir = Vector3.ProjectOnPlane(ot.TransformDirection(axis), up);
+                if (dir.sqrMagnitude < 0.25f || Vector3.Dot(dir.normalized, view) > frontDot) return;
+                faces.Add(new KeyValuePair<float, Vector3>(gap, dir.normalized));
+            }
+            Add(Vector3.right, (half.x - local.x) * Mathf.Abs(scale.x));
+            Add(Vector3.left, (half.x + local.x) * Mathf.Abs(scale.x));
+            Add(Vector3.forward, (half.z - local.z) * Mathf.Abs(scale.z));
+            Add(Vector3.back, (half.z + local.z) * Mathf.Abs(scale.z));
+            Add(Vector3.up, (half.y - local.y) * Mathf.Abs(scale.y));
+            Add(Vector3.down, (half.y + local.y) * Mathf.Abs(scale.y));
+            faces.Sort((x, y) => x.Key.CompareTo(y.Key));
+            foreach (var f in faces) pulls.Add(f.Value);
         }
 
         // 가구를 놓을 자리. 시선이 닿은 점 근처에서, 가구 바닥 윤곽의 모서리를 TopCorner 기준 cell 칸에 맞춘다. cell이 0이면 칸에 맞추지 않는다.
@@ -303,6 +429,7 @@ namespace Dosirak.Placement
         // up은 면의 법선(이 방향으로는 밀지 않는다), lift는 면에 딱 붙은 것을 겹침으로 보지 않도록 띄우는 물건 기준 방향이다.
         private bool PushOut(ref Vector3 position, Quaternion rotation, Bounds itemBox, int mask, Vector3 up, Vector3 lift, bool rugsOnly)
         {
+            pushedBy = null;
             var probeBox = Probe();
             probeBox.center = itemBox.center + lift * overlapMargin;
             probeBox.size = itemBox.size - Vector3.one * (overlapMargin * 2f);
@@ -311,23 +438,61 @@ namespace Dosirak.Placement
             {
                 var count = Physics.OverlapBoxNonAlloc(position + rotation * probeBox.center, probeBox.size * 0.5f, overlaps, rotation, mask, Triggers(rugsOnly));
                 var blocked = false;
+                packs.Clear();
                 for (var i = 0; i < count; i++)
                 {
                     var other = overlaps[i];
                     if (Skip(other, rugsOnly)) continue;
                     if (step == pushIterations) return false;
+                    // 택배 상자는 얇은 판(바닥, 옆면, 날개) 여러 장으로 된 충돌체라, 판 하나하나로 재면 바닥 판과 위아래로 살짝 겹친 것만 보고
+                    // 옆으로 밀기를 포기한다. 판 대신 상자 전체 크기(LocalBox)로 한 번만 잰다.
+                    var hit = other;
+                    var pack = other.GetComponentInParent<Movable>();
+                    var otherCenter = other.bounds.center;
+                    var otherHalf = Vector3.Dot(Abs(up), other.bounds.extents);
+                    if (pack != null && pack.IsPack && other.GetComponentInParent<Item>() == null)
+                    {
+                        if (packs.Contains(pack)) continue;
+                        packs.Add(pack);
+                        other = PackProbe(pack);
+                        var packBox = pack.LocalBox;
+                        otherCenter = pack.transform.position + pack.transform.rotation * packBox.center;
+                        otherHalf = Along(pack.transform.rotation, packBox.extents, up);
+                    }
                     if (!Physics.ComputePenetration(probeBox, position, rotation, other, other.transform.position, other.transform.rotation, out var direction, out var depth)) continue;
-                    // 위아래로만 빠져나갈 수 있는 겹침(물건 위에 걸린 선반 등)은 옆으로 밀어 풀 수 없다.
                     var side = direction - up * Vector3.Dot(direction, up);
+                    // 같은 높이로 나란히 놓인 납작한 것(옆 상자)과 겹치면 위아래 겹침이 가장 얕아 위아래로 빠지는 방향이 나온다.
+                    // 다른 것이 물건 높이 가운데를 가로지르면 옆에 선 것이니, 물건을 위아래로 길게 늘인 상자로 다시 재어 옆으로 빠지는 방향을 쓴다.
+                    if (side.sqrMagnitude < 0.25f && Spans(otherCenter, otherHalf, position + rotation * probeBox.center, up))
+                    {
+                        var size = probeBox.size;
+                        probeBox.size = size + Abs(lift) * tallProbe;
+                        var found = Physics.ComputePenetration(probeBox, position, rotation, other, other.transform.position, other.transform.rotation, out direction, out depth);
+                        probeBox.size = size;
+                        if (!found) continue;
+                        side = direction - up * Vector3.Dot(direction, up);
+                    }
+                    // 위아래로만 빠져나갈 수 있는 겹침(물건 위에 걸린 선반 등)은 옆으로 밀어 풀 수 없다.
                     if (side.sqrMagnitude < 0.25f) return false;
                     // 검사 상자를 여유만큼 줄였으므로, 그만큼 더 밀어야 실제 상자가 딱 붙는다.
                     position += side.normalized * (depth / side.magnitude + overlapMargin);
                     blocked = true;
+                    if (BoxOf(hit, out _, out _, out _))
+                    {
+                        pushedBy = hit;
+                        pushedDir = side.normalized;
+                    }
                 }
                 if (!blocked) return true;
             }
             return true;
         }
+
+        // center에서 up 방향으로 위아래 half만큼 뻗은 것이 point를 지나는 높이를 가로지르는지.
+        private static bool Spans(Vector3 center, float half, Vector3 point, Vector3 up) =>
+            Mathf.Abs(Vector3.Dot(point - center, up)) < half;
+
+        private static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
 
         private bool Overlaps(Vector3 position, Quaternion rotation, Bounds itemBox, int mask, Vector3 lift, bool rugsOnly)
         {
@@ -360,6 +525,22 @@ namespace Dosirak.Placement
             var offset = point - top;
             return Mathf.Abs(Vector3.Dot(offset, t.right)) <= box.size.x * Mathf.Abs(scale.x) * 0.5f
                 && Mathf.Abs(Vector3.Dot(offset, t.forward)) <= box.size.z * Mathf.Abs(scale.z) * 0.5f;
+        }
+
+        // 상자(pack) 전체 크기와 자리에 맞춘 겹침 계산용 상자.
+        private BoxCollider PackProbe(Movable pack)
+        {
+            if (packProbe == null)
+            {
+                var go = new GameObject("상자 겹침 검사") { layer = LayerMask.NameToLayer("Ignore Raycast") };
+                packProbe = go.AddComponent<BoxCollider>();
+                packProbe.isTrigger = true;
+            }
+            var box = pack.LocalBox;
+            packProbe.transform.SetPositionAndRotation(pack.transform.position, pack.transform.rotation);
+            packProbe.center = box.center;
+            packProbe.size = box.size;
+            return packProbe;
         }
 
         // 겹침 깊이 계산(ComputePenetration)은 켜진 충돌체가 있어야 해서, 시선에 맞지 않는 층의 트리거 상자를 따로 둔다.
