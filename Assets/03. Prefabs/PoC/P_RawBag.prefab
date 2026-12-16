@@ -111,15 +111,16 @@ MonoBehaviour:
   spacing: 0.075
   baseHeight: 0.02
   rowSpacing: 0.05
-  perLayer: 6
-  layerHeight: 0.026
-  spreadArea: {x: 0, y: 0}
-  scatter: 0.015
+  perLayer: 5
+  layerHeight: 0.016
+  spreadArea: {x: 0.17, y: 0.15}
+  edgeBias: 0.5
+  scatter: 0.01
   scatterHeight: 0.004
   randomYaw: 1
   yawJitter: 0
-  tilt: 8
-  pieceScale: 0.75
+  tilt: 6
+  pieceScale: 0.7
   startPieces: []
   startCookSeconds: 0
   fillPiece: {fileID: 0}

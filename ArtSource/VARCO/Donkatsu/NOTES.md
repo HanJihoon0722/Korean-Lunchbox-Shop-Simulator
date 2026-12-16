@@ -25,5 +25,5 @@
 
 ## 통째로 담기와 투명 창 봉지 (2026-12-16)
 - 도시락 메인 칸에 세 조각 모양 대신 통 돈까스를 그대로 -18도 비스듬히, 0.86배로 담는다. 세 조각 모델(`SM_Food_DonkatsuSliced`)과 그 재질, 텍스처는 지금 쓰지 않는다.
-- 봉지는 가라아게 봉지(`SM_Pack_KaraageBag`)를 1.1배로 키운 `SM_Pack_DonkatsuBag`(33 x 27.5 x 8.3cm, 인쇄면과 투명 창)이다. 빈 봉지도 가라아게 빈 봉지를 1.1배로 키웠다(`SM_Pack_DonkatsuBagEmpty`). 원본은 `ArtSource/Blend/Packaging/`.
+- 봉지는 가라아게 봉지(`SM_Pack_KaraageBag`)를 1.1배로 키운 `SM_Pack_DonkatsuBag`(28 x 23.5 x 8.3cm, 인쇄면과 투명 창)이다. 2026-12-16에 가라아게 봉지를 15% 줄이고 투명 창을 가로세로 0.84배(넓이 약 30% 감소)로 줄인 뒤 다시 1.1배로 만들었다. 빈 봉지도 가라아게 빈 봉지를 1.1배로 키웠다(`SM_Pack_DonkatsuBagEmpty`). 원본은 `ArtSource/Blend/Packaging/`.
 - 인쇄 `T_Pack_DonkatsuBag_BC`는 가라아게 봉지와 같은 자리에 밤색 띠와 봉합 줄무늬, 창 오른쪽에 반달 돈까스 그림을 둔다(`ArtSource/Blend/Packaging/_donkatsu_bag_print.py`).
