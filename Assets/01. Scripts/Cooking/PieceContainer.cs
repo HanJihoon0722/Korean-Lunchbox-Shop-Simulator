@@ -48,6 +48,8 @@ namespace Dosirak.Cooking
         [SerializeField] private bool randomYaw;
         [Tooltip("randomYaw가 꺼져 있을 때 낱개마다 방향을 이 각도(도) 안에서만 조금씩 돌린다. 긴 낱개(수저 세트)가 봉지 밖으로 나가지 않게 한다.")]
         [SerializeField] private float yawJitter;
+        [Tooltip("꺼낸 낱개를 용기에 흩어진 방향이 아니라 용기와 같은 방향으로 바로 세워 준다(소스 봉지). 내려놓는 방향도 이 방향이 된다.")]
+        [SerializeField] private bool alignOnTake;
         [Tooltip("낱개를 기울이는 최대 각도(도).")]
         [SerializeField] private float tilt;
         [Tooltip("이 용기 안에서만 낱개를 이 배율로 보인다. 꺼내면 원래 크기로 돌아온다 (봉지 안에서 조금 작게).")]
@@ -186,6 +188,7 @@ namespace Dosirak.Cooking
             item.KeepWarm = false;
             item.transform.localScale = Vector3.one;
             item.ShowAll();
+            if (alignOnTake) item.transform.rotation = transform.rotation;
             RefreshPile();
             ReplaceIfEmpty();
             return item;
