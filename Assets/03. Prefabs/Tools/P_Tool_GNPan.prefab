@@ -213,6 +213,13 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+  - kind: {fileID: 11400000, guid: 3ef3277b2e21e0347a0348f27e7e6a52, type: 2}
+    capacity: 10
+    perLayer: 5
+    layerHeight: 0.014
+    grid: 0
+    columns: 0
+    spacing: {x: 0, y: 0}
   - kind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
     capacity: 10
     perLayer: 0
@@ -262,6 +269,7 @@ MonoBehaviour:
   perLayer: 2
   layerHeight: 0.022
   spreadArea: {x: 0.29, y: 0.19}
+  edgeBias: 0
   scatter: 0.012
   scatterHeight: 0.004
   randomYaw: 0

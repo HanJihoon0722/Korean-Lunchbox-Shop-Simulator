@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_Donkatsu
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 3479787647598594
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  icon: {fileID: 2800000, guid: ebd7cc44e4a87fc4489b3fe186b5f2f1, type: 3}
+  price: 9000
+  unlockLevel: 0
+  category: 3
+  fixturePrefab: {fileID: 0}
+  bagBox: {fileID: 8734326624482613877, guid: 1fb030e50efed4d4596021d9d632fb3e, type: 3}
+  bagPrefab: {fileID: 8460723671915575288, guid: 79388f156340625408ccfe5a324535d4, type: 3}
+  bagKind: {fileID: 11400000, guid: e1236ce1c5ed6364b8e1413461171e99, type: 2}
+  fillKind: {fileID: 11400000, guid: 3ef3277b2e21e0347a0348f27e7e6a52, type: 2}
+  piecePrefab: {fileID: 5223763309785552143, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
+  bagsPerBox: 4
+  piecesPerUnit: 1
+  references:
+    version: 2
+    RefIds: []
