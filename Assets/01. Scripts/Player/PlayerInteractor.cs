@@ -795,7 +795,7 @@ namespace Dosirak.Player
             // 사각 도시락 용기의 샐러드 칸에는 샐러드를 왼쪽 클릭으로 넣는다.
             if (look.Receiver is SquareLunchbox lunchbox && lunchbox.CanReceive(last))
             {
-                label = Loc.Get("hint.putKind", last.Data.DisplayName);
+                label = lunchbox.Menu != null ? Loc.Get("hint.putOn", last.Data.DisplayName) : Loc.Get("hint.putKind", last.Data.DisplayName);
                 return () =>
                 {
                     RemoveLastPiece();
@@ -851,6 +851,15 @@ namespace Dosirak.Player
                 {
                     HeldWhole = null;
                     lidBowl.Receive(held);
+                };
+            }
+            if (look.Receiver is SquareLunchbox lidLunchbox && lidLunchbox.CanReceive(held))
+            {
+                label = Loc.Get("hint.closeLid");
+                return () =>
+                {
+                    HeldWhole = null;
+                    lidLunchbox.Receive(held);
                 };
             }
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
@@ -1101,6 +1110,11 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.closeLid");
                 return () => lidBowl.Receive(one);
+            }
+            if (look.Receiver is SquareLunchbox lidLunchbox && lidLunchbox.CanReceive(one))
+            {
+                label = Loc.Get("hint.closeLid");
+                return () => lidLunchbox.Receive(one);
             }
             if (!look.CanPlace) return null;
             label = Loc.Get("hint.place");

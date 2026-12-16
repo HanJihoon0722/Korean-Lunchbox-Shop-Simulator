@@ -1,4 +1,4 @@
-// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 가라아게)은 하단 오른쪽 메인 칸에 쌓인다
+// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 가라아게)은 하단 오른쪽 메인 칸에 쌓인다. 담긴 것이 메뉴와 맞으면 뚜껑을 덮고, 뚜껑 위에 소스를 얹으면 테이프가 붙는다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -51,19 +51,46 @@ namespace Dosirak.Cooking
         private Item cutlet;
         private Item topping;
 
+        [Header("뚜껑과 소스. 담긴 것이 메뉴 중 하나와 맞아야 뚜껑을 덮는다")]
+        [Tooltip("이 용기로 만드는 메뉴. 밥이 있고, 메뉴의 재료(steps)와 담긴 반찬, 튀김이 같아야 뚜껑을 덮는다.")]
+        [SerializeField] private MenuData[] menus = new MenuData[0];
+        [SerializeField] private ItemData lidKind;
+        [Tooltip("덮은 뚜껑 원점(치마 아래 끝)의 자리(용기 로컬 m).")]
+        [SerializeField] private Vector3 lidPosition;
+        [Tooltip("소스 원점(아래 가운데)의 자리(용기 로컬 m)와 돌리는 각도(도).")]
+        [SerializeField] private Vector3 saucePosition;
+        [SerializeField] private float sauceYaw;
+        [Tooltip("소스를 얹으면 켜지는 투명 테이프. 원점이 용기 바닥이고, 용기 앞뒤 옆면 중간 높이에서 올라와 소스 긴 쪽을 따라 가로지른다. 돌리지 않는다.")]
+        [SerializeField] private GameObject sauceTape;
+        private Item lid;
+        private Item sauce;
+        private Item lunchboxItem;
+        // 완성 메뉴의 온도. 뚜껑을 덮는 순간 가득 차고, 메뉴 재료 중 온도가 있는 것의 가장 긴 유지 시간 동안 그대로 있다가 그 재료 속도로 식는다.
+        private bool menuHot;
+        private float menuHold;
+        private float menuCool;
+        private float menuTimer;
+
         private TrayNest nest;
         // 담긴 밥(쌀 기준 g). 밥 무게는 두 배다.
         private int riceGrams;
 
-        public bool IsEmpty => riceGrams <= 0 && cutlet == null && topping == null && Array.TrueForAll(sides, s => s.item == null);
+        public bool IsEmpty => riceGrams <= 0 && cutlet == null && topping == null && lid == null && Array.TrueForAll(sides, s => s.item == null);
+        // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
+        public MenuData Menu { get; private set; }
+        public bool HasSauce => sauce != null;
+        // 완성 메뉴의 온도(0~1). 온도가 있는 재료가 없는 메뉴이거나 아직 뚜껑을 덮지 않았으면 0이다.
+        public float MenuTemperature { get; private set; }
         // 다른 용기가 위에 겹친 용기에는 담지 않는다.
         private bool Covered => nest != null && nest.HasUpper;
-        public bool CanAddRice => riceGrams <= 0 && !Covered;
+        public bool CanAddRice => riceGrams <= 0 && !Covered && lid == null;
 
         private void Awake()
         {
             nest = GetComponent<TrayNest>();
+            lunchboxItem = GetComponent<Item>();
             rice.SetActive(false);
+            if (sauceTape != null) sauceTape.SetActive(false);
             foreach (var side in sides)
                 if (side.shape != null) side.shape.SetActive(false);
         }
@@ -75,13 +102,36 @@ namespace Dosirak.Cooking
         }
 
         // 그 반찬의 칸이 비어 있을 때 낱개 하나만 받는다. 메인 칸은 돈까스 하나와 가라아게 하나를 받는다. 넣은 것은 다시 빼지 않는다.
-        public bool CanReceive(Item item) => item.IsPiece && !Covered && (EmptySlotFor(item) != null || MainTakes(item));
+        // 뚜껑을 덮은 뒤에는 메뉴의 소스만 받는다.
+        public bool CanReceive(Item item)
+        {
+            if (Covered) return false;
+            if (lid != null) return item.IsPiece && sauce == null && Menu.Sauce != null && item.Data == Menu.Sauce;
+            if (lidKind != null && item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null;
+            return item.IsPiece && (EmptySlotFor(item) != null || MainTakes(item));
+        }
 
         private bool MainTakes(Item item) =>
             (cutletKind != null && item.Data == cutletKind && cutlet == null) || (toppingKind != null && item.Data == toppingKind && topping == null);
 
         public void Receive(Item item)
         {
+            if (lid != null)
+            {
+                sauce = item;
+                item.PutInto(transform, saucePosition);
+                item.transform.localRotation = Quaternion.Euler(0f, sauceYaw, 0f);
+                sauceTape.SetActive(true);
+                return;
+            }
+            if (item.Data == lidKind)
+            {
+                lid = item;
+                Menu = FindMenu();
+                StartMenuTemperature();
+                item.PutInto(transform, lidPosition);
+                return;
+            }
             if (MainTakes(item))
             {
                 ReceiveMain(item);
@@ -114,13 +164,66 @@ namespace Dosirak.Cooking
         private SideSlot EmptySlotFor(Item item) =>
             Array.Find(sides, s => s.kind != null && s.kind == item.Data && s.item == null);
 
+        // 밥이 있고, 담긴 반찬과 튀김이 재료 목록과 똑같은 메뉴. 밥은 메뉴 재료에 넣지 않는다.
+        private MenuData FindMenu()
+        {
+            if (riceGrams <= 0) return null;
+            var filled = new System.Collections.Generic.List<ItemData>();
+            foreach (var side in sides)
+                if (side.item != null) filled.Add(side.item.Data);
+            if (cutlet != null) filled.Add(cutlet.Data);
+            if (topping != null) filled.Add(topping.Data);
+            foreach (var menu in menus)
+            {
+                if (menu == null || menu.Steps.Count != filled.Count) continue;
+                var match = true;
+                foreach (var step in menu.Steps)
+                    if (!filled.Contains(step)) match = false;
+                if (match) return menu;
+            }
+            return null;
+        }
+
+        // 재료 온도를 이어받지 않고 새로 가득 채운다. 유지 시간은 메뉴 재료(steps) 중 온도가 있는 것의 가장 긴 유지 시간이다.
+        private void StartMenuTemperature()
+        {
+            menuHot = false;
+            menuHold = 0f;
+            foreach (var step in Menu.Steps)
+            {
+                if (step == null || !step.UsesTemperature || (menuHot && step.HoldSeconds <= menuHold)) continue;
+                menuHot = true;
+                menuHold = step.HoldSeconds;
+                menuCool = step.CoolPerSecond;
+            }
+            MenuTemperature = menuHot ? 1f : 0f;
+            menuTimer = 0f;
+        }
+
+        private void Update()
+        {
+            if (!menuHot || MenuTemperature <= 0f) return;
+            if (lunchboxItem.KeepWarm)
+            {
+                menuTimer = 0f;
+                return;
+            }
+            menuTimer += Time.deltaTime;
+            if (menuTimer <= menuHold) return;
+            MenuTemperature = Mathf.Max(0f, MenuTemperature - menuCool * Time.deltaTime);
+        }
+
         public void Describe(InfoSheet sheet)
         {
+            // 뚜껑을 덮으면 메뉴 이름으로 보인다.
+            if (Menu != null) sheet.Title = Menu.DisplayName;
             if (riceGrams > 0) sheet.AddRow(riceIcon, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
             if (cutlet != null) sheet.AddRow(cutlet.Data.Icon, cutlet.Data.DisplayName, Item.DonenessLabel(cutlet.Doneness));
             if (topping != null) sheet.AddRow(topping.Data.Icon, topping.Data.DisplayName, Item.DonenessLabel(topping.Doneness));
             foreach (var side in sides)
                 if (side.item != null) sheet.AddRow(side.item.Data.Icon, side.item.Data.DisplayName);
+            if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
+            if (menuHot) sheet.SetThermometer(MenuTemperature, false);
         }
     }
 }
