@@ -14,4 +14,16 @@
 3. blender-asset-qa 통과. 원본 `ArtSource/Blend/Food/SM_Food_Donkatsu.blend`(두 모델과 High 둘), FBX는 `Assets/05. Art/Models/Food/`.
 
 ## 쓴 포인트
-- 이미지 50 x 2 + 3D 200 x 2 = 500점.
+- 이미지 50 x 2 + 3D 200 x 2 = 500점. 반달로 다시 만들며 500점을 더 썼다.
+
+## 반달 돈까스로 바꿈 (2026-12-16)
+- 처음 만든 네모난 돈까스를 반달 돈까스(한쪽이 곧고 한쪽이 둥근 모양)로 바꿨다. 같은 VARCO 노드에 프롬프트만 바꿔 다시 돌렸다(`prompt.txt`, 500점).
+- 통 한 장은 6.5 x 9.9 x 1.5cm, 3,000 삼각형. 세 조각은 5 x 8.5 x 1.6cm, 4,188 삼각형이다. 메인 칸 바닥(8.4 x 9.1cm) 가운데에 놓인다.
+- 정리 방법(복셀 리메시, Decimate, 새 UV, 원본에서 굽기)과 덜 익은 텍스처 만들기는 앞과 같다. blender-asset-qa 통과.
+- 봉지 인쇄와 아이콘도 `01_image_halfmoon_whole.png`로 다시 만들었다.
+- 처음 만든 네모 돈까스 결과는 `01_image_rect_*`, `02_mesh_rect_*`로 이름을 바꿔 남겼다.
+
+## 통째로 담기와 투명 창 봉지 (2026-12-16)
+- 도시락 메인 칸에 세 조각 모양 대신 통 돈까스를 그대로 -18도 비스듬히, 0.86배로 담는다. 세 조각 모델(`SM_Food_DonkatsuSliced`)과 그 재질, 텍스처는 지금 쓰지 않는다.
+- 봉지는 가라아게 봉지(`SM_Pack_KaraageBag`)를 1.1배로 키운 `SM_Pack_DonkatsuBag`(33 x 27.5 x 8.3cm, 인쇄면과 투명 창)이다. 빈 봉지도 가라아게 빈 봉지를 1.1배로 키웠다(`SM_Pack_DonkatsuBagEmpty`). 원본은 `ArtSource/Blend/Packaging/`.
+- 인쇄 `T_Pack_DonkatsuBag_BC`는 가라아게 봉지와 같은 자리에 밤색 띠와 봉합 줄무늬, 창 오른쪽에 반달 돈까스 그림을 둔다(`ArtSource/Blend/Packaging/_donkatsu_bag_print.py`).

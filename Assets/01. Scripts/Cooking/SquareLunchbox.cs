@@ -30,12 +30,14 @@ namespace Dosirak.Cooking
         [SerializeField] private SideSlot[] sides = new SideSlot[0];
 
         [Header("메인 칸(하단 오른쪽)")]
-        [Tooltip("메인 칸 바닥에 깔리는 튀김(돈까스). 넣으면 낱개는 숨기고 썬 모양(cutletShape)으로 보인다.")]
+        [Tooltip("메인 칸 바닥에 깔리는 튀김(반달 돈까스). 통째로 비스듬히 놓인다.")]
         [SerializeField] private ItemData cutletKind;
-        [Tooltip("돈까스를 넣으면 켜지는 썬 돈까스 모양. 원점이 용기 원점(바닥 가운데)이다.")]
-        [SerializeField] private Renderer cutletShape;
-        [Tooltip("썬 돈까스 모양의 익힘 단계별 재질. 덜 익음, 잘 익음, 탐 순서다.")]
-        [SerializeField] private Material[] cutletMaterials = new Material[3];
+        [Tooltip("돈까스가 놓이는 자리(용기 기준). 메인 칸 바닥 가운데다.")]
+        [SerializeField] private Vector3 cutletPosition;
+        [Tooltip("돈까스를 비스듬히 놓는 방향(도, 용기 기준 y축).")]
+        [SerializeField] private float cutletYaw;
+        [Tooltip("메인 칸에 담긴 돈까스의 크기 배율. 비스듬히 놓아도 칸 안에 들어가게 줄인다.")]
+        [SerializeField] private float cutletScale = 1f;
         [Tooltip("돈까스 위에 하나 얹히는 튀김(가라아게). 낱개 모양 그대로 보인다.")]
         [SerializeField] private ItemData toppingKind;
         [Tooltip("돈까스가 있을 때 가라아게가 놓이는 자리(용기 기준). 돈까스 위 오른쪽 아래다.")]
@@ -64,7 +66,6 @@ namespace Dosirak.Cooking
             rice.SetActive(false);
             foreach (var side in sides)
                 if (side.shape != null) side.shape.SetActive(false);
-            if (cutletShape != null) cutletShape.gameObject.SetActive(false);
         }
 
         public void AddRice(int grams)
@@ -93,17 +94,15 @@ namespace Dosirak.Cooking
             side.shape.SetActive(true);
         }
 
-        // 돈까스는 넣는 순간 썬 모양으로 바뀌어 바닥에 깔린다. 가라아게는 돈까스가 있으면 그 위에, 없으면 바닥에 놓이고, 나중에 돈까스가 들어오면 위로 올라간다.
+        // 돈까스는 통째로 비스듬히 바닥에 깔린다. 가라아게는 돈까스가 있으면 그 위에, 없으면 바닥에 놓이고, 나중에 돈까스가 들어오면 위로 올라간다.
         private void ReceiveMain(Item item)
         {
             if (item.Data == cutletKind)
             {
                 cutlet = item;
-                item.PutInto(transform, Vector3.zero);
-                item.HideAll();
-                var stage = (int)item.Doneness;
-                if (stage >= 0 && stage < cutletMaterials.Length && cutletMaterials[stage] != null) cutletShape.sharedMaterial = cutletMaterials[stage];
-                cutletShape.gameObject.SetActive(true);
+                item.PutInto(transform, cutletPosition);
+                item.transform.localRotation = Quaternion.Euler(0f, cutletYaw, 0f);
+                item.transform.localScale = Vector3.one * cutletScale;
             }
             else topping = item;
             if (topping == null) return;
