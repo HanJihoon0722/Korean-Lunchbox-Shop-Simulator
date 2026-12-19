@@ -48,6 +48,9 @@ namespace Dosirak.Placement
         private readonly List<Movable> packs = new List<Movable>();
         private BoxCollider packProbe;
 
+        // 켜져 있으면 물건과 택배 상자를 시선이 닿은 점에 그대로 두고, 1mm라도 겹치면 놓지 못한다(옛 방식). StrictPlacementMode가 켠다.
+        public static bool StrictAim;
+
         public SurfaceKind Kind => kind;
         public bool IsFloor => kind == SurfaceKind.Floor;
 
@@ -175,6 +178,12 @@ namespace Dosirak.Placement
             if (!IsOnTop(point, top)) return false;
 
             var position = point - rotation * pivot;
+            // 엄격 놓기(StrictPlacementMode가 있는 씬)는 시선이 닿은 점에 그대로 두고, 겹치면 밀거나 물러나지 않고 놓지 못한다.
+            if (StrictAim)
+            {
+                pose = new Pose(position, rotation);
+                return !Overlaps(position, rotation, itemBox, Physics.DefaultRaycastLayers, Vector3.up, false);
+            }
             var side = Vector3.ProjectOnPlane(blockedNormal, t.up);
             // 다른 물건의 옆면이 아니라 면(바닥, 윗면)을 가리켰으면, 겹친 만큼만 가장 얕은 쪽으로 밀어 맞닿게 한다.
             // 다른 물건 옆면으로 옮겨 가거나 줄을 맞추지 않으므로, 시선을 옮기는 대로 미리보기가 따라오며 옆 물건에 밀착된다.
