@@ -1,5 +1,6 @@
-// 시간 간격을 두고 손님을 한 명씩 등장 점에 만들어 주문을 정해 주는 스포너
+// 시간 간격을 두고 손님을 등장 점에 만들어 주문을 정하고, 빈자리가 있는 가장 짧은 포장 줄에 세우는 스포너
 using System.Collections;
+using System.Collections.Generic;
 using Dosirak.Data;
 using UnityEngine;
 
@@ -12,8 +13,8 @@ namespace Dosirak.Orders
         [SerializeField] private BusinessDay day;
         [Tooltip("손님이 나타나는 자리. 앞 방향으로 처음 서 있다.")]
         [SerializeField] private Transform spawnPoint;
-        [Tooltip("손님이 걸어와 서는 자리. 앞 방향이 손님이 바라볼 쪽(카운터)이다.")]
-        [SerializeField] private Transform counterPoint;
+        [Tooltip("포장 손님이 서는 카운터 줄.")]
+        [SerializeField] private CounterLane[] lanes;
         [Tooltip("손님이 떠나며 걸어가 사라지는 자리.")]
         [SerializeField] private Transform exitPoint;
         [Tooltip("손님 애니메이터(걷기와 서기, Moving 값).")]
@@ -25,7 +26,10 @@ namespace Dosirak.Orders
         [Tooltip("손님 결과로 별점과 레벨을 올리고 깎는 곳.")]
         [SerializeField] private ShopReputation reputation;
 
-        public OrderCustomer Current { get; private set; }
+        private readonly List<OrderCustomer> customers = new List<OrderCustomer>();
+
+        // 와 있는 손님 모두(걸어오는 중과 떠나는 중 포함).
+        public IReadOnlyList<OrderCustomer> Customers => customers;
         // 새 손님을 만들어 주문을 정한 직후.
         public event System.Action<OrderCustomer> Spawned;
 
@@ -48,14 +52,16 @@ namespace Dosirak.Orders
         private void OnDayStarted()
         {
             StopAllCoroutines();
-            if (Current != null) Destroy(Current.gameObject);
-            Current = null;
+            foreach (var customer in customers)
+                if (customer != null) Destroy(customer.gameObject);
+            customers.Clear();
+            foreach (var lane in lanes) lane.Clear();
             count = 0;
         }
 
-        private void OnOpened() => StartCoroutine(SpawnAfter(flow.FirstDelay));
+        private void OnOpened() => StartCoroutine(SpawnLoop());
 
-        private void Spawn()
+        private void Spawn(CounterLane lane)
         {
             var prefabs = flow.CustomerPrefabs;
             if (prefabs.Count == 0) return;
@@ -83,23 +89,44 @@ namespace Dosirak.Orders
             if (ledger != null) customer.Served += ledger.RecordSale;
             if (reputation != null) customer.Finished += reputation.Record;
             customer.Number = ++count;
-            customer.Begin(flow, flow.RollOrder(), counterPoint, exitPoint);
-            Current = customer;
+            customer.Begin(flow, flow.RollOrder(), exitPoint);
+            customers.Add(customer);
+            lane.Join(customer);
             Spawned?.Invoke(customer);
         }
 
-        private void OnLeft(OrderCustomer customer)
+        private void OnLeft(OrderCustomer customer) => customers.Remove(customer);
+
+        // 첫 손님까지 기다린 뒤, 손님을 만들 때마다 간격을 뽑아 기다린다. 받지 않는 중이거나 빈 줄 자리가 없으면 생길 때까지 더 기다린다.
+        private IEnumerator SpawnLoop()
         {
-            if (Current == customer) Current = null;
-            StartCoroutine(SpawnAfter(Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y)));
+            var wait = flow.FirstDelay;
+            while (true)
+            {
+                yield return new WaitForSeconds(wait);
+                CounterLane lane;
+                while (!day.Accepting || (lane = ShortestLane()) == null) yield return null;
+                Spawn(lane);
+                wait = Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y);
+            }
         }
 
-        // 기다린 뒤 손님을 받지 않는 중이면 다시 받을 때까지 기다렸다가 만든다.
-        private IEnumerator SpawnAfter(float seconds)
+        // 빈자리가 있는 줄 중 가장 짧은 줄. 같으면 무작위다.
+        private CounterLane ShortestLane()
         {
-            yield return new WaitForSeconds(seconds);
-            while (!day.Accepting) yield return null;
-            Spawn();
+            CounterLane best = null;
+            var ties = 0;
+            foreach (var lane in lanes)
+            {
+                if (lane == null || !lane.HasRoom) continue;
+                if (best == null || lane.Count < best.Count)
+                {
+                    best = lane;
+                    ties = 1;
+                }
+                else if (lane.Count == best.Count && Random.Range(0, ++ties) == 0) best = lane;
+            }
+            return best;
         }
     }
 }

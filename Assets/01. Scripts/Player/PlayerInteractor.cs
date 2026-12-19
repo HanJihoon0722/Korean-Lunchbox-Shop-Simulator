@@ -245,12 +245,6 @@ namespace Dosirak.Player
                 if (pouringInto != null) CancelPour();
                 return false;
             }
-            // 내린 블라인드 너머 손님이 든 봉투를 받을 수 있으면 블라인드 대신 손님을 본다. 블라인드 아래로 건네는 셈이다.
-            if (HeldWhole != null && hit.collider.GetComponentInParent<ShopBlind>() != null
-                && Physics.Raycast(new Ray(hit.point + ray.direction * 0.01f, ray.direction), out var behind, reach - hit.distance)
-                && behind.collider.GetComponentInParent<OrderCustomer>() is OrderCustomer customer && customer.CanReceive(HeldWhole))
-                hit = behind;
-
             Target = hit.collider.gameObject;
             var look = new Look
             {
@@ -1178,7 +1172,7 @@ namespace Dosirak.Player
 
         // 대상에 넣는 동작의 안내 문구. 손님에게는 건네고 쓰레기통에는 버린다.
         private static string ReceiveLabel(IItemReceiver receiver) =>
-            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : receiver is TrashBin ? Loc.Get("hint.throwAway") : Loc.Get("hint.put");
+            receiver is Customer ? Loc.Get("hint.give") : receiver is TrashBin ? Loc.Get("hint.throwAway") : Loc.Get("hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;

@@ -1,9 +1,8 @@
-// 등장 점에서 카운터까지 걸어와 주문하고, 봉투를 받거나 시간이 다 되면 걸어 나가는 손님
+// 등장 점에서 카운터 줄 자리까지 걸어와 주문하고, 줄을 따라 앞으로 나오며, 봉투를 받거나 시간이 다 되면 걸어 나가는 손님
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
-using Dosirak.Interaction;
 using UnityEngine;
 
 namespace Dosirak.Orders
@@ -21,11 +20,12 @@ namespace Dosirak.Orders
         TimedOut,
     }
 
-    public class OrderCustomer : MonoBehaviour, IItemReceiver
+    public class OrderCustomer : MonoBehaviour
     {
         private static readonly int MovingParam = Animator.StringToHash("Moving");
         private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
 
+        // 순서가 뜻을 가진다. Waiting까지는 줄에 서 있거나 자리로 걸어가는 중이다.
         private enum Phase { Arriving, Turning, Waiting, Lingering, TurningAway, Leaving }
 
         private CustomerFlowData flow;
@@ -43,6 +43,8 @@ namespace Dosirak.Orders
         private bool quickTurn;
         // 다 받은 뒤 돌아서기까지 남은 시간.
         private float lingerLeft;
+        // 처음 줄 자리에 선 뒤부터 참. 그때부터 남은 시간이 흐른다.
+        private bool counting;
         private readonly List<MenuData> order = new List<MenuData>();
 
         public IReadOnlyList<MenuData> Order => order;
@@ -50,34 +52,62 @@ namespace Dosirak.Orders
         public int Number { get; set; }
         public float WaitSeconds { get; private set; }
         public float TimeLeft { get; private set; }
-        public bool IsWaiting => phase == Phase.Waiting;
+        // 처음 선 뒤부터 떠나기 전까지. 앞 자리로 걸어 나오는 중에도 참이다.
+        public bool IsWaiting => counting && phase <= Phase.Waiting;
+        // 줄 자리에 서서 카운터를 보고 있을 때만 참. 이때만 봉투를 집는다.
+        public bool IsStanding => phase == Phase.Waiting;
+        // 지금 서 있거나 걸어가는 줄 자리.
+        public Transform Spot { get; private set; }
         public event Action OrderChanged;
         public event Action<OrderCustomer> Left;
+        // 떠나기 시작하는 순간. 줄에서 빠진다.
+        public event Action<OrderCustomer> Departing;
         // 주문을 다 받아 값을 낼 때 주문한 메뉴마다.
         public event Action<MenuData> Served;
         // 결과가 정해지는 순간(봉투를 받았거나 시간이 다 됐을 때) 한 번.
         public event Action<OrderCustomer, ServeResult> Finished;
         public ServeResult Result { get; private set; }
 
-        public void Begin(CustomerFlowData data, List<MenuData> menus, Transform counter, Transform exit)
+        // 주문을 정한다. 걸어갈 자리는 줄(CounterLane.Join)이 MoveTo로 정한다.
+        public void Begin(CustomerFlowData data, List<MenuData> menus, Transform exit)
         {
             flow = data;
             order.AddRange(menus);
             WaitSeconds = flow.WaitSeconds(order.Count);
             TimeLeft = WaitSeconds;
-            counterPosition = counter.position;
-            counterFacing = Quaternion.Euler(0f, counter.eulerAngles.y, 0f);
             exitPosition = exit.position;
             animator = GetComponentInChildren<Animator>();
-            // 카운터 정면 바깥쪽에서 들어오도록 조절점을 카운터 자리 뒤쪽에 둔다.
-            StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, counterPosition);
+            phase = Phase.Arriving;
+        }
+
+        // 줄 자리를 정하거나 바꾼다. 처음 걸어오는 중이면 카운터 정면 바깥쪽에서 들어오도록 조절점을 자리 뒤쪽에 둔다.
+        // 이미 서 있던 손님은 지금 자리에서 새 자리까지 곧게 걸어간 뒤 다시 카운터 쪽으로 돈다.
+        public void MoveTo(Transform spot)
+        {
+            if (spot == Spot || phase > Phase.Waiting) return;
+            Spot = spot;
+            counterPosition = spot.position;
+            counterFacing = Quaternion.Euler(0f, spot.eulerAngles.y, 0f);
+            var bend = counting ? (transform.position + counterPosition) * 0.5f : counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth;
+            StartPath(transform.position, bend, counterPosition);
             phase = Phase.Arriving;
             SetMoving(true);
+            OrderChanged?.Invoke();
         }
 
         private void Update()
         {
-            if (flow == null) return;
+            if (flow == null || Spot == null) return;
+            if (IsWaiting)
+            {
+                TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
+                if (TimeLeft <= 0f)
+                {
+                    Finish(ServeResult.TimedOut);
+                    Leave();
+                    return;
+                }
+            }
             switch (phase)
             {
                 case Phase.Arriving:
@@ -86,17 +116,10 @@ namespace Dosirak.Orders
                 case Phase.Turning:
                     if (TurnTo(counterFacing))
                     {
+                        counting = true;
                         phase = Phase.Waiting;
                         SetMoving(false);
                         OrderChanged?.Invoke();
-                    }
-                    break;
-                case Phase.Waiting:
-                    TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
-                    if (TimeLeft <= 0f)
-                    {
-                        Finish(ServeResult.TimedOut);
-                        Leave();
                     }
                     break;
                 case Phase.Lingering:
@@ -188,11 +211,14 @@ namespace Dosirak.Orders
         {
             phase = Phase.TurningAway;
             quickTurn = false;
-            // 카운터에서 뒤로 물러나듯 바깥쪽으로 휘어 나간다.
-            StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, exitPosition);
+            // 카운터에서 뒤로 물러나듯 바깥쪽으로 휘어 나간다. 뒷사람을 뚫지 않도록 나가는 쪽으로 비켜 휜다.
+            var side = counterFacing * Vector3.right;
+            if (Vector3.Dot(exitPosition - transform.position, side) < 0f) side = -side;
+            StartPath(transform.position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth + side * flow.LeaveSideStep, exitPosition);
             var away = pathBend - transform.position;
             away.y = 0f;
             turnAwayAngle = away.sqrMagnitude < 1e-6f ? 0f : Quaternion.Angle(transform.rotation, Quaternion.LookRotation(away));
+            Departing?.Invoke(this);
             OrderChanged?.Invoke();
         }
 
@@ -201,9 +227,7 @@ namespace Dosirak.Orders
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetBool(MovingParam, moving);
         }
 
-        // 기다리는 동안에는 어떤 봉투든 받는다. 주문을 다 담았는지는 받은 뒤에 판정한다.
-        public bool CanReceive(Item item) => IsWaiting && item.TryGetComponent<TakeoutBag>(out _);
-
+        // 줄 맨 앞에 서 있을 때 CounterLane이 봉투 놓을 자리의 봉투를 넘긴다. 어떤 봉투든 받고, 주문을 다 담았는지는 받은 뒤에 판정한다.
         // 봉투 안에 주문한 메뉴가 모두 있으면 값을 내고, 그 메뉴 중 체온계 기준선(coldLimit) 아래로 식은 것이 있으면 식음이다.
         // 메뉴마다 가장 따뜻한 것을 주문에 맞춘다. 주문을 다 담지 않았으면 봉투만 가져가고 값을 내지 않는다.
         public void Receive(Item item)

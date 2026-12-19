@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CF_Default
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CustomerFlowData
   firstDelay: 3
-  spawnInterval: {x: 3, y: 6}
+  spawnInterval: {x: 12, y: 24}
   customerPrefabs:
   - {fileID: 4675573491783898455, guid: b737903a0cefa1e4aa4c22e91c6ec5dd, type: 3}
   - {fileID: 8027057966121039039, guid: d34700a5f6d359546bc65c95236d3535, type: 3}
@@ -40,11 +40,14 @@ MonoBehaviour:
   walkClipSpeed: 1.91
   turnSpeed: 180
   turnAwaySpeed: 400
+  leaveDelay: 1
+  coldLimit: 0.3
   walkStartTurnRatio: 0.45
   arriveDistance: 0.05
   slowDownDistance: 0.6
   slowestSpeedRatio: 0.35
   approachDepth: 2.5
+  leaveSideStep: 1
   bodyHeight: 1.7
   bodyRadius: 0.25
   panelHeight: 1.9

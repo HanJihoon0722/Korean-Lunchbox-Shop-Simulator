@@ -60,7 +60,8 @@ namespace Dosirak.Orders
         private void OnEnable()
         {
             spawner.Spawned += Add;
-            if (spawner.Current != null && !customers.Contains(spawner.Current)) Add(spawner.Current);
+            foreach (var customer in spawner.Customers)
+                if (customer != null && !customers.Contains(customer)) Add(customer);
         }
 
         private void OnDisable() => spawner.Spawned -= Add;

@@ -22,7 +22,7 @@ namespace Dosirak.Data
         [Header("오는 간격")]
         [Tooltip("시작한 뒤 첫 손님이 나타날 때까지 초.")]
         [SerializeField] private float firstDelay = 3f;
-        [Tooltip("손님이 떠난 뒤 다음 손님이 나타날 때까지 초(최소, 최대).")]
+        [Tooltip("손님이 나타난 뒤 다음 손님이 나타날 때까지 초(최소, 최대). 그때 빈 줄 자리가 없거나 손님을 받지 않는 중이면 더 기다린다.")]
         [SerializeField] private Vector2 spawnInterval = new Vector2(3f, 6f);
         [Tooltip("손님 모습. 하나를 무작위로 고른다.")]
         [SerializeField] private List<GameObject> customerPrefabs = new List<GameObject>();
@@ -63,6 +63,8 @@ namespace Dosirak.Data
         [SerializeField] private float slowestSpeedRatio = 0.35f;
         [Tooltip("곡선이 휘는 정도(m). 카운터 자리에서 정면 바깥쪽으로 이만큼 떨어진 점을 향해 휘며 들어오고 나간다. 0이면 직선이다.")]
         [SerializeField] private float approachDepth = 2.5f;
+        [Tooltip("떠날 때 곡선 조절점을 나가는 쪽으로 이만큼(m) 비킨다. 뒷줄 손님을 뚫고 지나가지 않게 한다.")]
+        [SerializeField] private float leaveSideStep = 1f;
 
         [Header("몸")]
         [Tooltip("봉투를 건넬 때 조준되는 충돌 캡슐 높이(m).")]
@@ -90,6 +92,7 @@ namespace Dosirak.Data
         public float SlowDownDistance => slowDownDistance;
         public float SlowestSpeedRatio => slowestSpeedRatio;
         public float ApproachDepth => approachDepth;
+        public float LeaveSideStep => leaveSideStep;
         public float BodyHeight => bodyHeight;
         public float BodyRadius => bodyRadius;
         public float PanelHeight => panelHeight;
