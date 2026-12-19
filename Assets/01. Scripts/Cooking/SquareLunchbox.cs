@@ -220,8 +220,16 @@ namespace Dosirak.Cooking
             if (riceGrams > 0) sheet.AddRow(riceIcon, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
             if (cutlet != null) sheet.AddRow(cutlet.Data.Icon, cutlet.Data.DisplayName, Item.DonenessLabel(cutlet.Doneness));
             if (topping != null) sheet.AddRow(topping.Data.Icon, topping.Data.DisplayName, Item.DonenessLabel(topping.Doneness));
+            // 기본 반찬은 칸마다 줄을 두면 패널이 길어져 "기본 반찬 3/4" 한 줄로 묶는다. 빈 칸은 용기를 보면 안다.
+            Texture2D sideIcon = null;
+            var filled = 0;
             foreach (var side in sides)
-                if (side.item != null) sheet.AddRow(side.item.Data.Icon, side.item.Data.DisplayName);
+            {
+                if (side.item == null) continue;
+                if (filled == 0) sideIcon = side.item.Data.Icon;
+                filled++;
+            }
+            if (filled > 0) sheet.AddRow(sideIcon, Loc.Get("lunchbox.sides"), $"{filled}/{sides.Length}");
             if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
             if (menuHot) sheet.SetThermometer(MenuTemperature, false);
         }
