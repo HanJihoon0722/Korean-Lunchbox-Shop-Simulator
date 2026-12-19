@@ -1,4 +1,4 @@
-// 포장 비닐봉투. 수저 세트, 물티슈, 완성 음식을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저와 물티슈는 마지막이다
+// 포장 비닐봉투. 수저 세트와 완성 음식을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -9,7 +9,7 @@ namespace Dosirak.Cooking
     [RequireComponent(typeof(Item))]
     public class TakeoutBag : MonoBehaviour, IItemReceiver, IPieceSource
     {
-        [Tooltip("음식 말고 담는 낱개 종류(수저 세트, 물티슈). 개수 제한 없이 담고 부피에 넣지 않는다.")]
+        [Tooltip("음식 말고 담는 낱개 종류(수저 세트). 개수 제한 없이 담고 부피에 넣지 않는다.")]
         [SerializeField] private List<ItemData> extras = new List<ItemData>();
         [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
         [SerializeField] private int volumeCapacity = 4;
@@ -114,7 +114,7 @@ namespace Dosirak.Cooking
             foreach (var name in order) sheet.AddRow(icons[name], name, $"x{counts[name]}");
         }
 
-        // 무엇이든(음식, 수저 세트, 물티슈) 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
+        // 무엇이든(음식, 수저 세트) 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
         private void RefreshShape()
         {
             if (filter.sharedMesh != emptyMesh) fullMesh = filter.sharedMesh;

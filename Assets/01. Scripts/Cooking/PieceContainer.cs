@@ -76,18 +76,13 @@ namespace Dosirak.Cooking
         private PiecePile pile;
         // 있으면 낱개 대신 남은 양만큼 오르내리는 덩어리 하나로 보인다 (반찬 트레이).
         private PieceFill fill;
-        // 있으면 뚜껑을 연 뒤에만 꺼내고 되돌린다 (물티슈 상자).
-        private PackLid lid;
 
         private void Awake()
         {
             scatterSeed = Random.Range(0, int.MaxValue / 2);
             pile = GetComponent<PiecePile>();
             fill = GetComponent<PieceFill>();
-            lid = GetComponent<PackLid>();
         }
-
-        private bool Closed => lid != null && !lid.Open;
 
         public IReadOnlyList<Item> Pieces => pieces;
         public bool TakeByHand => takeByHand;
@@ -183,11 +178,11 @@ namespace Dosirak.Cooking
         }
 
         // 맨손이나 다른 물건을 들고 하나씩 꺼낼 수 있는 용기만 꺼내 준다. 주걱은 꺼내지 않고 담아 옮긴다.
-        public bool CanTake(Item tool) => takeByHand && !Closed && pieces.Count > 0;
+        public bool CanTake(Item tool) => takeByHand && pieces.Count > 0;
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>
-            takeByHand && !Closed && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && KindAllowed(item.Data) && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
+            takeByHand && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && KindAllowed(item.Data) && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
 
         public void Return(Item item) => Receive(item);
 

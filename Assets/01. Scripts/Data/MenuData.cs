@@ -1,4 +1,4 @@
-// 메뉴 하나의 담는 순서, 뚜껑 위에 얹는 소스, 포장 구성(수저, 물티슈 개수)과 판매 가격을 정의하는 데이터
+// 메뉴 하나의 담는 순서, 뚜껑 위에 얹는 소스, 포장 구성(수저 개수)과 판매 가격을 정의하는 데이터
 using System;
 using System.Collections.Generic;
 using Dosirak.Texts;

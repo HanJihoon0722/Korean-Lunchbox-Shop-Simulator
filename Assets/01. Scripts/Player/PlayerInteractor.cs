@@ -813,7 +813,7 @@ namespace Dosirak.Player
                     lunchbox.Receive(last);
                 };
             }
-            // 놓인 비닐봉투에는 수저 세트와 물티슈를 왼쪽 클릭으로 담는다.
+            // 놓인 비닐봉투에는 수저 세트를 왼쪽 클릭으로 담는다.
             if (look.Receiver is TakeoutBag bag && bag.CanReceive(last))
             {
                 label = Loc.Get("hint.fillKind", last.Data.DisplayName);

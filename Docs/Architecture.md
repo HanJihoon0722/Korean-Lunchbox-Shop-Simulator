@@ -41,10 +41,10 @@
 | 이름 | 역할 | 구현 |
 |---|---|---|
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것), `TakeoutBag`(봉투 안의 것), `BagStack`(접힌 비닐봉투 더미) |
-| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `RiceBowl`(썬 치킨, 계란지단), `BagContainer`, `TakeoutBag`(수저 세트, 물티슈, 완성 음식), `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
+| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `RiceBowl`(썬 치킨, 계란지단), `BagContainer`, `TakeoutBag`(수저 세트, 완성 음식), `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `TraySlot`(작업대에 판 트레이 홈, 공용 트레이 미리보기, 트레이는 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음) |
 | `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`과 `TraySlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 진행률, 다 지으면 보온 중, 그 전에는 안의 내솥 상태), `NameLabel`(이름만) |
-| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerOil`(튀김기 전원 켜기와 끄기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기, 왼쪽 클릭으로도), `ShopTerminal`(구매 창 열기), `OrderMonitor`(주문 내역 화면 앞으로 다가가기, 왼쪽 클릭으로도), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기), `PackLid`(물티슈 상자 열기. 한 번 열면 끝) |
+| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerOil`(튀김기 전원 켜기와 끄기), `FryerValve`와 `OilCanSlot`(배유 밸브 열기. 닫기는 저절로), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `FridgeDoor`(냉장고 문 열기와 닫기, 왼쪽 클릭으로도), `ShopTerminal`(구매 창 열기), `OrderMonitor`(주문 내역 화면 앞으로 다가가기, 왼쪽 클릭으로도), `DeliveryBox`(상자 풀기), `SinkBasin`(물 받기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
 - 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, 택배로 온 `CardboardBox`가 쓴다). 씬에 처음부터 있는 것은 코드로 만들지 않고 씬에 미리 놓는다. `CardboardBox.startBags`(미리 넣은 봉지)가 있으면 `startCount`만큼 새로 만들지 않고, `PieceContainer.startPieces`(미리 넣은 낱개)는 `Start`에서 그대로 받는다.
@@ -62,7 +62,7 @@
 | `BusinessDayData` | 영업 시계 수치. 문 여는 시각과 닫는 시각(시), 그 사이를 흐르는 현실 시간(초), 다음 날로 넘어갈 때 화면이 어두워지고 밝아지는 시간(초) |
 | `CustomerFlowData` | 손님 루프의 모든 수치. 첫 손님까지 기다리는 시간, 다음 손님까지 간격(최소, 최대), 손님 프리팹 목록, 메뉴 후보와 뽑힐 가중치, 주문 메뉴 개수별 가중치(1개, 2개, 3개), 기다리는 시간(기본 + 메뉴 하나당), 걷는 속도, 걷기 클립을 1배로 재생할 때 나아가는 속도(`walkClipSpeed`), 도는 속도, 나갈 때 뒤도는 속도(`turnAwaySpeed`)와 돌면서 걷기 시작할 비율(`walkStartTurnRatio`), 도착으로 보는 거리, 감속 거리와 가장 느린 걸음 비율, 곡선이 휘는 정도(`approachDepth`), 손님 충돌 캡슐 크기, 머리 위 패널 높이 |
 
-- 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 수저, 물티슈, 뚜껑, 용기도 같은 구조로 다루기 때문이다.
+- 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 수저, 뚜껑, 용기도 같은 구조로 다루기 때문이다.
 - 봉지, 튀김 바구니, 워머 트레이, 주걱도 `ItemData`를 가진 `Item`이다. 낱개를 담는 기능은 `PieceContainer` 컴포넌트가 맡는다.
 - 튀김류는 모두 같은 구조를 쓴다. 튀김 종류마다 `ItemData` 하나와 `CookProfileData` 하나(`CP_Karaage`, 나중에 `CP_Donkatsu`, `CP_Shrimp` 등)를 만든다. 모델은 `meshVariants`에, 익힘 단계별 머티리얼은 프로필에 넣는다. 코드는 바꾸지 않는다.
 - `meshVariants`가 비어 있지 않으면 물건을 만들 때마다(봉지에서 꺼낼 때 포함) 그중 하나를 무작위로 고른다. 비어 있으면 `mesh`를 쓴다. 튀김이 아닌 물건도 쓸 수 있다.
@@ -151,14 +151,13 @@
 
 ---
 - 포장 **[초안]**. 새 인터페이스와 SO 종류는 없다. 모두 `Dosirak.Cooking`이다. PoC 씬의 `BagContainer`는 건드리지 않고 메인 씬은 `TakeoutBag`을 쓴다.
-  - 수저 세트(`ID_CutlerySet`, `P_Pack_CutlerySet`)와 물티슈(`ID_WetWipe`, `P_Pack_WetWipe`)는 낱개(`IsPiece`)다.
+  - 수저 세트(`ID_CutlerySet`, `P_Pack_CutlerySet`)는 낱개(`IsPiece`)다. 물티슈와 물티슈 상자(`PackLid`)는 포장이 너무 번거로워 지웠다.
   - 수저 세트 봉지(`P_Pack_CutleryBag`)는 가라아게 봉지처럼 `PieceContainer`(`fixedKind` 수저 세트, 30개, `scatter`, `yawJitter`, `tilt`로 흐트러 담기. `yawJitter`는 `randomYaw`와 달리 정해진 방향에서 이 각도 안으로만 돌린다, `emptyResult` 빈 봉지)다. 봉지 모델 가운데 투명 창으로 안의 낱개가 보인다. 모델은 가라아게 봉지를 바탕으로 끝 봉합 날개를 봉지 높이의 30%쯤으로 들어 올리고 나머지 세 변의 밑 가장자리도 1cm쯤 말아 올린 전용 메시 `SM_Pack_CutleryBag`이다. 밑이 들린 만큼 낱개가 봉지 밖으로 비어져 나오지 않게 `baseHeight` 0.018, `pieceScale` 0.94로 맞췄다.
-  - 물티슈 상자(`P_Pack_WipeBox`)는 `PieceContainer`(`fixedKind` 물티슈, 100개, 격자로 층층이)와 `PackLid`를 함께 쓴다. `PackLid`(`IInteractable`)는 닫혀 있으면 E(`box.open`)로 뚜껑(`lid`)을 끄고 `Open`이 된다. 다시 닫는 길은 없다. `PieceContainer.CanTake`는 같은 물체에 `PackLid`가 있으면 `Open`일 때만 참이다.
   - `BagStack`(`IPieceSource`, `Item`과 함께)은 접힌 비닐봉투 더미다. 남은 장수(`count`, 처음 `startCount` 100)만 숫자로 들고, 꺼낼 때 `ItemFactory.Create`로 빈 봉투(`P_Pack_TakeoutBag`)를 만든다. 두께 모델(`stackVisual`)의 y 배율을 `count / startCount`로 줄인다. 빈 봉투는 되돌려 받는다(`CanReturn`). 설명 패널 제목 옆에 남은 장수를 붙인다(`stack.title`). 마지막 한 장을 꺼내면 더미를 없앤다.
-  - `TakeoutBag`(`IItemReceiver`, `IPieceSource`, `Item`과 함께)은 비닐봉투다. 받는 것은 `extras`에 든 낱개 종류(수저 세트, 물티슈)와 메뉴가 정해진(`RiceBowl.Menu`) 보울이다. 음식은 `volumeCapacity`(4)까지, 하나당 부피 1이다. 담은 것은 봉투의 자식으로 넣고(`Item.PutInto`) 그 렌더러 중 켜져 있던 것만 꺼 두었다가 꺼낼 때 그대로 되살린다(보울 안에 숨긴 치킨 낱개가 다시 보이지 않게). 꺼내는 순서는 음식(담은 순서의 역순) 다음 낱개다.
-  - 봉투 모델은 둘이다. 데이터 모델(`SM_Pack_TakeoutBag`)은 음식이 든 둥근 봉투이고, `emptyMesh`(`SM_Pack_TakeoutBagEmpty`)는 바닥에 펼쳐진 봉투다. 둘 다 VARCO로 만든 뒤 Blender에서 크기와 바닥을 맞췄다(빈 봉투는 납작하게 눌러 위에서 보이는 겉면만 남긴 뒤, 가운데가 최대 1.9cm쯤 살짝 부풀고 가장자리로 갈수록 얇아지게 두께를 줬다). `TakeoutBag.RefreshShape`가 무엇이든(음식, 수저 세트, 물티슈) 들어 있으면 데이터 모델, 비었으면(`IsEmpty`) `emptyMesh`로 `MeshFilter`를 바꾸고 `BoxCollider`를 그 모델에 맞춘다. 빈 봉투는 아주 얇아서 충돌 상자 높이는 `minBoxHeight`(0.02m)보다 낮아지지 않는다. 손에 들어도 같은 규칙이다. 재질(`M_Pack_TakeoutBag`)은 살짝 비치는 반투명이다.
+  - `TakeoutBag`(`IItemReceiver`, `IPieceSource`, `Item`과 함께)은 비닐봉투다. 받는 것은 `extras`에 든 낱개 종류(수저 세트)와 메뉴가 정해진(`RiceBowl.Menu`) 보울이다. 음식은 `volumeCapacity`(4)까지, 하나당 부피 1이다. 담은 것은 봉투의 자식으로 넣고(`Item.PutInto`) 그 렌더러 중 켜져 있던 것만 꺼 두었다가 꺼낼 때 그대로 되살린다(보울 안에 숨긴 치킨 낱개가 다시 보이지 않게). 꺼내는 순서는 음식(담은 순서의 역순) 다음 낱개다.
+  - 봉투 모델은 둘이다. 데이터 모델(`SM_Pack_TakeoutBag`)은 음식이 든 둥근 봉투이고, `emptyMesh`(`SM_Pack_TakeoutBagEmpty`)는 바닥에 펼쳐진 봉투다. 둘 다 VARCO로 만든 뒤 Blender에서 크기와 바닥을 맞췄다(빈 봉투는 납작하게 눌러 위에서 보이는 겉면만 남긴 뒤, 가운데가 최대 1.9cm쯤 살짝 부풀고 가장자리로 갈수록 얇아지게 두께를 줬다). `TakeoutBag.RefreshShape`가 무엇이든(음식, 수저 세트) 들어 있으면 데이터 모델, 비었으면(`IsEmpty`) `emptyMesh`로 `MeshFilter`를 바꾸고 `BoxCollider`를 그 모델에 맞춘다. 빈 봉투는 아주 얇아서 충돌 상자 높이는 `minBoxHeight`(0.02m)보다 낮아지지 않는다. 손에 들어도 같은 규칙이다. 재질(`M_Pack_TakeoutBag`)은 살짝 비치는 반투명이다.
   - 설명 패널은 `Item.Describe`가 `TakeoutBag.Describe`를 불러 담긴 것을 이름별 줄(`x2`)로 보인다. 음식은 메뉴 이름이다.
-  - `PlayerInteractor`는 봉투 전용 분기를 따로 두지 않고 기존 흐름을 쓴다. 봉투를 들고 `IPieceSource`를 보면 "대상에서 1개 꺼내 든 것에 담는다"(`HolderAccepts`에 `TakeoutBag` 추가), 놓인 보울을 보면 "놓여 있는 것을 든 것에 담는다"(라벨은 메뉴 이름), 빈 봉투로 `BagStack`을 보면 `CanReturn`으로 되돌린다. 라벨은 `hint.fillKind`다. 수저 세트나 물티슈를 들고 놓인 봉투를 보면 `PlanHandHoldingPieces`의 왼쪽 클릭 분기로 담는다. 맨손으로 놓인 봉투를 보면 기존 꺼내기(`IPieceSource`)로 하나 꺼내고, 빈 봉투면 그대로 든다.
+  - `PlayerInteractor`는 봉투 전용 분기를 따로 두지 않고 기존 흐름을 쓴다. 봉투를 들고 `IPieceSource`를 보면 "대상에서 1개 꺼내 든 것에 담는다"(`HolderAccepts`에 `TakeoutBag` 추가), 놓인 보울을 보면 "놓여 있는 것을 든 것에 담는다"(라벨은 메뉴 이름), 빈 봉투로 `BagStack`을 보면 `CanReturn`으로 되돌린다. 라벨은 `hint.fillKind`다. 수저 세트를 들고 놓인 봉투를 보면 `PlanHandHoldingPieces`의 왼쪽 클릭 분기로 담는다. 맨손으로 놓인 봉투를 보면 기존 꺼내기(`IPieceSource`)로 하나 꺼내고, 빈 봉투면 그대로 든다.
 
 ## 5-1. 내려놓기
 
@@ -298,7 +297,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 
 - 둘 중 하나만 채운다. `fixturePrefab`이 있으면 기구 상자, 없으면 봉지 상자다.
 - 봉지 상자 값으로 낱개 물건도 판다. 공용 트레이(`SI_GNPan`)는 `bagPrefab` `P_Tool_GNPan`, `bagKind` `ID_GNPan`이고 `fillKind`가 비어 있다. `fillKind`가 비어 있으면 상자 패널 줄은 "봉지" 없이 이름만 쓴다. 구매 창 이름은 어느 상품이든 이름만 쓴다.
-- 상품 이름이 이미 상자 이름 꼴(`box.title`의 "상자")로 끝나면(물티슈 상자) `CardboardBox.Describe`가 제목에 "상자"를, 줄에 "봉지"를 덧붙이지 않는다. 그래서 "물티슈 상자 상자"나 "물티슈 상자 봉지"가 되지 않는다.
+- 상품 이름이 이미 상자 이름 꼴(`box.title`의 "상자")로 끝나면 `CardboardBox.Describe`가 제목에 "상자"를, 줄에 "봉지"를 덧붙이지 않는다. 그래서 "OO 상자 상자"나 "OO 상자 봉지"가 되지 않는다.
 - 상품 에셋은 `Assets/02. Data/Shop/`, 아이콘은 `Assets/05. Art/Icons/T_Icon_*`에 둔다. 아이콘은 프리팹을 카메라로 찍어 만든다.
 
 **런타임 (`Dosirak.Shop`)**
