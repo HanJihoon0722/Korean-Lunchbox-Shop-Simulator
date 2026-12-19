@@ -43,6 +43,8 @@ namespace Dosirak.Orders
         private Quaternion viewRotation;
 
         public string UseLabel => Loc.Get(useLabel);
+        // 화면 앞으로 다가가 있는 동안 참. 오른쪽 아래 키 안내가 모니터 조작으로 바뀐다.
+        public bool IsViewing => state == State.Viewing;
 
         private void Awake()
         {

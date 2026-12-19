@@ -16,6 +16,10 @@ namespace Dosirak.Orders
         [SerializeField] private Vector3 dropSize = new Vector3(0.45f, 0.3f, 0.35f);
         [Tooltip("앞사람이 떠나기 시작한 뒤 뒷사람이 앞으로 걸어 나오기까지 초. 떠나는 사람과 엇갈리지 않게 한다.")]
         [SerializeField] private float stepUpDelay = 0.8f;
+        [Tooltip("봉투를 들고 봉투 놓을 자리 상자 가장자리에서 이만큼(m) 안을 가리키면 자리 가운데로 맞춰 놓는다.")]
+        [SerializeField] private float snapMargin = 0.12f;
+        [Tooltip("맞춰 놓을 때 놓을 자리와 상판 윗면의 높이 차이 허용치(m).")]
+        [SerializeField] private float snapHeight = 0.05f;
 
         private readonly List<OrderCustomer> queue = new List<OrderCustomer>();
         private readonly Collider[] hits = new Collider[16];
@@ -29,6 +33,20 @@ namespace Dosirak.Orders
             queue.Add(customer);
             customer.Departing += OnDeparting;
             customer.MoveTo(spots[queue.Count - 1]);
+        }
+
+        // 놓을 자리(물건 바닥 가운데)가 봉투 놓을 자리 근처이고 자리에 다른 물건이 없으면, 높이는 그대로 두고 가로 자리만 가운데로 맞춘다.
+        public bool TrySnap(Vector3 position, Item held, out Vector3 snapped)
+        {
+            snapped = position;
+            if (dropZone == null) return false;
+            var local = Quaternion.Inverse(dropZone.rotation) * (position - dropZone.position);
+            if (Mathf.Abs(local.x) > dropSize.x * 0.5f + snapMargin || Mathf.Abs(local.z) > dropSize.z * 0.5f + snapMargin || Mathf.Abs(local.y) > snapHeight) return false;
+            var count = Physics.OverlapBoxNonAlloc(dropZone.position + Vector3.up * dropSize.y * 0.5f, dropSize * 0.5f, hits, dropZone.rotation, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (hits[i].GetComponentInParent<Item>() is Item other && other != held) return false;
+            snapped = dropZone.position + dropZone.rotation * new Vector3(0f, local.y, 0f);
+            return true;
         }
 
         public void Clear()

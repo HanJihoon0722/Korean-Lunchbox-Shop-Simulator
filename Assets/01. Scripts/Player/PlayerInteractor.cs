@@ -39,6 +39,8 @@ namespace Dosirak.Player
         [SerializeField] private float freeRotateHoldTime = 0.2f;
         // 마우스로 돌릴 때 마우스 이동 1픽셀당 돌리는 각도.
         [SerializeField] private float freeRotateSensitivity = 0.3f;
+        [Tooltip("봉투를 들고 가리키면 봉투 놓을 자리 가운데로 맞춰 놓는 카운터 줄.")]
+        [SerializeField] private CounterLane[] dropLanes;
 
         private InputAction hand;
         private InputAction whole;
@@ -286,6 +288,19 @@ namespace Dosirak.Player
                     }
                 }
                 aimingSurface = surface != null;
+                // 봉투를 들고 카운터 줄의 봉투 놓을 자리 근처를 가리키면 실루엣과 놓는 자리를 그 가운데로 맞춘다.
+                // 루트가 아니라 충돌 상자 가운데를 맞춘다.
+                if (toPlace == HeldWhole && look.CanPlace && toPlace.TryGetComponent<TakeoutBag>(out _))
+                {
+                    var middle = look.PlacePose.rotation * toPlace.LocalBox.center;
+                    middle.y = 0f;
+                    foreach (var lane in dropLanes)
+                        if (lane != null && lane.TrySnap(look.PlacePose.position + middle, toPlace, out var snapped))
+                        {
+                            look.PlacePose.position = snapped - middle;
+                            break;
+                        }
+                }
             }
             placePose = look.PlacePose;
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());

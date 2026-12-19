@@ -27,6 +27,8 @@ namespace Dosirak.Player
         [SerializeField] private Image keyGlyph;
         [SerializeField] private Sprite mouseLeft;
         [SerializeField] private Sprite mouseRight;
+        [Tooltip("휠을 굴리는 동작에 붙이는 마우스 그림.")]
+        [SerializeField] private Sprite mouseWheel;
         [Header("전표")]
         [SerializeField] private GameObject paper;
         [SerializeField] private TMP_Text title;
@@ -166,7 +168,7 @@ namespace Dosirak.Player
             return chip;
         }
 
-        // 마우스 버튼이면 그 버튼만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 고리를 두른다.
+        // 마우스 버튼이나 휠이면 그 자리만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 고리를 두른다.
         private void AddGlyph(Transform parent, InputAction action, bool hold)
         {
             var mouse = MouseButton(action);
@@ -193,6 +195,7 @@ namespace Dosirak.Player
                 var path = binding.effectivePath;
                 if (path == "<Mouse>/leftButton") return mouseLeft;
                 if (path == "<Mouse>/rightButton") return mouseRight;
+                if (path.StartsWith("<Mouse>/scroll") && mouseWheel != null) return mouseWheel;
             }
             return null;
         }

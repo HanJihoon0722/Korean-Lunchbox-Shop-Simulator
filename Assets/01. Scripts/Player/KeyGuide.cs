@@ -1,4 +1,5 @@
-// 화면 오른쪽 아래에 늘 떠 있는 단축키 안내 (B 건설 모드, Esc 메뉴 열기). 설명 패널과 같은 칩을 흐리게 보인다
+// 화면 오른쪽 아래에 늘 떠 있는 단축키 안내 (B 건설 모드, Esc 메뉴 열기). 주문 모니터 앞에서는 모니터 조작(휠 넘기기, 나가기)을 보인다. 설명 패널과 같은 칩을 흐리게 보인다
+using Dosirak.Orders;
 using Dosirak.Texts;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,9 @@ namespace Dosirak.Player
         [SerializeField] private InfoPanel panel;
         [Tooltip("칩을 넣을 가로 묶음. 오른쪽 아래에 붙인다.")]
         [SerializeField] private Transform chipRow;
+        [Tooltip("주문 모니터 앞으로 다가가 있을 때 대신 보일 칩 묶음. chipRow와 같은 자리에 둔다.")]
+        [SerializeField] private Transform monitorRow;
+        [SerializeField] private OrderMonitor[] monitors;
 
         private bool built;
 
@@ -22,15 +26,21 @@ namespace Dosirak.Player
             var map = actions.FindActionMap("Player", true);
             panel.MakeChip(chipRow, new ActionHint(map.FindAction("InteriorMode", true), Loc.Get("guide.build")));
             panel.MakeChip(chipRow, new ActionHint(map.FindAction("CloseMenu", true), Loc.Get("guide.menu")));
+            panel.MakeChip(monitorRow, new ActionHint(map.FindAction("ScrollScreen", true), Loc.Get("guide.scrollOrders")));
+            panel.MakeChip(monitorRow, new ActionHint(map.FindAction("Use", true), Loc.Get("guide.leaveMonitor"), alt: map.FindAction("CloseMenu", true)));
             built = true;
         }
 
-        // 커서를 풀었거나 건설 모드(위 띠가 안내한다)일 때는 숨긴다.
+        // 커서를 풀었거나 건설 모드(위 띠가 안내한다)일 때는 숨긴다. 모니터 칩은 모니터 앞에 다가가 있을 때만 보인다.
         private void LateUpdate()
         {
             if (!built) return;
             var show = controller.IsActive && !interactor.InteriorMode;
             if (chipRow.gameObject.activeSelf != show) chipRow.gameObject.SetActive(show);
+            var viewing = false;
+            foreach (var monitor in monitors)
+                if (monitor != null && monitor.IsViewing) viewing = true;
+            if (monitorRow.gameObject.activeSelf != viewing) monitorRow.gameObject.SetActive(viewing);
         }
     }
 }
