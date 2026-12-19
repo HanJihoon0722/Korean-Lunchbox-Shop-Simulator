@@ -15,13 +15,30 @@ namespace Dosirak.Placement
             public bool Valid;
             public Vector2 Center;
             public float Yaw;
+            public int Kind;
         }
 
         private struct Hole
         {
             public Vector2 Center;
             public float Yaw;
+            public int Kind;
             public TraySlot Slot;
+        }
+
+        // 공용 트레이 말고 더 팔 수 있는 홈 한 종류 (반찬 트레이).
+        [System.Serializable]
+        private struct WellKind
+        {
+            public Vector2 holeSize;
+            public float cornerRadius;
+            public TraySlot wellPrefab;
+            public Transform holeGhost;
+            public Transform patchGhost;
+            [Tooltip("홈 파기에서 이 홈을 겨눌 때 띄우는 안내(UI 키).")]
+            public string cutHint;
+            [Tooltip("앞 종류에서 E로 이 홈으로 바꿀 때 띄우는 안내(UI 키).")]
+            public string switchHint;
         }
 
         [Tooltip("상판 메시. 홈이 없으면 원래 메시를, 있으면 구멍 뚫린 메시를 쓴다. 홈도 이 오브젝트 아래에 붙는다.")]
@@ -51,6 +68,8 @@ namespace Dosirak.Placement
         [SerializeField] private Transform holeGhost;
         [Tooltip("메울 자리 미리보기의 본.")]
         [SerializeField] private Transform patchGhost;
+        [Tooltip("공용 트레이 홈(위 값, 0번) 다음으로 팔 수 있는 홈. 홈 파기에서 E를 누를 때마다 차례로 바꾼다 (1번 반찬 트레이).")]
+        [SerializeField] private WellKind[] otherKinds = new WellKind[0];
 
         // 씬에 처음부터 파 둘 홈. center는 상판 메시 기준 (x, z), yaw는 상판 기준 각도(도)다.
         [System.Serializable]
@@ -58,7 +77,9 @@ namespace Dosirak.Placement
         {
             public Vector2 center;
             public float yaw;
-            [Tooltip("처음부터 꽂아 둘 공용 트레이. 비워 두면 빈 홈이다.")]
+            [Tooltip("홈 종류. 0은 공용 트레이, 1부터는 otherKinds 순서다.")]
+            public int kind;
+            [Tooltip("처음부터 꽂아 둘 트레이. 비워 두면 빈 홈이다.")]
             public Item tray;
         }
 
@@ -75,8 +96,18 @@ namespace Dosirak.Placement
         private float bottomY;
         private float topY;
 
-        public Transform HoleGhost => holeGhost;
-        public Transform PatchGhost => patchGhost;
+        public int KindCount => 1 + otherKinds.Length;
+
+        private WellKind KindAt(int kind) => kind <= 0 || kind > otherKinds.Length
+            ? new WellKind { holeSize = holeSize, cornerRadius = cornerRadius, wellPrefab = wellPrefab, holeGhost = holeGhost, patchGhost = patchGhost, cutHint = "hint.cutWell" }
+            : otherKinds[kind - 1];
+
+        private Vector2 Size(int kind) => KindAt(kind).holeSize;
+
+        public Transform HoleGhostFor(int kind) => KindAt(kind).holeGhost;
+        public Transform PatchGhostFor(int kind) => KindAt(kind).patchGhost;
+        public string CutHint(int kind) => KindAt(kind).cutHint;
+        public string SwitchHint(int kind) => KindAt(kind).switchHint;
 
         private void Awake()
         {
@@ -86,12 +117,20 @@ namespace Dosirak.Placement
             bottomY = b.min.y;
             topY = b.max.y;
             // 미리보기 판을 구멍과 같은 둥근 사각형으로 바꾼다. 메움 판은 홈 벽까지 덮도록 벽 두께만큼 크다.
-            ShapeGhost(holeGhost, holeSize * 0.5f, cornerRadius);
-            ShapeGhost(patchGhost, holeSize * 0.5f + Vector2.one * wallThickness, cornerRadius + wallThickness);
+            for (var k = 0; k < KindCount; k++)
+            {
+                var kind = KindAt(k);
+                ShapeGhost(kind.holeGhost, kind.holeSize * 0.5f, kind.cornerRadius);
+                ShapeGhost(kind.patchGhost, kind.holeSize * 0.5f + Vector2.one * wallThickness, kind.cornerRadius + wallThickness);
+            }
             // 미리보기 판은 본으로만 쓰므로 작업대에서 떼어 둔다. 자식으로 두면 작업대를 옮길 때 미리보기에 함께 복제되고,
             // 내려놓으며 숨김(forceRenderingOff)이 풀려 상판 아래에 판이 보인다.
-            if (holeGhost != null) holeGhost.SetParent(null, true);
-            if (patchGhost != null) patchGhost.SetParent(null, true);
+            for (var k = 0; k < KindCount; k++)
+            {
+                var kind = KindAt(k);
+                if (kind.holeGhost != null) kind.holeGhost.SetParent(null, true);
+                if (kind.patchGhost != null) kind.patchGhost.SetParent(null, true);
+            }
         }
 
         // 트레이 Item.Awake가 끝난 뒤에 꽂아야 해서 Start에서 판다.
@@ -99,7 +138,7 @@ namespace Dosirak.Placement
         {
             foreach (var start in startHoles)
             {
-                Cut(start.center, start.yaw);
+                Cut(start.center, start.yaw, start.kind);
                 if (start.tray != null) holes[holes.Count - 1].Slot.Receive(start.tray);
             }
         }
@@ -108,8 +147,12 @@ namespace Dosirak.Placement
         {
             if (cutMesh != null) Destroy(cutMesh);
             foreach (var m in ghostMeshes) Destroy(m);
-            if (holeGhost != null) Destroy(holeGhost.gameObject);
-            if (patchGhost != null) Destroy(patchGhost.gameObject);
+            for (var k = 0; k < KindCount; k++)
+            {
+                var kind = KindAt(k);
+                if (kind.holeGhost != null) Destroy(kind.holeGhost.gameObject);
+                if (kind.patchGhost != null) Destroy(kind.patchGhost.gameObject);
+            }
         }
 
 
@@ -172,8 +215,8 @@ namespace Dosirak.Placement
             return loop;
         }
 
-        // 시선이 상판 윗면에 닿은 자리. yaw는 상판 기준으로 돌린 각도(도)다. 윗면 밖이면 false.
-        public bool TryAim(Ray ray, float reach, float yaw, out Aim aim)
+        // 시선이 상판 윗면에 닿은 자리. yaw는 상판 기준으로 돌린 각도(도), kind는 팔 홈 종류다. 윗면 밖이면 false.
+        public bool TryAim(Ray ray, float reach, float yaw, int kind, out Aim aim)
         {
             aim = default;
             var t = top.transform;
@@ -185,13 +228,13 @@ namespace Dosirak.Placement
 
             for (var i = 0; i < holes.Count; i++)
             {
-                if (!Overlap(Corners(holes[i].Center, holes[i].Yaw, holeSize * 0.5f), new[] { point, point, point, point })) continue;
-                aim = new Aim { Hole = i, Center = holes[i].Center, Yaw = holes[i].Yaw, Pose = HolePose(holes[i].Center, holes[i].Yaw), Valid = !holes[i].Slot.HasTray };
+                if (!Overlap(Corners(holes[i].Center, holes[i].Yaw, Size(holes[i].Kind) * 0.5f), new[] { point, point, point, point })) continue;
+                aim = new Aim { Hole = i, Center = holes[i].Center, Yaw = holes[i].Yaw, Kind = holes[i].Kind, Pose = HolePose(holes[i].Center, holes[i].Yaw), Valid = !holes[i].Slot.HasTray };
                 return true;
             }
-            var center = Snap(point, yaw);
-            aim = new Aim { Hole = -1, Center = center, Yaw = yaw, Pose = HolePose(center, yaw) };
-            aim.Valid = Fits(center, yaw) && !Blocked(aim.Pose);
+            var center = Snap(point, yaw, kind);
+            aim = new Aim { Hole = -1, Center = center, Yaw = yaw, Kind = kind, Pose = HolePose(center, yaw) };
+            aim.Valid = Fits(center, yaw, kind) && !Blocked(aim.Pose, kind);
             return true;
         }
 
@@ -199,15 +242,15 @@ namespace Dosirak.Placement
         {
             if (!aim.Valid) return;
             if (aim.Hole >= 0) Fill(aim.Hole);
-            else Cut(aim.Center, aim.Yaw);
+            else Cut(aim.Center, aim.Yaw, aim.Kind);
         }
 
-        private void Cut(Vector2 center, float yaw)
+        private void Cut(Vector2 center, float yaw, int kind)
         {
-            var slot = Instantiate(wellPrefab, top.transform);
+            var slot = Instantiate(KindAt(kind).wellPrefab, top.transform);
             slot.transform.localPosition = new Vector3(center.x, topY, center.y);
             slot.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            holes.Add(new Hole { Center = center, Yaw = yaw, Slot = slot });
+            holes.Add(new Hole { Center = center, Yaw = yaw, Kind = kind, Slot = slot });
             Rebuild();
         }
 
@@ -225,9 +268,9 @@ namespace Dosirak.Placement
         }
 
         // 홈 벽까지 상판 가장자리와 다리 자리 안쪽에 들어가고 다른 홈과 떨어져 있는지.
-        private bool Fits(Vector2 center, float yaw)
+        private bool Fits(Vector2 center, float yaw, int kind)
         {
-            var half = holeSize * 0.5f + Vector2.one * wallThickness;
+            var half = Size(kind) * 0.5f + Vector2.one * wallThickness;
             var corners = Corners(center, yaw, half);
             foreach (var c in corners)
                 if (c.x < topRect.xMin + edgeMargin || c.x > topRect.xMax - edgeMargin || c.y < topRect.yMin + edgeMargin || c.y > topRect.yMax - edgeMargin) return false;
@@ -236,15 +279,15 @@ namespace Dosirak.Placement
                 if (Overlap(corners, Corners(corner, 0f, k))) return false;
             var spaced = Corners(center, yaw, half + Vector2.one * (holeGap * 0.5f));
             foreach (var h in holes)
-                if (Overlap(spaced, Corners(h.Center, h.Yaw, holeSize * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)))) return false;
+                if (Overlap(spaced, Corners(h.Center, h.Yaw, Size(h.Kind) * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)))) return false;
             return true;
         }
 
         // 팔 수 없는 자리면 상판 끝, 모서리 다리 자리, 다른 홈에서 겹친 만큼 밀어낸다. 너무 멀리 밀려야 하면 겨눈 자리를 그대로 돌려준다.
-        private Vector2 Snap(Vector2 point, float yaw)
+        private Vector2 Snap(Vector2 point, float yaw, int kind)
         {
-            if (Fits(point, yaw)) return point;
-            var half = holeSize * 0.5f + Vector2.one * wallThickness;
+            if (Fits(point, yaw, kind)) return point;
+            var half = Size(kind) * 0.5f + Vector2.one * wallThickness;
             var rad = yaw * Mathf.Deg2Rad;
             var cos = Mathf.Abs(Mathf.Cos(rad));
             var sin = Mathf.Abs(Mathf.Sin(rad));
@@ -268,10 +311,10 @@ namespace Dosirak.Placement
                 }
                 var spaced = half + Vector2.one * (holeGap * 0.5f);
                 foreach (var h in holes)
-                    c += PushOut(Corners(c, yaw, spaced), c, Corners(h.Center, h.Yaw, holeSize * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)), h.Center);
-                if (Fits(c, yaw)) break;
+                    c += PushOut(Corners(c, yaw, spaced), c, Corners(h.Center, h.Yaw, Size(h.Kind) * 0.5f + Vector2.one * (wallThickness + holeGap * 0.5f)), h.Center);
+                if (Fits(c, yaw, kind)) break;
             }
-            return Fits(c, yaw) && (c - point).magnitude <= snapDistance ? c : point;
+            return Fits(c, yaw, kind) && (c - point).magnitude <= snapDistance ? c : point;
         }
 
         // 범위가 뒤집혀 있으면(상판보다 홈이 크면) 가운데로 둔다.
@@ -301,9 +344,10 @@ namespace Dosirak.Placement
         }
 
         // 홈 위에 이 작업대 밖의 물건이나 기구가 걸쳐 있는지.
-        private bool Blocked(Pose pose)
+        private bool Blocked(Pose pose, int kind)
         {
-            var half = new Vector3(holeSize.x * 0.5f, clearHeight * 0.5f, holeSize.y * 0.5f);
+            var size = Size(kind);
+            var half = new Vector3(size.x * 0.5f, clearHeight * 0.5f, size.y * 0.5f);
             var center = pose.position + pose.rotation * new Vector3(0f, clearHeight * 0.5f + 0.002f, 0f);
             var count = Physics.OverlapBoxNonAlloc(center, half, overlaps, pose.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
@@ -367,7 +411,7 @@ namespace Dosirak.Placement
             foreach (var h in holes)
             {
                 // 구멍은 모서리가 둥근 사각형이고, 바깥 테두리와 반대 방향(시계 방향)으로 돈다.
-                var loop = RoundedLoop(h.Center, h.Yaw, holeSize * 0.5f, cornerRadius);
+                var loop = RoundedLoop(h.Center, h.Yaw, Size(h.Kind) * 0.5f, KindAt(h.Kind).cornerRadius);
                 if (SignedArea(loop) > 0f) loop.Reverse();
                 loops.Add(loop);
             }

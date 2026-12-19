@@ -20,6 +20,10 @@ namespace Dosirak.Cooking
         [SerializeField] private bool cookableOnly;
         [Tooltip("얼어붙은 음식을 받지 않는다 (튀김 바구니). 워머 칸에 든 동안에는 이 값과 상관없이 받지 않는다.")]
         [SerializeField] private bool rejectFrozen;
+        [Tooltip("비어 있지 않으면 이 종류만 받는다 (반찬 트레이에 기본 반찬 4종).")]
+        [SerializeField] private List<ItemData> onlyKinds = new List<ItemData>();
+        [Tooltip("이 종류는 받지 않는다 (공용 트레이에 기본 반찬. 반찬은 반찬 트레이에만 담는다).")]
+        [SerializeField] private List<ItemData> refuseKinds = new List<ItemData>();
         [SerializeField] private bool hidePieces;
         [Tooltip("켜져 있으면 내용물 줄에 개수를 \"7/10\"처럼 그 종류의 최대량과 함께 보인다 (트레이, 튀김 바구니). 꺼져 있으면 \"x10\"이다 (봉지).")]
         [SerializeField] private bool showCapacity;
@@ -70,6 +74,8 @@ namespace Dosirak.Cooking
 
         // 있으면 그 종류(썬 치킨)를 낱개 조각 더미로 보인다 (공용 밧드).
         private PiecePile pile;
+        // 있으면 낱개 대신 남은 양만큼 오르내리는 덩어리 하나로 보인다 (반찬 트레이).
+        private PieceFill fill;
         // 있으면 뚜껑을 연 뒤에만 꺼내고 되돌린다 (물티슈 상자).
         private PackLid lid;
 
@@ -77,6 +83,7 @@ namespace Dosirak.Cooking
         {
             scatterSeed = Random.Range(0, int.MaxValue / 2);
             pile = GetComponent<PiecePile>();
+            fill = GetComponent<PieceFill>();
             lid = GetComponent<PackLid>();
         }
 
@@ -147,9 +154,13 @@ namespace Dosirak.Cooking
             // 다른 트레이가 겹쳐 들어간 트레이에는 담지 않는다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) return false;
             if (cookableOnly && kind.CookProfile == null) return false;
+            if (!KindAllowed(kind)) return false;
             if (Kind != null && Kind != kind) return false;
             return pieces.Count < CapacityFor(kind);
         }
+
+        private bool KindAllowed(ItemData kind) =>
+            (onlyKinds.Count == 0 || onlyKinds.Contains(kind)) && !refuseKinds.Contains(kind);
 
         public bool CanReceive(Item item) =>
             item.IsPiece && AcceptsKind(item.Data) && (!goodOnly || item.Doneness == Doneness.Good)
@@ -176,7 +187,7 @@ namespace Dosirak.Cooking
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>
-            takeByHand && !Closed && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
+            takeByHand && !Closed && !(TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) && item.IsPiece && KindAllowed(item.Data) && (Kind == null || Kind == item.Data) && pieces.Count < CapacityFor(item.Data);
 
         public void Return(Item item) => Receive(item);
 
@@ -331,6 +342,7 @@ namespace Dosirak.Cooking
         // 조각 더미로 보이는 종류면 물건은 숨기고 더미를 개수에 맞춘다.
         private void RefreshPile()
         {
+            if (fill != null) fill.Show(Kind, pieces.Count, Kind != null ? CapacityFor(Kind) : capacity);
             if (pile == null) return;
             var asPile = pile.Handles(Kind);
             if (asPile)

@@ -74,6 +74,8 @@ namespace Dosirak.Player
         private float pourTimer;
         // 인테리어 모드에서 작업대를 보고 E를 누르면 켜진다. 상판에 트레이 홈을 파거나 메운다. 홈 방향은 itemYaw를 쓴다.
         private bool wellMode;
+        // 홈 파기에서 팔 홈 종류(0 공용 트레이, 1 반찬 트레이). E를 누를 때마다 다음 종류로 바뀌고 마지막 다음에 나온다.
+        private int wellKind;
 
         // 손에 든 물건 하나 (봉지, 바구니, 트레이, 보울, 봉투, 주걱).
         public Item HeldWhole { get; private set; }
@@ -440,15 +442,19 @@ namespace Dosirak.Player
             else if (wells != null && use.WasPressedThisFrame())
             {
                 wellMode = true;
+                wellKind = 0;
                 itemYaw = 0f;
             }
         }
 
         // 홈 파기. 작업대 상판을 보면 팔 자리(이미 판 홈이면 메울 자리) 미리보기를 띄우고 왼쪽 클릭으로 파거나 메운다.
-        // R로 홈을 돌리고, E나 오른쪽 클릭으로 그만둔다.
+        // R로 홈을 돌린다. E는 팔 홈 종류를 바꾸고(공용 트레이, 반찬 트레이) 마지막 종류에서 누르면 그만둔다. 오른쪽 클릭은 바로 그만둔다.
         private void RefreshWell(Ray ray)
         {
-            if (use.WasPressedThisFrame() || whole.WasPressedThisFrame())
+            var aimed = Physics.Raycast(ray, out var hit, reach) ? hit.collider.GetComponentInParent<TrayWellTop>() : null;
+            var kinds = aimed != null ? aimed.KindCount : 2;
+            if (use.WasPressedThisFrame()) wellKind++;
+            if (whole.WasPressedThisFrame() || wellKind >= kinds)
             {
                 wellMode = false;
                 rotating = false;
@@ -457,15 +463,20 @@ namespace Dosirak.Player
             }
             UpdateRotate();
             AddRotateHints(true);
-            hints.Add(new ActionHint(use, Loc.Get("hint.cancel"), alt: whole));
-            if (!Physics.Raycast(ray, out var hit, reach)) return;
-            var wells = hit.collider.GetComponentInParent<TrayWellTop>();
-            if (wells == null || !wells.TryAim(ray, reach, itemYaw, out var aim)) return;
+            var last = wellKind + 1 >= kinds;
+            if (last) hints.Add(new ActionHint(use, Loc.Get("hint.cancel"), alt: whole));
+            else
+            {
+                hints.Add(new ActionHint(use, Loc.Get(aimed != null ? aimed.SwitchHint(wellKind + 1) : "hint.toSideWell")));
+                hints.Add(new ActionHint(whole, Loc.Get("hint.cancel")));
+            }
+            var wells = aimed;
+            if (wells == null || !wells.TryAim(ray, reach, itemYaw, wellKind, out var aim)) return;
             Target = hit.collider.gameObject;
             var filling = aim.Hole >= 0;
-            preview.Show(filling ? wells.PatchGhost : wells.HoleGhost, aim.Pose, !aim.Valid);
+            preview.Show(filling ? wells.PatchGhostFor(aim.Kind) : wells.HoleGhostFor(aim.Kind), aim.Pose, !aim.Valid);
             if (!aim.Valid) return;
-            hints.Insert(0, new ActionHint(hand, Loc.Get(filling ? "hint.fillWell" : "hint.cutWell")));
+            hints.Insert(0, new ActionHint(hand, Loc.Get(filling ? "hint.fillWell" : wells.CutHint(wellKind))));
             if (hand.WasPressedThisFrame()) wells.Apply(aim);
         }
 
