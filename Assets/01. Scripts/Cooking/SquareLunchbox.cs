@@ -1,4 +1,4 @@
-// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 가라아게)은 하단 오른쪽 메인 칸에 쌓인다. 담긴 것이 메뉴와 맞으면 뚜껑을 덮고, 뚜껑 위에 소스를 얹으면 테이프가 붙는다
+// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 함박, 가라아게)은 하단 오른쪽 메인 칸의 정해진 자리에 놓인다. 담긴 것이 메뉴와 맞으면 뚜껑을 덮고, 뚜껑 위에 소스를 얹으면 테이프가 붙는다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -29,27 +29,24 @@ namespace Dosirak.Cooking
         [Tooltip("상단 반찬 칸들(샐러드 칸, 김치 칸 등).")]
         [SerializeField] private SideSlot[] sides = new SideSlot[0];
 
+        // 메인 칸(하단 오른쪽)의 자리 하나. 이 종류의 튀김을 넣으면 정해진 자리에 정해진 기울기로 놓인다.
+        [Serializable]
+        private class MainSlot
+        {
+            [Tooltip("이 자리에 넣을 수 있는 튀김 종류.")]
+            public ItemData kind;
+            [Tooltip("놓이는 자리(용기 기준 m).")]
+            public Vector3 position;
+            [Tooltip("놓이는 방향(도, 용기 기준). x를 돌리면 칸 벽에 기대어 세운 것처럼 기운다.")]
+            public Vector3 rotation;
+            [Tooltip("메인 칸에 담긴 튀김의 크기 배율. 칸보다 커서 줄여 보인다.")]
+            public float scale = 1f;
+            [NonSerialized] public Item item;
+        }
+
         [Header("메인 칸(하단 오른쪽)")]
-        [Tooltip("메인 칸 바닥에 깔리는 튀김(반달 돈까스). 통째로 비스듬히 놓인다.")]
-        [SerializeField] private ItemData cutletKind;
-        [Tooltip("돈까스가 놓이는 자리(용기 기준). 메인 칸 바닥 가운데다.")]
-        [SerializeField] private Vector3 cutletPosition;
-        [Tooltip("돈까스를 비스듬히 놓는 방향(도, 용기 기준 y축).")]
-        [SerializeField] private float cutletYaw;
-        [Tooltip("메인 칸에 담긴 돈까스의 크기 배율. 비스듬히 놓아도 칸 안에 들어가게 줄인다.")]
-        [SerializeField] private float cutletScale = 1f;
-        [Tooltip("돈까스 위에 하나 얹히는 튀김(가라아게). 낱개 모양 그대로 보인다.")]
-        [SerializeField] private ItemData toppingKind;
-        [Tooltip("돈까스가 있을 때 가라아게가 놓이는 자리(용기 기준). 돈까스 위 오른쪽 아래다.")]
-        [SerializeField] private Vector3 toppingOnCutlet;
-        [Tooltip("돈까스가 없을 때 가라아게가 놓이는 자리(용기 기준). 메인 칸 바닥이다.")]
-        [SerializeField] private Vector3 toppingAlone;
-        [Tooltip("가라아게를 놓을 때 돌리는 방향(도, 용기 기준 y축).")]
-        [SerializeField] private float toppingYaw;
-        [Tooltip("메인 칸에 담긴 가라아게의 크기 배율. 낱개가 칸보다 커서 돈까스를 다 가리지 않게 줄인다.")]
-        [SerializeField] private float toppingScale = 1f;
-        private Item cutlet;
-        private Item topping;
+        [Tooltip("메인 칸의 자리들. 넣는 순서와 상관없이 종류마다 자리가 정해져 있다(돈까스와 함박은 대각선으로 세우고, 남은 자리에 가라아게).")]
+        [SerializeField] private MainSlot[] mains = new MainSlot[0];
 
         [Header("뚜껑과 소스. 담긴 것이 메뉴 중 하나와 맞아야 뚜껑을 덮는다")]
         [Tooltip("이 용기로 만드는 메뉴. 밥이 있고, 메뉴의 재료(steps)와 담긴 반찬, 튀김이 같아야 뚜껑을 덮는다.")]
@@ -75,7 +72,7 @@ namespace Dosirak.Cooking
         // 담긴 밥(쌀 기준 g). 밥 무게는 두 배다.
         private int riceGrams;
 
-        public bool IsEmpty => riceGrams <= 0 && cutlet == null && topping == null && lid == null && Array.TrueForAll(sides, s => s.item == null);
+        public bool IsEmpty => riceGrams <= 0 && lid == null && Array.TrueForAll(sides, s => s.item == null) && Array.TrueForAll(mains, m => m.item == null);
         // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
         public MenuData Menu { get; private set; }
         public bool HasSauce => sauce != null;
@@ -101,18 +98,18 @@ namespace Dosirak.Cooking
             rice.SetActive(true);
         }
 
-        // 그 반찬의 칸이 비어 있을 때 낱개 하나만 받는다. 메인 칸은 돈까스 하나와 가라아게 하나를 받는다. 넣은 것은 다시 빼지 않는다.
+        // 그 반찬의 칸이 비어 있을 때 낱개 하나만 받는다. 메인 칸은 자리마다 그 종류의 튀김 하나를 받는다. 넣은 것은 다시 빼지 않는다.
         // 뚜껑을 덮은 뒤에는 메뉴의 소스만 받는다.
         public bool CanReceive(Item item)
         {
             if (Covered) return false;
             if (lid != null) return item.IsPiece && sauce == null && Menu.Sauce != null && item.Data == Menu.Sauce;
             if (lidKind != null && item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null;
-            return item.IsPiece && (EmptySlotFor(item) != null || MainTakes(item));
+            return item.IsPiece && (EmptySlotFor(item) != null || EmptyMainFor(item) != null);
         }
 
-        private bool MainTakes(Item item) =>
-            (cutletKind != null && item.Data == cutletKind && cutlet == null) || (toppingKind != null && item.Data == toppingKind && topping == null);
+        private MainSlot EmptyMainFor(Item item) =>
+            Array.Find(mains, m => m.kind != null && m.kind == item.Data && m.item == null);
 
         public void Receive(Item item)
         {
@@ -132,9 +129,13 @@ namespace Dosirak.Cooking
                 item.PutInto(transform, lidPosition);
                 return;
             }
-            if (MainTakes(item))
+            var main = EmptyMainFor(item);
+            if (main != null)
             {
-                ReceiveMain(item);
+                main.item = item;
+                item.PutInto(transform, main.position);
+                item.transform.localRotation = Quaternion.Euler(main.rotation);
+                item.transform.localScale = Vector3.one * main.scale;
                 return;
             }
             var side = EmptySlotFor(item);
@@ -142,23 +143,6 @@ namespace Dosirak.Cooking
             item.PutInto(transform, Vector3.zero);
             item.HideAll();
             side.shape.SetActive(true);
-        }
-
-        // 돈까스는 통째로 비스듬히 바닥에 깔린다. 가라아게는 돈까스가 있으면 그 위에, 없으면 바닥에 놓이고, 나중에 돈까스가 들어오면 위로 올라간다.
-        private void ReceiveMain(Item item)
-        {
-            if (item.Data == cutletKind)
-            {
-                cutlet = item;
-                item.PutInto(transform, cutletPosition);
-                item.transform.localRotation = Quaternion.Euler(0f, cutletYaw, 0f);
-                item.transform.localScale = Vector3.one * cutletScale;
-            }
-            else topping = item;
-            if (topping == null) return;
-            topping.PutInto(transform, cutlet != null ? toppingOnCutlet : toppingAlone);
-            topping.transform.localRotation = Quaternion.Euler(0f, toppingYaw, 0f);
-            topping.transform.localScale = Vector3.one * toppingScale;
         }
 
         private SideSlot EmptySlotFor(Item item) =>
@@ -171,8 +155,8 @@ namespace Dosirak.Cooking
             var filled = new System.Collections.Generic.List<ItemData>();
             foreach (var side in sides)
                 if (side.item != null) filled.Add(side.item.Data);
-            if (cutlet != null) filled.Add(cutlet.Data);
-            if (topping != null) filled.Add(topping.Data);
+            foreach (var main in mains)
+                if (main.item != null) filled.Add(main.item.Data);
             foreach (var menu in menus)
             {
                 if (menu == null || menu.Steps.Count != filled.Count) continue;
@@ -218,8 +202,8 @@ namespace Dosirak.Cooking
             // 뚜껑을 덮으면 메뉴 이름으로 보인다.
             if (Menu != null) sheet.Title = Menu.DisplayName;
             if (riceGrams > 0) sheet.AddRow(riceIcon, Loc.Get("bowl.rice"), $"{riceGrams * 2:N0}g");
-            if (cutlet != null) sheet.AddRow(cutlet.Data.Icon, cutlet.Data.DisplayName, Item.DonenessLabel(cutlet.Doneness));
-            if (topping != null) sheet.AddRow(topping.Data.Icon, topping.Data.DisplayName, Item.DonenessLabel(topping.Doneness));
+            foreach (var main in mains)
+                if (main.item != null) sheet.AddRow(main.item.Data.Icon, main.item.Data.DisplayName, Item.DonenessLabel(main.item.Doneness));
             // 기본 반찬은 칸마다 줄을 두면 패널이 길어져 "기본 반찬 3/4" 한 줄로 묶는다. 빈 칸은 용기를 보면 안다.
             Texture2D sideIcon = null;
             var filled = 0;

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004b8afa0776eee42be007c77799d68a, type: 3}
+  m_Name: CP_HamburgSteak
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CookProfileData
+  goodFrom: 25
+  burntFrom: 38
+  gaugeSeconds: 42
+  blendSeconds: 0.3
+  rawMaterial: {fileID: 2100000, guid: 7222052dd1ae4ae4887385416ec0725e, type: 2}
+  goodMaterial: {fileID: 2100000, guid: af9870dd96d2ef740a1cc3556f0f3acb, type: 2}
+  burntMaterial: {fileID: 2100000, guid: df39c72643c6f4745bbd4e1776ae5893, type: 2}
+  rawColor: {r: 0.86, g: 0.58, b: 0.55, a: 1}
+  goodColor: {r: 0.55, g: 0.3, b: 0.18, a: 1}
+  burntColor: {r: 0.25, g: 0.15, b: 0.08, a: 1}

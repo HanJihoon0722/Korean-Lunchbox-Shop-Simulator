@@ -163,9 +163,12 @@ baked highlights, rust, heavy grime, multiple objects, base platform, ground pla
 
 `[초안]` 1인칭에서 가까이 보는 순서대로 예산을 크게 준다.
 
+`[확정]` 음식(`SM_Food_`)은 재료, 완성 음식, 튀김, 낱개 모두 삼각형 1000개를 절대 넘지 않는다. 화면에서 작게 보이는 데다 봉지, 트레이, 워머, 도시락에 한꺼번에 아주 많이 놓여 부하가 크기 때문이다. AI(VARCO)로 만들 때도 결과물은 원본(`...High`)으로 남기고, 게임에 쓰는 모델은 1000개 아래로 줄인 뒤 원본에서 색과 노멀을 굽는다. 모양이 무너지지 않는 선에서 더 적게 쓸수록 좋다. 도시락 칸 반찬은 아래 A-1대로 500개 아래다.
+
 | 등급 | 예시 | 삼각형 수 | 텍스처 크기 |
 | --- | --- | --- | --- |
-| A. 히어로 | 음식, 도시락 용기, 손에 드는 도구 | 1k–5k | 1024–2048 |
+| A-0. 음식 | 모든 재료, 음식, 튀김, 낱개(`SM_Food_`) | **1000 넘지 않음** | 512–1024 |
+| A. 히어로 | 도시락 용기, 손에 드는 도구 | 1k–5k | 1024–2048 |
 | A-1. 도시락 칸 반찬 | 칸 모양(`SM_Food_{이름}Slot`) | 500 아래 | 512 |
 | B. 상호작용 소품 | 밥솥, 튀김기, 포스기, 바트 | 2k–10k | 1024 |
 | C. 큰 가구 | 작업대, 카운터, 냉장고, 테이블 | 1k–8k | 트림 시트 / 타일링 (2048 공용) |
@@ -188,7 +191,7 @@ baked highlights, rust, heavy grime, multiple objects, base platform, ground pla
 
 | 카테고리 | 접두어 | 등급 | 예시 | 폴더 |
 | --- | --- | --- | --- | --- |
-| 음식 | SM_Food_ | A | `SM_Food_PorkCutlet` | `Assets/05. Art/Models/Food/` |
+| 음식 | SM_Food_ | A-0 | `SM_Food_PorkCutlet` | `Assets/05. Art/Models/Food/` |
 | 용기와 포장 | SM_Pack_ | A | `SM_Pack_Lunchbox6Slot` | `Assets/05. Art/Models/Packaging/` |
 | 주방 도구 | SM_Tool_ | A | `SM_Tool_RicePaddle` | `Assets/05. Art/Models/Tools/` |
 | 주방 기기 | SM_Equip_ | B | `SM_Equip_RiceCooker` | `Assets/05. Art/Models/Equipment/` |
