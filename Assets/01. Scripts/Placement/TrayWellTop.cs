@@ -52,6 +52,19 @@ namespace Dosirak.Placement
         [Tooltip("메울 자리 미리보기의 본.")]
         [SerializeField] private Transform patchGhost;
 
+        // 씬에 처음부터 파 둘 홈. center는 상판 메시 기준 (x, z), yaw는 상판 기준 각도(도)다.
+        [System.Serializable]
+        private struct StartHole
+        {
+            public Vector2 center;
+            public float yaw;
+            [Tooltip("처음부터 꽂아 둘 공용 트레이. 비워 두면 빈 홈이다.")]
+            public Item tray;
+        }
+
+        [Tooltip("게임을 시작하면 미리 파 두는 홈과 거기 꽂을 트레이.")]
+        [SerializeField] private StartHole[] startHoles = new StartHole[0];
+
         private readonly List<Hole> holes = new List<Hole>();
         private readonly Collider[] overlaps = new Collider[16];
         private Mesh originalMesh;
@@ -79,6 +92,16 @@ namespace Dosirak.Placement
             // 내려놓으며 숨김(forceRenderingOff)이 풀려 상판 아래에 판이 보인다.
             if (holeGhost != null) holeGhost.SetParent(null, true);
             if (patchGhost != null) patchGhost.SetParent(null, true);
+        }
+
+        // 트레이 Item.Awake가 끝난 뒤에 꽂아야 해서 Start에서 판다.
+        private void Start()
+        {
+            foreach (var start in startHoles)
+            {
+                Cut(start.center, start.yaw);
+                if (start.tray != null) holes[holes.Count - 1].Slot.Receive(start.tray);
+            }
         }
 
         private void OnDestroy()

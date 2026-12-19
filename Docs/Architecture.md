@@ -188,6 +188,7 @@
   - 모드 동안 `RefreshInterior`가 `Refresh` 대신 돈다. 물건(`Item`)에 속하지 않은 `Movable`을 조준하면 `Highlighted`로 알리고 왼쪽 클릭으로 든다. 다른 손 동작과 E는 하지 않는다.
   - 든 동안은 `RefreshCarryingInterior`. 왼쪽 클릭으로 놓고, 오른쪽 클릭이나 Esc로 취소한다. `Pack`도 같다.
   - 홈 파기. 조준한 `Movable`에 `TrayWellTop`이 있으면 E로 `wellMode`에 들어가고, 그동안 `RefreshWell`이 돈다. E나 오른쪽 클릭으로 나온다. 돌리기는 기구 배치와 같은 `UpdateRotate`와 `itemYaw`를 쓴다.
+    - 씬에 처음부터 파 둘 홈은 `TrayWellTop.startHoles`(상판 메시 기준 가운데 `center`, 각도 `yaw`, 꽂을 트레이 `tray`)에 적는다. `Start`에서 차례로 파고 트레이를 `TraySlot.Receive`로 꽂는다. 홈은 실행할 때만 생기므로 씬 창에서는 상판에 구멍이 없고 트레이가 상판에 묻혀 보인다. 메인 씬 작업대 2에 4개가 있다.
     - `TrayWellTop`(`Dosirak.Placement`, 작업대 루트)은 상판 메시(`top`, 몸통과 따로 나눈 `SM_Furn_WorkTable_Top`, `SM_Furn_WorkTableHalf_Top`)의 윗면에 시선 광선을 대어 `Aim`을 돌려준다. 기존 홈 안이면 메우기(`Hole` 0 이상), 아니면 새로 팔 자리다.
     - 새로 팔 자리는 `Snap`이 고친다. 팔 수 없는 자리면 돌린 홈을 감싸는 사각형으로 상판 끝 안쪽(`edgeMargin`)에 맞추고, 모서리 다리 자리(`cornerKeepout`, 지금은 0)에서는 홈의 긴 변 방향으로, 다른 홈에서는 분리축 기준 가장 짧은 거리로 밀어낸다(최대 4번 반복). 밀린 거리가 `snapDistance`(30cm, 홈 가운데 기준)를 넘으면 겨눈 자리를 그대로 쓴다.
     - 팔 수 있는지는 상판 네 변(`edgeMargin` 6.5cm. 다리 기둥이 상판 끝에서 5.9cm 안쪽까지 오므로 그 줄 전체를 비운다), 네 모서리 다리 자리(`cornerKeepout`, edgeMargin이 덮어 지금은 0), 다른 홈과의 간격(`holeGap`, 분리축 검사), 홈 위 `clearHeight` 안의 다른 충돌체(이 작업대 자식과 플레이어 `CharacterController`는 뺀다)로 정한다. 수치는 모두 인스펙터 값이다.
