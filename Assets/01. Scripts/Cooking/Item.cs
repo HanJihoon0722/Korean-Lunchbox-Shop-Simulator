@@ -238,9 +238,12 @@ namespace Dosirak.Cooking
             if (Temperature <= 0f) Freeze();
         }
 
-        private void Freeze()
+        // 온도가 다 떨어져 얼어붙는다. 미완성 도시락은 가장 식은 튀김이 얼면 다른 튀김도 함께 얼린다.
+        public void Freeze()
         {
+            if (Frozen) return;
             Frozen = true;
+            Temperature = 0f;
             ApplyFrost();
         }
 

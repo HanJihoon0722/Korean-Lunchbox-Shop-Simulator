@@ -1,4 +1,4 @@
-// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 함박, 가라아게)은 하단 오른쪽 메인 칸의 정해진 자리에 놓인다. 담긴 것이 메뉴와 맞으면 뚜껑을 덮고, 뚜껑 위에 소스를 얹으면 테이프가 붙는다
+// 사각 도시락 용기. 밥이 든 주걱으로 담으면 하단 왼쪽 밥 칸에 밥이 차고, 반찬 낱개(샐러드, 김치 등)를 넣으면 그 반찬의 상단 칸이 차고, 튀김(돈까스, 함박, 가라아게)은 하단 오른쪽 메인 칸의 정해진 자리에 놓인다. 담긴 것이 메뉴와 맞으면 뚜껑을 덮고, 뚜껑 위에 소스를 얹으면 테이프가 붙는다. 뚜껑을 덮기 전에는 가장 식은 튀김의 온도를 보이고, 그 튀김이 얼면 다른 튀김도 모두 언다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -104,7 +104,7 @@ namespace Dosirak.Cooking
         {
             if (Covered) return false;
             if (lid != null) return item.IsPiece && sauce == null && Menu.Sauce != null && item.Data == Menu.Sauce;
-            if (lidKind != null && item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null;
+            if (lidKind != null && item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null && (Coldest() == null || !Coldest().Frozen);
             return item.IsPiece && (EmptySlotFor(item) != null || EmptyMainFor(item) != null);
         }
 
@@ -168,7 +168,18 @@ namespace Dosirak.Cooking
             return null;
         }
 
-        // 재료 온도를 이어받지 않고 새로 가득 채운다. 유지 시간은 메뉴 재료(steps) 중 온도가 있는 것의 가장 긴 유지 시간이다.
+        // 메인 칸 튀김 중 온도가 있는 것에서 가장 식은 것. 없으면 null이다.
+        private Item Coldest()
+        {
+            Item coldest = null;
+            foreach (var main in mains)
+                if (main.item != null && main.item.Data.UsesTemperature && (coldest == null || main.item.Temperature < coldest.Temperature))
+                    coldest = main.item;
+            return coldest;
+        }
+
+        // 뚜껑을 덮기 전 가장 식은 튀김의 온도를 이어받는다. 이미 식기 시작했으면 유지 시간 없이 바로 메뉴 속도로 식는다.
+        // 유지 시간과 식는 속도는 메뉴 재료(steps) 중 온도가 있는 것의 가장 긴 유지 시간을 쓴다.
         private void StartMenuTemperature()
         {
             menuHot = false;
@@ -180,12 +191,22 @@ namespace Dosirak.Cooking
                 menuHold = step.HoldSeconds;
                 menuCool = step.CoolPerSecond;
             }
-            MenuTemperature = menuHot ? 1f : 0f;
-            menuTimer = 0f;
+            var coldest = Coldest();
+            MenuTemperature = !menuHot ? 0f : coldest != null ? coldest.Temperature : 1f;
+            menuTimer = menuHot && MenuTemperature < 1f ? menuHold : 0f;
         }
 
         private void Update()
         {
+            // 덮기 전에는 가장 식은 튀김이 얼면 나머지도 모두 언다(도시락 전체가 망한다).
+            if (lid == null)
+            {
+                var coldest = Coldest();
+                if (coldest != null && coldest.Frozen)
+                    foreach (var main in mains)
+                        if (main.item != null && main.item.Data.UsesTemperature) main.item.Freeze();
+                return;
+            }
             if (!menuHot || MenuTemperature <= 0f) return;
             if (lunchboxItem.KeepWarm)
             {
@@ -216,6 +237,7 @@ namespace Dosirak.Cooking
             if (filled > 0) sheet.AddRow(sideIcon, Loc.Get("lunchbox.sides"), $"{filled}/{sides.Length}");
             if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
             if (menuHot) sheet.SetThermometer(MenuTemperature, false);
+            else if (lid == null && Coldest() is Item coldest) sheet.SetThermometer(coldest.Temperature, coldest.Frozen);
         }
     }
 }
