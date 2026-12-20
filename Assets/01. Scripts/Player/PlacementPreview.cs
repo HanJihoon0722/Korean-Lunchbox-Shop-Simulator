@@ -25,9 +25,18 @@ namespace Dosirak.Player
         private readonly List<Color> colors = new List<Color>();
         private bool shownBlocked;
 
+        // 켜져 있으면 놓을 수 없는 자리에서 빨간 실루엣 대신 실루엣을 숨긴다(빨간 미리보기 이전 방식). LegacyNoRedPreviewMode가 켠다.
+        public static bool HideBlocked;
+
         // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다. blocked면 놓을 수 없는 자리라 빨갛게 보인다.
         public void Show(Transform target, Pose pose, bool blocked = false)
         {
+            // 옛 방식(LegacyNoRedPreviewMode가 있는 씬)은 놓을 수 없으면 빨갛게 보이지 않고 실루엣이 사라진다.
+            if (blocked && HideBlocked)
+            {
+                Hide();
+                return;
+            }
             if (root == null) root = new GameObject("내려놓기 미리보기").transform;
             CollectVisibleRenderers(target);
             // 대상이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
