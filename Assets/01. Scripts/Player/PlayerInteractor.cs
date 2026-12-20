@@ -804,6 +804,13 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => AddPiece(source.TakeOne(null), source);
             }
+            // 용기 밖에 놓인 같은 재료 낱개를 보면 꺼낼 때처럼 손에 더 든다. 꺼낸 곳은 그대로 기억한다.
+            if (look.Item != null && look.Item.IsPiece && look.Item.Data == last.Data && heldPieces.Count < maxPieces)
+            {
+                label = Loc.Get("hint.pickUp");
+                var loose = look.Item;
+                return () => AddPiece(loose, pieceOrigin);
+            }
             // 밥이 담긴 보울에는 썬 치킨과 계란지단을, 뚜껑을 덮은 보울에는 소스를 왼쪽 클릭으로 얹는다.
             if (look.Receiver is RiceBowl bowl && bowl.CanReceive(last))
             {
