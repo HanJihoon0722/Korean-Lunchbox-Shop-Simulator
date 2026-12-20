@@ -116,11 +116,14 @@ namespace Dosirak.Player
             foreach (var child in layered)
             {
                 layers.Add(child.gameObject.layer);
-                child.gameObject.layer = held;
+                if (!HeldClipsWalls) child.gameObject.layer = held;
             }
         }
 
         public const string HeldLayer = "HeldItem";
+
+        // 켜져 있으면 손에 든 것을 HeldItem 층으로 옮기지 않아 벽에 잘리고 벽을 뚫고 보인다(옛 방식). LegacyHeldClipMode가 켠다.
+        public static bool HeldClipsWalls;
 
         // 드는 동안 매 프레임 부른다. 놓을 수 있으면 미리보기를 보여 주고, place면 놓는다. 안내 문구용으로 놓을 수 있는지 돌려준다.
         public bool Tick(Ray ray, float reach, bool place)

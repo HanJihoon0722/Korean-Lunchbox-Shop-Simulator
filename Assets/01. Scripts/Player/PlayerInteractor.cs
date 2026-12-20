@@ -182,6 +182,8 @@ namespace Dosirak.Player
                 if (go != null) go.layer = heldLayers[go];
                 heldLayers.Remove(go);
             }
+            // 옛 방식(LegacyHeldClipMode가 있는 씬)에서는 층을 옮기지 않아 든 것이 벽에 잘린다.
+            if (FixtureCarrier.HeldClipsWalls) return;
             foreach (var go in heldNow)
             {
                 if (heldLayers.ContainsKey(go)) continue;
