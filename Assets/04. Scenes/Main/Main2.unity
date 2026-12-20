@@ -51561,6 +51561,7 @@ GameObject:
   - component: {fileID: 1502307303}
   - component: {fileID: 1502307302}
   - component: {fileID: 1502307304}
+  - component: {fileID: 1502307305}
   m_Layer: 0
   m_Name: "\uC61B \uBC29\uC2DD \uC7AC\uD604"
   m_TagString: Untagged
@@ -51607,6 +51608,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a841f956d7ff6a4a9c9b371db697a5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.LegacyHeldClipMode
+--- !u!114 &1502307305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1502307301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44a12828cfa4d6d42a5e8bacb0303d88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.LegacyNoStackMode
 --- !u!1001 &1503560505
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -125,6 +125,9 @@ namespace Dosirak.Player
         // 켜져 있으면 손에 든 것을 HeldItem 층으로 옮기지 않아 벽에 잘리고 벽을 뚫고 보인다(옛 방식). LegacyHeldClipMode가 켠다.
         public static bool HeldClipsWalls;
 
+        // 켜져 있으면 택배 상자나 쌀 포대 윗면을 겨눠도 위에 맞춰 올리지 않는다. 겹치면 빨간 실루엣으로 놓지 못한다(옛 방식). LegacyNoStackMode가 켠다.
+        public static bool StackSnapOff;
+
         // 드는 동안 매 프레임 부른다. 놓을 수 있으면 미리보기를 보여 주고, place면 놓는다. 안내 문구용으로 놓을 수 있는지 돌려준다.
         public bool Tick(Ray ray, float reach, bool place)
         {
@@ -176,7 +179,7 @@ namespace Dosirak.Player
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
                 // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다.
-                if (StackBelow(hit) is Movable below)
+                if (!StackSnapOff && StackBelow(hit) is Movable below)
                 {
                     canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose);
                     surface = null;

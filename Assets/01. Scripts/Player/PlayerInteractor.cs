@@ -272,7 +272,7 @@ namespace Dosirak.Player
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
                 // 쌀 포대를 들고 놓인 포대의 윗면을 보면 아래 포대 가운데에 방향까지 맞춰 올린다.
-                if (toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
+                if (!FixtureCarrier.StackSnapOff && toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
                 {
                     look.CanPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, toPlace.LocalBox, stackMargin, out look.PlacePose);
                     surface = null;
