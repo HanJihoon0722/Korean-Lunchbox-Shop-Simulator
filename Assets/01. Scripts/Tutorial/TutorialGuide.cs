@@ -7,6 +7,7 @@ using Dosirak.Texts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.UI;
 
 namespace Dosirak.Tutorial
 {
@@ -31,6 +32,9 @@ namespace Dosirak.Tutorial
         [SerializeField] private InputActionAsset actions;
         [Tooltip("건너뛰기 안내 글. HUD 패널 맨 아래 오른쪽 줄이다. 키 이름은 액션 바인딩에서 읽는다.")]
         [SerializeField] private TMP_Text skipText;
+        [Tooltip("건너뛰기 키를 누르는 동안 차는 원형 게이지(Filled Radial). 조준점 가운데에 하나, 건너뛰기 글의 키 글자 위에 하나다.")]
+        [SerializeField] private Image aimGauge;
+        [SerializeField] private Image textGauge;
         [Tooltip("건너뛰기 키를 이만큼(초) 누르고 있으면 튜토리얼을 끝낸다.")]
         [SerializeField] private float skipHoldSeconds = 1.5f;
 
@@ -69,6 +73,7 @@ namespace Dosirak.Tutorial
         {
             skipText.text = Loc.Get("tutorial.skip", skip.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions));
             day.OpenLocked = true;
+            ShowSkipGauge(0f);
             Begin(Stage.Buy);
         }
 
@@ -81,11 +86,27 @@ namespace Dosirak.Tutorial
             UpdateSkip();
         }
 
-        // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 떼면 처음부터 다시 센다.
+        // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 누르는 동안 게이지가 차고, 떼면 처음부터 다시 센다.
         private void UpdateSkip()
         {
             skipHeld = skip.IsPressed() ? skipHeld + Time.unscaledDeltaTime : 0f;
+            ShowSkipGauge(skipHeld / skipHoldSeconds);
             if (skipHeld >= skipHoldSeconds) Begin(Stage.Skipped);
+        }
+
+        // 두 게이지를 progress(0~1)만큼 채운다. 0이면 숨긴다. 글 위 게이지는 첫 글자(키 이름) 가운데에 맞춘다.
+        private void ShowSkipGauge(float progress)
+        {
+            var show = progress > 0f;
+            foreach (var gauge in new[] { aimGauge, textGauge })
+            {
+                if (gauge == null) continue;
+                if (gauge.gameObject.activeSelf != show) gauge.gameObject.SetActive(show);
+                gauge.fillAmount = Mathf.Clamp01(progress);
+            }
+            if (!show || textGauge == null || skipText.textInfo.characterCount == 0) return;
+            var first = skipText.textInfo.characterInfo[0];
+            textGauge.rectTransform.localPosition = (first.bottomLeft + first.topRight) * 0.5f;
         }
 
         private void SetText(string title, string desc)
@@ -108,6 +129,7 @@ namespace Dosirak.Tutorial
                     marker.Hide();
                     break;
                 case Stage.Skipped:
+                    ShowSkipGauge(0f);
                     marker.Hide();
                     hudPanel.SetShown(false);
                     desktopPanel.SetShown(false, true);
