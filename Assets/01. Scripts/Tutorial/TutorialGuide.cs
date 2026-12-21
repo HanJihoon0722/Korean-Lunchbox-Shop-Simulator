@@ -2,12 +2,11 @@
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Orders;
-using Dosirak.Player;
 using Dosirak.Shop;
 using Dosirak.Texts;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using TMPro;
 
 namespace Dosirak.Tutorial
 {
@@ -30,10 +29,8 @@ namespace Dosirak.Tutorial
 
         [Header("건너뛰기")]
         [SerializeField] private InputActionAsset actions;
-        [Tooltip("키 칩 본을 가진 설명 패널. 건너뛰기 칩을 같은 모양으로 만든다.")]
-        [SerializeField] private InfoPanel infoPanel;
-        [Tooltip("건너뛰기 칩을 넣을 자리. HUD 패널 오른쪽 위에 둔다.")]
-        [SerializeField] private Transform skipChipParent;
+        [Tooltip("건너뛰기 안내 글. HUD 패널 맨 아래 오른쪽 줄이다. 키 이름은 액션 바인딩에서 읽는다.")]
+        [SerializeField] private TMP_Text skipText;
         [Tooltip("건너뛰기 키를 이만큼(초) 누르고 있으면 튜토리얼을 끝낸다.")]
         [SerializeField] private float skipHoldSeconds = 1.5f;
 
@@ -56,7 +53,6 @@ namespace Dosirak.Tutorial
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
         private InputAction skip;
         private float skipHeld;
-        private Image skipRing;
 
         private void Awake()
         {
@@ -69,19 +65,9 @@ namespace Dosirak.Tutorial
             if (window != null) window.Purchased -= OnPurchased;
         }
 
-        // InfoPanel.Awake가 칩 본을 꺼 둔 뒤에 칩을 만들어야 해서 Start에서 만든다.
         private void Start()
         {
-            var chip = infoPanel.MakeChip(skipChipParent, new ActionHint(skip, Loc.Get("tutorial.skip"), hold: true));
-            foreach (var image in chip.GetComponentsInChildren<Image>(true))
-                if (image.name == "고리") skipRing = image;
-            if (skipRing != null)
-            {
-                skipRing.type = Image.Type.Filled;
-                skipRing.fillMethod = Image.FillMethod.Radial360;
-                skipRing.fillOrigin = (int)Image.Origin360.Top;
-                skipRing.fillClockwise = true;
-            }
+            skipText.text = Loc.Get("tutorial.skip", skip.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions));
             day.OpenLocked = true;
             Begin(Stage.Buy);
         }
@@ -95,11 +81,10 @@ namespace Dosirak.Tutorial
             UpdateSkip();
         }
 
-        // 건너뛰기 키를 누르는 동안 고리가 차고, 다 차면 튜토리얼을 끝낸다. 떼면 처음부터 다시 찬다.
+        // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 떼면 처음부터 다시 센다.
         private void UpdateSkip()
         {
             skipHeld = skip.IsPressed() ? skipHeld + Time.unscaledDeltaTime : 0f;
-            if (skipRing != null) skipRing.fillAmount = skipHeld > 0f ? Mathf.Clamp01(skipHeld / skipHoldSeconds) : 1f;
             if (skipHeld >= skipHoldSeconds) Begin(Stage.Skipped);
         }
 
@@ -159,6 +144,8 @@ namespace Dosirak.Tutorial
                 }
             }
             hudPanel.SetRows(rows);
+            // 줄은 본 뒤에 붙으므로 건너뛰기 글을 다시 맨 아래로 보낸다.
+            skipText.transform.SetAsLastSibling();
             desktopPanel.SetRows(rows);
             desktop.SetHighlights(left);
         }
