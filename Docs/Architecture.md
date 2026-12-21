@@ -373,6 +373,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 
 모두 `Dosirak.Orders`다. 새 인터페이스와 새 SO 종류는 없다. `MenuData`에 판매 가격, `BusinessDayData`에 다음 날 연출 시간을 더했다.
 
+- `DaylightCycle`(메인 씬 `가게/조명`). 매 프레임 `BusinessDay.Minutes`를 시(hour)로 바꿔 해(`햇빛` 방향 조명)의 높이(`elevation`), 방위(`azimuth`), 세기(`sunIntensity`), 색(`sunColor`)과 주변광 세 색(`ambientSky`, `ambientEquator`, `ambientGround`), 하늘 밝기(`skyExposure`), 하늘 색조(`skyTint`), 대기 두께(`atmosphere`), 반사 세기(`reflection`)를 인스펙터 곡선과 그라디언트로 정한다. 곡선 가로는 시각(시)이고, 그라디언트는 `gradientFromHour`(9)부터 `gradientToHour`(21)까지를 0에서 1로 쓴다. 18시~20시가 노을, 20시 30분에 해 세기가 0이 된다. 하늘은 시작할 때 스카이박스 복사본을 만들어 바꾼다(에셋을 건드리지 않는다). 절차 하늘(`Skybox/Procedural`)은 색조를 거꾸로 받아 파란 쪽으로 줄수록 붉어진다. 해가 져도 조명을 끄지 않고 세기만 0으로 둔다. 주광을 끄면 투명한 재질이 하늘색으로 깨져 보인다.
 - `BusinessDay`는 몇째 날인지(`Day`, 1부터)를 가진다. 퇴근할 수 있는 때(`CanLeave`)는 그날 영업을 한 번 시작했고(`Started`) 블라인드가 내려가 있을 때다. 21:00 전이어도, 손님이 있어도 된다. `StartNextDay`는 날을 하나 늘리고 시계를 여는 시각으로, `Started`와 `Over`를 처음으로 되돌린 뒤 `DayStarted` 이벤트를 낸다. 블라인드는 이미 내려가 있으므로 그대로다.
 - `DayLedger`(씬에 하나). 그날 판 메뉴와 개수, 매출(번 돈), 지출(쓴 돈)을 모은다. 손님이 봉투를 받아 주문에서 메뉴를 지울 때마다 `OrderCustomer.Served(메뉴)`가 나고, `CustomerSpawner`가 받아 `DayLedger.RecordSale`에 넘긴다. `RecordSale`은 `Wallet.Earn(메뉴 가격)`으로 돈을 더하고 메뉴별 개수를 센다. 쓴 돈은 `Wallet.Spent` 이벤트(PC 구매 등)로 모은다. `DayStarted`에 모두 비운다.
 - `Wallet`에 `Earn`과, 돈을 벌고 쓸 때마다 금액을 알리는 `Earned`, `Spent` 이벤트를 더했다.
@@ -409,7 +410,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 | ScrollScreen | 마우스 휠(세로) | 주문 내역 모니터의 손님 줄 넘기기. 다가가 있거나 모니터를 보고 있을 때만 쓴다 |
 
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.
-- 조작 안내의 키는 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다. 마우스 버튼은 회색 마우스 그림에 그 버튼만 빨갛게 칠한 그림(`T_UI_MouseLeft`, `T_UI_MouseRight`)으로, 키보드 키는 평평한 둥근 사각(`T_UI_KeyCap`) 안에 글자로 보인다. 길게 누르는 것(`ActionHint.Hold`)은 그림 본의 자식 "고리"(`T_UI_HoldRing`, 3/4 원)를 켜서 보인다.
+- 조작 안내의 키는 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다. 마우스 버튼은 회색 마우스 그림에 그 버튼만 빨갛게 칠한 그림(`T_UI_MouseLeft`, `T_UI_MouseRight`)으로, 키보드 키는 평평한 둥근 사각(`T_UI_KeyCap`) 안에 글자로 보인다. 길게 누르는 것(`ActionHint.Hold`)은 그림 본의 자식 "화살표"(`T_UI_HoldArrow`, 아래로 누르는 빨간 화살표, 그림 본 윗변 가운데에 밑을 맞춰 4px 위, 44x44)를 켜서 보인다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
 - 메인 씬은 `PlayerHud`가 조준점, 길게 누르기 게이지(F 옮기기, E 퇴근), 왼쪽 위 `상태 띠`를 보여 준다. 조작 안내는 설명 패널이 맡는다.
 - `상태 띠`는 반투명 회색 Image에 HorizontalLayoutGroup과 ContentSizeFitter를 붙인 한 줄이다. 왼쪽부터 `별점`(TMP, `hud.rating` "★ {0}", 소수 둘째 자리), `레벨 게이지`(어두운 바탕 위 Filled Horizontal `채움`과 가운데 `레벨` TMP `hud.level` "Lv.{0}", 검은 테두리 흰 글씨), `돈`이다. `ShopReputation.Changed`가 나면 별점을 다시 쓴다. 레벨 게이지는 보여 주는 레벨과 채움을 따로 들고 `levelFillSpeed`로 실제 값을 따라간다. 레벨이 올랐으면 1까지 채운 뒤 레벨 글자를 올리고 0부터 다시 찬다. 바탕은 `T_UI_HudTab`(9분할, 위 끝에 붙는 탭 모양, 테두리 없음)이고 띠는 캔버스 위 끝(y 0)에 붙는다.

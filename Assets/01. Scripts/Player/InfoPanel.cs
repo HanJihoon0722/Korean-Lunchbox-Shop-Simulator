@@ -168,7 +168,7 @@ namespace Dosirak.Player
             return chip;
         }
 
-        // 마우스 버튼이나 휠이면 그 자리만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 고리를 두른다.
+        // 마우스 버튼이나 휠이면 그 자리만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 키 위에 아래로 누르는 화살표를 얹는다.
         private void AddGlyph(Transform parent, InputAction action, bool hold)
         {
             var mouse = MouseButton(action);
@@ -183,7 +183,7 @@ namespace Dosirak.Player
                 glyph = Instantiate(keyGlyph, parent);
                 glyph.GetComponentInChildren<TMP_Text>().text = action.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
             }
-            glyph.transform.Find("고리").gameObject.SetActive(hold);
+            glyph.transform.Find("화살표").gameObject.SetActive(hold);
             glyph.gameObject.SetActive(true);
         }
 
