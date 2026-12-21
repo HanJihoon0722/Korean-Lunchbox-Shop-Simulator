@@ -12,6 +12,8 @@ namespace Dosirak.Cooking
         [SerializeField] private int maxCount = 5;
         [Tooltip("씬에 미리 놓은 것. 시작할 때 이 순서대로 이 더미 위에 겹친다(작업대의 보울 더미).")]
         [SerializeField] private TrayNest[] startNested = new TrayNest[0];
+        [Tooltip("더미에서 하나씩 꺼내 손에 겹쳐 들 수 있는 최대 개수(뚜껑, 보울, 사각 도시락 용기). 1이면 하나를 든 채 더 꺼내지 않는다.")]
+        [SerializeField] private int maxInHand = 1;
 
         private Item item;
         private PieceContainer contents;
@@ -43,6 +45,9 @@ namespace Dosirak.Cooking
         public Item BottomItem => Bottom().item;
         // 더미 맨 위 트레이. 하나만 들 때 이것을 든다.
         public Item TopItem => Bottom().Top(out _).item;
+
+        // 이 트레이가 속한 더미의 맨 위 트레이.
+        public TrayNest TopNest => Bottom().Top(out _);
 
         private TrayNest Lower => transform.parent != null && transform.parent.TryGetComponent<TrayNest>(out var below) && below.upper == this ? below : null;
 
@@ -91,6 +96,20 @@ namespace Dosirak.Cooking
             var mine = bottom.Top(out var count);
             return mine.IsEmpty && top.IsEmpty && count < maxCount;
         }
+
+        // 손에 든 더미(이것)에 놓인 더미(placed)의 맨 위 하나를 떼어 겹칠 수 있는지. 같은 종류이고 손에 maxInHand개가 안 될 때만이다.
+        public bool CanTakeOne(TrayNest placed)
+        {
+            if (placed == null || maxInHand <= 1 || placed.item.Data != item.Data) return false;
+            var mine = Bottom();
+            var theirs = placed.Bottom();
+            if (mine == theirs || theirs.transform.parent != null) return false;
+            var top = mine.Top(out var count);
+            return count < maxInHand && top.IsEmpty && theirs.Top(out _).IsEmpty;
+        }
+
+        // 하나씩 꺼내 손에 겹쳐 드는 종류인지.
+        public bool StacksInHand => maxInHand > 1;
 
         // 겹쳐 넣을 자리(미리보기용).
         public Pose NestPose()

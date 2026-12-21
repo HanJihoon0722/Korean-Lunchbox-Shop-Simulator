@@ -876,6 +876,14 @@ namespace Dosirak.Player
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
+            // 뚜껑, 보울, 사각 도시락 용기를 들고 같은 종류 더미를 보면 맨 위 하나를 더 꺼내 손의 더미에 겹친다(손에 3개까지). 돌려놓기는 오른쪽 클릭이다.
+            if (held.TryGetComponent<TrayNest>(out var handNest) && handNest.StacksInHand && look.Nest != null && look.Nest.GetComponent<Item>().Data == held.Data)
+            {
+                if (!handNest.CanTakeOne(look.Nest)) return null;
+                label = Loc.Get("hint.takeOut");
+                var pile = look.Nest;
+                return () => handNest.Nest(pile.TopNest);
+            }
             if (IsTrayStack(held)) return PlanStackOne(look, held, out label);
             if (PlanNest(look, held, out label) is Action nest) return nest;
             // 뚜껑 하나를 들고 담긴 것이 메뉴와 맞는 보울을 보면 덮는다. 메뉴가 아니면 덮지 않는다.
@@ -1063,6 +1071,20 @@ namespace Dosirak.Player
                     label = Loc.Get("hint.returnRice");
                     return () => paddle.ReturnTo(pot);
                 }
+            }
+            // 하나씩 꺼내 든 뚜껑, 보울, 사각 도시락 용기는 같은 종류 더미를 보고 오른쪽 클릭하면 손의 맨 위 하나를 돌려놓는다.
+            if (held.TryGetComponent<TrayNest>(out var handNest) && handNest.StacksInHand && look.Nest != null && look.Nest.GetComponent<Item>().Data == held.Data)
+            {
+                var one = handNest.TopNest;
+                if (!look.Nest.CanNestOne(one)) return null;
+                label = Loc.Get("hint.returnOne");
+                var pile = look.Nest;
+                PreviewAtSlot(one.GetComponent<Item>(), pile.NestPose());
+                return () =>
+                {
+                    if (one.gameObject == held.gameObject) HeldWhole = null;
+                    pile.Nest(one);
+                };
             }
             // 겹친 더미(보울, 뚜껑, 트레이)는 오른쪽 클릭으로 더미째 겹치거나 내려놓는다.
             if (IsTrayStack(held)) return PlanNest(look, held, out label) ?? PlanPlaceStack(look, held, out label);
