@@ -40,6 +40,7 @@ namespace Dosirak.Orders
         private bool dirty = true;
         // 방문 손님 칸의 색. 배달 칸은 앱 색으로 바꿨다가 이 색으로 되돌린다.
         private Color paperColor, numberColor, lineColor;
+        private Sprite lineSprite;
 
         private int Rows => Mathf.Max(1, (waiting.Count + columns - 1) / columns);
 
@@ -48,7 +49,9 @@ namespace Dosirak.Orders
             cardTemplate.SetActive(false);
             paperColor = cardTemplate.GetComponent<Image>().color;
             numberColor = cardTemplate.transform.Find("Number").GetComponent<TMP_Text>().color;
-            lineColor = cardTemplate.transform.Find("Line Bar").GetComponent<Image>().color;
+            var lineBar = cardTemplate.transform.Find("Line Bar").GetComponent<Image>();
+            lineColor = lineBar.color;
+            lineSprite = lineBar.sprite;
             for (var i = 0; i < columns; i++)
             {
                 var root = Instantiate(cardTemplate, cardTemplate.transform.parent);
@@ -150,6 +153,7 @@ namespace Dosirak.Orders
             card.Paper.color = customer.IsDelivery ? customer.App.BoardPaper : paperColor;
             card.Number.color = customer.IsDelivery ? customer.App.BoardNumber : numberColor;
             card.LineBar.color = customer.IsDelivery ? customer.App.BoardLine : lineColor;
+            card.LineBar.sprite = customer.IsDelivery && customer.App.BoardLineSprite != null ? customer.App.BoardLineSprite : lineSprite;
             foreach (var line in card.Lines) Destroy(line);
             card.Lines.Clear();
             foreach (var menu in customer.Order)

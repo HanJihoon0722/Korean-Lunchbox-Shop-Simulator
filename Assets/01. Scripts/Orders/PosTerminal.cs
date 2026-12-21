@@ -29,6 +29,8 @@ namespace Dosirak.Orders
         [SerializeField] private Color boardNumber;
         [Tooltip("주문 내역 모니터에서 이 앱 배달 칸의 번호 밑 줄 색.")]
         [SerializeField] private Color boardLine;
+        [Tooltip("번호 밑 줄 그림. 비우면 단색 줄이다. 루팡이츠는 여러 색 띠를 쓴다.")]
+        [SerializeField] private Sprite boardLineSprite;
 
         public string DisplayName => Loc.Get(nameText);
         public Color Color => color;
@@ -37,6 +39,7 @@ namespace Dosirak.Orders
         public Color BoardPaper => boardPaper;
         public Color BoardNumber => boardNumber;
         public Color BoardLine => boardLine;
+        public Sprite BoardLineSprite => boardLineSprite;
     }
 
     public class PosTerminal : MonoBehaviour
@@ -57,7 +60,7 @@ namespace Dosirak.Orders
         [Tooltip("메뉴 줄 견본. 자식에 Icon(그림)과 Name(글자)이 있다.")]
         [SerializeField] private GameObject lineTemplate;
         [SerializeField] private TMP_Text timeText;
-        [Tooltip("남은 수락 시간 막대(Filled 그림).")]
+        [Tooltip("남은 수락 시간 막대. 바탕 안에서 왼쪽부터 남은 비율만큼 가로로 늘어난다(오른쪽 앵커를 비율로 옮긴다).")]
         [SerializeField] private Image timeBar;
         [SerializeField] private Button acceptButton;
         [SerializeField] private Button rejectButton;
@@ -232,7 +235,7 @@ namespace Dosirak.Orders
         private void RefreshTime()
         {
             var ratio = flow.AcceptSeconds > 0f ? acceptLeft / flow.AcceptSeconds : 0f;
-            timeBar.fillAmount = ratio;
+            timeBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
             timeText.text = Loc.Get("pos.timeLeft", Mathf.CeilToInt(acceptLeft));
         }
 
