@@ -1,4 +1,4 @@
-// 카운터 줄 하나. 줄 자리에 손님을 앞부터 세우고, 상판 위 봉투 놓을 자리에 놓인 봉투를 맨 앞 손님에게 넘긴다
+// 카운터 줄 하나. 줄 자리에 손님을 앞부터 세우고, 상판 위 봉투 놓을 자리에 놓인 봉투를 맨 앞 손님에게 넘긴다. 배달 칸은 영수증 번호가 맞는 기사에게 넘긴다
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -20,6 +20,8 @@ namespace Dosirak.Orders
         [SerializeField] private float snapMargin = 0.12f;
         [Tooltip("맞춰 놓을 때 놓을 자리와 상판 윗면의 높이 차이 허용치(m).")]
         [SerializeField] private float snapHeight = 0.05f;
+        [Tooltip("배달 칸. 켜면 봉투를 가운데로 맞추지 않고, 영수증을 붙인 봉투만 그 번호의 기사(줄 어디에 서 있든)에게 넘긴다.")]
+        [SerializeField] private bool matchReceipt;
 
         private readonly List<OrderCustomer> queue = new List<OrderCustomer>();
         private readonly Collider[] hits = new Collider[16];
@@ -39,7 +41,7 @@ namespace Dosirak.Orders
         public bool TrySnap(Vector3 position, Item held, out Vector3 snapped)
         {
             snapped = position;
-            if (dropZone == null) return false;
+            if (dropZone == null || matchReceipt) return false;
             var local = Quaternion.Inverse(dropZone.rotation) * (position - dropZone.position);
             if (Mathf.Abs(local.x) > dropSize.x * 0.5f + snapMargin || Mathf.Abs(local.z) > dropSize.z * 0.5f + snapMargin || Mathf.Abs(local.y) > snapHeight) return false;
             var count = Physics.OverlapBoxNonAlloc(dropZone.position + Vector3.up * dropSize.y * 0.5f, dropSize * 0.5f, hits, dropZone.rotation, ~0, QueryTriggerInteraction.Ignore);
@@ -74,13 +76,21 @@ namespace Dosirak.Orders
             queue.RemoveAll(c => c == null);
             if (queue.Count == 0 || dropZone == null) return;
             var front = queue[0];
-            if (!front.IsStanding || front.Spot != spots[0]) return;
+            if (!matchReceipt && (!front.IsStanding || front.Spot != spots[0])) return;
             var count = Physics.OverlapBoxNonAlloc(dropZone.position + Vector3.up * dropSize.y * 0.5f, dropSize * 0.5f, hits, dropZone.rotation, ~0, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
                 var item = hits[i].GetComponent<Item>();
-                if (item == null || item.InHand || item.transform.parent != null || !item.TryGetComponent<TakeoutBag>(out _)) continue;
-                front.Receive(item);
+                if (item == null || item.InHand || item.transform.parent != null || !item.TryGetComponent<TakeoutBag>(out var bag)) continue;
+                if (!matchReceipt)
+                {
+                    front.Receive(item);
+                    return;
+                }
+                if (bag.Receipt == null) continue;
+                var rider = queue.Find(c => c.IsStanding && c.Number == bag.Receipt.Number);
+                if (rider == null) continue;
+                rider.Receive(item);
                 return;
             }
         }

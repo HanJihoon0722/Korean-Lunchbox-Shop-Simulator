@@ -1,4 +1,4 @@
-// 손님이 오고 주문하고 떠나는 루프의 모든 수치(간격, 메뉴 확률, 기다리는 시간, 걷기)를 담는 데이터
+// 손님이 오고 주문하고 떠나는 루프의 모든 수치(간격, 메뉴 확률, 기다리는 시간, 배달 주문, 걷기)를 담는 데이터
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -38,6 +38,22 @@ namespace Dosirak.Data
         [SerializeField] private float waitBaseSeconds = 60f;
         [Tooltip("메뉴 하나마다 더 기다리는 초.")]
         [SerializeField] private float waitPerMenuSeconds = 35f;
+
+        [Header("배달")]
+        [Tooltip("영업을 시작한 뒤 첫 배달 주문이 포스기에 들어올 때까지 초.")]
+        [SerializeField] private float deliveryFirstDelay = 20f;
+        [Tooltip("배달 주문 하나를 수락, 거절하거나 놓친 뒤 다음 주문이 들어올 때까지 초(최소, 최대). 그때 배달 칸이 꽉 찼거나 손님을 받지 않는 중이면 더 기다린다.")]
+        [SerializeField] private Vector2 deliveryInterval = new Vector2(40f, 90f);
+        [Tooltip("포스기에 뜬 주문을 수락할 수 있는 시간(초). 넘기면 놓친 주문이다.")]
+        [SerializeField] private float acceptSeconds = 40f;
+        [Tooltip("수락한 뒤 배달 기사가 가게에 나타날 때까지 초(최소, 최대). 그동안 주문 내역에는 배차 중으로 보인다.")]
+        [SerializeField] private Vector2 dispatchSeconds = new Vector2(25f, 40f);
+        [Tooltip("배달 기사가 배달 칸에 선 뒤 메뉴 개수와 상관없이 기본으로 기다리는 초.")]
+        [SerializeField] private float riderWaitBaseSeconds = 60f;
+        [Tooltip("배달 기사가 메뉴 하나마다 더 기다리는 초.")]
+        [SerializeField] private float riderWaitPerMenuSeconds = 35f;
+        [Tooltip("배달 기사 모습. 비워 두면 손님 모습에서 고른다.")]
+        [SerializeField] private List<GameObject> riderPrefabs = new List<GameObject>();
 
         [Header("걷기")]
         [Tooltip("걷는 속도(m/초).")]
@@ -81,6 +97,11 @@ namespace Dosirak.Data
         public IReadOnlyList<GameObject> CustomerPrefabs => customerPrefabs;
         public float WaitBaseSeconds => waitBaseSeconds;
         public float WaitPerMenuSeconds => waitPerMenuSeconds;
+        public float DeliveryFirstDelay => deliveryFirstDelay;
+        public Vector2 DeliveryInterval => deliveryInterval;
+        public float AcceptSeconds => acceptSeconds;
+        public Vector2 DispatchSeconds => dispatchSeconds;
+        public IReadOnlyList<GameObject> RiderPrefabs => riderPrefabs.Count > 0 ? riderPrefabs : customerPrefabs;
         public float WalkSpeed => walkSpeed;
         public float WalkClipSpeed => walkClipSpeed;
         public float TurnSpeed => turnSpeed;
@@ -111,6 +132,8 @@ namespace Dosirak.Data
         }
 
         public float WaitSeconds(int menuCount) => waitBaseSeconds + waitPerMenuSeconds * menuCount;
+
+        public float RiderWaitSeconds(int menuCount) => riderWaitBaseSeconds + riderWaitPerMenuSeconds * menuCount;
 
         // 가중치 비율로 칸 하나를 고른다. 가중치가 모두 0이면 첫 칸이다.
         private static int Pick(int count, Func<int, float> weightOf)

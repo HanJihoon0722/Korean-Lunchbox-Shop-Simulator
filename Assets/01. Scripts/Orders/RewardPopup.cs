@@ -54,6 +54,12 @@ namespace Dosirak.Orders
             var won = 0;
             if (paid)
                 foreach (var menu in customer.Order) won += menu.Price;
+            ShowAt(customer.transform.position + Vector3.up * faceHeight + cam.transform.right * sideOffset, won);
+        }
+
+        // anchor(월드) 자리에서 받은 돈(0이면 돈 줄 없이)과 방금 바뀐 별점을 띄운다. 놓친 배달 주문은 포스기 자리에서 띄운다.
+        public void ShowAt(Vector3 anchor, int won)
+        {
             var rect = Instantiate(template, area);
             rect.gameObject.SetActive(true);
             var money = rect.Find("Money").GetComponent<TMP_Text>();
@@ -65,7 +71,6 @@ namespace Dosirak.Orders
             rating.color = change >= 0f ? gainColor : lossColor;
             var group = rect.GetComponent<CanvasGroup>();
             if (group == null) group = rect.gameObject.AddComponent<CanvasGroup>();
-            var anchor = customer.transform.position + Vector3.up * faceHeight + cam.transform.right * sideOffset;
             popups.Add(new Popup { Rect = rect, Group = group, Anchor = anchor });
             Place(popups[popups.Count - 1]);
         }

@@ -1,4 +1,4 @@
-// 시간 간격을 두고 손님을 등장 점에 만들어 주문을 정하고, 빈자리가 있는 가장 짧은 포장 줄에 세우는 스포너
+// 시간 간격을 두고 손님을 등장 점에 만들어 주문을 정하고 빈자리가 있는 가장 짧은 포장 줄에 세우며, 포스기에서 수락한 배달 주문의 기사를 배달 칸 줄에 세우는 스포너
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
@@ -15,6 +15,8 @@ namespace Dosirak.Orders
         [SerializeField] private Transform spawnPoint;
         [Tooltip("포장 손님이 서는 카운터 줄.")]
         [SerializeField] private CounterLane[] lanes;
+        [Tooltip("배달 기사가 서는 배달 칸 줄.")]
+        [SerializeField] private CounterLane deliveryLane;
         [Tooltip("손님이 떠나며 걸어가 사라지는 자리.")]
         [SerializeField] private Transform exitPoint;
         [Tooltip("손님 애니메이터(걷기와 서기, Moving 값).")]
@@ -35,6 +37,11 @@ namespace Dosirak.Orders
 
         // 그날 만든 손님 수. 손님 번호로 쓴다.
         private int count;
+        // 그날 수락한 배달 주문 수. 영수증 번호로 쓴다.
+        private int deliveryCount;
+
+        // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
+        public bool RiderRoom => deliveryLane != null && deliveryLane.HasRoom;
 
         private void OnEnable()
         {
@@ -56,17 +63,46 @@ namespace Dosirak.Orders
                 if (customer != null) Destroy(customer.gameObject);
             customers.Clear();
             foreach (var lane in lanes) lane.Clear();
+            if (deliveryLane != null) deliveryLane.Clear();
             count = 0;
+            deliveryCount = 0;
         }
 
         private void OnOpened() => StartCoroutine(SpawnLoop());
 
         private void Spawn(CounterLane lane)
         {
-            var prefabs = flow.CustomerPrefabs;
-            if (prefabs.Count == 0) return;
+            var customer = Create(flow.CustomerPrefabs, "손님");
+            if (customer == null) return;
+            customer.Number = ++count;
+            customer.Begin(flow, flow.RollOrder(), exitPoint);
+            Enter(customer, lane);
+        }
+
+        // 개발자 패널. 손님을 받지 않는 중이어도 빈 포장 줄이 있으면 바로 한 명 들인다.
+        public void SpawnNow()
+        {
+            var lane = ShortestLane();
+            if (lane != null) Spawn(lane);
+        }
+
+        // 포스기에서 수락한 배달 주문. 영수증 번호를 붙인 기사를 만들어 배달 칸 줄에 세운다. 기사는 dispatch초 뒤에 나타난다.
+        public OrderCustomer SpawnRider(List<MenuData> menus, float dispatch)
+        {
+            if (!RiderRoom) return null;
+            var rider = Create(flow.RiderPrefabs, "배달 기사");
+            if (rider == null) return null;
+            rider.Number = ++deliveryCount;
+            rider.BeginDelivery(flow, menus, exitPoint, dispatch);
+            Enter(rider, deliveryLane);
+            return rider;
+        }
+
+        private OrderCustomer Create(IReadOnlyList<GameObject> prefabs, string bodyName)
+        {
+            if (prefabs.Count == 0) return null;
             var body = Instantiate(prefabs[Random.Range(0, prefabs.Count)], spawnPoint.position, spawnPoint.rotation);
-            body.name = "손님";
+            body.name = bodyName;
             var animator = body.GetComponentInChildren<Animator>();
             if (animator != null)
             {
@@ -78,18 +114,21 @@ namespace Dosirak.Orders
             capsule.center = Vector3.up * flow.BodyHeight * 0.5f;
             capsule.height = flow.BodyHeight;
             capsule.radius = flow.BodyRadius;
-            var customer = body.AddComponent<OrderCustomer>();
+            return body.AddComponent<OrderCustomer>();
+        }
+
+        // 머리 위 패널을 붙이고 장부, 별점과 잇고 줄에 세운다.
+        private void Enter(OrderCustomer customer, CounterLane lane)
+        {
             if (panelPrefab != null)
             {
-                var panel = Instantiate(panelPrefab, body.transform);
+                var panel = Instantiate(panelPrefab, customer.transform);
                 panel.transform.localPosition = Vector3.up * flow.PanelHeight;
                 panel.Bind(customer);
             }
             customer.Left += OnLeft;
             if (ledger != null) customer.Served += ledger.RecordSale;
             if (reputation != null) customer.Finished += reputation.Record;
-            customer.Number = ++count;
-            customer.Begin(flow, flow.RollOrder(), exitPoint);
             customers.Add(customer);
             lane.Join(customer);
             Spawned?.Invoke(customer);

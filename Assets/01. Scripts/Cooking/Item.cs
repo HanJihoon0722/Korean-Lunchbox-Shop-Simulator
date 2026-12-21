@@ -181,6 +181,8 @@ namespace Dosirak.Cooking
             // 비닐봉투 더미는 남은 장수를, 비닐봉투는 담긴 것을 보인다.
             if (TryGetComponent<BagStack>(out var bags)) sheet.Title = Loc.Get("stack.title", data.DisplayName, bags.Count);
             if (TryGetComponent<TakeoutBag>(out var takeout)) takeout.Describe(sheet);
+            // 배달 영수증은 번호와 주문 메뉴를 보인다.
+            if (TryGetComponent<DeliveryReceipt>(out var receipt)) receipt.Describe(sheet);
             if (TryGetComponent<PieceContainer>(out var contents))
             {
                 contents.DescribeContents(sheet, true);

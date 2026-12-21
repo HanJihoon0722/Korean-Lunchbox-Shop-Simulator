@@ -67,6 +67,13 @@ namespace Dosirak.Orders
         // 결과가 정해지는 순간(봉투를 받았거나 시간이 다 됐을 때) 한 번.
         public event Action<OrderCustomer, ServeResult> Finished;
         public ServeResult Result { get; private set; }
+        // 포스기로 받은 배달 주문의 기사. Number는 영수증 번호다.
+        public bool IsDelivery { get; private set; }
+        // 수락한 뒤 가게에 나타나기까지 남은 시간. 그동안은 등장 자리에 숨어 있고 시간도 흐르지 않는다.
+        public float DispatchLeft { get; private set; }
+        public bool IsDispatching => DispatchLeft > 0f;
+        // 수락한 배달 주문의 기사가 아직 배달 칸 자리에 서지 않았다(배차 중이거나 걸어오는 중). 주문 내역에 "배차 중"으로 보인다.
+        public bool RiderOnTheWay => IsDelivery && !counting && phase <= Phase.Waiting;
 
         // 주문을 정한다. 걸어갈 자리는 줄(CounterLane.Join)이 MoveTo로 정한다.
         public void Begin(CustomerFlowData data, List<MenuData> menus, Transform exit)
@@ -78,6 +85,24 @@ namespace Dosirak.Orders
             exitPosition = exit.position;
             animator = GetComponentInChildren<Animator>();
             phase = Phase.Arriving;
+        }
+
+        // 배달 기사로 시작한다. dispatch초 동안 숨어 있다가 나타나 배달 칸 자리로 걸어간다. 기다리는 시간은 기사 기준이다.
+        public void BeginDelivery(CustomerFlowData data, List<MenuData> menus, Transform exit, float dispatch)
+        {
+            Begin(data, menus, exit);
+            IsDelivery = true;
+            WaitSeconds = flow.RiderWaitSeconds(order.Count);
+            TimeLeft = WaitSeconds;
+            DispatchLeft = dispatch;
+            if (dispatch > 0f) SetShown(false);
+        }
+
+        // 배차 중에는 몸과 조준 캡슐을 숨긴다.
+        private void SetShown(bool shown)
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = shown;
+            foreach (var c in GetComponents<Collider>()) c.enabled = shown;
         }
 
         // 줄 자리를 정하거나 바꾼다. 처음 걸어오는 중이면 카운터 정면 바깥쪽에서 들어오도록 조절점을 자리 뒤쪽에 둔다.
@@ -98,6 +123,13 @@ namespace Dosirak.Orders
         private void Update()
         {
             if (flow == null || Spot == null) return;
+            if (DispatchLeft > 0f)
+            {
+                DispatchLeft = Mathf.Max(0f, DispatchLeft - Time.deltaTime);
+                if (DispatchLeft > 0f) return;
+                SetShown(true);
+                OrderChanged?.Invoke();
+            }
             if (IsWaiting)
             {
                 TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);

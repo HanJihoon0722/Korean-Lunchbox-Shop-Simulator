@@ -653,7 +653,7 @@ namespace Dosirak.Player
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is ShopBlind) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosTerminal) && !(target is ShopBlind) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
@@ -831,10 +831,10 @@ namespace Dosirak.Player
                     lunchbox.Receive(last);
                 };
             }
-            // 놓인 비닐봉투에는 수저 세트를 왼쪽 클릭으로 담는다.
+            // 놓인 비닐봉투에는 수저 세트를 왼쪽 클릭으로 담고, 음식이 든 봉투에는 배달 영수증을 붙인다.
             if (look.Receiver is TakeoutBag bag && bag.CanReceive(last))
             {
-                label = Loc.Get("hint.fillKind", last.Data.DisplayName);
+                label = last.TryGetComponent<DeliveryReceipt>(out _) ? Loc.Get("hint.attachReceipt") : Loc.Get("hint.fillKind", last.Data.DisplayName);
                 return () =>
                 {
                     RemoveLastPiece();

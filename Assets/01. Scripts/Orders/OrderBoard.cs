@@ -1,4 +1,4 @@
-// 주문 내역 모니터 화면. 기다리는 손님 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄), 휠로 다음 줄을 넘긴다
+// 주문 내역 모니터 화면. 기다리는 손님과 배달 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄), 휠로 다음 줄을 넘긴다
 using System.Collections.Generic;
 using Dosirak.Texts;
 using TMPro;
@@ -99,7 +99,7 @@ namespace Dosirak.Orders
             if (customers.RemoveAll(c => c == null) > 0) dirty = true;
             waiting.Clear();
             foreach (var customer in customers)
-                if (customer.IsWaiting && customer.Order.Count > 0) waiting.Add(customer);
+                if ((customer.IsWaiting || customer.RiderOnTheWay) && customer.Order.Count > 0) waiting.Add(customer);
             if (dirty || !SameAsShown()) Rebuild();
             for (var i = 0; i < cards.Count; i++)
                 if (i < shown.Count) UpdateTime(cards[i], shown[i]);
@@ -136,7 +136,7 @@ namespace Dosirak.Orders
         // 메뉴 하나가 한 줄이다. 같은 메뉴가 둘이면 두 줄로 따로 보인다.
         private void Fill(Card card, OrderCustomer customer)
         {
-            card.Number.text = Loc.Get("orderBoard.number", customer.Number);
+            card.Number.text = Loc.Get(customer.IsDelivery ? "orderBoard.delivery" : "orderBoard.number", customer.Number);
             foreach (var line in card.Lines) Destroy(line);
             card.Lines.Clear();
             foreach (var menu in customer.Order)
@@ -153,6 +153,13 @@ namespace Dosirak.Orders
 
         private void UpdateTime(Card card, OrderCustomer customer)
         {
+            // 배달 기사가 아직 오지 않았으면 남은 시간 대신 배차 중이라고 보인다.
+            if (customer.RiderOnTheWay)
+            {
+                card.Time.text = Loc.Get("orderBoard.dispatching");
+                card.Time.color = timeColors.Pick(1f);
+                return;
+            }
             var ratio = customer.WaitSeconds > 0f ? customer.TimeLeft / customer.WaitSeconds : 0f;
             var seconds = Mathf.CeilToInt(customer.TimeLeft);
             card.Time.text = $"{seconds / 60}:{seconds % 60:00}";

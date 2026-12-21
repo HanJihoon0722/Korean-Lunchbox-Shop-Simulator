@@ -1,4 +1,4 @@
-// 가게 별점과 레벨(경험치)을 들고, 손님이 떠날 때의 결과(성공, 식음, 잘못 줌, 시간 초과)를 받아 올리고 깎는 컴포넌트
+// 가게 별점과 레벨(경험치)을 들고, 손님이 떠날 때의 결과(성공, 식음, 잘못 줌, 시간 초과)와 놓친 배달 주문을 받아 올리고 깎는 컴포넌트
 using System;
 using UnityEngine;
 
@@ -39,6 +39,15 @@ namespace Dosirak.Orders
             Rating = Mathf.Clamp(Rating + (result == ServeResult.Success ? successGain : -failPenalty), 0f, maxRating);
             LastChange = Rating - before;
             if (result == ServeResult.Success || result == ServeResult.Cold) AddExp();
+            Changed?.Invoke();
+        }
+
+        // 포스기에 뜬 배달 주문을 수락 시간 안에 받지 못했다. 실패 한 번만큼 깎는다. 거절은 깎지 않는다.
+        public void RecordMissed()
+        {
+            var before = Rating;
+            Rating = Mathf.Clamp(Rating - failPenalty, 0f, maxRating);
+            LastChange = Rating - before;
             Changed?.Invoke();
         }
 

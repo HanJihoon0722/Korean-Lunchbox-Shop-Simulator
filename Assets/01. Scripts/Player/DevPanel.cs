@@ -1,4 +1,5 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 지금은 게임 언어를 바꾼다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들인다
+using Dosirak.Orders;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
@@ -14,7 +15,11 @@ namespace Dosirak.Player
         [SerializeField] private int fontSize = 20;
         [Tooltip("이 화면 높이(1080p) 기준 크기로 그리고, 화면 높이에 맞춰 늘리거나 줄인다.")]
         [SerializeField] private float referenceHeight = 1080f;
-        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 230f);
+        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 350f);
+        [Tooltip("일반 손님 입장 버튼이 손님을 만드는 스포너.")]
+        [SerializeField] private CustomerSpawner spawner;
+        [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
+        [SerializeField] private PosTerminal pos;
 
         // 언어 코드와 패널에 보일 이름. 개발자 도구라 번역하지 않고 한국어로 고정한다(배민 주아체에 중국어, 일본어 글자가 없다).
         private static readonly string[] Codes = { "ko", "en", "zh-Hans", "ja" };
@@ -78,6 +83,10 @@ namespace Dosirak.Player
                 if (GUILayout.Button(selected ? $"{Labels[i]} (지금)" : Labels[i], buttonStyle) && !selected)
                     LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(Codes[i]);
             }
+            GUILayout.Space(8f);
+            GUILayout.Label("손님", labelStyle);
+            if (GUILayout.Button("일반 손님 입장", buttonStyle) && spawner != null) spawner.SpawnNow();
+            if (GUILayout.Button(pos != null && pos.Ringing ? "배달 손님 입장 (주문이 떠 있음)" : "배달 손님 입장", buttonStyle) && pos != null) pos.Ring();
             GUILayout.EndArea();
         }
     }

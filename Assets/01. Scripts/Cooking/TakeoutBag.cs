@@ -1,4 +1,4 @@
-// 포장 비닐봉투. 수저 세트와 완성 음식을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다
+// 포장 비닐봉투. 수저 세트와 완성 음식을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다. 음식이 든 봉투에는 배달 영수증을 겉에 붙인다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -17,6 +17,9 @@ namespace Dosirak.Cooking
         [SerializeField] private Mesh emptyMesh;
         [Tooltip("충돌 상자의 가장 작은 높이(m). 바닥에 깔린 빈 봉투는 아주 얇아서 이만큼은 두어야 조준된다.")]
         [SerializeField] private float minBoxHeight = 0.02f;
+        [Tooltip("배달 영수증을 붙이는 자리(봉투 기준 m)와 각도(도). 부푼 봉투 앞면에 붙는다.")]
+        [SerializeField] private Vector3 receiptPosition = new Vector3(0f, 0.15f, -0.166f);
+        [SerializeField] private Vector3 receiptRotation = new Vector3(90f, 180f, 0f);
 
         private readonly List<Item> foods = new List<Item>();
         private readonly List<Item> others = new List<Item>();
@@ -30,6 +33,8 @@ namespace Dosirak.Cooking
         private Mesh fullMesh;
 
         public bool IsEmpty => foods.Count == 0 && others.Count == 0;
+        // 붙인 배달 영수증. 한 번 붙이면 떼지 않는다.
+        public DeliveryReceipt Receipt { get; private set; }
         public IReadOnlyList<Item> Foods => foods;
         public IReadOnlyList<Item> Others => others;
         private Item Next => foods.Count > 0 ? foods[foods.Count - 1] : others.Count > 0 ? others[others.Count - 1] : null;
@@ -56,6 +61,7 @@ namespace Dosirak.Cooking
 
         public bool CanReceive(Item item)
         {
+            if (item.TryGetComponent<DeliveryReceipt>(out _)) return Receipt == null && foods.Count > 0;
             if (item.IsPiece) return AcceptsKind(item.Data);
             return foods.Count < volumeCapacity && item.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null
                 && !(item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper);
@@ -63,6 +69,14 @@ namespace Dosirak.Cooking
 
         public void Receive(Item item)
         {
+            // 영수증은 안에 넣지 않고 겉면에 보이게 붙인다.
+            if (item.TryGetComponent<DeliveryReceipt>(out var receipt))
+            {
+                Receipt = receipt;
+                item.PutInto(transform, receiptPosition);
+                item.transform.localRotation = Quaternion.Euler(receiptRotation);
+                return;
+            }
             item.PutInto(transform, Vector3.zero);
             var list = new List<Renderer>();
             foreach (var r in item.GetComponentsInChildren<Renderer>())
@@ -112,6 +126,7 @@ namespace Dosirak.Cooking
                     counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
                 }
             foreach (var name in order) sheet.AddRow(icons[name], name, $"x{counts[name]}");
+            if (Receipt != null) sheet.AddRow(Receipt.GetComponent<Item>().Data.Icon, Receipt.Title);
         }
 
         // 무엇이든(음식, 수저 세트) 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
