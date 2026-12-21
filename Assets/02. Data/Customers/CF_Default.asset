@@ -12,8 +12,97 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc6f7d79d7f8caf41bcd4746ad35c97e, type: 3}
   m_Name: CF_Default
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CustomerFlowData
-  firstDelay: 3
-  spawnInterval: {x: 12, y: 24}
+  dailyOrders: {x: 16, y: 18}
+  dailyMenus: {x: 23, y: 37}
+  deliveryShare: 0.3
+  lastOrderHour: 20.5
+  rush:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 9
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10.5
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 12
+      value: 2
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 13.5
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 15
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 16.5
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 18
+      value: 1.8
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 19.5
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 21
+      value: 0.2
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   customerPrefabs:
   - {fileID: 4675573491783898455, guid: b737903a0cefa1e4aa4c22e91c6ec5dd, type: 3}
   - {fileID: 8027057966121039039, guid: d34700a5f6d359546bc65c95236d3535, type: 3}
@@ -30,12 +119,14 @@ MonoBehaviour:
   menus:
   - menu: {fileID: 11400000, guid: 97ebbafbc035570449ed6986ce347f7a, type: 2}
     weight: 1
-  menuCountWeights:
-  - 6
-  - 3
-  - 1
+  - menu: {fileID: 11400000, guid: 53251235f19641c4f804e149a3226943, type: 2}
+    weight: 1
   waitBaseSeconds: 60
   waitPerMenuSeconds: 35
+  acceptSeconds: 40
+  riderTimeShare: 0.9
+  dispatchShare: 0.8
+  riderPrefabs: []
   walkSpeed: 1.4
   walkClipSpeed: 1.91
   turnSpeed: 180

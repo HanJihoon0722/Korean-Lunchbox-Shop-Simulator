@@ -1,4 +1,4 @@
-// 시간 간격을 두고 손님을 등장 점에 만들어 주문을 정하고 빈자리가 있는 가장 짧은 포장 줄에 세우며, 포스기에서 수락한 배달 주문의 기사를 배달 칸 줄에 세우는 스포너
+// 영업을 시작할 때 그날 주문 계획(건수, 메뉴, 시각)을 세우고, 방문 손님 건은 그 시각에 등장 점에 만들어 빈자리가 있는 가장 짧은 포장 줄에 세우며, 배달 건은 포스기에 넘기고, 포스기에서 수락한 배달 주문의 기사를 배달 칸 줄에 세우는 스포너
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
@@ -29,6 +29,8 @@ namespace Dosirak.Orders
         [SerializeField] private ShopReputation reputation;
 
         private readonly List<OrderCustomer> customers = new List<OrderCustomer>();
+        // 그날 주문 계획 중 아직 들어오지 않은 건. 이른 순이다.
+        private readonly List<PlannedOrder> plan = new List<PlannedOrder>();
 
         // 와 있는 손님 모두(걸어오는 중과 떠나는 중 포함).
         public IReadOnlyList<OrderCustomer> Customers => customers;
@@ -62,20 +64,48 @@ namespace Dosirak.Orders
             foreach (var customer in customers)
                 if (customer != null) Destroy(customer.gameObject);
             customers.Clear();
+            plan.Clear();
             foreach (var lane in lanes) lane.Clear();
             if (deliveryLane != null) deliveryLane.Clear();
             count = 0;
             deliveryCount = 0;
         }
 
-        private void OnOpened() => StartCoroutine(SpawnLoop());
+        private void OnOpened()
+        {
+            plan.Clear();
+            plan.AddRange(flow.PlanDay(day.Minutes));
+            StartCoroutine(SpawnLoop());
+        }
 
-        private void Spawn(CounterLane lane)
+        // 시각이 된 배달 건을 하나 꺼낸다. 포스기가 주문을 띄울 수 있을 때 부른다.
+        public bool TryTakeDelivery(out List<MenuData> menus)
+        {
+            menus = null;
+            var index = NextDue(true);
+            if (index < 0) return false;
+            menus = plan[index].Menus;
+            plan.RemoveAt(index);
+            return true;
+        }
+
+        // 시각이 된 건 중 가장 이른 방문 손님(delivery가 거짓) 또는 배달 건. 없으면 -1이다.
+        private int NextDue(bool delivery)
+        {
+            for (var i = 0; i < plan.Count; i++)
+            {
+                if (plan[i].Minutes > day.Minutes) return -1;
+                if (plan[i].Delivery == delivery) return i;
+            }
+            return -1;
+        }
+
+        private void Spawn(CounterLane lane, List<MenuData> menus)
         {
             var customer = Create(flow.CustomerPrefabs, "손님");
             if (customer == null) return;
             customer.Number = ++count;
-            customer.Begin(flow, flow.RollOrder(), exitPoint);
+            customer.Begin(flow, menus, exitPoint);
             Enter(customer, lane);
         }
 
@@ -83,7 +113,7 @@ namespace Dosirak.Orders
         public void SpawnNow()
         {
             var lane = ShortestLane();
-            if (lane != null) Spawn(lane);
+            if (lane != null) Spawn(lane, flow.RollOrder());
         }
 
         // 포스기에서 수락한 배달 주문. 영수증 번호를 붙인 기사를 만들어 배달 칸 줄에 세운다. 기사는 dispatch초 뒤에 나타난다.
@@ -136,17 +166,17 @@ namespace Dosirak.Orders
 
         private void OnLeft(OrderCustomer customer) => customers.Remove(customer);
 
-        // 첫 손님까지 기다린 뒤, 손님을 만들 때마다 간격을 뽑아 기다린다. 받지 않는 중이거나 빈 줄 자리가 없으면 생길 때까지 더 기다린다.
+        // 계획의 방문 손님 건을 시각이 되면 들인다. 받지 않는 중이거나 빈 줄 자리가 없으면 생길 때까지 미룬다. 미뤄진 건은 뒤 건보다 먼저 들어온다.
         private IEnumerator SpawnLoop()
         {
-            var wait = flow.FirstDelay;
             while (true)
             {
-                yield return new WaitForSeconds(wait);
                 CounterLane lane;
-                while (!day.Accepting || (lane = ShortestLane()) == null) yield return null;
-                Spawn(lane);
-                wait = Random.Range(flow.SpawnInterval.x, flow.SpawnInterval.y);
+                int index;
+                while ((index = NextDue(false)) < 0 || !day.Accepting || (lane = ShortestLane()) == null) yield return null;
+                var menus = plan[index].Menus;
+                plan.RemoveAt(index);
+                Spawn(lane, menus);
             }
         }
 

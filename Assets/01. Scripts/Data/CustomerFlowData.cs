@@ -1,4 +1,4 @@
-// 손님이 오고 주문하고 떠나는 루프의 모든 수치(간격, 메뉴 확률, 기다리는 시간, 배달 주문, 걷기)를 담는 데이터
+// 손님이 오고 주문하고 떠나는 루프의 모든 수치(하루 주문 계획, 메뉴 확률, 기다리는 시간, 배달 주문, 걷기)를 담는 데이터
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,22 +16,37 @@ namespace Dosirak.Data
         public float Weight => weight;
     }
 
+    // 하루 계획 속 주문 한 건. 그 시각이 되면 방문 손님이 오거나 포스기에 배달 주문이 뜬다.
+    public class PlannedOrder
+    {
+        // 자정부터 센 게임 분.
+        public float Minutes;
+        public bool Delivery;
+        public readonly List<MenuData> Menus = new List<MenuData>();
+    }
+
     [CreateAssetMenu(menuName = "Dosirak/Customer Flow")]
     public class CustomerFlowData : ScriptableObject
     {
-        [Header("오는 간격")]
-        [Tooltip("시작한 뒤 첫 손님이 나타날 때까지 초.")]
-        [SerializeField] private float firstDelay = 3f;
-        [Tooltip("손님이 나타난 뒤 다음 손님이 나타날 때까지 초(최소, 최대). 그때 빈 줄 자리가 없거나 손님을 받지 않는 중이면 더 기다린다.")]
-        [SerializeField] private Vector2 spawnInterval = new Vector2(3f, 6f);
+        [Header("하루 주문")]
+        [Tooltip("하루 주문 건수(방문 손님과 배달 합쳐, 최소, 최대). 영업을 시작할 때 뽑는다.")]
+        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(16, 18);
+        [Tooltip("하루 메뉴 총수(최소, 최대). 건마다 1개씩 준 뒤 남은 개수를 3개가 안 된 건에 무작위로 나눠 준다.")]
+        [SerializeField] private Vector2Int dailyMenus = new Vector2Int(23, 37);
+        [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
+        [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
+        [Tooltip("주문이 들어오는 마지막 시각(시). 문 닫기 직전에는 오지 않는다.")]
+        [SerializeField] private float lastOrderHour = 20.5f;
+        [Tooltip("시각(시, 가로)마다 주문이 몰리는 정도(세로). 높은 시각에 많이 온다. 점심(12시)과 저녁(18시)이 높다.")]
+        [SerializeField] private AnimationCurve rush = new AnimationCurve(
+            new Keyframe(9f, 0.4f), new Keyframe(10.5f, 0.6f), new Keyframe(12f, 2f), new Keyframe(13.5f, 0.6f),
+            new Keyframe(15f, 0.4f), new Keyframe(16.5f, 0.6f), new Keyframe(18f, 1.8f), new Keyframe(19.5f, 0.6f), new Keyframe(21f, 0.2f));
         [Tooltip("손님 모습. 하나를 무작위로 고른다.")]
         [SerializeField] private List<GameObject> customerPrefabs = new List<GameObject>();
 
         [Header("주문")]
         [Tooltip("주문할 수 있는 메뉴와 뽑힐 가중치.")]
         [SerializeField] private List<MenuChance> menus = new List<MenuChance>();
-        [Tooltip("주문 메뉴 개수별 가중치. 첫 칸이 1개, 둘째가 2개, 셋째가 3개다. 패널 칸이 3개라 3개까지만 쓴다.")]
-        [SerializeField] private List<float> menuCountWeights = new List<float> { 6f, 3f, 1f };
 
         [Header("기다리는 시간")]
         [Tooltip("메뉴 개수와 상관없이 기본으로 기다리는 초.")]
@@ -40,10 +55,6 @@ namespace Dosirak.Data
         [SerializeField] private float waitPerMenuSeconds = 35f;
 
         [Header("배달")]
-        [Tooltip("영업을 시작한 뒤 첫 배달 주문이 포스기에 들어올 때까지 초.")]
-        [SerializeField] private float deliveryFirstDelay = 20f;
-        [Tooltip("배달 주문 하나를 수락, 거절하거나 놓친 뒤 다음 주문이 들어올 때까지 초(최소, 최대). 그때 배달 칸이 꽉 찼거나 손님을 받지 않는 중이면 더 기다린다.")]
-        [SerializeField] private Vector2 deliveryInterval = new Vector2(40f, 90f);
         [Tooltip("포스기에 뜬 주문을 수락할 수 있는 시간(초). 넘기면 놓친 주문이다.")]
         [SerializeField] private float acceptSeconds = 40f;
         [Tooltip("배달 주문 전체 시간(수락부터 기사가 떠날 때까지)이 같은 메뉴를 시킨 방문 손님의 기다리는 시간에서 차지하는 비율.")]
@@ -90,13 +101,9 @@ namespace Dosirak.Data
         [Tooltip("손님 발밑에서 패널 가운데까지 높이(m).")]
         [SerializeField] private float panelHeight = 2.15f;
 
-        public float FirstDelay => firstDelay;
-        public Vector2 SpawnInterval => spawnInterval;
         public IReadOnlyList<GameObject> CustomerPrefabs => customerPrefabs;
         public float WaitBaseSeconds => waitBaseSeconds;
         public float WaitPerMenuSeconds => waitPerMenuSeconds;
-        public float DeliveryFirstDelay => deliveryFirstDelay;
-        public Vector2 DeliveryInterval => deliveryInterval;
         public float AcceptSeconds => acceptSeconds;
         public IReadOnlyList<GameObject> RiderPrefabs => riderPrefabs.Count > 0 ? riderPrefabs : customerPrefabs;
         public float WalkSpeed => walkSpeed;
@@ -115,17 +122,76 @@ namespace Dosirak.Data
         public float BodyRadius => bodyRadius;
         public float PanelHeight => panelHeight;
 
-        // 개수 가중치로 몇 개를 시킬지 정하고, 메뉴 가중치로 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
-        public List<MenuData> RollOrder()
+        // 주문 한 건의 메뉴 수 상한. 머리 위 패널 칸이 3개다.
+        public const int MaxMenusPerOrder = 3;
+
+        // 개발자 패널용 한 건. 1~3개를 고르게 뽑는다.
+        public List<MenuData> RollOrder() => RollMenus(UnityEngine.Random.Range(1, MaxMenusPerOrder + 1));
+
+        // 메뉴 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
+        public List<MenuData> RollMenus(int count)
         {
             var order = new List<MenuData>();
-            var count = Pick(Mathf.Min(menuCountWeights.Count, 3), i => menuCountWeights[i]) + 1;
             for (var n = 0; n < count; n++)
             {
                 var index = Pick(menus.Count, i => menus[i].Menu != null ? menus[i].Weight : 0f);
                 if (index >= 0 && menus[index].Menu != null) order.Add(menus[index].Menu);
             }
             return order;
+        }
+
+        // 그날 주문 계획. 건수와 메뉴 총수를 먼저 뽑고 건마다 메뉴 수를 나눈 뒤, 시각을 rush 곡선 비율로 뽑아 이른 순으로 둔다.
+        public List<PlannedOrder> PlanDay(float openMinutes)
+        {
+            var orderCount = Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
+            var menuTotal = Mathf.Clamp(UnityEngine.Random.Range(dailyMenus.x, dailyMenus.y + 1), orderCount, orderCount * MaxMenusPerOrder);
+            var counts = new int[orderCount];
+            for (var i = 0; i < orderCount; i++) counts[i] = 1;
+            var open = new List<int>();
+            for (var i = 0; i < orderCount; i++) open.Add(i);
+            for (var left = menuTotal - orderCount; left > 0; left--)
+            {
+                var pick = UnityEngine.Random.Range(0, open.Count);
+                if (++counts[open[pick]] >= MaxMenusPerOrder) open.RemoveAt(pick);
+            }
+            var deliveries = Mathf.RoundToInt(orderCount * deliveryShare);
+            var plan = new List<PlannedOrder>();
+            var fromHour = openMinutes / 60f;
+            var toHour = Mathf.Max(fromHour, lastOrderHour);
+            for (var i = 0; i < orderCount; i++)
+            {
+                var order = new PlannedOrder { Minutes = RushHour(fromHour, toHour) * 60f };
+                order.Menus.AddRange(RollMenus(counts[i]));
+                plan.Add(order);
+            }
+            // 메뉴 수와 상관없이 무작위 건을 배달로 정한다.
+            for (var i = 0; i < deliveries; i++)
+            {
+                var j = UnityEngine.Random.Range(i, orderCount);
+                var swap = plan[i];
+                plan[i] = plan[j];
+                plan[j] = swap;
+                plan[i].Delivery = true;
+            }
+            plan.Sort((a, b) => a.Minutes.CompareTo(b.Minutes));
+            return plan;
+        }
+
+        // from시부터 to시 사이에서 rush 곡선 높이에 비례하게 시각 하나를 뽑는다.
+        private float RushHour(float from, float to)
+        {
+            const int steps = 120;
+            var total = 0f;
+            for (var i = 0; i < steps; i++) total += Mathf.Max(0f, rush.Evaluate(Mathf.Lerp(from, to, (i + 0.5f) / steps)));
+            if (total <= 0f) return UnityEngine.Random.Range(from, to);
+            var roll = UnityEngine.Random.value * total;
+            for (var i = 0; i < steps; i++)
+            {
+                var weight = Mathf.Max(0f, rush.Evaluate(Mathf.Lerp(from, to, (i + 0.5f) / steps)));
+                if (roll <= weight) return Mathf.Lerp(from, to, (i + roll / weight) / steps);
+                roll -= weight;
+            }
+            return to;
         }
 
         public float WaitSeconds(int menuCount) => waitBaseSeconds + waitPerMenuSeconds * menuCount;

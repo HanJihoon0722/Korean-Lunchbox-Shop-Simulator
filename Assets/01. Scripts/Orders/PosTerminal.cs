@@ -118,27 +118,28 @@ namespace Dosirak.Orders
             Close();
         }
 
-        // 첫 주문까지 기다린 뒤, 주문이 끝날(수락, 거절, 놓침) 때마다 간격을 뽑아 기다린다. 받지 않는 중이거나 배달 칸이 꽉 찼으면 더 기다린다.
+        // 하루 계획의 배달 건이 시각이 되면 하나씩 띄운다. 주문이 떠 있거나 받지 않는 중이거나 배달 칸이 꽉 찼으면 미룬다.
         private IEnumerator OrderLoop()
         {
-            var wait = flow.DeliveryFirstDelay;
             while (true)
             {
-                yield return new WaitForSeconds(wait);
-                while (!day.Accepting || ringing || !spawner.RiderRoom) yield return null;
-                Ring();
+                List<MenuData> planned = null;
+                while (!day.Accepting || ringing || !spawner.RiderRoom || !spawner.TryTakeDelivery(out planned)) yield return null;
+                Ring(planned);
                 while (ringing) yield return null;
-                wait = UnityEngine.Random.Range(flow.DeliveryInterval.x, flow.DeliveryInterval.y);
             }
         }
 
         // 새 주문을 띄운다. 개발자 패널도 이것을 부른다. 이미 떠 있거나 배달 칸이 꽉 찼으면 띄우지 않는다.
-        public bool Ring()
+        public bool Ring() => Ring(flow.RollOrder());
+
+        // 정해진 메뉴로 주문을 띄운다. 하루 계획의 배달 건이 이것으로 뜬다.
+        public bool Ring(List<MenuData> order)
         {
             if (ringing || apps.Count == 0 || !spawner.RiderRoom) return false;
             app = apps[UnityEngine.Random.Range(0, apps.Count)];
             menus.Clear();
-            menus.AddRange(flow.RollOrder());
+            menus.AddRange(order);
             if (menus.Count == 0) return false;
             ringing = true;
             acceptLeft = flow.AcceptSeconds;
