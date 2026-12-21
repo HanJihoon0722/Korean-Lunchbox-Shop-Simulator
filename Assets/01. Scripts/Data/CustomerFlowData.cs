@@ -30,9 +30,9 @@ namespace Dosirak.Data
     {
         [Header("하루 주문")]
         [Tooltip("하루 주문 건수(방문 손님과 배달 합쳐, 최소, 최대). 영업을 시작할 때 뽑는다.")]
-        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(16, 18);
-        [Tooltip("하루 메뉴 총수(최소, 최대). 건마다 1개씩 준 뒤 남은 개수를 3개가 안 된 건에 무작위로 나눠 준다.")]
-        [SerializeField] private Vector2Int dailyMenus = new Vector2Int(23, 37);
+        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(12, 14);
+        [Tooltip("주문 한 건의 메뉴 개수 확률 가중치. [0]이 1개, [1]이 2개, [2]가 3개다. 건마다 따로 뽑는다. 난이도별로 바꿀 수 있다.")]
+        [SerializeField] private float[] menuCountWeights = { 66f, 24f, 10f };
         [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
         [Tooltip("문을 연 뒤 이 분(게임 분) 안에 방문 손님이 적어도 한 명 온다. 열었는데 아무도 안 오면 답답해서다.")]
@@ -127,8 +127,11 @@ namespace Dosirak.Data
         // 주문 한 건의 메뉴 수 상한. 머리 위 패널 칸이 3개다.
         public const int MaxMenusPerOrder = 3;
 
-        // 개발자 패널용 한 건. 1~3개를 고르게 뽑는다.
-        public List<MenuData> RollOrder() => RollMenus(UnityEngine.Random.Range(1, MaxMenusPerOrder + 1));
+        // 개발자 패널용 한 건. 메뉴 개수는 menuCountWeights로 뽑는다.
+        public List<MenuData> RollOrder() => RollMenus(RollMenuCount());
+
+        // 메뉴 개수 확률로 1~MaxMenusPerOrder개 중 하나를 뽑는다.
+        public int RollMenuCount() => Mathf.Clamp(Pick(Mathf.Min(menuCountWeights.Length, MaxMenusPerOrder), i => menuCountWeights[i]) + 1, 1, MaxMenusPerOrder);
 
         // 메뉴 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
         public List<MenuData> RollMenus(int count)
@@ -146,16 +149,6 @@ namespace Dosirak.Data
         public List<PlannedOrder> PlanDay(float openMinutes)
         {
             var orderCount = Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
-            var menuTotal = Mathf.Clamp(UnityEngine.Random.Range(dailyMenus.x, dailyMenus.y + 1), orderCount, orderCount * MaxMenusPerOrder);
-            var counts = new int[orderCount];
-            for (var i = 0; i < orderCount; i++) counts[i] = 1;
-            var open = new List<int>();
-            for (var i = 0; i < orderCount; i++) open.Add(i);
-            for (var left = menuTotal - orderCount; left > 0; left--)
-            {
-                var pick = UnityEngine.Random.Range(0, open.Count);
-                if (++counts[open[pick]] >= MaxMenusPerOrder) open.RemoveAt(pick);
-            }
             var deliveries = Mathf.RoundToInt(orderCount * deliveryShare);
             var plan = new List<PlannedOrder>();
             var fromHour = openMinutes / 60f;
@@ -163,7 +156,7 @@ namespace Dosirak.Data
             for (var i = 0; i < orderCount; i++)
             {
                 var order = new PlannedOrder { Minutes = RushHour(fromHour, toHour) * 60f };
-                order.Menus.AddRange(RollMenus(counts[i]));
+                order.Menus.AddRange(RollMenus(RollMenuCount()));
                 plan.Add(order);
             }
             // 메뉴 수와 상관없이 무작위 건을 배달로 정한다.

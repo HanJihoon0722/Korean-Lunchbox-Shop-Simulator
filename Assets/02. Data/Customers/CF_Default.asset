@@ -12,8 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc6f7d79d7f8caf41bcd4746ad35c97e, type: 3}
   m_Name: CF_Default
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CustomerFlowData
-  dailyOrders: {x: 16, y: 18}
-  dailyMenus: {x: 23, y: 37}
+  dailyOrders: {x: 12, y: 14}
+  menuCountWeights:
+  - 66
+  - 24
+  - 10
   deliveryShare: 0.3
   firstGuestWithinMinutes: 40
   lastOrderHour: 20.5

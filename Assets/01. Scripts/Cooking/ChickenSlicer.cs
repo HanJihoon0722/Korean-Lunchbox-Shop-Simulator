@@ -27,7 +27,7 @@ namespace Dosirak.Cooking
         [SerializeField] private Item startingPan;
         [Header("동작 값")]
         [Tooltip("넣은 치킨 개수별 가는 시간(초). [0]이 1개일 때다. 길이가 한 번에 넣을 수 있는 최대 개수다.")]
-        [SerializeField] private float[] sliceSecondsByCount = { 2f, 3.75f, 5f };
+        [SerializeField] private float[] sliceSecondsByCount = { 1.2f, 2.25f, 3f };
         [Tooltip("켜져 있을 때 칼날 드럼이 도는 속도(도/초). 좌우 두 드럼은 윗면이 가운데로 말려 들어가게 서로 반대로 돈다.")]
         [SerializeField] private float bladeSpeed = 720f;
         [Tooltip("자를 때 누름 뚜껑이 내려가는 거리(m).")]
