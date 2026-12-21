@@ -32,7 +32,11 @@ namespace Dosirak.Tutorial
         [SerializeField] private InputActionAsset actions;
         [Tooltip("건너뛰기 안내 글. HUD 패널 맨 아래 오른쪽 줄이다. 키 이름은 액션 바인딩에서 읽는다.")]
         [SerializeField] private TMP_Text skipText;
-        [Tooltip("건너뛰기 키를 누르는 동안 차는 원형 게이지(Filled Radial). 조준점 가운데에 하나, 건너뛰기 글의 키 글자 위에 하나다.")]
+        [Tooltip("건너뛰기 글의 키 글자 뒤에 까는 키 모양 배경. 패널 안에서 레이아웃을 무시하고 글 바로 앞 형제로 둔다.")]
+        [SerializeField] private RectTransform keyBackground;
+        [Tooltip("키 글자 양옆에 띄울 거리(캔버스 단위). 키 배경이 옆 글자에 닿지 않게 한다.")]
+        [SerializeField] private float keyGap = 9f;
+        [Tooltip("건너뛰기 키를 누르는 동안 차는 원형 게이지(Filled Radial). 조준점 가운데에 하나, 키 배경 둘레에 하나다.")]
         [SerializeField] private Image aimGauge;
         [SerializeField] private Image textGauge;
         [Tooltip("건너뛰기 키를 이만큼(초) 누르고 있으면 튜토리얼을 끝낸다.")]
@@ -71,7 +75,8 @@ namespace Dosirak.Tutorial
 
         private void Start()
         {
-            skipText.text = Loc.Get("tutorial.skip", skip.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions));
+            var key = skip.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
+            skipText.text = Loc.Get("tutorial.skip", $"<space={keyGap}>{key}<space={keyGap}>");
             day.OpenLocked = true;
             ShowSkipGauge(0f);
             Begin(Stage.Buy);
@@ -84,6 +89,7 @@ namespace Dosirak.Tutorial
             hudPanel.SetShown(!pcOn);
             marker.SetVisible(!pcOn);
             UpdateSkip();
+            PlaceKeyBackground();
         }
 
         // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 누르는 동안 게이지가 차고, 떼면 처음부터 다시 센다.
@@ -94,7 +100,7 @@ namespace Dosirak.Tutorial
             if (skipHeld >= skipHoldSeconds) Begin(Stage.Skipped);
         }
 
-        // 두 게이지를 progress(0~1)만큼 채운다. 0이면 숨긴다. 글 위 게이지는 첫 글자(키 이름) 가운데에 맞춘다.
+        // 두 게이지를 progress(0~1)만큼 채운다. 0이면 숨긴다.
         private void ShowSkipGauge(float progress)
         {
             var show = progress > 0f;
@@ -104,9 +110,14 @@ namespace Dosirak.Tutorial
                 if (gauge.gameObject.activeSelf != show) gauge.gameObject.SetActive(show);
                 gauge.fillAmount = Mathf.Clamp01(progress);
             }
-            if (!show || textGauge == null || skipText.textInfo.characterCount == 0) return;
+        }
+
+        // 키 배경을 건너뛰기 글의 첫 글자(키 이름) 가운데에 맞춘다. 키 배경은 글 바로 앞 형제라 글자 뒤에 그려진다.
+        private void PlaceKeyBackground()
+        {
+            if (keyBackground == null || skipText.textInfo.characterCount == 0) return;
             var first = skipText.textInfo.characterInfo[0];
-            textGauge.rectTransform.localPosition = (first.bottomLeft + first.topRight) * 0.5f;
+            keyBackground.position = skipText.transform.TransformPoint((first.bottomLeft + first.topRight) * 0.5f);
         }
 
         private void SetText(string title, string desc)
@@ -166,7 +177,8 @@ namespace Dosirak.Tutorial
                 }
             }
             hudPanel.SetRows(rows);
-            // 줄은 본 뒤에 붙으므로 건너뛰기 글을 다시 맨 아래로 보낸다.
+            // 줄은 본 뒤에 붙으므로 건너뛰기 글을 다시 맨 아래로 보내고, 키 배경을 그 바로 앞에 둔다.
+            if (keyBackground != null) keyBackground.SetAsLastSibling();
             skipText.transform.SetAsLastSibling();
             desktopPanel.SetRows(rows);
             desktop.SetHighlights(left);
