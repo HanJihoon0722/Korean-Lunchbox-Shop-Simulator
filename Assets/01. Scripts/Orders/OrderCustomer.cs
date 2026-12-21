@@ -267,11 +267,11 @@ namespace Dosirak.Orders
         public void Receive(Item item)
         {
             if (!item.TryGetComponent<TakeoutBag>(out var bag)) return;
-            var bowls = new List<RiceBowl>();
+            var bowls = new List<BaggedFood>();
             foreach (var food in bag.Foods)
-                if (food != null && food.TryGetComponent<RiceBowl>(out var bowl) && bowl.Menu != null) bowls.Add(bowl);
-            bowls.Sort((x, y) => y.MenuTemperature.CompareTo(x.MenuTemperature));
-            var matched = new List<RiceBowl>();
+                if (TakeoutBag.TryGetMenu(food, out var foodMenu, out var temperature, out var hot)) bowls.Add(new BaggedFood { Menu = foodMenu, Temperature = temperature, Hot = hot });
+            bowls.Sort((x, y) => y.Temperature.CompareTo(x.Temperature));
+            var matched = new List<BaggedFood>();
             foreach (var menu in order)
             {
                 var index = bowls.FindIndex(b => b.Menu == menu);
@@ -284,13 +284,21 @@ namespace Dosirak.Orders
             else
             {
                 foreach (var menu in order) Served?.Invoke(menu);
-                Finish(matched.Exists(b => b.HasMenuTemperature && b.MenuTemperature < flow.ColdLimit) ? ServeResult.Cold : ServeResult.Success);
+                Finish(matched.Exists(b => b.Hot && b.Temperature < flow.ColdLimit) ? ServeResult.Cold : ServeResult.Success);
             }
             order.Clear();
             // 받자마자 돌아서지 않고 잠깐 서 있다가 나간다.
             phase = Phase.Lingering;
             lingerLeft = flow.LeaveDelay;
             OrderChanged?.Invoke();
+        }
+
+        // 봉투 안 완성 음식 하나(보울이나 사각 도시락)의 메뉴와 받은 순간 온도.
+        private struct BaggedFood
+        {
+            public MenuData Menu;
+            public float Temperature;
+            public bool Hot;
         }
 
         private void Finish(ServeResult result)

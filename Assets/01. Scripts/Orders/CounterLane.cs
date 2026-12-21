@@ -25,6 +25,9 @@ namespace Dosirak.Orders
 
         private readonly List<OrderCustomer> queue = new List<OrderCustomer>();
         private readonly Collider[] hits = new Collider[16];
+        // 배달 칸 상판에 올라가 온도를 붙잡아 둔 봉투. 상판을 떠나면 다시 식게 한다.
+        private readonly List<TakeoutBag> warmBags = new List<TakeoutBag>();
+        private readonly List<TakeoutBag> onTop = new List<TakeoutBag>();
 
         public int Count => queue.Count;
         public bool HasRoom => queue.Count < spots.Length;
@@ -74,6 +77,7 @@ namespace Dosirak.Orders
         {
             // 다음 날로 넘어가며 지워진 손님은 떠난다는 알림 없이 사라진다.
             queue.RemoveAll(c => c == null);
+            if (matchReceipt) HoldWarm();
             if (queue.Count == 0 || dropZone == null) return;
             var front = queue[0];
             if (!matchReceipt && (!front.IsStanding || front.Spot != spots[0])) return;
@@ -100,6 +104,30 @@ namespace Dosirak.Orders
             if (dropZone == null) return;
             Gizmos.matrix = Matrix4x4.TRS(dropZone.position + Vector3.up * dropSize.y * 0.5f, dropZone.rotation, Vector3.one);
             Gizmos.DrawWireCube(Vector3.zero, dropSize);
+        }
+
+        // 배달 칸 상판에 놓인 봉투는 놓인 순간 온도를 그대로 둔다. 기사가 늦게 와도 식지 않는다. 다시 들어 올리면 그때부터 식는다.
+        private void HoldWarm()
+        {
+            onTop.Clear();
+            if (dropZone != null)
+            {
+                var count = Physics.OverlapBoxNonAlloc(dropZone.position + Vector3.up * dropSize.y * 0.5f, dropSize * 0.5f, hits, dropZone.rotation, ~0, QueryTriggerInteraction.Ignore);
+                for (var i = 0; i < count; i++)
+                {
+                    var item = hits[i].GetComponent<Item>();
+                    if (item == null || item.InHand || item.transform.parent != null || !item.TryGetComponent<TakeoutBag>(out var bag) || onTop.Contains(bag)) continue;
+                    onTop.Add(bag);
+                }
+            }
+            foreach (var bag in warmBags)
+                if (bag != null && !onTop.Contains(bag)) bag.KeepFoodsWarm = false;
+            warmBags.Clear();
+            foreach (var bag in onTop)
+            {
+                if (!bag.KeepFoodsWarm) bag.KeepFoodsWarm = true;
+                warmBags.Add(bag);
+            }
         }
     }
 }

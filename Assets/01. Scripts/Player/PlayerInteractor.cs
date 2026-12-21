@@ -761,6 +761,12 @@ namespace Dosirak.Player
             if (HeldWhole != null) return PlanHandHoldingItem(look, out label);
             if (heldPieces.Count > 0) return PlanHandHoldingPieces(look, out label);
 
+            // 봉투에 붙은 영수증을 보고 있으면 떼어 손에 든다.
+            if (look.Item != null && look.Item.TryGetComponent<TakeoutBag>(out var receiptBag) && receiptBag.ReceiptHit(new Ray(cam.transform.position, cam.transform.forward), reach))
+            {
+                label = Loc.Get("hint.detachReceipt");
+                return () => AddPiece(receiptBag.DetachReceipt(), null);
+            }
             if (look.Source != null && look.Source.CanTake(null))
             {
                 label = Loc.Get("hint.takeOut");

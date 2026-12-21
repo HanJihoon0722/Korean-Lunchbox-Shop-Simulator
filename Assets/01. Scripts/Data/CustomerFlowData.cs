@@ -35,6 +35,8 @@ namespace Dosirak.Data
         [SerializeField] private Vector2Int dailyMenus = new Vector2Int(23, 37);
         [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
+        [Tooltip("문을 연 뒤 이 분(게임 분) 안에 방문 손님이 적어도 한 명 온다. 열었는데 아무도 안 오면 답답해서다.")]
+        [SerializeField] private float firstGuestWithinMinutes = 40f;
         [Tooltip("주문이 들어오는 마지막 시각(시). 문 닫기 직전에는 오지 않는다.")]
         [SerializeField] private float lastOrderHour = 20.5f;
         [Tooltip("시각(시, 가로)마다 주문이 몰리는 정도(세로). 높은 시각에 많이 온다. 점심(12시)과 저녁(18시)이 높다.")]
@@ -173,6 +175,10 @@ namespace Dosirak.Data
                 plan[j] = swap;
                 plan[i].Delivery = true;
             }
+            // 문을 연 뒤 firstGuestWithinMinutes 안에 방문 손님이 없으면 방문 손님 한 건을 그 안으로 당긴다.
+            var walkIns = plan.FindAll(o => !o.Delivery);
+            if (walkIns.Count > 0 && !walkIns.Exists(o => o.Minutes <= openMinutes + firstGuestWithinMinutes))
+                walkIns[UnityEngine.Random.Range(0, walkIns.Count)].Minutes = openMinutes + UnityEngine.Random.Range(0f, firstGuestWithinMinutes);
             plan.Sort((a, b) => a.Minutes.CompareTo(b.Minutes));
             return plan;
         }
