@@ -37925,9 +37925,15 @@ MonoBehaviour:
     x: 20
     y: 20
     width: 320
-    height: 350
+    height: 440
   spawner: {fileID: 1821824381}
   pos: {fileID: 813600309}
+  speeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
 --- !u!4 &1067366454 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3971986873654692324, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}

@@ -1,4 +1,4 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들인다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들이고, 게임 전체 속도(배속)를 바꾼다
 using Dosirak.Orders;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,11 +15,13 @@ namespace Dosirak.Player
         [SerializeField] private int fontSize = 20;
         [Tooltip("이 화면 높이(1080p) 기준 크기로 그리고, 화면 높이에 맞춰 늘리거나 줄인다.")]
         [SerializeField] private float referenceHeight = 1080f;
-        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 350f);
+        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 440f);
         [Tooltip("일반 손님 입장 버튼이 손님을 만드는 스포너.")]
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
         [SerializeField] private PosTerminal pos;
+        [Tooltip("배속 버튼 값. Time.timeScale에 그대로 넣어 시계, 조리, 손님, 물리까지 모두 빨라진다.")]
+        [SerializeField] private float[] speeds = { 1f, 2f, 3f, 4f, 5f };
 
         // 언어 코드와 패널에 보일 이름. 개발자 도구라 번역하지 않고 한국어로 고정한다(배민 주아체에 중국어, 일본어 글자가 없다).
         private static readonly string[] Codes = { "ko", "en", "zh-Hans", "ja" };
@@ -44,6 +46,9 @@ namespace Dosirak.Player
         {
             if (open) SetOpen(false);
         }
+
+        // 패널이 사라져도 배속이 남지 않게 되돌린다.
+        private void OnDestroy() => Time.timeScale = 1f;
 
         private void Update()
         {
@@ -87,6 +92,15 @@ namespace Dosirak.Player
             GUILayout.Label("손님", labelStyle);
             if (GUILayout.Button("일반 손님 입장", buttonStyle) && spawner != null) spawner.SpawnNow();
             if (GUILayout.Button(pos != null && pos.Ringing ? "배달 손님 입장 (주문이 떠 있음)" : "배달 손님 입장", buttonStyle) && pos != null) pos.Ring();
+            GUILayout.Space(8f);
+            GUILayout.Label("배속", labelStyle);
+            GUILayout.BeginHorizontal();
+            foreach (var speed in speeds)
+            {
+                var selected = Mathf.Approximately(Time.timeScale, speed);
+                if (GUILayout.Button(selected ? $"[{speed:0.#}x]" : $"{speed:0.#}x", buttonStyle)) Time.timeScale = speed;
+            }
+            GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
     }
