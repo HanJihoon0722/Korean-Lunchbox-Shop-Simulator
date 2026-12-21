@@ -22727,6 +22727,7 @@ MonoBehaviour:
   maxQuantity: 99
   tabColor: {r: 0.85, g: 0.82, b: 0.76, a: 1}
   selectedTabColor: {r: 1, g: 0.78, b: 0.35, a: 1}
+  highlightTemplate: {fileID: 0}
 --- !u!114 &696294299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23076,6 +23077,8 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   shopCategories: 00000000040000000100000002000000
+  highlightTemplate: {fileID: 0}
+  dimOverlay: {fileID: 0}
   references:
     version: 2
     RefIds: []
@@ -25878,6 +25881,7 @@ GameObject:
   - component: {fileID: 762814811}
   - component: {fileID: 762814810}
   - component: {fileID: 762814812}
+  - component: {fileID: 762814813}
   m_Layer: 0
   m_Name: "\uD0ED \uBCF8"
   m_TagString: Untagged
@@ -25965,12 +25969,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -25987,6 +25991,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &762814813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 762814808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1001 &763373370
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28213,6 +28231,7 @@ GameObject:
   - component: {fileID: 829126470}
   - component: {fileID: 829126469}
   - component: {fileID: 829126468}
+  - component: {fileID: 829126472}
   m_Layer: 0
   m_Name: "\uAD6C\uB9E4\uD558\uAE30"
   m_TagString: Untagged
@@ -28242,12 +28261,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -28322,6 +28341,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 50}
   m_SizeDelta: {x: -32, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &829126472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 829126467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!4 &833697127 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3971986873654692324, guid: 1bb1c891e283e0249b32298c438227ad, type: 3}
@@ -31392,6 +31425,7 @@ GameObject:
   - component: {fileID: 907240738}
   - component: {fileID: 907240737}
   - component: {fileID: 907240736}
+  - component: {fileID: 907240739}
   m_Layer: 0
   m_Name: "\uBE7C\uAE30"
   m_TagString: Untagged
@@ -31441,12 +31475,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -31501,6 +31535,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 907240734}
   m_CullTransparentMesh: 1
+--- !u!114 &907240739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907240734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1 &910356259
 GameObject:
   m_ObjectHideFlags: 0
@@ -47828,6 +47876,7 @@ GameObject:
   - component: {fileID: 1365068151}
   - component: {fileID: 1365068150}
   - component: {fileID: 1365068149}
+  - component: {fileID: 1365068152}
   m_Layer: 0
   m_Name: "\uB354\uD558\uAE30"
   m_TagString: Untagged
@@ -47877,12 +47926,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -47937,6 +47986,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1365068147}
   m_CullTransparentMesh: 1
+--- !u!114 &1365068152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1365068147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1001 &1365564084
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48855,6 +48918,7 @@ GameObject:
   - component: {fileID: 1378364752}
   - component: {fileID: 1378364754}
   - component: {fileID: 1378364751}
+  - component: {fileID: 1378364755}
   m_Layer: 0
   m_Name: "\uC7AC\uB8CC \uC8FC\uBB38 \uC571"
   m_TagString: Untagged
@@ -48974,7 +49038,7 @@ MonoBehaviour:
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 0}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -48991,6 +49055,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1378364755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378364749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1001 &1381625433
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59049,7 +59127,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 1024
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -62541,6 +62619,7 @@ GameObject:
   - component: {fileID: 1744345887}
   - component: {fileID: 1744345886}
   - component: {fileID: 1744345888}
+  - component: {fileID: 1744345889}
   m_Layer: 0
   m_Name: "\uB2EB\uAE30"
   m_TagString: Untagged
@@ -62628,12 +62707,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -62650,6 +62729,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1744345889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744345884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!21 &1745709530
 Material:
   serializedVersion: 8
@@ -64620,6 +64713,7 @@ GameObject:
   - component: {fileID: 1802679963}
   - component: {fileID: 1802679962}
   - component: {fileID: 1802679961}
+  - component: {fileID: 1802679964}
   m_Layer: 0
   m_Name: "\uBE7C\uAE30"
   m_TagString: Untagged
@@ -64669,12 +64763,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -64729,6 +64823,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1802679959}
   m_CullTransparentMesh: 1
+--- !u!114 &1802679964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802679959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1001 &1805350679
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67132,6 +67240,7 @@ GameObject:
   - component: {fileID: 1853867524}
   - component: {fileID: 1853867523}
   - component: {fileID: 1853867525}
+  - component: {fileID: 1853867528}
   m_Layer: 0
   m_Name: "\uC0C1\uC810 \uC571"
   m_TagString: Untagged
@@ -67166,7 +67275,7 @@ MonoBehaviour:
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 0}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -67268,6 +67377,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1853867528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1853867522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1 &1854535457
 GameObject:
   m_ObjectHideFlags: 0
@@ -76502,6 +76625,7 @@ GameObject:
   - component: {fileID: 2113911552}
   - component: {fileID: 2113911551}
   - component: {fileID: 2113911550}
+  - component: {fileID: 2113911553}
   m_Layer: 0
   m_Name: "\uB2F4\uAE30"
   m_TagString: Untagged
@@ -76551,12 +76675,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.08
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -76611,6 +76735,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2113911548}
   m_CullTransparentMesh: 1
+--- !u!114 &2113911553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113911548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c14796c7978fa4ca6e4446e7fa30f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ButtonFeedback
+  hoverScale: 1.03
+  seconds: 0.08
 --- !u!1001 &2119160282
 PrefabInstance:
   m_ObjectHideFlags: 0

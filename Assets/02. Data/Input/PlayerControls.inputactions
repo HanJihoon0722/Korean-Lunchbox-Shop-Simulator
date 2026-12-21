@@ -19,6 +19,7 @@
                 { "name": "GridToggle", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000022", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "CloseMenu", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000023", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "InteriorMode", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000024", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "SkipTutorial", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000040", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "DevPanel", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000025", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "ScrollScreen", "type": "Value", "id": "6a1d2c4e-0001-4b5a-9c00-000000000026", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "HoldUse", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "Hold(duration=1)", "initialStateCheck": false }
@@ -43,6 +44,7 @@
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000116", "path": "<Keyboard>/g", "interactions": "", "processors": "", "groups": "", "action": "GridToggle", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000117", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "CloseMenu", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000118", "path": "<Keyboard>/b", "interactions": "", "processors": "", "groups": "", "action": "InteriorMode", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000140", "path": "<Keyboard>/p", "interactions": "", "processors": "", "groups": "", "action": "SkipTutorial", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000119", "path": "<Keyboard>/backquote", "interactions": "", "processors": "", "groups": "", "action": "DevPanel", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000120", "path": "<Mouse>/scroll/y", "interactions": "", "processors": "", "groups": "", "action": "ScrollScreen", "isComposite": false, "isPartOfComposite": false }
             ]

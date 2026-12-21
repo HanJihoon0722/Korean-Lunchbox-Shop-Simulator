@@ -20,7 +20,9 @@ namespace Dosirak.Orders
         public bool Paused { get; set; }
         public bool Accepting => Started && BlindUp && !Over;
         // 하루가 끝난 뒤에는 내리기만 된다.
-        public bool CanToggle => BlindUp || !Over;
+        // 튜토리얼 동안은 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
+        public bool OpenLocked { get; set; }
+        public bool CanToggle => BlindUp || (!Over && !OpenLocked);
         // 그날 영업을 한 번 시작했고 블라인드가 내려가 있으면 퇴근할 수 있다.
         public bool CanLeave => Started && !BlindUp;
         public event Action Opened;
