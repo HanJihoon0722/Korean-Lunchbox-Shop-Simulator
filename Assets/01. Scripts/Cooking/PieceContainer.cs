@@ -45,7 +45,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float edgeBias;
         [Header("쏟아 담기. 종류별 pour가 켜진 낱개(공용 트레이의 튀김)")]
         [Tooltip("낱개마다 고르는 후보 자리 수. 그중 가장 낮게 놓이는 자리(같으면 다른 낱개와 가장 먼 자리)에 놓아 바닥부터 고르게 채운다.")]
-        [SerializeField] private int pourCandidates = 8;
+        [SerializeField] private int pourCandidates = 16;
         [Tooltip("아래 낱개에 걸쳐 얹힐 때 경사를 따라 기우는 최대 각도(도). 여기에 tilt만큼 무작위로 더 흔든다.")]
         [SerializeField] private float pourTilt = 22f;
         [Tooltip("아래 낱개 위에 얹힐 때 그 두께의 이 비율만큼 틈에 파묻힌다. 0이면 윗면에 그대로 올라앉아 높이 쌓인다.")]

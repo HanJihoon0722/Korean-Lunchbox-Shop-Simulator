@@ -199,7 +199,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
-    pour: 0
+    pour: 1
   - kind: {fileID: 11400000, guid: 70b9341053305d548af98810ccfd0f83, type: 2}
     capacity: 30
     perLayer: 4
@@ -261,8 +261,9 @@ MonoBehaviour:
   layerHeight: 0.022
   spreadArea: {x: 0.29, y: 0.19}
   edgeBias: 0
-  pourCandidates: 8
+  pourCandidates: 16
   pourTilt: 22
+  pourNest: 0.4
   scatter: 0.012
   scatterHeight: 0.004
   randomYaw: 0
