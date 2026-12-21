@@ -12862,7 +12862,6 @@ Transform:
   m_Children:
   - {fileID: 1373992673}
   - {fileID: 1900795249}
-  - {fileID: 1766881419}
   - {fileID: 1519149078}
   - {fileID: 39561962}
   - {fileID: 1603394042}
@@ -14230,7 +14229,7 @@ Transform:
   m_GameObject: {fileID: 935369901}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.2, y: 0, z: 8.55}
+  m_LocalPosition: {x: 1.95, y: 0, z: 8.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17692,7 +17691,7 @@ Transform:
   m_GameObject: {fileID: 1139239303}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.2, y: 0, z: 8.55}
+  m_LocalPosition: {x: 4.05, y: 0, z: 8.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18143,7 +18142,7 @@ Transform:
   m_GameObject: {fileID: 1176231335}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.7, y: 0, z: 8.55}
+  m_LocalPosition: {x: 3, y: 0, z: 8.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28541,7 +28540,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1766881419}
-  - component: {fileID: 1766881421}
   - component: {fileID: 1766881420}
   - component: {fileID: 1766881422}
   m_Layer: 0
@@ -28560,7 +28558,7 @@ Transform:
   m_GameObject: {fileID: 1766881418}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.86, y: 0.9, z: 1}
+  m_LocalPosition: {x: 5.35, y: 0.9, z: 7.66}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28570,7 +28568,7 @@ Transform:
   - {fileID: 940928347}
   - {fileID: 1239772707}
   - {fileID: 547098051}
-  m_Father: {fileID: 879296458}
+  m_Father: {fileID: 2043413110}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!114 &1766881420
 MonoBehaviour:
@@ -28585,21 +28583,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ShopTerminal
   desktop: {fileID: 700195313}
---- !u!114 &1766881421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1766881418}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  kind: 1
-  placeWithHand: 0
-  interiorOnly: 0
 --- !u!114 &1766881422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33622,6 +33605,7 @@ Transform:
   - {fileID: 16845485}
   - {fileID: 2087396722}
   - {fileID: 813600305}
+  - {fileID: 1766881419}
   m_Father: {fileID: 265654091}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2045386587
