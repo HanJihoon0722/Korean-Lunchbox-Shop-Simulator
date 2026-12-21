@@ -43,6 +43,14 @@ namespace Dosirak.Cooking
         [Tooltip("0이면 넓이 안에서 고르게 자리를 고른다. 1에 가까울수록 가장자리 쪽 자리를 더 많이 골라 가운데에 몰리지 않는다(치킨마요 소스 봉투).")]
         [Range(0f, 0.9f)]
         [SerializeField] private float edgeBias;
+        [Header("쏟아 담기. 종류별 pour가 켜진 낱개(공용 트레이의 튀김)")]
+        [Tooltip("낱개마다 고르는 후보 자리 수. 그중 가장 낮게 놓이는 자리(같으면 다른 낱개와 가장 먼 자리)에 놓아 바닥부터 고르게 채운다.")]
+        [SerializeField] private int pourCandidates = 8;
+        [Tooltip("아래 낱개에 걸쳐 얹힐 때 경사를 따라 기우는 최대 각도(도). 여기에 tilt만큼 무작위로 더 흔든다.")]
+        [SerializeField] private float pourTilt = 22f;
+        [Tooltip("아래 낱개 위에 얹힐 때 그 두께의 이 비율만큼 틈에 파묻힌다. 0이면 윗면에 그대로 올라앉아 높이 쌓인다.")]
+        [Range(0f, 0.9f)]
+        [SerializeField] private float pourNest = 0.4f;
         [Header("흩어 담기. 모두 0이면 격자에 반듯하게 놓는다")]
         [Tooltip("격자 자리에서 좌우, 앞뒤로 흩트리는 최대 거리(m).")]
         [SerializeField] private float scatter;
@@ -107,6 +115,14 @@ namespace Dosirak.Cooking
             foreach (var entry in kindLayouts)
                 if (entry.kind == kind && entry.grid) return entry;
             return null;
+        }
+
+        // 종류별로 쏟아 담는지(공용 트레이의 가라아게, 돈까스, 함박).
+        private bool PoursFor(ItemData kind)
+        {
+            foreach (var entry in kindLayouts)
+                if (entry.kind == kind) return entry.pour;
+            return false;
         }
 
         private int PerLayerFor(ItemData kind)
@@ -301,6 +317,12 @@ namespace Dosirak.Cooking
 
         private void Layout()
         {
+            if (spreadArea != Vector2.zero && PoursFor(Kind))
+            {
+                LayoutPour();
+                RefreshPile();
+                return;
+            }
             // 층을 나누면 한 층의 칸 배치는 개수와 상관없이 고정이다. 꺼내도 남은 것이 제자리에 있다.
             var kindPerLayer = PerLayerFor(Kind);
             var layerSize = kindPerLayer > 0 ? kindPerLayer : Mathf.Max(1, pieces.Count);
@@ -332,6 +354,116 @@ namespace Dosirak.Cooking
                 t.localScale = Vector3.one * pieceScale;
             }
             RefreshPile();
+        }
+
+        // 쏟아 부은 것처럼 담는다. 낱개마다 방향을 무작위로 돌리고, 후보 자리 중 앞서 놓인 낱개 위로 가장 낮게 얹히는 곳에 놓는다.
+        // 그래서 바닥 넓이를 먼저 고루 채운 뒤에야 위로 쌓인다. 걸쳐 얹힌 낱개는 아래 낱개가 만든 경사를 따라 기운다.
+        // 칸 번호와 용기 시드로만 정해져 맨 위를 꺼내도 남은 것은 제자리다. 물리는 쓰지 않는다.
+        private void LayoutPour()
+        {
+            poured.Clear();
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                var piece = pieces[i];
+                var rng = new System.Random(scatterSeed + i * 7919);
+                var flat = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
+                Footprint(piece, flat, out var min, out var max);
+                Heights(piece, flat, out var bottom, out var top);
+                var radius = Mathf.Max(0.005f, (max.x - min.x + max.y - min.y) * 0.25f);
+                // 모델 기준점이 가운데가 아닐 수 있어 높이는 메시 가운데에서 잰다.
+                var middle = (min + max) * 0.5f;
+                var spot = Vector2.zero;
+                var bestHeight = float.MaxValue;
+                var bestGap = -1f;
+                for (var c = 0; c < Mathf.Max(1, pourCandidates); c++)
+                {
+                    var x = Within((float)rng.NextDouble(), 0f, -spreadArea.x * 0.5f - min.x, spreadArea.x * 0.5f - max.x);
+                    var z = Within((float)rng.NextDouble(), 0f, -spreadArea.y * 0.5f - min.y, spreadArea.y * 0.5f - max.y);
+                    var at = new Vector2(x, z);
+                    // 1mm 단위로 같은 높이면 다른 낱개와 가장 먼 자리를 고른다.
+                    var height = Mathf.Round(SupportAt(at + middle, radius) * 1000f) / 1000f;
+                    var gap = NearestGap(at + middle);
+                    if (height > bestHeight || (height == bestHeight && gap <= bestGap)) continue;
+                    spot = at;
+                    bestHeight = height;
+                    bestGap = gap;
+                }
+                // 아래가 만든 경사. 좌우, 앞뒤 가장자리 밑 높이 차이로 기울인다.
+                var edge = radius * 0.7f;
+                var center = spot + middle;
+                var slopeX = (SupportAt(center + new Vector2(edge, 0f), radius * 0.4f) - SupportAt(center - new Vector2(edge, 0f), radius * 0.4f)) / (2f * edge);
+                var slopeZ = (SupportAt(center + new Vector2(0f, edge), radius * 0.4f) - SupportAt(center - new Vector2(0f, edge), radius * 0.4f)) / (2f * edge);
+                var pitch = Mathf.Clamp(-Mathf.Atan(slopeZ) * Mathf.Rad2Deg, -pourTilt, pourTilt) + Spread(rng, tilt);
+                var roll = Mathf.Clamp(Mathf.Atan(slopeX) * Mathf.Rad2Deg, -pourTilt, pourTilt) + Spread(rng, tilt);
+                var rotation = Quaternion.Euler(pitch, 0f, roll) * flat;
+                Heights(piece, rotation, out var tiltedBottom, out _);
+                var support = SupportAt(center, radius);
+                piece.PutInto(transform, new Vector3(spot.x, baseHeight + support - tiltedBottom, spot.y));
+                var t = piece.transform;
+                t.localRotation = rotation;
+                t.localScale = Vector3.one * pieceScale;
+                poured.Add(new PouredPiece { Center = center, Radius = radius, Bottom = support, Top = support + (top - bottom) });
+            }
+        }
+
+        // 쏟아 담은 낱개 하나의 바닥 위 자리, 반지름, 밑과 윗면 높이(baseHeight 기준).
+        private struct PouredPiece
+        {
+            public Vector2 Center;
+            public float Radius;
+            public float Bottom;
+            public float Top;
+        }
+
+        private readonly List<PouredPiece> poured = new List<PouredPiece>();
+
+        // at 자리에 반지름 radius인 낱개를 놓으면 얹히는 높이. 겹치는 낱개 가운데에 가까울수록 그 윗면(pourNest만큼 파묻힌)에, 가장자리일수록 그 밑면 쪽에 얹힌다.
+        private float SupportAt(Vector2 at, float radius)
+        {
+            var height = 0f;
+            foreach (var p in poured)
+            {
+                var reach = radius + p.Radius;
+                var d = Vector2.Distance(at, p.Center);
+                if (d >= reach) continue;
+                height = Mathf.Max(height, Mathf.Lerp(p.Top - (p.Top - p.Bottom) * pourNest, p.Bottom, d / reach));
+            }
+            return height;
+        }
+
+        // 가장 가까운 낱개 가운데까지 거리. 아직 없으면 아주 큰 값.
+        private float NearestGap(Vector2 at)
+        {
+            var gap = float.MaxValue;
+            foreach (var p in poured) gap = Mathf.Min(gap, Vector2.Distance(at, p.Center));
+            return gap;
+        }
+
+        // 낱개를 rotation으로 돌리고 pieceScale을 곱했을 때 메시 정점의 가장 낮은 높이와 가장 높은 높이. 낱개 루트가 원점이다.
+        private void Heights(Item piece, Quaternion rotation, out float bottom, out float top)
+        {
+            bottom = 0f;
+            top = 0f;
+            var first = true;
+            var toPiece = piece.transform.worldToLocalMatrix;
+            foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (mesh == null) continue;
+                if (!vertexCache.TryGetValue(mesh, out var vertices))
+                {
+                    vertices = mesh.isReadable ? mesh.vertices : BoundsCorners(mesh.bounds);
+                    vertexCache[mesh] = vertices;
+                }
+                var m = toPiece * filter.transform.localToWorldMatrix;
+                foreach (var vertex in vertices)
+                {
+                    var y = (rotation * m.MultiplyPoint3x4(vertex) * pieceScale).y;
+                    bottom = first ? y : Mathf.Min(bottom, y);
+                    top = first ? y : Mathf.Max(top, y);
+                    first = false;
+                }
+            }
         }
 
         // 조각 더미로 보이는 종류면 물건은 숨기고 더미를 개수에 맞춘다.
@@ -435,5 +567,7 @@ namespace Dosirak.Cooking
         public int columns;
         [Tooltip("격자 칸 사이 거리(m, x는 좌우, y는 앞뒤).")]
         public Vector2 spacing;
+        [Tooltip("켜져 있으면 쏟아 부은 것처럼 담는다. 방향은 무작위, 바닥부터 고르게 채우고 아래 낱개에 걸치면 기운다(공용 트레이의 튀김). spreadArea가 있어야 한다.")]
+        public bool pour;
     }
 }

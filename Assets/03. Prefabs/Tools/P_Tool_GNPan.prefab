@@ -199,6 +199,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+    pour: 0
   - kind: {fileID: 11400000, guid: 70b9341053305d548af98810ccfd0f83, type: 2}
     capacity: 30
     perLayer: 4
@@ -206,6 +207,7 @@ MonoBehaviour:
     grid: 1
     columns: 2
     spacing: {x: 0.13, y: 0.096}
+    pour: 0
   - kind: {fileID: 11400000, guid: fddbb349a1076684b8e9390d9c24189d, type: 2}
     capacity: 20
     perLayer: 6
@@ -213,6 +215,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+    pour: 1
   - kind: {fileID: 11400000, guid: 3ef3277b2e21e0347a0348f27e7e6a52, type: 2}
     capacity: 20
     perLayer: 5
@@ -220,6 +223,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+    pour: 1
   - kind: {fileID: 11400000, guid: 642502e6414442d47b0cf86e41bd9d4f, type: 2}
     capacity: 20
     perLayer: 5
@@ -227,6 +231,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+    pour: 1
   - kind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
     capacity: 20
     perLayer: 0
@@ -234,6 +239,7 @@ MonoBehaviour:
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
+    pour: 0
   acceptsPieces: 1
   goodOnly: 0
   cookableOnly: 0
@@ -255,6 +261,8 @@ MonoBehaviour:
   layerHeight: 0.022
   spreadArea: {x: 0.29, y: 0.19}
   edgeBias: 0
+  pourCandidates: 8
+  pourTilt: 22
   scatter: 0.012
   scatterHeight: 0.004
   randomYaw: 0
