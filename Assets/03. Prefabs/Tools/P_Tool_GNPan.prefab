@@ -207,28 +207,28 @@ MonoBehaviour:
     columns: 2
     spacing: {x: 0.13, y: 0.096}
   - kind: {fileID: 11400000, guid: fddbb349a1076684b8e9390d9c24189d, type: 2}
-    capacity: 10
+    capacity: 20
     perLayer: 6
     layerHeight: 0.02
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
   - kind: {fileID: 11400000, guid: 3ef3277b2e21e0347a0348f27e7e6a52, type: 2}
-    capacity: 10
+    capacity: 20
     perLayer: 5
     layerHeight: 0.014
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
   - kind: {fileID: 11400000, guid: 642502e6414442d47b0cf86e41bd9d4f, type: 2}
-    capacity: 10
+    capacity: 20
     perLayer: 5
     layerHeight: 0.014
     grid: 0
     columns: 0
     spacing: {x: 0, y: 0}
   - kind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
-    capacity: 10
+    capacity: 20
     perLayer: 0
     layerHeight: 0
     grid: 0
@@ -872,3 +872,4 @@ MonoBehaviour:
   nestHeight: 0.025
   maxCount: 5
   startNested: []
+  maxInHand: 1
