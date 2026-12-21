@@ -69,6 +69,8 @@ namespace Dosirak.Orders
         public ServeResult Result { get; private set; }
         // 포스기로 받은 배달 주문의 기사. Number는 영수증 번호다.
         public bool IsDelivery { get; private set; }
+        // 배달 주문을 받은 앱. 주문 내역 칸 색에 쓴다.
+        public DeliveryApp App { get; set; }
         // 수락한 뒤 가게에 나타나기까지 남은 시간. 그동안은 등장 자리에 숨어 있고 시간도 흐르지 않는다.
         public float DispatchLeft { get; private set; }
         public bool IsDispatching => DispatchLeft > 0f;

@@ -1,4 +1,4 @@
-// 주문 내역 모니터 화면. 기다리는 손님과 배달 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄), 휠로 다음 줄을 넘긴다
+// 주문 내역 모니터 화면. 기다리는 손님과 배달 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄, 배달 칸은 앱 색), 휠로 다음 줄을 넘긴다
 using System.Collections.Generic;
 using Dosirak.Texts;
 using TMPro;
@@ -26,6 +26,8 @@ namespace Dosirak.Orders
             public GameObject Root;
             public TMP_Text Number;
             public TMP_Text Time;
+            public Image Paper;
+            public Image LineBar;
             public GameObject LineTemplate;
             public readonly List<GameObject> Lines = new List<GameObject>();
         }
@@ -36,12 +38,17 @@ namespace Dosirak.Orders
         private readonly List<Card> cards = new List<Card>();
         private int row;
         private bool dirty = true;
+        // 방문 손님 칸의 색. 배달 칸은 앱 색으로 바꿨다가 이 색으로 되돌린다.
+        private Color paperColor, numberColor, lineColor;
 
         private int Rows => Mathf.Max(1, (waiting.Count + columns - 1) / columns);
 
         private void Awake()
         {
             cardTemplate.SetActive(false);
+            paperColor = cardTemplate.GetComponent<Image>().color;
+            numberColor = cardTemplate.transform.Find("Number").GetComponent<TMP_Text>().color;
+            lineColor = cardTemplate.transform.Find("Line Bar").GetComponent<Image>().color;
             for (var i = 0; i < columns; i++)
             {
                 var root = Instantiate(cardTemplate, cardTemplate.transform.parent);
@@ -52,6 +59,8 @@ namespace Dosirak.Orders
                     Root = root,
                     Number = root.transform.Find("Number").GetComponent<TMP_Text>(),
                     Time = root.transform.Find("Time").GetComponent<TMP_Text>(),
+                    Paper = root.GetComponent<Image>(),
+                    LineBar = root.transform.Find("Line Bar").GetComponent<Image>(),
                     LineTemplate = lineTemplate,
                 });
             }
@@ -137,6 +146,10 @@ namespace Dosirak.Orders
         private void Fill(Card card, OrderCustomer customer)
         {
             card.Number.text = Loc.Get(customer.IsDelivery ? "orderBoard.delivery" : "orderBoard.number", customer.Number);
+            // 배달 칸은 주문을 받은 앱의 색으로 종이, 번호, 줄을 물들인다.
+            card.Paper.color = customer.IsDelivery ? customer.App.BoardPaper : paperColor;
+            card.Number.color = customer.IsDelivery ? customer.App.BoardNumber : numberColor;
+            card.LineBar.color = customer.IsDelivery ? customer.App.BoardLine : lineColor;
             foreach (var line in card.Lines) Destroy(line);
             card.Lines.Clear();
             foreach (var menu in customer.Order)

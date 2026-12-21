@@ -24,10 +24,22 @@ namespace Dosirak.Orders
         [SerializeField] private Color color;
         [Tooltip("주문이 들어올 때 받을 때까지 되풀이하는 소리.")]
         [SerializeField] private AudioClip ring;
+        [Tooltip("소리가 한 번 끝나고 다시 울리기까지 쉬는 시간(초).")]
+        [SerializeField] private float ringGap;
+        [Tooltip("주문 내역 모니터에서 이 앱 배달 칸의 종이 색.")]
+        [SerializeField] private Color boardPaper;
+        [Tooltip("주문 내역 모니터에서 이 앱 배달 칸의 번호 글자색.")]
+        [SerializeField] private Color boardNumber;
+        [Tooltip("주문 내역 모니터에서 이 앱 배달 칸의 번호 밑 줄 색.")]
+        [SerializeField] private Color boardLine;
 
         public string DisplayName => Loc.Get(nameText);
         public Color Color => color;
         public AudioClip Ring => ring;
+        public float RingGap => ringGap;
+        public Color BoardPaper => boardPaper;
+        public Color BoardNumber => boardNumber;
+        public Color BoardLine => boardLine;
     }
 
     public class PosTerminal : MonoBehaviour, IInteractable
@@ -97,6 +109,7 @@ namespace Dosirak.Orders
         private readonly List<GameObject> lines = new List<GameObject>();
         private readonly List<Item> receipts = new List<Item>();
         private Coroutine loop;
+        private Coroutine ringLoop;
 
         public string UseLabel => Loc.Get(useLabel);
         public bool IsViewing => state == State.Viewing;
@@ -182,21 +195,33 @@ namespace Dosirak.Orders
                 lines.Add(line);
             }
             popup.SetActive(true);
-            if (ringer != null && app.Ring != null)
-            {
-                ringer.clip = app.Ring;
-                ringer.loop = true;
-                ringer.Play();
-            }
+            if (ringer != null && app.Ring != null) ringLoop = StartCoroutine(RingLoop(app));
             RefreshTime();
             return true;
+        }
+
+        // 주문이 떠 있는 동안 소리를 한 번 끝까지 울리고 ringGap초 쉰 뒤 다시 울린다.
+        private IEnumerator RingLoop(DeliveryApp ringApp)
+        {
+            ringer.loop = false;
+            ringer.clip = ringApp.Ring;
+            while (ringing)
+            {
+                ringer.Play();
+                yield return new WaitForSeconds(ringApp.Ring.length + ringApp.RingGap);
+            }
+            ringLoop = null;
         }
 
         private void Accept()
         {
             if (!ringing) return;
             var rider = spawner.SpawnRider(menus, UnityEngine.Random.Range(flow.DispatchSeconds.x, flow.DispatchSeconds.y));
-            if (rider != null) PrintReceipt(rider.Number);
+            if (rider != null)
+            {
+                rider.App = app;
+                PrintReceipt(rider.Number);
+            }
             Close();
         }
 
@@ -219,7 +244,12 @@ namespace Dosirak.Orders
         {
             ringing = false;
             popup.SetActive(false);
-            if (ringer != null) ringer.Stop();
+            // 울리던 소리는 끊지 않고 끝까지 울린다. 다음 소리만 울리지 않는다.
+            if (ringLoop != null)
+            {
+                StopCoroutine(ringLoop);
+                ringLoop = null;
+            }
             if (state == State.Viewing) Leave();
         }
 
