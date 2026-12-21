@@ -37,8 +37,8 @@ namespace Dosirak.Shop
         [SerializeField] private List<ShopCategory> shopCategories = new List<ShopCategory> { ShopCategory.Cooking, ShopCategory.Storage, ShopCategory.Interior, ShopCategory.Finish };
         [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 앱 아이콘 위에 복제해 씌운다.")]
         [SerializeField] private GameObject highlightTemplate;
-        [Tooltip("강조가 있을 때 강조하지 않는 앱 아이콘에 곱할 색.")]
-        [SerializeField] private Color dimColor = new Color(0.45f, 0.45f, 0.45f);
+        [Tooltip("강조가 있을 때 바탕화면 전체를 어둡게 덮는 그림. 강조한 앱 아이콘만 이 위에 그려 밝게 남긴다.")]
+        [SerializeField] private GameObject dimOverlay;
 
         private InputAction closeMenu;
         // 오른쪽 클릭도 Esc처럼 뒤로 간다(앱 닫기, 바탕화면에서는 PC 나가기).
@@ -54,8 +54,8 @@ namespace Dosirak.Shop
         private Quaternion viewRotation;
         private GameObject ingredientFrame;
         private GameObject shopFrame;
-        // 앱 아이콘 그림들의 원래 색. 흐리게 했다가 되돌릴 때 쓴다.
-        private readonly Dictionary<Graphic, Color> appColors = new Dictionary<Graphic, Color>();
+        private bool ingredientLit;
+        private bool shopLit;
 
         // PC 화면을 쓰는 중이다(다가가는 중과 물러나는 중 포함).
         public bool IsOn => state != State.Off;
@@ -67,21 +67,45 @@ namespace Dosirak.Shop
             back = map.FindAction("Whole", true);
             raycaster.enabled = false;
             if (highlightTemplate != null) highlightTemplate.SetActive(false);
+            if (dimOverlay != null) dimOverlay.SetActive(false);
             ingredientApp.onClick.AddListener(() => window.Open(Loc.Get(ingredientTitle), ingredientCategories));
             shopApp.onClick.AddListener(() => window.Open(Loc.Get(shopTitle), shopCategories));
         }
 
         // 강조할 상품과 더 사야 할 개수를 바꾼다. 그 상품의 분류를 가진 앱 아이콘과 구매 창 안의 상품을 강조하고,
-        // 강조가 있으면 강조하지 않는 앱 아이콘은 어둡게 한다.
+        // 강조가 있으면 바탕화면을 어둡게 덮고 강조한 앱 아이콘만 덮개 위에 그린다.
         public void SetHighlights(IReadOnlyDictionary<ShopItemData, int> targets)
         {
             window.SetHighlights(targets);
             if (highlightTemplate == null) return;
-            var any = targets != null && targets.Count > 0;
-            var ingredientOn = ShowFrame(ref ingredientFrame, ingredientApp, ingredientCategories, targets);
-            var shopOn = ShowFrame(ref shopFrame, shopApp, shopCategories, targets);
-            Dim(ingredientApp, ingredientFrame, any && !ingredientOn);
-            Dim(shopApp, shopFrame, any && !shopOn);
+            ingredientLit = ShowFrame(ref ingredientFrame, ingredientApp, ingredientCategories, targets);
+            shopLit = ShowFrame(ref shopFrame, shopApp, shopCategories, targets);
+            UpdateDim();
+        }
+
+        // 앱 창이 열려 있으면 덮개와 띄운 아이콘을 내린다. 띄운 아이콘이 창 위에 그려지지 않게 하려는 것이다.
+        private void UpdateDim()
+        {
+            var on = dimOverlay != null && (ingredientLit || shopLit) && !window.IsOpen;
+            if (dimOverlay != null) dimOverlay.SetActive(on);
+            Lift(ingredientApp, on && ingredientLit);
+            Lift(shopApp, on && shopLit);
+        }
+
+        // 앱 아이콘에 따로 그리는 캔버스를 붙여 덮개보다 위에 그린다. 클릭 판정도 함께 붙인다.
+        private void Lift(Button app, bool lift)
+        {
+            var canvas = app.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                if (!lift) return;
+                canvas = app.gameObject.AddComponent<Canvas>();
+                app.gameObject.AddComponent<GraphicRaycaster>();
+            }
+            canvas.overrideSorting = lift;
+            canvas.sortingOrder = raycaster.GetComponent<Canvas>().sortingOrder + 1;
+            // 따로 붙인 캔버스는 바탕화면의 클릭 판정이 보지 않으므로, 같은 때에만 켜지는 판정을 따로 둔다.
+            app.GetComponent<GraphicRaycaster>().enabled = raycaster.enabled;
         }
 
         private bool ShowFrame(ref GameObject frame, Button app, List<ShopCategory> categories, IReadOnlyDictionary<ShopItemData, int> targets)
@@ -99,20 +123,6 @@ namespace Dosirak.Shop
             return on;
         }
 
-        // 앱 아이콘의 그림을 어둡게 하거나 되돌린다. 강조 테두리는 건드리지 않는다.
-        private void Dim(Button app, GameObject frame, bool dim)
-        {
-            foreach (var g in app.GetComponentsInChildren<Graphic>(true))
-            {
-                if (frame != null && g.transform.IsChildOf(frame.transform)) continue;
-                if (!appColors.TryGetValue(g, out var original))
-                {
-                    original = g.color;
-                    appColors[g] = original;
-                }
-                g.color = dim ? original * dimColor : original;
-            }
-        }
 
         public void Open()
         {
@@ -138,6 +148,7 @@ namespace Dosirak.Shop
                     state = State.Desktop;
                     break;
                 case State.Desktop:
+                    UpdateDim();
                     if (!closeMenu.WasPressedThisFrame() && !back.WasPressedThisFrame()) break;
                     if (window.IsOpen) window.Close();
                     else TurnOff();
@@ -180,6 +191,7 @@ namespace Dosirak.Shop
         {
             if (window.IsOpen) window.Close();
             raycaster.enabled = false;
+            UpdateDim();
             controller.Frozen = true;
             controller.MenuOpen = false;
             Begin(State.ZoomOut);

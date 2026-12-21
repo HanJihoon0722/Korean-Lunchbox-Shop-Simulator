@@ -1,4 +1,4 @@
-// 강조 테두리처럼 UI 그림의 알파를 천천히 깜빡이게 하는 컴포넌트
+// 강조 테두리처럼 UI 그림의 알파와 크기를 천천히 깜빡이게 하는 컴포넌트
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +10,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private float minAlpha = 0.35f;
         [Tooltip("1초에 몇 번 깜빡이는지.")]
         [SerializeField] private float speed = 1.2f;
+        [Tooltip("밝을 때 커지는 비율. 0.02면 2% 커졌다 돌아온다.")]
+        [SerializeField] private float scaleAmount = 0.02f;
 
         private Graphic graphic;
         private float baseAlpha;
@@ -27,6 +29,7 @@ namespace Dosirak.Tutorial
             var c = graphic.color;
             c.a = baseAlpha * Mathf.Lerp(minAlpha, 1f, t);
             graphic.color = c;
+            transform.localScale = Vector3.one * (1f + scaleAmount * t);
         }
     }
 }
