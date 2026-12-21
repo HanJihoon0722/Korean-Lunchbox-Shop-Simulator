@@ -468,6 +468,8 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 ## 8. PoC 씬 재생성
 
+- 튜토리얼 씬(`Assets/04. Scenes/Tutorial/Tutorial.unity`)은 메인 씬을 복사해 가게 안을 비운 씬이다. 건물, 조명, 블라인드, 뒷마당(택배 존, 사장 차량), 손님 스포너, 영업과 운영 시스템, HUD는 메인과 같다. 남긴 기구는 포스기, 주문 내역 모니터 둘, 작업대 1(위에 작업용 PC, 치킨 슬라이서), 튀김기 1(튀김 바구니 셋)이다. 메인 씬을 고쳐도 튜토리얼 씬에는 따라 들어가지 않는다.
+
 - 메뉴 `Dosirak > PoC > Build Chicken Mayo Scene`을 실행하면 데이터, 프리팹, 씬(`Assets/04. Scenes/PoC/PoC_ChickenMayo.unity`)을 다시 만든다.
 - 씬을 손으로 고쳤다면 재생성 시 덮어쓰이니 주의한다.
 
