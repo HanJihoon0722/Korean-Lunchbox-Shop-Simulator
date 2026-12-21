@@ -46,12 +46,10 @@ namespace Dosirak.Data
         [SerializeField] private Vector2 deliveryInterval = new Vector2(40f, 90f);
         [Tooltip("포스기에 뜬 주문을 수락할 수 있는 시간(초). 넘기면 놓친 주문이다.")]
         [SerializeField] private float acceptSeconds = 40f;
-        [Tooltip("수락한 뒤 배달 기사가 가게에 나타날 때까지 초(최소, 최대). 그동안 주문 내역에는 배차 중으로 보인다.")]
-        [SerializeField] private Vector2 dispatchSeconds = new Vector2(25f, 40f);
-        [Tooltip("배달 기사가 배달 칸에 선 뒤 메뉴 개수와 상관없이 기본으로 기다리는 초.")]
-        [SerializeField] private float riderWaitBaseSeconds = 60f;
-        [Tooltip("배달 기사가 메뉴 하나마다 더 기다리는 초.")]
-        [SerializeField] private float riderWaitPerMenuSeconds = 35f;
+        [Tooltip("배달 주문 전체 시간(수락부터 기사가 떠날 때까지)이 같은 메뉴를 시킨 방문 손님의 기다리는 시간에서 차지하는 비율.")]
+        [Range(0f, 1f)] [SerializeField] private float riderTimeShare = 0.9f;
+        [Tooltip("배달 주문 전체 시간 중 배차(수락 뒤 기사가 가게에 나타날 때까지, 주문 내역에 배차 중으로 보임)가 차지하는 비율. 나머지는 기사가 배달 칸에 선 뒤 기다리는 시간이다.")]
+        [Range(0f, 1f)] [SerializeField] private float dispatchShare = 0.8f;
         [Tooltip("배달 기사 모습. 비워 두면 손님 모습에서 고른다.")]
         [SerializeField] private List<GameObject> riderPrefabs = new List<GameObject>();
 
@@ -100,7 +98,6 @@ namespace Dosirak.Data
         public float DeliveryFirstDelay => deliveryFirstDelay;
         public Vector2 DeliveryInterval => deliveryInterval;
         public float AcceptSeconds => acceptSeconds;
-        public Vector2 DispatchSeconds => dispatchSeconds;
         public IReadOnlyList<GameObject> RiderPrefabs => riderPrefabs.Count > 0 ? riderPrefabs : customerPrefabs;
         public float WalkSpeed => walkSpeed;
         public float WalkClipSpeed => walkClipSpeed;
@@ -133,7 +130,10 @@ namespace Dosirak.Data
 
         public float WaitSeconds(int menuCount) => waitBaseSeconds + waitPerMenuSeconds * menuCount;
 
-        public float RiderWaitSeconds(int menuCount) => riderWaitBaseSeconds + riderWaitPerMenuSeconds * menuCount;
+        // 배달 주문 전체 시간은 방문 손님 기다리는 시간의 riderTimeShare배다. 그중 dispatchShare가 배차, 나머지가 기사가 서서 기다리는 시간이다.
+        public float RiderDispatchSeconds(int menuCount) => WaitSeconds(menuCount) * riderTimeShare * dispatchShare;
+
+        public float RiderWaitSeconds(int menuCount) => WaitSeconds(menuCount) * riderTimeShare * (1f - dispatchShare);
 
         // 가중치 비율로 칸 하나를 고른다. 가중치가 모두 0이면 첫 칸이다.
         private static int Pick(int count, Func<int, float> weightOf)

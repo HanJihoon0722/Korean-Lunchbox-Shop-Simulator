@@ -1,15 +1,12 @@
-// 카운터 포스기. 영업 중 배달 앱 주문이 소리와 함께 화면 가운데 팝업으로 뜨고, 다가가 수락하면 배달 기사를 부르고 영수증을 뽑는다. 거절하면 버리고, 수락 시간을 넘기면 놓쳐 별점이 깎인다
+// 카운터 포스기. 영업 중 배달 앱 주문이 소리와 함께 화면 가운데 팝업으로 뜨고, 에임으로 화면 버튼(PosButton)을 눌러 수락하면 배달 기사를 부르고 영수증을 뽑는다. 거절하면 버리고, 수락 시간을 넘기면 놓쳐 별점이 깎인다
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
-using Dosirak.Interaction;
-using Dosirak.Player;
 using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
@@ -42,25 +39,17 @@ namespace Dosirak.Orders
         public Color BoardLine => boardLine;
     }
 
-    public class PosTerminal : MonoBehaviour, IInteractable
+    public class PosTerminal : MonoBehaviour
     {
-        private enum State { Off, ZoomIn, Viewing, ZoomOut }
-
-        [SerializeField] private InputActionAsset actions;
-        [SerializeField] private PlayerController controller;
-        [SerializeField] private Camera cam;
         [SerializeField] private CustomerFlowData flow;
         [SerializeField] private BusinessDay day;
         [SerializeField] private CustomerSpawner spawner;
         [SerializeField] private ShopReputation reputation;
         [SerializeField] private RewardPopup rewardPopup;
-        [SerializeField] private LocalizedString useLabel = new LocalizedString(Loc.UiTable, "pos.use");
         [Header("배달 앱")]
         [SerializeField] private List<DeliveryApp> apps = new List<DeliveryApp>();
         [SerializeField] private AudioSource ringer;
         [Header("화면")]
-        [Tooltip("화면 위 캔버스의 클릭 판정. 다가가 있는 동안에만 켠다.")]
-        [SerializeField] private GraphicRaycaster raycaster;
         [SerializeField] private GameObject popup;
         [SerializeField] private Image header;
         [SerializeField] private TMP_Text appText;
@@ -72,14 +61,6 @@ namespace Dosirak.Orders
         [SerializeField] private Image timeBar;
         [SerializeField] private Button acceptButton;
         [SerializeField] private Button rejectButton;
-        [Header("시점")]
-        [Tooltip("화면 가운데. 앞(z)이 화면 안쪽을 본다.")]
-        [SerializeField] private Transform viewAnchor;
-        [Tooltip("화면의 가로, 세로(m).")]
-        [SerializeField] private Vector2 screenSize = new Vector2(0.285f, 0.205f);
-        [Tooltip("다가간 뒤 화면이 게임 화면에서 차지하는 비율.")]
-        [SerializeField] private float fill = 0.85f;
-        [SerializeField] private float zoomSeconds = 0.6f;
         [Header("영수증")]
         [SerializeField] private Item receiptPrefab;
         [Tooltip("영수증이 나와 놓이는 자리(상판 윗면). 영수증은 이 자리의 방향(좌우로 조금 흩트림)으로 놓인다.")]
@@ -89,17 +70,6 @@ namespace Dosirak.Orders
         [SerializeField] private float receiptYawJitter = 12f;
         [Tooltip("놓친 주문의 별점 떠오르기를 띄우는 자리.")]
         [SerializeField] private Transform popupAnchor;
-
-        private InputAction closeMenu;
-        private InputAction back;
-        private State state;
-        private float timer;
-        private Vector3 homePosition;
-        private Quaternion homeRotation;
-        private Vector3 localPosition;
-        private Quaternion localRotation;
-        private Vector3 viewPosition;
-        private Quaternion viewRotation;
 
         // 지금 화면에 떠 있는 주문. 한 번에 하나만 뜬다.
         private bool ringing;
@@ -111,20 +81,12 @@ namespace Dosirak.Orders
         private Coroutine loop;
         private Coroutine ringLoop;
 
-        public string UseLabel => Loc.Get(useLabel);
-        public bool IsViewing => state == State.Viewing;
         public bool Ringing => ringing;
 
         private void Awake()
         {
-            var map = actions.FindActionMap("Player", true);
-            closeMenu = map.FindAction("CloseMenu", true);
-            back = map.FindAction("Whole", true);
-            raycaster.enabled = false;
             lineTemplate.SetActive(false);
             popup.SetActive(false);
-            acceptButton.onClick.AddListener(Accept);
-            rejectButton.onClick.AddListener(Reject);
         }
 
         private void OnEnable()
@@ -213,10 +175,10 @@ namespace Dosirak.Orders
             ringLoop = null;
         }
 
-        private void Accept()
+        public void Accept()
         {
             if (!ringing) return;
-            var rider = spawner.SpawnRider(menus, UnityEngine.Random.Range(flow.DispatchSeconds.x, flow.DispatchSeconds.y));
+            var rider = spawner.SpawnRider(menus, flow.RiderDispatchSeconds(menus.Count));
             if (rider != null)
             {
                 rider.App = app;
@@ -225,7 +187,7 @@ namespace Dosirak.Orders
             Close();
         }
 
-        private void Reject()
+        public void Reject()
         {
             if (!ringing) return;
             Close();
@@ -250,7 +212,6 @@ namespace Dosirak.Orders
                 StopCoroutine(ringLoop);
                 ringLoop = null;
             }
-            if (state == State.Viewing) Leave();
         }
 
         // 받침 앞 영수증 자리에 새 영수증을 놓는다. 앞서 나온 영수증이 그 자리에 남아 있으면 그 위에 겹쳐 놓는다.
@@ -275,20 +236,6 @@ namespace Dosirak.Orders
             timeText.text = Loc.Get("pos.timeLeft", Mathf.CeilToInt(acceptLeft));
         }
 
-        public void Use()
-        {
-            if (state != State.Off) return;
-            controller.MenuOpen = true;
-            var t = cam.transform;
-            localPosition = t.localPosition;
-            localRotation = t.localRotation;
-            homePosition = t.position;
-            homeRotation = t.rotation;
-            viewRotation = viewAnchor.rotation;
-            viewPosition = viewAnchor.position - viewAnchor.forward * ViewDistance();
-            Begin(State.ZoomIn);
-        }
-
         private void Update()
         {
             if (ringing)
@@ -297,54 +244,6 @@ namespace Dosirak.Orders
                 if (acceptLeft <= 0f) Miss();
                 else RefreshTime();
             }
-            switch (state)
-            {
-                case State.ZoomIn:
-                    if (!Move(homePosition, homeRotation, viewPosition, viewRotation)) break;
-                    raycaster.enabled = true;
-                    state = State.Viewing;
-                    break;
-                case State.Viewing:
-                    if (closeMenu.WasPressedThisFrame() || back.WasPressedThisFrame()) Leave();
-                    break;
-                case State.ZoomOut:
-                    if (!Move(viewPosition, viewRotation, homePosition, homeRotation)) break;
-                    cam.transform.localPosition = localPosition;
-                    cam.transform.localRotation = localRotation;
-                    controller.Frozen = false;
-                    state = State.Off;
-                    break;
-            }
-        }
-
-        // 커서는 곧바로 잠그고, 시선이 다 돌아올 때까지 조작만 멈춘다.
-        private void Leave()
-        {
-            raycaster.enabled = false;
-            controller.Frozen = true;
-            controller.MenuOpen = false;
-            Begin(State.ZoomOut);
-        }
-
-        private float ViewDistance()
-        {
-            var halfV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            var halfH = halfV * cam.aspect;
-            return Mathf.Max(screenSize.y * 0.5f / halfV, screenSize.x * 0.5f / halfH) / fill;
-        }
-
-        private void Begin(State next)
-        {
-            state = next;
-            timer = 0f;
-        }
-
-        private bool Move(Vector3 fromPosition, Quaternion fromRotation, Vector3 toPosition, Quaternion toRotation)
-        {
-            timer += zoomSeconds > 0f ? Time.deltaTime / zoomSeconds : 1f;
-            var s = Mathf.SmoothStep(0f, 1f, timer);
-            cam.transform.SetPositionAndRotation(Vector3.Lerp(fromPosition, toPosition, s), Quaternion.Slerp(fromRotation, toRotation, s));
-            return timer >= 1f;
         }
     }
 }

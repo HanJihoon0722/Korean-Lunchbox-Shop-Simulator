@@ -647,13 +647,13 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 무엇을 들고 있든 열고 닫는다. 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는데, 이것은 맨손이거나 주걱을 든 채로만 한다.
-        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터, 튀김기 전원은 무엇을 들고 있든 E처럼 쓴다.
+        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터, 포스기 화면 버튼, 튀김기 전원은 무엇을 들고 있든 E처럼 쓴다.
         // 기름이 든 식용유 통을 들고 튀김기를 보면 왼쪽 클릭은 붓기이므로 전원은 E로만 켜고 끈다.
         private static Action PlanClickUse(IInteractable target, bool pouring, out string label)
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosTerminal) && !(target is ShopBlind) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is ShopBlind) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
