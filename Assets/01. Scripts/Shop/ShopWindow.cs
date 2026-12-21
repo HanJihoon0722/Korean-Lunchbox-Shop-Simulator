@@ -32,6 +32,8 @@ namespace Dosirak.Shop
         [SerializeField] private int maxQuantity = 99;
         [SerializeField] private Color tabColor = new Color(0.85f, 0.82f, 0.76f);
         [SerializeField] private Color selectedTabColor = new Color(1f, 0.78f, 0.35f);
+        [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 상품 카드와 탭 위에 복제해 씌운다. 자식 \"구매 수\"(살 개수 표, 자식 TMP)를 가진다.")]
+        [SerializeField] private GameObject highlightTemplate;
 
         private class CartLine
         {
@@ -48,6 +50,15 @@ namespace Dosirak.Shop
         // 앱마다 따로 두는 장바구니. 앱이 넘긴 분류 목록이 열쇠다. 창을 닫아도 남고, 사면 비운다.
         private readonly Dictionary<object, List<CartLine>> carts = new Dictionary<object, List<CartLine>>();
         private List<CartLine> cart = new List<CartLine>();
+        // 강조할 상품과 더 사야 할 개수. 장바구니에 담긴 만큼 빼고 남은 것만 강조한다.
+        private readonly Dictionary<ShopItemData, int> needed = new Dictionary<ShopItemData, int>();
+        // 지금 보이는 상품 카드와 그 위의 강조 테두리.
+        private readonly Dictionary<GameObject, ShopItemData> cardItems = new Dictionary<GameObject, ShopItemData>();
+        private readonly Dictionary<GameObject, GameObject> cardFrames = new Dictionary<GameObject, GameObject>();
+        private readonly Dictionary<ShopCategory, GameObject> tabFrames = new Dictionary<ShopCategory, GameObject>();
+
+        // 구매가 끝나면 장바구니 줄마다 상품과 개수를 알린다.
+        public event System.Action<ShopItemData, int> Purchased;
 
         public bool IsOpen => panel.activeSelf;
 
@@ -55,6 +66,7 @@ namespace Dosirak.Shop
         {
             panel.SetActive(false);
             tabTemplate.gameObject.SetActive(false);
+            if (highlightTemplate != null) highlightTemplate.SetActive(false);
             cardTemplate.SetActive(false);
             cartLineTemplate.SetActive(false);
             closeButton.onClick.AddListener(Close);
@@ -72,6 +84,79 @@ namespace Dosirak.Shop
                 tab.GetComponentInChildren<TMP_Text>().text = CategoryName(category);
                 tab.onClick.AddListener(() => Show(category));
                 tabs[category] = tab;
+            }
+        }
+
+        // 강조할 상품과 더 사야 할 개수를 바꾼다. 장바구니에 그만큼 담지 않은 상품 카드와, 그 상품이 있는 분류 탭에 테두리를 씌운다.
+        public void SetHighlights(IReadOnlyDictionary<ShopItemData, int> targets)
+        {
+            needed.Clear();
+            if (targets != null)
+                foreach (var pair in targets) needed[pair.Key] = pair.Value;
+            if (IsOpen) ShowFrames();
+        }
+
+        // 더 담아야 할 개수. 강조하지 않는 상품은 0이다.
+        private int StillNeeded(ShopItemData item)
+        {
+            if (!needed.TryGetValue(item, out var n)) return 0;
+            var line = cart.Find(l => l.Item == item);
+            return Mathf.Max(0, n - (line != null ? line.Count : 0));
+        }
+
+        private void ShowFrames()
+        {
+            if (highlightTemplate == null) return;
+            foreach (var pair in cardItems)
+            {
+                var left = StillNeeded(pair.Value);
+                if (!cardFrames.TryGetValue(pair.Key, out var frame))
+                {
+                    if (left <= 0) continue;
+                    frame = AddFrame(highlightTemplate, pair.Key.transform);
+                    cardFrames[pair.Key] = frame;
+                }
+                frame.SetActive(left > 0);
+                SetFrameCount(frame, left);
+            }
+        }
+
+        // 대상 위에 강조 테두리 본을 복제해 씌운다. 배치(Layout Group)에서는 빠진다.
+        public static GameObject AddFrame(GameObject template, Transform target)
+        {
+            var frame = Instantiate(template, target, false);
+            frame.SetActive(true);
+            var rt = (RectTransform)frame.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            frame.transform.SetAsLastSibling();
+            SetFrameCount(frame, 0);
+            return frame;
+        }
+
+        // 테두리 위 가운데의 "N개 구매" 표. 0이면 숨긴다.
+        public static void SetFrameCount(GameObject frame, int count)
+        {
+            var badge = frame.transform.Find("구매 수");
+            if (badge == null) return;
+            badge.gameObject.SetActive(count > 0);
+            if (count > 0) badge.GetComponentInChildren<TMP_Text>().text = Loc.Get("shop.needCount", count);
+        }
+
+        private void ShowTabFrames()
+        {
+            foreach (var pair in tabs)
+            {
+                var on = items.Exists(i => i.Category == pair.Key && StillNeeded(i) > 0);
+                if (!tabFrames.TryGetValue(pair.Key, out var frame))
+                {
+                    if (!on) continue;
+                    frame = AddFrame(highlightTemplate, pair.Value.transform);
+                    tabFrames[pair.Key] = frame;
+                }
+                frame.SetActive(on);
             }
         }
 
@@ -114,9 +199,12 @@ namespace Dosirak.Shop
         {
             current = category;
             foreach (var pair in tabs) pair.Value.image.color = pair.Key == category ? selectedTabColor : tabColor;
+            ShowTabFrames();
 
             foreach (var card in cards) Remove(card);
             cards.Clear();
+            cardItems.Clear();
+            cardFrames.Clear();
             foreach (var item in items)
             {
                 if (item.Category != category) continue;
@@ -139,8 +227,10 @@ namespace Dosirak.Shop
                     count.text = "1";
                 });
                 cards.Add(card);
+                cardItems[card] = item;
             }
             cardTemplate.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 1f;
+            ShowFrames();
         }
 
         // Destroy는 프레임 끝에 지우므로, 먼저 꺼서 배치(Layout Group)에서 바로 빠지게 한다.
@@ -189,6 +279,7 @@ namespace Dosirak.Shop
                 cartLines.Add(row);
             }
             cartEmptyText.gameObject.SetActive(cart.Count == 0);
+            ShowFrames();
             Refresh();
         }
 
@@ -209,9 +300,11 @@ namespace Dosirak.Shop
                 var perBox = line.Item.IsFixture ? 1 : Mathf.Max(1, line.Item.BagsPerBox);
                 for (var left = line.Count; left > 0; left -= perBox) delivery.Order(line.Item, Mathf.Min(left, perBox));
             }
+            var bought = new List<CartLine>(cart);
             cart.Clear();
             ShowCart();
             statusText.text = Loc.Get("shop.ordered");
+            foreach (var line in bought) Purchased?.Invoke(line.Item, line.Count);
         }
 
         // 돈과 합계, 구매 버튼을 갱신한다. 장바구니가 비었거나 돈이 모자라면 살 수 없다.

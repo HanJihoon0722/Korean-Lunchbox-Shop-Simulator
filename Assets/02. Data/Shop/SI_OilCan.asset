@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_OilCan
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 5420312139202560
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  icon: {fileID: 2800000, guid: f67fbf95e6c083b469035702414c9a67, type: 3}
+  price: 15000
+  unlockLevel: 0
+  category: 3
+  fixturePrefab: {fileID: 0}
+  bagBox: {fileID: 8734326624482613877, guid: 0c61423e38305b448a0e474e0874a30d, type: 3}
+  bagPrefab: {fileID: 8251433425385468304, guid: 8087d5f70d61a7444baf25188f23d838, type: 3}
+  bagKind: {fileID: 11400000, guid: 9843934ddb30e5446bc1552daa83cf20, type: 2}
+  fillKind: {fileID: 0}
+  piecePrefab: {fileID: 0}
+  bagsPerBox: 1
+  piecesPerUnit: 1
+  references:
+    version: 2
+    RefIds: []
