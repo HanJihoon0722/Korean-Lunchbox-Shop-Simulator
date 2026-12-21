@@ -298,7 +298,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 둘 중 하나만 채운다. `fixturePrefab`이 있으면 기구 상자, 없으면 봉지 상자다.
 - 봉지 상자 값으로 낱개 물건도 판다. 공용 트레이(`SI_GNPan`)는 `bagPrefab` `P_Tool_GNPan`, `bagKind` `ID_GNPan`이고 `fillKind`가 비어 있다. `fillKind`가 비어 있으면 상자 패널 줄은 "봉지" 없이 이름만 쓴다. 구매 창 이름은 어느 상품이든 이름만 쓴다.
 - 상품 이름이 이미 상자 이름 꼴(`box.title`의 "상자")로 끝나면 `CardboardBox.Describe`가 제목에 "상자"를, 줄에 "봉지"를 덧붙이지 않는다. 그래서 "OO 상자 상자"나 "OO 상자 봉지"가 되지 않는다.
-- 상품 에셋은 `Assets/02. Data/Shop/`, 아이콘은 `Assets/05. Art/Icons/T_Icon_*`에 둔다. 아이콘은 프리팹을 카메라로 찍어 만든다.
+- 상품 에셋은 `Assets/02. Data/Shop/`, 아이콘은 `Assets/05. Art/Icons/T_Icon_*`에 둔다. 아이콘은 프리팹을 카메라로 찍어 만든다. 같은 종류(소스류 등)는 같은 구도로 찍는다. 물건을 y축 -30도 돌려 눕히고 55도 내려다보는 정사영 카메라로, 물건이 화면에 꽉 차게 찍는다. 아이콘을 찍을 때만 재질 복사본의 반사(Smoothness 0.15, 하이라이트와 환경 반사 끔)를 줄여 색이 하얗게 날아가지 않게 한다. 상점의 수저 세트 상품(`SI_CutleryBag`)은 봉지 대신 비닐에 든 수저 세트 아이콘(`T_Icon_CutlerySet`)을 쓴다.
 
 **런타임 (`Dosirak.Shop`)**
 - `Wallet`(씬에 하나). 돈(`startMoney` 인스펙터 값에서 시작), `TrySpend`, 바뀌면 알리는 이벤트. 메인 씬 HUD가 오른쪽 위에 보여 준다.
