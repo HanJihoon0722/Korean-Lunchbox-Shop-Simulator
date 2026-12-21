@@ -41,6 +41,9 @@ namespace Dosirak.Orders
         private int count;
         // 그날 수락한 배달 주문 수. 영수증 번호로 쓴다.
         private int deliveryCount;
+        // 방문 손님 사이 최소 간격(게임 분)과 마지막 방문 손님이 들어온 시각.
+        private float walkInGap;
+        private float lastWalkIn = float.NegativeInfinity;
 
         // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
         public bool RiderRoom => deliveryLane != null && deliveryLane.HasRoom;
@@ -69,12 +72,14 @@ namespace Dosirak.Orders
             if (deliveryLane != null) deliveryLane.Clear();
             count = 0;
             deliveryCount = 0;
+            lastWalkIn = float.NegativeInfinity;
         }
 
         private void OnOpened()
         {
             plan.Clear();
             plan.AddRange(flow.PlanDay(day.Minutes));
+            walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
             StartCoroutine(SpawnLoop());
         }
 
@@ -173,9 +178,11 @@ namespace Dosirak.Orders
             {
                 CounterLane lane;
                 int index;
-                while ((index = NextDue(false)) < 0 || !day.Accepting || (lane = ShortestLane()) == null) yield return null;
+                // 시각이 된 손님이 여럿이어도 앞 손님과 walkInGap 넘게 떨어져야 들어온다.
+                while ((index = NextDue(false)) < 0 || !day.Accepting || day.Minutes < lastWalkIn + walkInGap || (lane = ShortestLane()) == null) yield return null;
                 var menus = plan[index].Menus;
                 plan.RemoveAt(index);
+                lastWalkIn = day.Minutes;
                 Spawn(lane, menus);
             }
         }

@@ -37,6 +37,8 @@ namespace Dosirak.Data
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
         [Tooltip("문을 연 뒤 이 분(게임 분) 안에 방문 손님이 적어도 한 명 온다. 열었는데 아무도 안 오면 답답해서다.")]
         [SerializeField] private float firstGuestWithinMinutes = 40f;
+        [Tooltip("방문 손님 사이 최소 간격. 그날 방문 손님 평균 간격(문 연 시각부터 lastOrderHour까지를 방문 손님 수로 나눈 것)의 이 비율이다. 시각이 몰리거나 줄이 막혀 밀려도 이 간격보다 붙어 들어오지 않는다.")]
+        [Range(0f, 1f)] [SerializeField] private float walkInGapShare = 0.3f;
         [Tooltip("주문이 들어오는 마지막 시각(시). 문 닫기 직전에는 오지 않는다.")]
         [SerializeField] private float lastOrderHour = 20.5f;
         [Tooltip("시각(시, 가로)마다 주문이 몰리는 정도(세로). 높은 시각에 많이 온다. 점심(12시)과 저녁(18시)이 높다.")]
@@ -174,6 +176,16 @@ namespace Dosirak.Data
                 walkIns[UnityEngine.Random.Range(0, walkIns.Count)].Minutes = openMinutes + UnityEngine.Random.Range(0f, firstGuestWithinMinutes);
             plan.Sort((a, b) => a.Minutes.CompareTo(b.Minutes));
             return plan;
+        }
+
+        // 그날 계획의 방문 손님 사이 최소 간격(게임 분). 방문 손님 평균 간격의 walkInGapShare배다.
+        public float WalkInGapMinutes(IReadOnlyList<PlannedOrder> plan, float openMinutes)
+        {
+            var walkIns = 0;
+            foreach (var order in plan)
+                if (!order.Delivery) walkIns++;
+            if (walkIns == 0) return 0f;
+            return Mathf.Max(0f, lastOrderHour * 60f - openMinutes) / walkIns * walkInGapShare;
         }
 
         // from시부터 to시 사이에서 rush 곡선 높이에 비례하게 시각 하나를 뽑는다.
