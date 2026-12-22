@@ -1,4 +1,4 @@
-// 튜토리얼 9단계(배달 주문)의 진행을 살핀다. 포스기에 치킨마요 하나짜리 배달 주문을 띄우고, 수락, 만들기, 영수증 붙이기, 픽업대에 올리기까지 다음 할 일을 정한다
+// 튜토리얼 8단계(배달 주문)의 진행을 살핀다. 포스기에 치킨마요 하나짜리 배달 주문을 띄우고, 수락, 만들기, 영수증 붙이기, 픽업대에 올리기까지 다음 할 일을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Orders;
@@ -9,7 +9,7 @@ namespace Dosirak.Tutorial
 {
     public class TutorialDeliver : TutorialTask
     {
-        [Tooltip("주문할 메뉴를 정한 6단계와, 단계를 스킵할 때 봉투를 만들 8단계.")]
+        [Tooltip("주문할 메뉴를 정한 5단계와, 단계를 스킵할 때 봉투를 만들 7단계.")]
         [SerializeField] private TutorialOpen open;
         [SerializeField] private TutorialPack pack;
         [SerializeField] private PosTerminal pos;
@@ -101,7 +101,7 @@ namespace Dosirak.Tutorial
                 else if (Time.time >= ringAt) pos.Ring(Order());
                 return;
             }
-            // 7, 8단계에서 해 본 일이라 만들어 담는 동안은 화살표를 띄우지 않는다.
+            // 6, 7단계에서 해 본 일이라 만들어 담는 동안은 화살표를 띄우지 않는다.
             if (!HasFood) return;
             if (!HasReceipt)
             {

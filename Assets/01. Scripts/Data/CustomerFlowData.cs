@@ -65,6 +65,12 @@ namespace Dosirak.Data
         [Range(0f, 1f)] [SerializeField] private float riderTimeShare = 0.9f;
         [Tooltip("배달 주문 전체 시간 중 배차(수락 뒤 기사가 가게에 나타날 때까지, 주문 내역에 배차 중으로 보임)가 차지하는 비율. 나머지는 기사가 배달 칸에 선 뒤 기다리는 시간이다.")]
         [Range(0f, 1f)] [SerializeField] private float dispatchShare = 0.8f;
+        [Tooltip("기사가 나타나 배달 칸에 서기까지 걷는 시간(초). 기사가 문 닫기 전에 도착하는지 셈할 때 쓴다.")]
+        [SerializeField] private float riderWalkSeconds = 6f;
+        [Tooltip("수락이 늦어 기사가 문 닫은 뒤에 도착할 것 같으면 배차를 남은 시간에 맞춰 줄인다. 이때 남은 시간의 이 비율만큼까지 무작위로 더 일찍 오게 해, 늘 닫는 시각에 딱 맞춰 오지 않게 한다.")]
+        [Range(0f, 1f)] [SerializeField] private float lateRiderSpread = 0.25f;
+        [Tooltip("밀린 배달 주문은 문 닫기까지 남은 시간이 원래 배차의 이 비율보다 적으면 띄우지 않고 버린다. 만들 시간이 없어서다.")]
+        [Range(0f, 1f)] [SerializeField] private float minDispatchShare = 0.5f;
         [Tooltip("배달 기사 모습. 비워 두면 손님 모습에서 고른다.")]
         [SerializeField] private List<GameObject> riderPrefabs = new List<GameObject>();
 
@@ -147,8 +153,9 @@ namespace Dosirak.Data
             return order;
         }
 
-        // 그날 주문 계획. 건수와 메뉴 총수를 먼저 뽑고 건마다 메뉴 수를 나눈 뒤, 시각을 rush 곡선 비율로 뽑아 이른 순으로 둔다.
-        public List<PlannedOrder> PlanDay(float openMinutes, int level)
+        // 그날 주문 계획. 기사가 문 닫은 뒤에 도착할 배달 건은 제때 도착하는 시각 안에서 다시 뽑는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
+        // 건수와 메뉴 총수를 먼저 뽑고 건마다 메뉴 수를 나눈 뒤, 시각을 rush 곡선 비율로 뽑아 이른 순으로 둔다.
+        public List<PlannedOrder> PlanDay(float openMinutes, int level, float closeMinutes, float secondsLeft)
         {
             var orderCount = Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
             var deliveries = Mathf.RoundToInt(orderCount * deliveryShare);
@@ -169,6 +176,11 @@ namespace Dosirak.Data
                 plan[i] = plan[j];
                 plan[j] = swap;
                 plan[i].Delivery = true;
+                var menuCount = plan[i].Menus.Count;
+                var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(menuCount) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
+                // 닫을 시각이 가까워 제때 올 수 없으면 방문 손님으로 둔다.
+                if (latest <= openMinutes) plan[i].Delivery = false;
+                else if (plan[i].Minutes > latest) plan[i].Minutes = RushHour(fromHour, latest / 60f) * 60f;
             }
             // 문을 연 뒤 firstGuestWithinMinutes 안에 방문 손님이 없으면 방문 손님 한 건을 그 안으로 당긴다.
             var walkIns = plan.FindAll(o => !o.Delivery);
@@ -209,6 +221,17 @@ namespace Dosirak.Data
 
         // 배달 주문 전체 시간은 방문 손님 기다리는 시간의 riderTimeShare배다. 그중 dispatchShare가 배차, 나머지가 기사가 서서 기다리는 시간이다.
         public float RiderDispatchSeconds(int menuCount) => WaitSeconds(menuCount) * riderTimeShare * dispatchShare;
+
+        // 지금 수락한 주문의 배차 시간. 문 닫기 전에 도착하면 그대로고, 넘기면 남은 시간 안에서 lateRiderSpread만큼 흩트려 앞당긴다.
+        public float RiderDispatchSeconds(int menuCount, float secondsLeft)
+        {
+            var normal = RiderDispatchSeconds(menuCount);
+            var latest = Mathf.Max(0f, secondsLeft - riderWalkSeconds);
+            return normal <= latest ? normal : latest * UnityEngine.Random.Range(1f - lateRiderSpread, 1f);
+        }
+
+        // 밀린 배달 주문을 지금 띄워도 만들 시간이 있는지.
+        public bool CanStillDeliver(int menuCount, float secondsLeft) => secondsLeft - riderWalkSeconds >= RiderDispatchSeconds(menuCount) * minDispatchShare;
 
         public float RiderWaitSeconds(int menuCount) => WaitSeconds(menuCount) * riderTimeShare * (1f - dispatchShare);
 

@@ -1,4 +1,4 @@
-// 튜토리얼 5단계(밥하기)의 진행을 살핀다. 내솥에 쌀을 붓고, 싱크대에서 물을 받고, 밥솥에 넣어 밥이 다 될 때까지 다음 할 일을 정한다
+// 튜토리얼 4단계(밥하기)의 진행을 살핀다. 내솥에 쌀을 붓고, 싱크대에서 물을 받고, 밥솥에 넣어 밥이 다 될 때까지 다음 할 일을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;

@@ -187,7 +187,7 @@ namespace Dosirak.Orders
         public void Accept()
         {
             if (!ringing) return;
-            var rider = spawner.SpawnRider(menus, flow.RiderDispatchSeconds(menus.Count));
+            var rider = spawner.SpawnRider(menus, flow.RiderDispatchSeconds(menus.Count, day.SecondsLeft));
             if (rider != null)
             {
                 rider.App = app;

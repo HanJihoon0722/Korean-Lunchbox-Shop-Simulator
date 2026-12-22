@@ -65,6 +65,23 @@ namespace Dosirak.Orders
             }
         }
 
+        // 냉장고 밖에 있어 다음 날 사라질 냉장 재료를 found에 담는다. 상자나 봉지, 트레이에 들었으면 그 용기를 담는다(튜토리얼 마감 안내).
+        public void FindChilledOutside(List<GameObject> found)
+        {
+            found.Clear();
+            FindFridges();
+            foreach (var box in FindObjectsByType<CardboardBox>(FindObjectsInactive.Exclude))
+                if (box.HoldsChilled && !InFridge(box.transform.position)) found.Add(box.gameObject);
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
+            {
+                if (!item.IsPiece || !item.Data.NeedsFridge || item.CookSeconds > 0f) continue;
+                if (item.GetComponentInParent<CardboardBox>() != null || item.GetComponentInParent<RiceBowl>() != null) continue;
+                var holder = item.GetComponentInParent<PieceContainer>();
+                var place = holder != null ? holder.gameObject : item.gameObject;
+                if (!InFridge(place.transform.position) && !found.Contains(place)) found.Add(place);
+            }
+        }
+
         // 냉장 재료는 익히기 전이면 냉장고 안에서만 남는다. 그 밖의 음식(튀긴 것, 데운 것, 밥)은 다음 날 남지 않는다.
         private static bool Spoils(Item item, bool inFridge)
         {

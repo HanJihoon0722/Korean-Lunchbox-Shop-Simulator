@@ -1,4 +1,4 @@
-// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 5단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
+// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 4단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -21,12 +21,12 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
         [SerializeField] private TutorialMarker marker;
-        [Tooltip("5단계까지 영업을 열지 못하게 막을 영업 하루.")]
+        [Tooltip("4단계까지 영업을 열지 못하게 막을 영업 하루.")]
         [SerializeField] private BusinessDay day;
 
         [Header("건너뛰기")]
@@ -69,8 +69,7 @@ namespace Dosirak.Tutorial
 
         [Header("3단계. 치킨 튀기기")]
         [SerializeField] private TutorialFry fry;
-
-        [Header("4단계. 튀김 보온하기")]
+        [Tooltip("튀긴 뒤 워머에 넣기까지. 3단계 전체를 맡는다.")]
         [SerializeField] private TutorialWarm warm;
         [Tooltip("튀김이 식는다고 트레이 위에, 워머는 식지 않는다고 워머 위에 잠깐 알리는 패널.")]
         [SerializeField] private TutorialNotice notice;
@@ -78,20 +77,20 @@ namespace Dosirak.Tutorial
         [SerializeField] private float trayNoticeHeight = 0.2f;
         [SerializeField] private float warmerNoticeHeight = 0.65f;
 
-        [Header("5단계. 밥하기")]
+        [Header("4단계. 밥하기")]
         [SerializeField] private TutorialRice rice;
 
-        [Header("6단계. 가게 열기, 7단계. 치킨마요 만들기, 8단계. 포장해서 건네기")]
+        [Header("5단계. 가게 열기, 6단계. 치킨마요 만들기, 7단계. 포장해서 건네기")]
         [SerializeField] private TutorialOpen open;
         [SerializeField] private TutorialBowl bowl;
         [SerializeField] private TutorialPack pack;
 
-        [Header("9단계. 배달 주문")]
+        [Header("8단계. 배달 주문")]
         [SerializeField] private TutorialDeliver deliver;
         [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float pickupNoticeHeight = 0.45f;
 
-        [Header("10단계. 마감과 퇴근")]
+        [Header("9단계. 마감과 퇴근")]
         [SerializeField] private TutorialClose close;
 
         [Header("시험용 단계 스킵 (개발자 패널)")]
@@ -115,6 +114,8 @@ namespace Dosirak.Tutorial
         private GameObject taskFetch;
         private int taskState;
         private bool skipping;
+        // 튀김이 식는다는 알림을 띄웠는지. 3단계에서 치킨을 트레이에 다 담으면 한 번만 띄운다.
+        private bool coolNoticed;
         private int shownPending;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
@@ -210,12 +211,7 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Fry:
                     SetText(Loc.Get("tutorial.fry.title"), Loc.Get("tutorial.fry.desc"));
-                    BeginTask(fry);
-                    break;
-                case Stage.Warm:
-                    SetText(Loc.Get("tutorial.warm.title"), Loc.Get("tutorial.warm.desc"));
                     BeginTask(warm);
-                    notice.Show(fry.FilledTray, Loc.Get("tutorial.warm.notice"), trayNoticeHeight);
                     break;
                 case Stage.Rice:
                     SetText(Loc.Get("tutorial.rice.title"), Loc.Get("tutorial.rice.desc"));
@@ -326,9 +322,6 @@ namespace Dosirak.Tutorial
                     }
                     break;
                 case Stage.Fry:
-                    fry.Complete();
-                    break;
-                case Stage.Warm:
                     if (warm.Missing != null) window.BuyNow(warm.Missing, 1);
                     delivery.ArriveNow();
                     warm.Complete();
@@ -423,6 +416,15 @@ namespace Dosirak.Tutorial
             {
                 Begin(stage + 1);
                 return;
+            }
+            if (stage == Stage.Fry && fry.Finished && !coolNoticed)
+            {
+                coolNoticed = true;
+                notice.Show(fry.FilledTray, Loc.Get("tutorial.warm.notice"), trayNoticeHeight);
+                marker.Hide();
+                outline.Clear();
+                taskMark = null;
+                taskFetch = null;
             }
             if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
             {

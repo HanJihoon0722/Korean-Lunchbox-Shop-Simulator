@@ -16,11 +16,14 @@ namespace Dosirak.Orders
         public int Day { get; private set; } = 1;
         // 자정부터 센 게임 분.
         public float Minutes { get; private set; }
+        public float CloseMinutes => data.CloseMinutes;
+        // 문 닫는 시각까지 남은 현실 초.
+        public float SecondsLeft => data.MinutesPerSecond > 0f ? (data.CloseMinutes - Minutes) / data.MinutesPerSecond : 0f;
         // 켜져 있는 동안 시계가 멈춘다. 퇴근 경고와 정산 창이 떠 있는 동안 쓴다.
         public bool Paused { get; set; }
         public bool Accepting => Started && BlindUp && !Over;
         // 하루가 끝난 뒤에는 내리기만 된다.
-        // 튜토리얼 5단계까지는 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
+        // 튜토리얼 4단계까지는 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
         public bool OpenLocked { get; set; }
         public bool CanToggle => BlindUp || (!Over && !OpenLocked);
         // 그날 영업을 한 번 시작했고 블라인드가 내려가 있으면 퇴근할 수 있다.

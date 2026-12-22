@@ -1,4 +1,4 @@
-// 튜토리얼 4단계(튀김 보온하기)의 진행을 살핀다. 튀김 워머를 사서 주방에 놓고 튀김 트레이를 넣을 때까지 다음 할 일을 정한다
+// 튜토리얼 3단계(치킨 튀기기)의 진행을 살핀다. 치킨을 튀겨 담는 앞부분은 TutorialFry에 맡기고, 튀김 워머를 주방에 놓고 튀김 트레이를 넣을 때까지 다음 할 일을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -12,7 +12,7 @@ namespace Dosirak.Tutorial
     {
         [SerializeField] private ShopItemData warmerItem;
         [SerializeField] private ShopItemData trayItem;
-        [Tooltip("담을 튀김이 없어졌을 때 다시 튀기도록 안내를 맡길 3단계.")]
+        [Tooltip("치킨을 튀겨 트레이에 담는 앞부분. 튀김이 모자라면 다시 여기 안내로 돌아간다.")]
         [SerializeField] private TutorialFry fry;
         [Tooltip("워머를 든 동안 화살표가 가리킬 작업대.")]
         [SerializeField] private Transform placeTarget;
@@ -26,7 +26,7 @@ namespace Dosirak.Tutorial
         [SerializeField] private Bounds skipWarmerArea;
         [SerializeField] private float skipWarmerYaw = 180f;
 
-        private readonly Goal[] goals = new Goal[3];
+        private readonly List<Goal> goals = new List<Goal>();
         private bool bought, placed, warmed;
         private WarmerSlot warmer;
         private DeliveryBox parcel;
@@ -35,7 +35,7 @@ namespace Dosirak.Tutorial
         // 아직 사지 않은 워머. 샀으면 null.
         public ShopItemData Missing => bought ? null : warmerItem;
 
-        public override bool Finished => warmed;
+        public override bool Finished => warmed && fry.Finished;
 
         // 튀김 트레이를 넣은 워머. 넣은 뒤 그 위에 알림을 띄운다.
         public Transform FilledWarmer { get; private set; }
@@ -44,9 +44,10 @@ namespace Dosirak.Tutorial
         {
             get
             {
-                goals[0] = new Goal { Label = Loc.Get("tutorial.warm.row.buy"), Have = bought ? 1 : 0, Count = 1 };
-                goals[1] = new Goal { Label = Loc.Get("tutorial.warm.row.place"), Have = placed ? 1 : 0, Count = 1 };
-                goals[2] = new Goal { Label = Loc.Get("tutorial.warm.row.tray"), Have = warmed ? 1 : 0, Count = 1 };
+                goals.Clear();
+                goals.AddRange(fry.Goals);
+                goals.Add(One("tutorial.warm.row.place", placed));
+                goals.Add(One("tutorial.warm.row.tray", Finished));
                 return goals;
             }
         }
@@ -54,6 +55,7 @@ namespace Dosirak.Tutorial
         public override void Check()
         {
             Mark(null, "", 0f);
+            fry.Check();
             warmer = null;
             warmed = false;
             foreach (var slot in FindObjectsByType<WarmerSlot>(FindObjectsInactive.Exclude))
@@ -79,14 +81,16 @@ namespace Dosirak.Tutorial
             }
             bought = warmer != null || parcel != null || Ordered(warmerItem);
             placed = warmer != null && !Held(warmer) && kitchenArea.Contains(warmer.transform.position);
-            if (!warmed) Guide(badTray);
+            if (!fry.Finished) MarkLike(fry);
+            else if (!warmed) Guide(badTray);
         }
 
-        // 도착한 워머 상자를 풀어 작업대에 놓고 튀김 트레이를 넣는다. 워머는 TutorialGuide가 먼저 사서 도착시킨다.
+        // 치킨을 튀겨 담고, 워머 상자를 풀어 작업대에 놓고 튀김 트레이를 넣는다. 워머가 없으면 TutorialGuide가 먼저 사서 도착시킨다.
         public override void Complete()
         {
+            fry.Complete();
             Check();
-            if (warmed) return;
+            if (Finished) return;
             var fixture = warmer != null ? warmer.GetComponentInParent<Placement.Movable>() : parcel != null ? parcel.Unpack() : null;
             if (fixture == null) return;
             if (!placed)
@@ -95,11 +99,6 @@ namespace Dosirak.Tutorial
                 var box = fixture.LocalBox;
                 var turn = Quaternion.Euler(0f, skipWarmerYaw, 0f);
                 if (TryFindSpot(skipWarmerArea, box.size, out var spot)) fixture.transform.SetPositionAndRotation(spot - turn * new Vector3(box.center.x, box.min.y, box.center.z), turn);
-            }
-            if (tray == null)
-            {
-                fry.Complete();
-                Check();
             }
             foreach (var slot in fixture.GetComponentsInChildren<WarmerSlot>())
             {
@@ -131,11 +130,7 @@ namespace Dosirak.Tutorial
                 SetFetch(tray.gameObject);
             }
             else if (badTray != null) Mark(badTray.transform, Loc.Get("tutorial.warm.badTray"), itemHeight);
-            else
-            {
-                fry.Check();
-                MarkLike(fry);
-            }
+            else MarkLike(fry);
         }
 
         // 튀김이 하나라도 담겼는지. 온도가 없는 재료(계란지단)는 세지 않는다.

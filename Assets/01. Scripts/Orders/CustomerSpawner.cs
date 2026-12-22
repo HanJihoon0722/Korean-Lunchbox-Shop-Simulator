@@ -101,7 +101,7 @@ namespace Dosirak.Orders
         public void PlanRest()
         {
             plan.Clear();
-            plan.AddRange(flow.PlanDay(day.Minutes, MenuLevel));
+            plan.AddRange(flow.PlanDay(day.Minutes, MenuLevel, day.CloseMinutes, day.SecondsLeft));
             walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
         }
 
@@ -121,15 +121,18 @@ namespace Dosirak.Orders
             Spawn(lane, new List<MenuData> { onlyMenu });
         }
 
-        // 시각이 된 배달 건을 하나 꺼낸다. 포스기가 주문을 띄울 수 있을 때 부른다.
+        // 시각이 된 배달 건을 하나 꺼낸다. 포스기가 주문을 띄울 수 있을 때 부른다. 너무 밀려 문 닫기 전에 만들 수 없는 건은 버린다.
         public bool TryTakeDelivery(out List<MenuData> menus)
         {
             menus = null;
-            var index = NextDue(true);
-            if (index < 0) return false;
-            menus = plan[index].Menus;
-            plan.RemoveAt(index);
-            return true;
+            int index;
+            while ((index = NextDue(true)) >= 0)
+            {
+                menus = plan[index].Menus;
+                plan.RemoveAt(index);
+                if (flow.CanStillDeliver(menus.Count, day.SecondsLeft)) return true;
+            }
+            return false;
         }
 
         // 시각이 된 건 중 가장 이른 방문 손님(delivery가 거짓) 또는 배달 건. 없으면 -1이다.

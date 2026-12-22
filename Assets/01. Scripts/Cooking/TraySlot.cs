@@ -25,7 +25,7 @@ namespace Dosirak.Cooking
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = Loc.Get(nameText);
-            if (tray == null) sheet.Note = Loc.Get("common.empty");
+            if (tray == null) sheet.Note = Loc.Get("well.more");
         }
 
         // 트레이가 들어오면 트레이를 직접 집으므로 홈에서 따로 꺼내지 않는다.

@@ -1,4 +1,4 @@
-// 튜토리얼 3단계(치킨 튀기기)의 진행을 살핀다. 기름, 전원, 바구니, 치킨의 지금 상태에서 할 일 개수와 다음에 할 일의 화살표, 외곽선 대상을 정한다
+// 튜토리얼 3단계(치킨 튀기기)에서 치킨을 튀겨 트레이에 담는 앞부분을 살핀다. 뒷부분과 단계 전체는 TutorialWarm이 맡는다. 기름, 전원, 바구니, 치킨의 지금 상태에서 할 일 개수와 다음에 할 일의 화살표, 외곽선 대상을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -66,8 +66,8 @@ namespace Dosirak.Tutorial
                     if (!oil.IsEmpty && (can == null || Held(item))) can = item;
                     else if (oil.IsEmpty && (emptyCan == null || Held(item))) emptyCan = item;
                 }
-                // 슬라이서에 꽂힌 트레이는 담을 자리로 안내하지 않는다.
-                if (item.Data == trayItem.BagKind && item.GetComponentInParent<ChickenSlicer>() == null && item.TryGetComponent<PieceContainer>(out var tray)) trays.Add(tray);
+                // 슬라이서와 작업대 홈에 꽂힌 트레이는 담을 자리로 안내하지 않는다.
+                if (item.Data == trayItem.BagKind && item.GetComponentInParent<ChickenSlicer>() == null && item.GetComponentInParent<TraySlot>() == null && item.TryGetComponent<PieceContainer>(out var tray)) trays.Add(tray);
                 if (item.Data != chickenItem.FillKind || item.Doneness == Doneness.Burnt || item.Frozen) continue;
                 var holder = Holder(item);
                 var basket = holder != null && System.Array.Exists(slots, s => s.Contents == holder);
