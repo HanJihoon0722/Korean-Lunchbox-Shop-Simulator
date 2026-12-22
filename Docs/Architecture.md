@@ -139,7 +139,7 @@
   - 김. 내솥 아래 파티클 둘(`steam` "김", `steamPuff` "뚜껑 김")이 쌀 면 높이를 따라다닌다. 둘 다 월드 공간이라 내솥을 들고 움직이면 김이 뒤에 남는다. `Cooked`이고 `Covered`가 아니면 `steam`이 계속 나온다. `RiceCooker`가 끼워진 내솥의 `Covered`를 뚜껑이 닫혔는지로 매 프레임 정하고, 내솥이 빠지면 끈다. 뚜껑을 열 때 `Puff`를 불러 다 된 밥이면 `steamPuff`가 한 번 터진다. 재질은 `M_FX_Steam`(URP Particles/Unlit, 소프트 파티클, `T_FX_Steam`)이다.
   - `PlayerInteractor.PlanRice`가 왼쪽 클릭의 다른 동작보다 먼저 본다. 쌀이 든 `RiceStock`을 들고 내솥을 보면 붓고, 빈 되박을 들고 포대를 보면 뜬다. 든 것은 손에 그대로 남는다.
   - `RiceCooker`(밥솥 루트)는 `IMachineInput`이다. 뚜껑(`lid`, 경첩이 원점)은 `PlayerInteractor.PlanLid`가 뚜껑 충돌체를 조준한 왼쪽 클릭으로 `ToggleLid`를 부른다. 맨손이거나 `lidTools`(주걱)를 든 채로 된다. `lidSeconds` 동안 이즈인으로 `lidOpenAngle`만큼 돈다. 뚜껑이 열려 있고 비어 있을 때만 내솥을 받고, `socket`에 둔다. 내솥은 맨손 왼쪽 클릭(`Item` 들기)으로 꺼낸다. 밥솥 몸통 충돌체는 내솥 테두리보다 낮게 두어, 위에서 보면 내솥이 먼저 맞는다.
-  - 밥솥은 `IInteractable`이기도 해서 `CanCook`이면 E로도 `StartCook`을 부른다. 짓는 동안 `lampRenderer`의 `lampMaterialIndex` 재질(`M_LED_Red`) 사본을 켠다. 쌀을 부으면 `RicePot`이 `pourSeconds` 동안 쌀 면을 이즈인으로 올린다.
+  - 밥솥은 `IInteractable`이기도 해서 `CanCook`이면 E로도 `StartCook`을 부른다. 짓는 동안 `lampRenderer`의 `lampMaterialIndex` 재질(`M_LED_Red`) 사본을 켠다. 쌀을 부으면 `RicePot`이 `pourSeconds` 동안 쌀 면을 이즈아웃으로 올린다.
   - 밥 짓기. `PlanLid`가 뚜껑이 아닌 밥솥 충돌체(몸체 상자, 앞면 패널보다 조금 큰 "밥 짓기 패널" 상자)를 왼쪽 클릭으로 받아 `StartCook`을 부른다. 물을 받은 내솥(`RicePot.ReadyToCook`)이 끼워져 있고 뚜껑이 닫혀 있어야 한다(`CanCook`). `cookSeconds`(15초)가 지나면 `RicePot.Cook`을 부른다. 짓는 동안은 뚜껑이 열리지 않는다(`CanToggleLid`). 밥솥은 `IInfoSource`라서 `NameLabel` 대신 자기 이름(`displayName`)과 상태를 보인다.
   - 밥 푸기와 보울 담기. 새 인터페이스와 SO 종류는 없다.
     - `RicePot.startCookedGrams`가 0보다 크면 그만큼(쌀 기준) 밥이 된 채로 시작한다. 메인 씬 밥솥의 내솥은 3000(밥 6kg)이다. `TakeCooked(grams)`는 밥을 덜어 내고(남은 것보다 많으면 남은 만큼) 덜어 낸 양을 돌려준다. 다 비면 `Cooked`가 꺼지고 쌀 재질로 돌아가 다시 쌀을 넣을 수 있다. `ReturnCooked(grams)`는 물이 없고 밥이거나 빈 내솥에 밥을 되돌린다(`maxGrams`까지).

@@ -19,8 +19,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float floorY = 0.014f;
         [Tooltip("쌀 1kg당 올라가는 쌀 면 높이(m).")]
         [SerializeField] private float heightPerKg = 0.016f;
-        [Tooltip("쌀을 부으면 면이 새 높이까지 올라가는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
-        [SerializeField] private float pourSeconds = 0.5f;
+        [Tooltip("쌀을 부으면 면이 새 높이까지 올라가는 시간(초). 빠르게 출발해 천천히 멈춘다(Ease Out).")]
+        [SerializeField] private float pourSeconds = 0.3f;
         [Tooltip("물이 다 차면 쌀 면 위로 올라오는 높이(m).")]
         [SerializeField] private float waterMargin = 0.015f;
         [Tooltip("쌀 사이 빈틈의 비율(0~1). 물은 바닥부터 이 빈틈을 채우며 오르고, 다 채운 뒤 쌀 면 위로 올라온다. 0.5면 쌀 3kg에서 물을 약 77% 받았을 때 쌀 위로 물이 보인다.")]
@@ -171,7 +171,7 @@ namespace Dosirak.Cooking
 
         private void ShowSurfaces()
         {
-            shownHeight = Mathf.Lerp(pourFrom, RiceHeight, pourTimer * pourTimer);
+            shownHeight = Mathf.Lerp(pourFrom, RiceHeight, 1f - (1f - pourTimer) * (1f - pourTimer));
             var riceY = floorY + shownHeight;
             riceSurface.gameObject.SetActive(Grams > 0);
             riceSurface.localPosition = new Vector3(0f, riceY, 0f);

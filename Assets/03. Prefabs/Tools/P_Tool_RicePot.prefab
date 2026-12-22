@@ -346,7 +346,6 @@ MonoBehaviour:
   holdOffset: {x: 0.1, y: -0.15, z: 0.25}
   holdYaw: 0
   holdPitch: 0
-  placeYaw: 0
   single: 1
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -371,11 +370,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.RicePot
   maxGrams: 3000
+  startCookedGrams: 0
   riceSurface: {fileID: 7431504456993751855}
   waterSurface: {fileID: 5260432176589465554}
   floorY: 0.014
   heightPerKg: 0.016
+  pourSeconds: 0.3
   waterMargin: 0.015
-  waterStartBelow: 0.003
+  porosity: 0.5
   cookedMaterial: {fileID: 2100000, guid: 0cfc51502c66d3e4ea26af45c948049f, type: 2}
   cookedRise: 2.3
+  steam: {fileID: 0}
+  steamPuff: {fileID: 0}

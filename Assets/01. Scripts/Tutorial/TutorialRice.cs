@@ -79,9 +79,7 @@ namespace Dosirak.Tutorial
             else if (InCooker && !cooker.LidOpen) MarkCooker("tutorial.rice.openLid");
             else
             {
-                // 포대를 든 손으로는 내솥을 들지 못한다.
-                var stock = FindRice(out _);
-                Mark(pot.transform, Loc.Get(stock != null && Held(stock) ? "tutorial.rice.dropSack" : "tutorial.rice.takePot"), potHeight);
+                Mark(pot.transform, Loc.Get("tutorial.rice.takePot"), potHeight);
                 SetFetch(pot.gameObject);
             }
         }
