@@ -17,6 +17,7 @@ namespace Dosirak.Shop
 
         private ShopItemData item;
 
+        public ShopItemData Item => item;
         public Vector3 Size { get; private set; }
         public string UseLabel => Loc.Get("delivery.unpack");
 
