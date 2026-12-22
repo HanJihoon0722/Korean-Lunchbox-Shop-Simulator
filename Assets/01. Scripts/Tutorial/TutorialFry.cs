@@ -50,8 +50,6 @@ namespace Dosirak.Tutorial
             }
         }
 
-        private static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };
-
         private Goal Many(string key, int have) => new Goal { Label = Loc.Get(key), Have = Mathf.Min(have, goalCount), Count = goalCount };
 
         public override void Check()

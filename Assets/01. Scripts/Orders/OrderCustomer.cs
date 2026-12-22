@@ -52,6 +52,8 @@ namespace Dosirak.Orders
         public int Number { get; set; }
         public float WaitSeconds { get; private set; }
         public float TimeLeft { get; private set; }
+        // 켜져 있으면 기다리는 시간이 흐르지 않는다. 튜토리얼 손님은 처음 만드는 사람을 끝까지 기다린다.
+        public bool Patient { get; set; }
         // 처음 선 뒤부터 떠나기 전까지. 앞 자리로 걸어 나오는 중에도 참이다.
         public bool IsWaiting => counting && phase <= Phase.Waiting;
         // 줄 자리에 서서 카운터를 보고 있을 때만 참. 이때만 봉투를 집는다.
@@ -122,6 +124,14 @@ namespace Dosirak.Orders
             OrderChanged?.Invoke();
         }
 
+        // 걸어오는 중이면 줄 자리에 바로 세운다(튜토리얼 단계 스킵). 다음 프레임에 주문한다.
+        public void ArriveNow()
+        {
+            if (phase != Phase.Arriving || Spot == null) return;
+            transform.SetPositionAndRotation(counterPosition, counterFacing);
+            phase = Phase.Turning;
+        }
+
         private void Update()
         {
             if (flow == null || Spot == null) return;
@@ -132,7 +142,7 @@ namespace Dosirak.Orders
                 SetShown(true);
                 OrderChanged?.Invoke();
             }
-            if (IsWaiting)
+            if (IsWaiting && !Patient)
             {
                 TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
                 if (TimeLeft <= 0f)

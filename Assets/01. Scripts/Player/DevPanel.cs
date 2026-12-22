@@ -117,9 +117,15 @@ namespace Dosirak.Player
             var handsFull = carrier.IsCarrying || interactor.HeldWhole != null || interactor.HeldPieces.Count > 0;
             GUILayout.Space(8f);
             GUILayout.Label(handsFull ? "튜토리얼 스킵 (손을 비워야 한다)" : $"튜토리얼 스킵 (지금 {now}단계)", labelStyle);
+            const int perRow = 4;
             GUILayout.BeginHorizontal();
             for (var step = 1; step <= TutorialGuide.StepCount; step++)
             {
+                if (step > 1 && step % perRow == 1)
+                {
+                    GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal();
+                }
                 GUI.enabled = step >= now && !handsFull;
                 if (GUILayout.Button($"{step}단계", buttonStyle)) tutorial.SkipThrough(step);
             }

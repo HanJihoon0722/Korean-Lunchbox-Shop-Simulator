@@ -43,6 +43,8 @@ namespace Dosirak.Cooking
         private PieceContainer panContents;
         private Vector3 pusherTop;
 
+        public bool Running => running;
+
         // 치킨이 들어 있고 아직 돌지 않을 때만 켤 수 있다. 다 갈리면 저절로 꺼진다.
         public void Describe(InfoSheet sheet)
         {

@@ -45,6 +45,10 @@ namespace Dosirak.Orders
         private float walkInGap;
         private float lastWalkIn = float.NegativeInfinity;
 
+        // 튜토리얼 손님의 메뉴와 영업 시작부터 오기까지의 게임 분. 메뉴가 없으면 평소처럼 하루 계획을 세운다.
+        private MenuData onlyMenu;
+        private float onlyMinutes;
+
         // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
         public bool RiderRoom => deliveryLane != null && deliveryLane.HasRoom;
 
@@ -77,10 +81,39 @@ namespace Dosirak.Orders
 
         private void OnOpened()
         {
+            if (onlyMenu == null) PlanRest();
+            else
+            {
+                plan.Clear();
+                var order = new PlannedOrder { Minutes = day.Minutes + onlyMinutes };
+                order.Menus.Add(onlyMenu);
+                plan.Add(order);
+            }
+            StartCoroutine(SpawnLoop());
+        }
+
+        // 지금 시각부터의 주문 계획을 새로 세운다. 튜토리얼을 영업 중에 건너뛰면 남은 하루를 이것으로 채운다.
+        public void PlanRest()
+        {
             plan.Clear();
             plan.AddRange(flow.PlanDay(day.Minutes));
             walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
-            StartCoroutine(SpawnLoop());
+        }
+
+        // 튜토리얼. 정해 두면 하루 계획 대신, 영업을 시작한 뒤 minutes분(게임 분)에 menu 하나를 시키는 손님 한 명만 온다. 배달도 없다. null이면 다음 영업부터 평소 계획이다.
+        public void SetOnlyGuest(MenuData menu, float minutes)
+        {
+            onlyMenu = menu;
+            onlyMinutes = minutes;
+        }
+
+        // 튜토리얼 손님을 시각과 상관없이 지금 들인다. 봉투를 잘못 건네 돌려보냈거나 단계를 스킵할 때 쓴다.
+        public void SpawnOnlyGuest()
+        {
+            var lane = ShortestLane();
+            if (lane == null || onlyMenu == null) return;
+            plan.Clear();
+            Spawn(lane, new List<MenuData> { onlyMenu });
         }
 
         // 시각이 된 배달 건을 하나 꺼낸다. 포스기가 주문을 띄울 수 있을 때 부른다.

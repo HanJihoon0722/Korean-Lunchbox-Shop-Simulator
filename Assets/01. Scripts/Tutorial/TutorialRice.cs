@@ -41,8 +41,6 @@ namespace Dosirak.Tutorial
             }
         }
 
-        private static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };
-
         public override void Check()
         {
             Mark(null, "", 0f);

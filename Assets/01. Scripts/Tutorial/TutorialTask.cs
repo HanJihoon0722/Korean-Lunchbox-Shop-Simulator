@@ -39,6 +39,9 @@ namespace Dosirak.Tutorial
         public GameObject Fetch { get; private set; }
         public ShopItemData ToBuy { get; private set; }
 
+        // 개수와 상관없이 했는지만 보는 할 일 줄.
+        protected static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };
+
         // checkSeconds마다 상태를 다시 살핀다. 살폈으면 true다.
         public bool Tick()
         {
@@ -119,6 +122,36 @@ namespace Dosirak.Tutorial
         protected void SetFetch(GameObject place) => Fetch = place.transform.root == player ? null : place;
 
         protected bool Held(Component thing) => thing.transform.root == player;
+
+        // 용기나 상자째가 아니라 그 물건만 손에 들고 있는지.
+        protected bool InHand(Item item) => Held(item) && Holder(item) == null && item.GetComponentInParent<CardboardBox>() == null;
+
+        // 이 종류의 물건 중 쓸 것 하나. 손에 든 것, 밖에 놓인 것, 상자 안의 것 순으로 고른다. 이미 보울이나 비닐봉투에 담긴 것, 언 것, 덜 익거나 탄 것은 뺀다.
+        protected Item Find(ItemData kind)
+        {
+            Item best = null;
+            var bestScore = -1;
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
+            {
+                if (item.Data != kind || item.Frozen || item.Doneness != Doneness.Good) continue;
+                if (item.GetComponentInParent<RiceBowl>() != null || item.GetComponentInParent<TakeoutBag>() != null) continue;
+                if (item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper) continue;
+                var score = InHand(item) ? 3 : Held(item) ? 2 : item.GetComponentInParent<CardboardBox>() == null ? 1 : 0;
+                if (score <= bestScore) continue;
+                best = item;
+                bestScore = score;
+            }
+            return best;
+        }
+
+        // 단계 스킵용. 이 종류를 하나 꺼내 온다. 없으면 새로 만든다.
+        protected Item TakeOrCreate(ItemData kind, Item prefab)
+        {
+            var item = Find(kind);
+            if (item == null) return ItemFactory.Create(prefab, kind);
+            var holder = Holder(item);
+            return holder != null ? holder.TakeOne(null) : item;
+        }
 
         // 낱개가 담긴 용기(봉지, 바구니, 트레이). 낱개로 놓여 있으면 null.
         protected static PieceContainer Holder(Item piece) =>

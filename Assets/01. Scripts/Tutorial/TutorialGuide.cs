@@ -1,4 +1,4 @@
-// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 진행 중에는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
+// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 5단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -21,12 +21,12 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Warm, Rice, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
         [SerializeField] private TutorialMarker marker;
-        [Tooltip("튜토리얼 동안 영업을 열지 못하게 막을 영업 하루.")]
+        [Tooltip("5단계까지 영업을 열지 못하게 막을 영업 하루.")]
         [SerializeField] private BusinessDay day;
 
         [Header("건너뛰기")]
@@ -80,6 +80,11 @@ namespace Dosirak.Tutorial
 
         [Header("5단계. 밥하기")]
         [SerializeField] private TutorialRice rice;
+
+        [Header("6단계. 가게 열기, 7단계. 치킨마요 만들기, 8단계. 포장해서 건네기")]
+        [SerializeField] private TutorialOpen open;
+        [SerializeField] private TutorialBowl bowl;
+        [SerializeField] private TutorialPack pack;
 
         [Header("시험용 단계 스킵 (개발자 패널)")]
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
@@ -181,6 +186,8 @@ namespace Dosirak.Tutorial
 
         private void Begin(Stage next)
         {
+            // 끝까지 마친 뒤에 건너뛰기를 눌러도 손님 계획을 다시 세우지 않는다.
+            var openBegun = stage >= Stage.Open && stage < Stage.Done;
             stage = next;
             task = null;
             switch (stage)
@@ -208,13 +215,29 @@ namespace Dosirak.Tutorial
                     BeginTask(rice);
                     notice.Show(warm.FilledWarmer, Loc.Get("tutorial.warm.keepNotice"), warmerNoticeHeight);
                     break;
+                case Stage.Open:
+                    SetText(Loc.Get("tutorial.open.title"), Loc.Get("tutorial.open.desc"));
+                    day.OpenLocked = false;
+                    open.Begin();
+                    BeginTask(open);
+                    break;
+                case Stage.Bowl:
+                    SetText(Loc.Get("tutorial.bowl.title"), Loc.Get("tutorial.bowl.desc"));
+                    BeginTask(bowl);
+                    break;
+                case Stage.Pack:
+                    SetText(Loc.Get("tutorial.pack.title"), Loc.Get("tutorial.pack.desc"));
+                    BeginTask(pack);
+                    break;
                 case Stage.Done:
+                    open.End(false);
                     notice.Hide();
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
                     outline.Clear();
                     break;
                 case Stage.Skipped:
+                    if (openBegun) open.End(true);
                     notice.Hide();
                     ShowSkipGauge(0f);
                     marker.Hide();
@@ -293,6 +316,15 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Rice:
                     rice.Complete();
+                    break;
+                case Stage.Open:
+                    open.Complete();
+                    break;
+                case Stage.Bowl:
+                    bowl.Complete();
+                    break;
+                case Stage.Pack:
+                    pack.Complete();
                     break;
             }
         }

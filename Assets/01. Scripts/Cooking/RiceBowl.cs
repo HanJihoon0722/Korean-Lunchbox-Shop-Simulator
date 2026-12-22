@@ -80,6 +80,9 @@ namespace Dosirak.Cooking
         private readonly List<MeshRenderer> chickenShown = new List<MeshRenderer>();
 
         public bool IsEmpty => riceGrams <= 0 && chicken == null && jidan == null && lid == null;
+        public bool HasRice => riceGrams > 0;
+        public bool HasChicken => chicken != null;
+        public bool HasJidan => jidan != null;
         // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
         public MenuData Menu { get; private set; }
         public bool HasSauce => sauce != null;

@@ -30,6 +30,7 @@ namespace Dosirak.Orders
         private readonly List<TakeoutBag> onTop = new List<TakeoutBag>();
 
         public int Count => queue.Count;
+        public Transform DropZone => dropZone;
         public bool HasRoom => queue.Count < spots.Length;
 
         // 손님을 맨 뒤 빈자리에 세운다.
