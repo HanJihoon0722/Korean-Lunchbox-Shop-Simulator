@@ -24,7 +24,7 @@ namespace Dosirak.Data
         [SerializeField] private Texture2D icon;
         [Tooltip("하나(기구 하나, 봉지 하나, 낱개 하나)의 값.")]
         [SerializeField] private int price;
-        [Tooltip("아직 쓰지 않는다.")]
+        [Tooltip("가게가 이 레벨이 되면 살 수 있다. 0과 1은 처음부터 열려 있다.")]
         [SerializeField] private int unlockLevel;
         [SerializeField] private ShopCategory category;
 

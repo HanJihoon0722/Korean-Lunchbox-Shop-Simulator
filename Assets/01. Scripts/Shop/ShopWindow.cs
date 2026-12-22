@@ -1,6 +1,8 @@
 // PC 바탕화면에서 여는 구매 앱 창. 분류 탭과 상품 카드에서 장바구니에 담고, 한 번에 사면 모든 상자가 같은 때에 택배 존에 온다
 using System.Collections.Generic;
+using System.Linq;
 using Dosirak.Data;
+using Dosirak.Orders;
 using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
@@ -12,6 +14,8 @@ namespace Dosirak.Shop
     {
         [SerializeField] private Wallet wallet;
         [SerializeField] private DeliveryZone delivery;
+        [Tooltip("가게 레벨. 해금 레벨이 더 높은 상품은 잠근다. 비우면 잠그지 않는다.")]
+        [SerializeField] private ShopReputation reputation;
         [SerializeField] private List<ShopItemData> items = new List<ShopItemData>();
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleText;
@@ -20,6 +24,7 @@ namespace Dosirak.Shop
         [SerializeField] private Button closeButton;
         // 탭 버튼, 상품 카드, 장바구니 줄의 본. 꺼 둔 채로 두고 복제해 쓴다.
         // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP), "담기"(Button)를 가진다.
+        // 잠긴 상품에만 켜는 자식 "잠금"(카드를 덮는 Image)과 그 아래 "글"(TMP)도 가진다.
         // 장바구니 줄은 자식 "아이콘"(RawImage), "이름", "개수와 가격"(TMP), "빼기"(Button)를 가진다.
         [SerializeField] private Button tabTemplate;
         [SerializeField] private GameObject cardTemplate;
@@ -32,6 +37,8 @@ namespace Dosirak.Shop
         [SerializeField] private int maxQuantity = 99;
         [SerializeField] private Color tabColor = new Color(0.85f, 0.82f, 0.76f);
         [SerializeField] private Color selectedTabColor = new Color(1f, 0.78f, 0.35f);
+        [Tooltip("잠긴 상품 아이콘에 곱하는 색.")]
+        [SerializeField] private Color lockedIconColor = new Color(0.45f, 0.45f, 0.45f);
         [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 상품 카드와 탭 위에 복제해 씌운다. 자식 \"구매 수\"(살 개수 표, 자식 TMP)를 가진다.")]
         [SerializeField] private GameObject highlightTemplate;
 
@@ -205,9 +212,9 @@ namespace Dosirak.Shop
             cards.Clear();
             cardItems.Clear();
             cardFrames.Clear();
-            foreach (var item in items)
+            // 해금 레벨이 낮은 것부터 놓는다. 레벨이 같으면 상품 목록 순서다.
+            foreach (var item in items.Where(i => i.Category == category).OrderBy(i => i.UnlockLevel))
             {
-                if (item.Category != category) continue;
                 var card = Instantiate(cardTemplate, cardTemplate.transform.parent);
                 card.SetActive(true);
                 var t = card.transform;
@@ -228,6 +235,14 @@ namespace Dosirak.Shop
                 });
                 cards.Add(card);
                 cardItems[card] = item;
+                var locked = IsLocked(item);
+                var cover = t.Find("잠금");
+                if (cover != null) cover.gameObject.SetActive(locked);
+                if (!locked) continue;
+                t.Find("아이콘").GetComponent<RawImage>().color = lockedIconColor;
+                t.Find("수량").gameObject.SetActive(false);
+                add.gameObject.SetActive(false);
+                if (cover != null) cover.Find("글").GetComponent<TMP_Text>().text = Loc.Get("shop.locked", item.UnlockLevel);
             }
             cardTemplate.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 1f;
             ShowFrames();
@@ -239,6 +254,8 @@ namespace Dosirak.Shop
             go.SetActive(false);
             Destroy(go);
         }
+
+        private bool IsLocked(ShopItemData item) => reputation != null && item.UnlockLevel > reputation.Level;
 
         private int Picked(ShopItemData item) => picked.TryGetValue(item, out var n) ? n : 1;
 
