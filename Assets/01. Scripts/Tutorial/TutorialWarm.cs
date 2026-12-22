@@ -18,8 +18,6 @@ namespace Dosirak.Tutorial
         [SerializeField] private Transform placeTarget;
         [Tooltip("워머를 놓은 것으로 보는 주방 안(월드 좌표).")]
         [SerializeField] private Bounds kitchenArea;
-        [Tooltip("이 단계 동안 튀김 온도가 이 아래(0~1)로 내려가지 않게 한다. 워머를 사 오는 사이 얼어붙어 처음부터 다시 튀기지 않게 한다.")]
-        [SerializeField] private float minTemperature = 0.35f;
         [Tooltip("작업대와 워머, 워머 상자에서 화살표 기준 높이까지(m).")]
         [SerializeField] private float placeHeight = 0.6f;
         [SerializeField] private float warmerHeight = 0.6f;
@@ -74,7 +72,7 @@ namespace Dosirak.Tutorial
             PieceContainer badTray = null;
             foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
             {
-                KeepFromFreezing(item);
+                KeepHot(item);
                 if (item.Data != trayItem.BagKind || !item.TryGetComponent<PieceContainer>(out var c) || !HasFried(c)) continue;
                 if (c.HasFrozen || !c.AllGood) badTray = c;
                 else if (tray == null || Held(c)) tray = c;
@@ -142,10 +140,5 @@ namespace Dosirak.Tutorial
 
         // 튀김이 하나라도 담겼는지. 온도가 없는 재료(계란지단)는 세지 않는다.
         private static bool HasFried(PieceContainer c) => c != null && c.Count > 0 && c.Last.Data.UsesTemperature;
-
-        private void KeepFromFreezing(Item item)
-        {
-            if (item.IsCookable && item.CookSeconds > 0f && item.Temperature < minTemperature) item.Warm(minTemperature - item.Temperature);
-        }
     }
 }

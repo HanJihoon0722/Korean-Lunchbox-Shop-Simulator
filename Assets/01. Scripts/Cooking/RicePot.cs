@@ -19,6 +19,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float floorY = 0.014f;
         [Tooltip("쌀 1kg당 올라가는 쌀 면 높이(m).")]
         [SerializeField] private float heightPerKg = 0.016f;
+        [Tooltip("쌀을 부으면 면이 새 높이까지 올라가는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
+        [SerializeField] private float pourSeconds = 0.5f;
         [Tooltip("물이 다 차면 쌀 면 위로 올라오는 높이(m).")]
         [SerializeField] private float waterMargin = 0.015f;
         [Tooltip("쌀 사이 빈틈의 비율(0~1). 물은 바닥부터 이 빈틈을 채우며 오르고, 다 채운 뒤 쌀 면 위로 올라온다. 0.5면 쌀 3kg에서 물을 약 77% 받았을 때 쌀 위로 물이 보인다.")]
@@ -52,6 +54,12 @@ namespace Dosirak.Cooking
         public float SurfaceY => (waterSurface.gameObject.activeSelf ? waterSurface : riceSurface).position.y;
 
         private Material rawMaterial;
+        // 지금 보이는 쌀 높이(내솥 바닥부터 m)와, 부을 때 출발한 높이, 올라간 정도(0~1).
+        private float shownHeight;
+        private float pourFrom;
+        private float pourTimer = 1f;
+
+        private float RiceHeight => Grams / 1000f * heightPerKg * (Cooked ? cookedRise : 1f);
 
         private void Awake()
         {
@@ -64,6 +72,11 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
+            if (pourTimer < 1f)
+            {
+                pourTimer = pourSeconds > 0f ? Mathf.Min(1f, pourTimer + Time.deltaTime / pourSeconds) : 1f;
+                ShowSurfaces();
+            }
             var on = Cooked && !Covered;
             if (on && !steam.isEmitting) steam.Play();
             else if (!on && steam.isEmitting) steam.Stop();
@@ -101,13 +114,16 @@ namespace Dosirak.Cooking
         public void AddRice(int grams)
         {
             Grams = Mathf.Min(maxGrams, Grams + grams);
-            Refresh();
+            // 붓는 중에 또 부으면 지금 보이는 높이에서 이어 올라간다.
+            pourFrom = shownHeight;
+            pourTimer = 0f;
+            ShowSurfaces();
         }
 
         public void SetWater(float water)
         {
             Water = Mathf.Clamp01(water);
-            Refresh();
+            ShowSurfaces();
         }
 
         // 물을 다 먹고 밥이 된다.
@@ -146,9 +162,17 @@ namespace Dosirak.Cooking
             else Refresh();
         }
 
+        // 올라가던 것을 마치고 지금 양의 높이로 바로 보인다.
         private void Refresh()
         {
-            var riceY = floorY + Grams / 1000f * heightPerKg * (Cooked ? cookedRise : 1f);
+            pourTimer = 1f;
+            ShowSurfaces();
+        }
+
+        private void ShowSurfaces()
+        {
+            shownHeight = Mathf.Lerp(pourFrom, RiceHeight, pourTimer * pourTimer);
+            var riceY = floorY + shownHeight;
             riceSurface.gameObject.SetActive(Grams > 0);
             riceSurface.localPosition = new Vector3(0f, riceY, 0f);
             steam.transform.localPosition = steamPuff.transform.localPosition = new Vector3(0f, riceY, 0f);

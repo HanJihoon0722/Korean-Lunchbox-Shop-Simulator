@@ -62,6 +62,7 @@ namespace Dosirak.Tutorial
             trays.Clear();
             foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
             {
+                KeepHot(item);
                 if (item.TryGetComponent<OilCan>(out var oil))
                 {
                     if (!oil.IsEmpty && (can == null || Held(item))) can = item;

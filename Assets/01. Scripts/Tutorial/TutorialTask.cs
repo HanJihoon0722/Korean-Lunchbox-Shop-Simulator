@@ -58,7 +58,9 @@ namespace Dosirak.Tutorial
         // area 바닥 높이에서 size 크기의 것이 아무것과도 겹치지 않는 자리(바닥 가운데)를 찾는다.
         public static bool TryFindSpot(Bounds area, Vector3 size, out Vector3 spot)
         {
-            const float step = 0.1f, gap = 0.03f, lift = 0.02f;
+            const float step = 0.1f, gap = 0.03f;
+            // 바닥에서 띄우는 높이. 상자는 속이 비어 있어, 바닥판(5mm)보다 높이 띄우면 큰 상자 속을 빈자리로 잘못 본다.
+            const float lift = 0.001f;
             // 방금 옮긴 것도 겹침 검사에 잡히게 한다.
             Physics.SyncTransforms();
             var half = size * 0.5f + new Vector3(gap, 0f, gap);
@@ -105,6 +107,12 @@ namespace Dosirak.Tutorial
             if (Ordered(item)) return;
             Mark(pcTarget, Loc.Get("tutorial.fry.buy", item.DisplayName), 0f);
             ToBuy = item;
+        }
+
+        // 튀긴 것은 워머에 넣기 전까지 식지 않게 한다. 처음 하는 사람이 천천히 해도 얼어붙어 다시 튀기지 않는다.
+        protected static void KeepHot(Item item)
+        {
+            if (item.IsCookable && item.CookSeconds > 0f) item.KeepHot();
         }
 
         // 손에 든 것은 외곽선을 그리지 않는다.

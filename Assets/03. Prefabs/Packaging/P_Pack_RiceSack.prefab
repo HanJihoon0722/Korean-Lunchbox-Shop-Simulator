@@ -73,10 +73,9 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: a85d796bd014f7e418ffdf6d491aa162, type: 2}
   visual: {fileID: 7456369398679158938}
   keepBox: 0
-  holdOffset: {x: 0.25, y: -0.5, z: 0.3}
+  holdOffset: {x: 0.36, y: -0.46, z: 0.6}
   holdYaw: 180
-  holdPitch: 0
-  placeYaw: 0
+  holdPitch: 55
   single: 1
   frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
   frostAmount: 0.55
@@ -119,6 +118,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
   overlapMargin: 0.002
   pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!114 &2550349206602404726
 MonoBehaviour:
@@ -134,6 +135,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
   riderHeight: 1.5
   riderTolerance: 0.03
+  holdOffset: {x: 0.25, y: -0.5, z: 0.3}
 --- !u!1 &4406674029390994658
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,6 +13,9 @@ namespace Dosirak.Placement
         [Tooltip("윗면에 닿아 있다고 보는 여유(m).")]
         [SerializeField] private float riderTolerance = 0.03f;
 
+        [Tooltip("위에 쌓인 것까지 함께 들 때 손 위치에서 더 옮기는 거리(m). 하나만 들 때는 Item의 값을 쓴다.")]
+        [SerializeField] private Vector3 holdOffset;
+
         private BoxCollider box;
         private readonly Collider[] found = new Collider[64];
         private readonly List<Transform> riders = new List<Transform>();
@@ -26,6 +29,8 @@ namespace Dosirak.Placement
 
         // 함께 들고 있는 것이 있는지. 들고 있을 때만 의미가 있다.
         public bool HasRiders => riders.Count > 0;
+
+        public Vector3 HoldOffset => holdOffset;
 
         private void Awake() => box = GetComponent<BoxCollider>();
 

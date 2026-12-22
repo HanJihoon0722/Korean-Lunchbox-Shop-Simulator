@@ -1,5 +1,6 @@
 // 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 진행 중에는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
 using System.Collections.Generic;
+using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Orders;
 using Dosirak.Shop;
@@ -20,7 +21,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Warm, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Warm, Rice, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -76,6 +77,9 @@ namespace Dosirak.Tutorial
         [Tooltip("트레이와 워머 원점에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float trayNoticeHeight = 0.2f;
         [SerializeField] private float warmerNoticeHeight = 0.65f;
+
+        [Header("5단계. 밥하기")]
+        [SerializeField] private TutorialRice rice;
 
         [Header("시험용 단계 스킵 (개발자 패널)")]
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
@@ -199,8 +203,13 @@ namespace Dosirak.Tutorial
                     BeginTask(warm);
                     notice.Show(fry.FilledTray, Loc.Get("tutorial.warm.notice"), trayNoticeHeight);
                     break;
-                case Stage.Done:
+                case Stage.Rice:
+                    SetText(Loc.Get("tutorial.rice.title"), Loc.Get("tutorial.rice.desc"));
+                    BeginTask(rice);
                     notice.Show(warm.FilledWarmer, Loc.Get("tutorial.warm.keepNotice"), warmerNoticeHeight);
+                    break;
+                case Stage.Done:
+                    notice.Hide();
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
                     outline.Clear();
@@ -260,8 +269,19 @@ namespace Dosirak.Tutorial
                 case Stage.Carry:
                     delivery.ArriveNow();
                     foreach (var p in parcels)
-                        if (!p.Moved && p.Box != null && TutorialTask.TryFindSpot(skipBoxArea, DeliveryZone.BoxSize(p.Box.transform), out var spot))
+                    {
+                        if (p.Moved || p.Box == null || kitchenArea.Contains(p.Box.transform.position)) continue;
+                        // 상자 없이 온 쌀 포대는 물건으로 들어 옮긴다. 위에 쌓인 것도 함께 온다.
+                        var bare = p.Box.TryGetComponent<Item>(out var item);
+                        if (!TutorialTask.TryFindSpot(skipBoxArea, bare ? item.LocalBox.size : DeliveryZone.BoxSize(p.Box.transform), out var spot)) continue;
+                        if (!bare)
+                        {
                             p.Box.transform.SetPositionAndRotation(spot, Quaternion.identity);
+                            continue;
+                        }
+                        item.Hold(transform);
+                        item.PlaceAt(new Pose(spot, Quaternion.identity));
+                    }
                     break;
                 case Stage.Fry:
                     fry.Complete();
@@ -270,6 +290,9 @@ namespace Dosirak.Tutorial
                     if (warm.Missing != null) window.BuyNow(warm.Missing, 1);
                     delivery.ArriveNow();
                     warm.Complete();
+                    break;
+                case Stage.Rice:
+                    rice.Complete();
                     break;
             }
         }
@@ -341,7 +364,7 @@ namespace Dosirak.Tutorial
             if (!task.Tick()) return;
             if (task.Finished)
             {
-                Begin(stage == Stage.Fry ? Stage.Warm : Stage.Done);
+                Begin(stage + 1);
                 return;
             }
             if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
@@ -367,9 +390,11 @@ namespace Dosirak.Tutorial
         private int Bought(ShopItemData item) => bought.TryGetValue(item, out var n) ? n : 0;
 
         // 할 일 줄 하나. 개수가 차면 체크하고 개수 색을 바꾼다.
-        private TutorialPanelView.Row GoalRow(string label, int have, int count)
+        // showCount가 꺼져 있으면 0/1 없이 할 일만 적는다. 워머 놓기, 기름 붓기처럼 개수와 상관없는 일이다.
+        private TutorialPanelView.Row GoalRow(string label, int have, int count, bool showCount = true)
         {
             var done = have >= count;
+            if (!showCount) return new TutorialPanelView.Row { Text = label, Done = done };
             var color = "#" + ColorUtility.ToHtmlStringRGB(done ? doneCountColor : pendingCountColor);
             return new TutorialPanelView.Row { Text = Loc.Get("tutorial.goal", label, have, count, color), Done = done };
         }
@@ -393,12 +418,12 @@ namespace Dosirak.Tutorial
                 foreach (var goal in buyGoals)
                 {
                     var boxes = parcels.FindAll(p => p.Item == goal.item);
-                    rows.Add(GoalRow(Loc.Get("box.title", goal.item.DisplayName), boxes.FindAll(p => p.Moved).Count, boxes.Count + delivery.PendingBoxes(goal.item)));
+                    rows.Add(GoalRow(goal.item.ComesBare ? goal.item.DisplayName : Loc.Get("box.title", goal.item.DisplayName), boxes.FindAll(p => p.Moved).Count, boxes.Count + delivery.PendingBoxes(goal.item)));
                 }
             }
             else if (task != null)
             {
-                foreach (var goal in task.Goals) rows.Add(GoalRow(goal.Label, goal.Have, goal.Count));
+                foreach (var goal in task.Goals) rows.Add(GoalRow(goal.Label, goal.Have, goal.Count, goal.Count > 1));
                 if (task.ToBuy != null) left[task.ToBuy] = 1;
             }
             hudPanel.SetRows(rows);

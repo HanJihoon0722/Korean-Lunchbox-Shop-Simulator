@@ -31,7 +31,7 @@ namespace Dosirak.Data
         [Header("기구와 장식. 채우면 상자를 풀 때 이 프리팹이 나온다")]
         [SerializeField] private Movable fixturePrefab;
 
-        [Header("봉지로 파는 것. 한 봉지(낱개)씩 사고, bagBox 상자 하나에 bagsPerBox개까지 담겨 온다")]
+        [Header("봉지로 파는 것. 한 봉지(낱개)씩 사고, bagBox 상자 하나에 bagsPerBox개까지 담겨 온다. bagBox를 비우면 상자 없이 bagsPerBox개까지 위로 쌓여 온다(쌀 포대)")]
         [Tooltip("봉지 모양에 맞는 상자 프리팹. 납작한 봉지는 2층, 롤이 선 봉투는 1층으로 담는다.")]
         [SerializeField] private CardboardBox bagBox;
         [SerializeField] private Item bagPrefab;
@@ -51,6 +51,8 @@ namespace Dosirak.Data
         public Movable FixturePrefab => fixturePrefab;
         public bool IsFixture => fixturePrefab != null;
         public CardboardBox BagBox => bagBox;
+        // 택배 상자에 담기지 않고 물건 그대로 온다(쌀 포대).
+        public bool ComesBare => !IsFixture && bagBox == null;
         public Item BagPrefab => bagPrefab;
         public ItemData BagKind => bagKind;
         public ItemData FillKind => fillKind;

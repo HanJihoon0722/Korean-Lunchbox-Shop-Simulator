@@ -1,4 +1,4 @@
-// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 눌러 밥을 짓는다
+// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 누르거나 E로 밥을 짓는다. 짓는 동안 앞면 표시등이 켜진다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class RiceCooker : MonoBehaviour, IMachineInput, IInfoSource
+    public class RiceCooker : MonoBehaviour, IMachineInput, IInteractable, IInfoSource
     {
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.riceCooker");
         [Tooltip("뚜껑. 원점이 경첩이다.")]
@@ -25,6 +25,13 @@ namespace Dosirak.Cooking
         [SerializeField] private ItemData[] lidTools;
         [Tooltip("밥 짓는 데 걸리는 시간(초).")]
         [SerializeField] private float cookSeconds = 12f;
+        [Header("표시등. 밥을 짓는 동안 켜진다")]
+        [SerializeField] private MeshRenderer lampRenderer;
+        [SerializeField] private int lampMaterialIndex = 3;
+        [SerializeField] private Color lampOnBase = new Color(0.9f, 0.04f, 0.03f);
+        [Tooltip("켜졌을 때 스스로 내는 빛(HDR). 꺼지면 원래 재질 색(어두운 빨강)이다.")]
+        [ColorUsage(false, true)]
+        [SerializeField] private Color lampOnGlow = new Color(1.6f, 0.04f, 0.02f);
 
         private Quaternion lidClosed;
         // 0이면 닫힘, 1이면 열림.
@@ -32,6 +39,10 @@ namespace Dosirak.Cooking
         private Item pot;
         // 0보다 크면 밥 짓는 중이고, 남은 시간(초)이다.
         private float cookLeft;
+        private Material lamp;
+        private Color lampOffBase;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         public bool LidOpen { get; private set; }
         public bool Cooking => cookLeft > 0f;
@@ -50,7 +61,23 @@ namespace Dosirak.Cooking
         // 물을 받은 내솥이 끼워져 있고 뚜껑이 닫혀 있어야 짓는다.
         public bool CanCook => !Cooking && !LidOpen && pot != null && pot.GetComponent<RicePot>().ReadyToCook;
 
-        public void StartCook() => cookLeft = cookSeconds;
+        // E. 왼쪽 클릭과 달리 내려놓기와 겹치지 않아 무엇을 들고 있든 된다.
+        public string UseLabel => CanCook ? Loc.Get("hint.cookRice") : "";
+
+        public void Use() => StartCook();
+
+        public void StartCook()
+        {
+            cookLeft = cookSeconds;
+            RefreshLamp();
+        }
+
+        private void RefreshLamp()
+        {
+            if (lamp == null) return;
+            lamp.SetColor(BaseColor, Cooking ? lampOnBase : lampOffBase);
+            lamp.SetColor(EmissionColor, Cooking ? lampOnGlow : Color.black);
+        }
 
         public void Describe(InfoSheet sheet)
         {
@@ -68,7 +95,23 @@ namespace Dosirak.Cooking
             if (LidOpen && pot != null) pot.GetComponent<RicePot>().Puff();
         }
 
-        private void Awake() => lidClosed = lid.localRotation;
+        private void Awake()
+        {
+            lidClosed = lid.localRotation;
+            if (lampRenderer == null) return;
+            var materials = lampRenderer.sharedMaterials;
+            lamp = new Material(materials[lampMaterialIndex]) { name = materials[lampMaterialIndex].name + " (밥 짓기)" };
+            lamp.EnableKeyword("_EMISSION");
+            lampOffBase = lamp.GetColor(BaseColor);
+            materials[lampMaterialIndex] = lamp;
+            lampRenderer.sharedMaterials = materials;
+            RefreshLamp();
+        }
+
+        private void OnDestroy()
+        {
+            if (lamp != null) Destroy(lamp);
+        }
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
         private void Start()
@@ -95,6 +138,7 @@ namespace Dosirak.Cooking
                 if (cookLeft <= 0f)
                 {
                     cookLeft = 0f;
+                    RefreshLamp();
                     if (pot != null) pot.GetComponent<RicePot>().Cook();
                 }
             }

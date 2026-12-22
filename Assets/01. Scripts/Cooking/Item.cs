@@ -106,6 +106,14 @@ namespace Dosirak.Cooking
             Temperature = Mathf.Min(1f, Temperature + amount);
         }
 
+        // 온도를 가득 채우고 식기 시작하는 시간도 처음부터 다시 센다. 튜토리얼이 워머에 넣기 전까지 튀김을 식지 않게 할 때 쓴다.
+        public void KeepHot()
+        {
+            if (Frozen || data == null || !data.UsesTemperature) return;
+            Temperature = 1f;
+            hotTimer = 0f;
+        }
+
         public void MarkOil(float factor) => OilScore = Mathf.Min(OilScore, factor);
 
         public void Cook(float deltaTime)
@@ -135,10 +143,13 @@ namespace Dosirak.Cooking
             if (!keepYaw) PickedYaw = transform.eulerAngles.y;
             InHand = true;
             // 위에 쌓인 것(누운 쌀 포대 위)은 충돌체가 켜져 있을 때 찾아 함께 든다.
-            if (TryGetComponent<StackTop>(out var stack)) stack.Lift();
+            var stacked = TryGetComponent<StackTop>(out var stack);
+            if (stacked) stack.Lift();
             transform.SetParent(holdPoint, false);
-            transform.localPosition = holdOffset;
-            transform.localRotation = Quaternion.Euler(holdPitch, holdYaw, 0f);
+            // 위에 쌓인 것까지 함께 들면 기울이지 않고 눕혀 든다. 기울이면 쌓인 것이 화면을 가린다.
+            stacked = stacked && stack.HasRiders;
+            transform.localPosition = stacked ? stack.HoldOffset : holdOffset;
+            transform.localRotation = Quaternion.Euler(stacked ? 0f : holdPitch, holdYaw, 0f);
             box.enabled = false;
         }
 

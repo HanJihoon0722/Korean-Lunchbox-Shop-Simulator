@@ -67,11 +67,34 @@ namespace Dosirak.Shop
                 box.Init(item);
                 return Settle(item, box.gameObject, box.Size);
             }
+            if (item.ComesBare) return DeliverBare(item, count);
             var bagBox = Instantiate(item.BagBox);
             // 묶음으로 파는 것(보울 10개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
             var name = item.PiecesPerUnit > 1 ? item.BagKind.NameText : item.NameText;
             bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count * item.PiecesPerUnit, name, item.Icon);
             return Settle(item, bagBox.gameObject, BoxSize(bagBox.transform));
+        }
+
+        // 상자 없이 오는 물건(쌀 포대)을 한자리에 위로 쌓아 놓고 하나씩 알린다.
+        private bool DeliverBare(ShopItemData item, int count)
+        {
+            var first = ItemFactory.Create(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab);
+            var box = first.LocalBox;
+            first.gameObject.SetActive(false);
+            if (!TryFindSpot(new Vector3(box.size.x, box.size.y * count, box.size.z), out var spot))
+            {
+                Destroy(first.gameObject);
+                return false;
+            }
+            spot -= transform.rotation * new Vector3(box.center.x, box.min.y, box.center.z);
+            for (var i = 0; i < count; i++)
+            {
+                var piece = i == 0 ? first : ItemFactory.Create(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab);
+                piece.gameObject.SetActive(true);
+                piece.PlaceAt(new Pose(spot + Vector3.up * (box.size.y * i), transform.rotation));
+                Delivered?.Invoke(item, piece.gameObject);
+            }
+            return true;
         }
 
         // 빈자리를 찾아 상자를 놓는다. 자리가 없으면 상자를 없애고 false.
@@ -98,13 +121,14 @@ namespace Dosirak.Shop
             var rangeZ = size.y * 0.5f - half.z;
             if (rangeX < 0f || rangeZ < 0f) return false;
             var t = transform;
-            // 바닥에 닿은 것이 겹침으로 잡히지 않게 조금 띄운다.
-            var lift = Vector3.up * (half.y + 0.02f);
+            // 바닥에 닿은 것이 겹침으로 잡히지 않게 조금 띄운다. 상자는 속이 비어 있어, 바닥판(5mm)보다 높이 띄우면 큰 상자 속을 빈자리로 잘못 본다.
+            const float skin = 0.001f;
+            var lift = Vector3.up * (half.y + skin);
             for (var z = -rangeZ; z <= rangeZ + 0.001f; z += searchStep)
             for (var x = -rangeX; x <= rangeX + 0.001f; x += searchStep)
             {
                 var spot = t.TransformPoint(new Vector3(x, 0f, z));
-                if (Physics.CheckBox(spot + lift, half - Vector3.up * 0.02f, t.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                if (Physics.CheckBox(spot + lift, half - Vector3.up * skin, t.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 position = spot;
                 return true;
             }

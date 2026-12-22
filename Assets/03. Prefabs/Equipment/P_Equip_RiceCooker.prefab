@@ -4996,6 +4996,7 @@ MeshRenderer:
   - {fileID: 2100000, guid: 128e754196becb44db38f0e1ba5be822, type: 2}
   - {fileID: 2100000, guid: 88e2a92793a011347bba8adedb99e5e0, type: 2}
   - {fileID: 2100000, guid: 0901406ba43231744b523f97ccfc61e8, type: 2}
+  - {fileID: 2100000, guid: 505e43937921882419e97d0336822fd9, type: 2}
   - {fileID: 2100000, guid: c74429ea4dc7d0449b1ac6396932feaf, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -5086,6 +5087,10 @@ MonoBehaviour:
   lidTools:
   - {fileID: 11400000, guid: 7a7523573e4043642ba9475074e67b4f, type: 2}
   cookSeconds: 15
+  lampRenderer: {fileID: 3307370551679266933}
+  lampMaterialIndex: 3
+  lampOnBase: {r: 0.9, g: 0.04, b: 0.03, a: 1}
+  lampOnGlow: {r: 1.6, g: 0.04, b: 0.02, a: 1}
   references:
     version: 2
     RefIds: []
