@@ -93,7 +93,7 @@ namespace Dosirak.Tutorial
         [Tooltip("키 안내 칩에 두를 강조 테두리 본(PC 화면의 것과 같다).")]
         [SerializeField] private GameObject highlightTemplate;
         [Tooltip("화면 전체에서 키 안내 칩까지 어둠이 좁혀지는 시간(초).")]
-        [SerializeField] private float keyDimSeconds = 0.9f;
+        [SerializeField] private float keyDimSeconds = 0.8f;
 
         [Header("8단계. 배달 주문")]
         [SerializeField] private TutorialDeliver deliver;
