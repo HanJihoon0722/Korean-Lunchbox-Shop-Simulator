@@ -25,7 +25,7 @@ namespace Dosirak.Tutorial
         private TakeoutBag bag;
 
         private bool HasCutlery => bag != null && bag.Others.Count > 0;
-        private bool HasFood => FoodCount(bag) > 0;
+        private bool HasFood => HasMenu(bag);
 
         public override bool Finished => open.Served;
 
@@ -93,13 +93,15 @@ namespace Dosirak.Tutorial
             var bestScore = -1;
             foreach (var b in FindObjectsByType<TakeoutBag>(FindObjectsInactive.Exclude))
             {
-                var score = (FoodCount(b) > 0 ? 4 : 0) + (b.Others.Count > 0 ? 2 : 0) + (Held(b) ? 1 : 0);
+                var score = (HasMenu(b) ? 4 : 0) + (b.Others.Count > 0 ? 2 : 0) + (Held(b) ? 1 : 0);
                 if (score <= bestScore) continue;
                 best = b;
                 bestScore = score;
             }
             return best;
         }
+
+        public bool HasMenu(TakeoutBag b) => FoodCount(b) > 0;
 
         // 봉투에 든 것 중 손님이 시킨 메뉴의 개수.
         private int FoodCount(TakeoutBag b)
@@ -118,6 +120,13 @@ namespace Dosirak.Tutorial
             if (Finished) return;
             if (open.Guest == null) open.Complete();
             if (open.Guest == null) return;
+            open.Guest.Receive(MakeBag().GetComponent<Item>());
+        }
+
+        // 단계 스킵용. 수저 세트와 치킨마요를 담은 봉투를 만든다.
+        public TakeoutBag MakeBag()
+        {
+            bag = FindBag();
             if (bag == null)
             {
                 var stack = FindAnyObjectByType<BagStack>();
@@ -129,7 +138,7 @@ namespace Dosirak.Tutorial
                 bowl.Complete();
                 bag.Receive(bowl.Ready.GetComponent<Item>());
             }
-            open.Guest.Receive(bag.GetComponent<Item>());
+            return bag;
         }
     }
 }

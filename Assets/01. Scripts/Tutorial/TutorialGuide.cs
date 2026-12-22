@@ -21,7 +21,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Deliver, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -85,6 +85,11 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialOpen open;
         [SerializeField] private TutorialBowl bowl;
         [SerializeField] private TutorialPack pack;
+
+        [Header("9단계. 배달 주문")]
+        [SerializeField] private TutorialDeliver deliver;
+        [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
+        [SerializeField] private float pickupNoticeHeight = 0.45f;
 
         [Header("시험용 단계 스킵 (개발자 패널)")]
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
@@ -229,15 +234,25 @@ namespace Dosirak.Tutorial
                     SetText(Loc.Get("tutorial.pack.title"), Loc.Get("tutorial.pack.desc"));
                     BeginTask(pack);
                     break;
+                case Stage.Deliver:
+                    SetText(Loc.Get("tutorial.deliver.title"), Loc.Get("tutorial.deliver.desc"));
+                    deliver.Begin();
+                    BeginTask(deliver);
+                    break;
                 case Stage.Done:
                     open.End(false);
-                    notice.Hide();
+                    deliver.End();
+                    notice.Show(deliver.Pickup, Loc.Get("tutorial.deliver.notice"), pickupNoticeHeight);
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
                     outline.Clear();
                     break;
                 case Stage.Skipped:
-                    if (openBegun) open.End(true);
+                    if (openBegun)
+                    {
+                        open.End(true);
+                        deliver.End();
+                    }
                     notice.Hide();
                     ShowSkipGauge(0f);
                     marker.Hide();
@@ -325,6 +340,9 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Pack:
                     pack.Complete();
+                    break;
+                case Stage.Deliver:
+                    deliver.Complete();
                     break;
             }
         }

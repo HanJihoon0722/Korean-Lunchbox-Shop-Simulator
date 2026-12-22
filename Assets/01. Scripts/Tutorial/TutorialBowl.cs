@@ -22,12 +22,9 @@ namespace Dosirak.Tutorial
         [SerializeField] private ShopItemData jidanItem;
         [SerializeField] private ShopItemData lidItem;
         [SerializeField] private ShopItemData sauceItem;
-        [Tooltip("보울을 내려놓을 작업대.")]
-        [SerializeField] private Transform placeTarget;
-        [Tooltip("슬라이서, 밥솥, 작업대 원점에서 화살표 기준 높이까지(m).")]
+        [Tooltip("슬라이서, 밥솥 원점에서 화살표 기준 높이까지(m).")]
         [SerializeField] private float slicerHeight = 0.45f;
         [SerializeField] private float cookerHeight = 0.4f;
-        [SerializeField] private float placeHeight = 0.5f;
         [Tooltip("단계를 스킵할 때 보울을 내려놓을 작업대 윗면(월드 좌표, 바닥 높이가 윗면).")]
         [SerializeField] private Bounds skipBowlArea;
         [Tooltip("단계를 스킵할 때 보울에 담을 밥(쌀 기준 g).")]
@@ -69,7 +66,6 @@ namespace Dosirak.Tutorial
             if (!sliced) GuideSlice();
             else if (bowl == null) MarkBuy(bowlItem);
             else if (!bowl.HasRice) GuideRice();
-            else if (Held(bowl)) MarkPutDown();
             else if (Covered) GuideTopping(Find(sauceItem.FillKind), sauceItem, "tutorial.bowl.takeSauce", "tutorial.bowl.row.sauce");
             else if (!bowl.HasJidan) GuideTopping(Find(jidanItem.FillKind), jidanItem, "tutorial.bowl.takeJidan", "tutorial.bowl.row.jidan");
             else if (!bowl.HasChicken) GuideTopping(slice, chickenItem, "tutorial.bowl.takeSlice", "tutorial.bowl.row.chicken");
@@ -94,12 +90,11 @@ namespace Dosirak.Tutorial
             return best;
         }
 
-        private void MarkPutDown() => Mark(placeTarget, Loc.Get("tutorial.bowl.putDown"), placeHeight);
-
         private void GuideSlice()
         {
-            if (slicer.Running) Mark(slicer.transform, Loc.Get("tutorial.bowl.waitSlice"), slicerHeight);
-            else if (slicer.CanUnload) Mark(slicer.transform, Loc.Get("tutorial.bowl.turnOn"), slicerHeight);
+            // 가는 동안은 안내하지 않는다.
+            if (slicer.Running) return;
+            if (slicer.CanUnload) Mark(slicer.transform, Loc.Get("tutorial.bowl.turnOn"), slicerHeight);
             else
             {
                 var fried = Find(chickenItem.FillKind);
@@ -109,7 +104,8 @@ namespace Dosirak.Tutorial
                     MarkLike(fry);
                 }
                 else if (!slicer.CanReceive(fried)) GuideTray();
-                else GuideItem(fried, slicer.transform, slicerHeight, "tutorial.bowl.takeChicken", "tutorial.bowl.putChicken");
+                // 튀긴 치킨을 꺼내 오는 것은 안내하지 않고, 들었을 때 넣을 곳만 가리킨다.
+                else if (InHand(fried)) Mark(slicer.transform, Loc.Get("tutorial.bowl.putChicken"), slicerHeight);
             }
         }
 
@@ -155,18 +151,13 @@ namespace Dosirak.Tutorial
             }
         }
 
+        // 낱개를 들었으면 보울을, 아니면 가져올 물건을 가리킨다.
         private void GuideTopping(Item item, ShopItemData shopItem, string takeKey, string putKey)
         {
             if (item == null) MarkBuy(shopItem);
-            else GuideItem(item, bowl.transform, itemHeight, takeKey, putKey);
-        }
-
-        // 낱개를 들었으면 넣을 곳을, 팩이나 상자째 들었으면 내려놓을 작업대를, 아니면 가져올 물건을 가리킨다.
-        private void GuideItem(Item item, Transform target, float height, string takeKey, string putKey)
-        {
-            if (InHand(item)) Mark(target, Loc.Get(putKey), height);
-            else if (Held(item)) MarkPutDown();
-            else
+            else if (InHand(item)) Mark(bowl.transform, Loc.Get(putKey), itemHeight);
+            // 팩이나 상자째 들고 있는 동안은 안내하지 않는다.
+            else if (!Held(item))
             {
                 var place = Place(item);
                 Mark(place.transform, Loc.Get(takeKey), itemHeight);
@@ -178,7 +169,7 @@ namespace Dosirak.Tutorial
         public override void Complete()
         {
             Check();
-            if (Finished) return;
+            if (Ready != null) return;
             if (bowl == null) bowl = ItemFactory.Create(bowlItem.BagPrefab, bowlItem.BagKind).GetComponent<RiceBowl>();
             if (!bowl.HasRice)
             {

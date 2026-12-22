@@ -15,12 +15,10 @@ namespace Dosirak.Tutorial
         [SerializeField] private MenuData menu;
         [Tooltip("영업을 시작한 뒤 손님이 걸어오기 시작할 때까지(게임 분).")]
         [SerializeField] private float guestMinutes = 10f;
-        [Tooltip("화살표가 가리킬 블라인드와, 손님을 기다리는 동안 가리킬 카운터.")]
+        [Tooltip("화살표가 가리킬 블라인드.")]
         [SerializeField] private Transform blind;
-        [SerializeField] private Transform counter;
-        [Tooltip("블라인드와 카운터 원점에서 화살표 기준 높이까지(m).")]
+        [Tooltip("블라인드 원점에서 화살표 기준 높이까지(m).")]
         [SerializeField] private float blindHeight = -0.9f;
-        [SerializeField] private float counterHeight = 0.2f;
 
         private readonly Goal[] goals = new Goal[2];
 
@@ -82,9 +80,8 @@ namespace Dosirak.Tutorial
 
         public override void Check()
         {
-            if (Finished) Mark(null, "", 0f);
-            else if (Guest == null && !day.BlindUp) Mark(blind, Loc.Get("tutorial.open.blind"), blindHeight);
-            else Mark(counter, Loc.Get("tutorial.open.wait"), counterHeight);
+            Mark(null, "", 0f);
+            if (!Finished && Guest == null && !day.BlindUp) Mark(blind, Loc.Get("tutorial.open.blind"), blindHeight);
         }
 
         // 영업을 시작하고 손님을 카운터 앞에 바로 세운다.

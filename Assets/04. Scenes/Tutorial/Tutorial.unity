@@ -18977,7 +18977,7 @@ MonoBehaviour:
     x: 20
     y: 20
     width: 320
-    height: 586
+    height: 622
   spawner: {fileID: 1821824381}
   pos: {fileID: 813600309}
   tutorial: {fileID: 2101759149}
@@ -37830,6 +37830,7 @@ GameObject:
   - component: {fileID: 2101759157}
   - component: {fileID: 2101759156}
   - component: {fileID: 2101759155}
+  - component: {fileID: 2101759158}
   m_Layer: 0
   m_Name: "\uD29C\uD1A0\uB9AC\uC5BC"
   m_TagString: Untagged
@@ -37897,6 +37898,8 @@ MonoBehaviour:
   open: {fileID: 2101759157}
   bowl: {fileID: 2101759156}
   pack: {fileID: 2101759155}
+  deliver: {fileID: 2101759158}
+  pickupNoticeHeight: 0.45
   skipBoxArea:
     m_Center: {x: 4.2749996, y: 0.5, z: -1.125}
     m_Extent: {x: 0.67499995, y: 0.5, z: 1.575}
@@ -38071,10 +38074,8 @@ MonoBehaviour:
   jidanItem: {fileID: 11400000, guid: 79f3bead8a5431840990fc9da124b721, type: 2}
   lidItem: {fileID: 11400000, guid: b08af5cd804a444468d14305ff6f4cd6, type: 2}
   sauceItem: {fileID: 11400000, guid: ce0604cc5c6038e4a8e478f9d66c3450, type: 2}
-  placeTarget: {fileID: 1243521399}
   slicerHeight: 0.45
   cookerHeight: 0.4
-  placeHeight: 0.5
   skipBowlArea:
     m_Center: {x: 2.45, y: 1.2, z: 0.53}
     m_Extent: {x: 0.9, y: 0.3, z: 0.45}
@@ -38101,9 +38102,32 @@ MonoBehaviour:
   menu: {fileID: 11400000, guid: 97ebbafbc035570449ed6986ce347f7a, type: 2}
   guestMinutes: 10
   blind: {fileID: 882910325}
-  counter: {fileID: 1577647510}
   blindHeight: -0.9
-  counterHeight: 0.2
+--- !u!114 &2101759158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101759148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf2ddb75731353b499457a95367ec476, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Tutorial.TutorialDeliver
+  player: {fileID: 1066987583}
+  delivery: {fileID: 1823918267}
+  pcTarget: {fileID: 854587900}
+  checkSeconds: 0.1
+  itemHeight: 0.1
+  open: {fileID: 2101759157}
+  pack: {fileID: 2101759155}
+  pos: {fileID: 813600309}
+  spawner: {fileID: 1821824381}
+  pickup: {fileID: 611191246}
+  orderSeconds: 6
+  posHeight: 0.4
+  pickupHeight: 0.2
 --- !u!1 &2110472283
 GameObject:
   m_ObjectHideFlags: 0

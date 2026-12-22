@@ -85,6 +85,11 @@ namespace Dosirak.Orders
         private Coroutine ringLoop;
 
         public bool Ringing => ringing;
+        // 켜져 있으면 수락 시간이 흐르지 않는다. 튜토리얼 주문은 처음 받는 사람을 끝까지 기다린다.
+        public bool Patient { get; set; }
+
+        // 튜토리얼. 버려서 없어진 영수증을 다시 뽑는다. 마지막에 받은 주문의 앱과 메뉴를 쓴다.
+        public void Reprint(int number) => PrintReceipt(number);
 
         private void Awake()
         {
@@ -242,7 +247,7 @@ namespace Dosirak.Orders
 
         private void Update()
         {
-            if (ringing)
+            if (ringing && !Patient)
             {
                 acceptLeft -= Time.deltaTime;
                 if (acceptLeft <= 0f) Miss();
