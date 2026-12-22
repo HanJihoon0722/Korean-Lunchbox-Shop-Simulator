@@ -26,8 +26,11 @@ namespace Dosirak.Orders
         // 튜토리얼 4단계까지는 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
         public bool OpenLocked { get; set; }
         public bool CanToggle => BlindUp || (!Over && !OpenLocked);
+        // 튜토리얼 마감 단계 전에 퇴근하지 못하게 막는다. 문 닫는 시각이 지나면 더 할 수 있는 일이 없으므로 막지 않는다.
+        public bool LeaveLocked { get; set; }
+        public bool LeaveBlocked => LeaveLocked && !Over;
         // 그날 영업을 한 번 시작했고 블라인드가 내려가 있으면 퇴근할 수 있다.
-        public bool CanLeave => Started && !BlindUp;
+        public bool CanLeave => Started && !BlindUp && !LeaveBlocked;
         public event Action Opened;
         public event Action BlindChanged;
         public event Action DayStarted;

@@ -198,8 +198,6 @@ namespace Dosirak.Cooking
             if (TryGetComponent<PieceContainer>(out var contents))
             {
                 contents.DescribeContents(sheet, true);
-                // 홈에 꽂힌 빈 트레이를 보면 홈을 더 팔 수 있다고 알려 준다.
-                if (contents.Count == 0 && GetComponentInParent<TraySlot>() != null) sheet.Note = Loc.Get("well.more");
                 return;
             }
             // 식용유 통은 담긴 기름 상태를 보인다.

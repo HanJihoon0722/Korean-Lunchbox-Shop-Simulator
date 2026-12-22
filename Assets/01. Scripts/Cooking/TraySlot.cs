@@ -22,10 +22,13 @@ namespace Dosirak.Cooking
         // 트레이가 꽂혀 있는지. 꽂힌 홈은 메우지 못한다.
         public bool HasTray => tray != null && tray.transform.parent == socket;
 
+        // 이 홈이 받는 용기 종류.
+        public ItemData TrayKind => trayKind;
+
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = Loc.Get(nameText);
-            if (tray == null) sheet.Note = Loc.Get("well.more");
+            if (tray == null) sheet.Note = Loc.Get("common.empty");
         }
 
         // 트레이가 들어오면 트레이를 직접 집으므로 홈에서 따로 꺼내지 않는다.

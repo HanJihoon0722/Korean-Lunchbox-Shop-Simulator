@@ -100,6 +100,8 @@ namespace Dosirak.Player
         public GameObject Target { get; private set; }
         // 인테리어 모드. 손이 빈 채로 B를 누르면 들어간다. 요리 조작 대신 왼쪽 클릭으로 기구를 들고 놓는다.
         public bool InteriorMode { get; private set; }
+        // 건설 모드에서 홈 파기 중인지.
+        public bool CuttingWell => InteriorMode && wellMode;
         // 인테리어 모드에서 조준한, 옮길 수 있는 기구. 외곽선을 그린다.
         public Movable Highlighted { get; private set; }
         public bool GridOn => carrier.GridOn;
@@ -953,12 +955,13 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => heldReceiver.Receive(source.TakeOne(held));
             }
-            // 놓여 있는 것을 든 것에 담는다 (완성 보울을 봉투에).
+            // 놓여 있는 것을 든 것에 담는다 (완성 보울을 봉투에). 음식이 든 봉투로 배달 영수증을 누르면 봉투에 붙는다.
             if (heldReceiver != null && look.Item != null && look.Item != held && heldReceiver.CanReceive(look.Item))
             {
                 var item = look.Item;
                 label = item.TryGetComponent<BowlContainer>(out var bowl) ? Loc.Get("hint.fillKind", bowl.Menu.DisplayName)
                     : item.TryGetComponent<RiceBowl>(out var riceBowl) && riceBowl.Menu != null ? Loc.Get("hint.fillKind", riceBowl.Menu.DisplayName)
+                    : item.TryGetComponent<DeliveryReceipt>(out _) ? Loc.Get("hint.attachReceipt")
                     : Loc.Get("hint.fillKind", item.Data.DisplayName);
                 return () => heldReceiver.Receive(item);
             }

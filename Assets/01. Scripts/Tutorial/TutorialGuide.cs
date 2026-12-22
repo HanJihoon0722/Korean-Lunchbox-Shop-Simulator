@@ -140,6 +140,7 @@ namespace Dosirak.Tutorial
             var key = skip.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
             skipText.text = Loc.Get("tutorial.skip", $"<space={keyGap}>{key}<space={keyGap}>");
             day.OpenLocked = true;
+            day.LeaveLocked = true;
             ShowSkipGauge(0f);
             Begin(Stage.Buy);
         }
@@ -239,6 +240,7 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Close:
                     deliver.End();
+                    day.LeaveLocked = false;
                     notice.Show(deliver.Pickup, Loc.Get("tutorial.deliver.notice"), pickupNoticeHeight);
                     SetText(Loc.Get("tutorial.close.title"), Loc.Get("tutorial.close.desc"));
                     close.Begin();
@@ -260,6 +262,7 @@ namespace Dosirak.Tutorial
                     hudPanel.SetShown(false);
                     desktopPanel.SetShown(false, true);
                     day.OpenLocked = false;
+                    day.LeaveLocked = false;
                     break;
             }
             ShowRows();

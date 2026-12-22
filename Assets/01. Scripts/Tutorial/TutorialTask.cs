@@ -5,6 +5,7 @@ using Dosirak.Data;
 using Dosirak.Shop;
 using Dosirak.Texts;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Dosirak.Tutorial
 {
@@ -41,6 +42,10 @@ namespace Dosirak.Tutorial
 
         // 개수와 상관없이 했는지만 보는 할 일 줄.
         protected static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };
+
+        // 글의 {0}에 Player 액션의 지금 키 이름을 넣는다.
+        protected static string KeyText(InputActionAsset actions, string key, string action) =>
+            Loc.Get(key, actions.FindActionMap("Player", true).FindAction(action, true).GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions));
 
         // checkSeconds마다 상태를 다시 살핀다. 살폈으면 true다.
         public bool Tick()

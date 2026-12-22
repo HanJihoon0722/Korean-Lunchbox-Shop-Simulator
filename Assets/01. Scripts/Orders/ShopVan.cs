@@ -29,7 +29,7 @@ namespace Dosirak.Orders
             sheet.Title = Loc.Get(nameText);
             if (day.CanLeave) return;
             sheet.Disabled = true;
-            sheet.Note = Loc.Get(day.Started ? "van.notClosed" : "van.notOpened");
+            sheet.Note = Loc.Get(!day.Started ? "van.notOpened" : day.LeaveBlocked ? "van.locked" : "van.notClosed");
         }
     }
 }
