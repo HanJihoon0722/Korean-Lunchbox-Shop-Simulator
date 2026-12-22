@@ -24,10 +24,23 @@ namespace Dosirak.Tutorial
         [SerializeField] private float placeHeight = 0.6f;
         [SerializeField] private float warmerHeight = 0.6f;
 
+        [Tooltip("단계를 스킵할 때 워머를 놓을 작업대 윗면(월드 좌표, 바닥 높이가 윗면)과 워머 방향(도).")]
+        [SerializeField] private Bounds skipWarmerArea;
+        [SerializeField] private float skipWarmerYaw = 180f;
+
         private readonly Goal[] goals = new Goal[3];
         private bool bought, placed, warmed;
+        private WarmerSlot warmer;
+        private DeliveryBox parcel;
+        private PieceContainer tray;
+
+        // 아직 사지 않은 워머. 샀으면 null.
+        public ShopItemData Missing => bought ? null : warmerItem;
 
         public override bool Finished => warmed;
+
+        // 튀김 트레이를 넣은 워머. 넣은 뒤 그 위에 알림을 띄운다.
+        public Transform FilledWarmer { get; private set; }
 
         public override IReadOnlyList<Goal> Goals
         {
@@ -43,17 +56,22 @@ namespace Dosirak.Tutorial
         public override void Check()
         {
             Mark(null, "", 0f);
-            WarmerSlot warmer = null;
+            warmer = null;
             warmed = false;
             foreach (var slot in FindObjectsByType<WarmerSlot>(FindObjectsInactive.Exclude))
             {
-                if (HasFried(slot.Contents)) warmed = true;
+                if (HasFried(slot.Contents))
+                {
+                    warmed = true;
+                    FilledWarmer = slot.GetComponentInParent<Placement.Movable>().transform;
+                }
                 if (warmer == null || (slot.Contents == null && warmer.Contents != null)) warmer = slot;
             }
-            DeliveryBox parcel = null;
+            parcel = null;
             foreach (var box in FindObjectsByType<DeliveryBox>(FindObjectsInactive.Exclude))
                 if (box.Item == warmerItem) parcel = box;
-            PieceContainer tray = null, badTray = null;
+            tray = null;
+            PieceContainer badTray = null;
             foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
             {
                 KeepFromFreezing(item);
@@ -63,10 +81,37 @@ namespace Dosirak.Tutorial
             }
             bought = warmer != null || parcel != null || Ordered(warmerItem);
             placed = warmer != null && !Held(warmer) && kitchenArea.Contains(warmer.transform.position);
-            if (!warmed) Guide(warmer, parcel, tray, badTray);
+            if (!warmed) Guide(badTray);
         }
 
-        private void Guide(WarmerSlot warmer, DeliveryBox parcel, PieceContainer tray, PieceContainer badTray)
+        // 도착한 워머 상자를 풀어 작업대에 놓고 튀김 트레이를 넣는다. 워머는 TutorialGuide가 먼저 사서 도착시킨다.
+        public override void Complete()
+        {
+            Check();
+            if (warmed) return;
+            var fixture = warmer != null ? warmer.GetComponentInParent<Placement.Movable>() : parcel != null ? parcel.Unpack() : null;
+            if (fixture == null) return;
+            if (!placed)
+            {
+                // 바로 놓은 상자와 겹치지 않게 비켜 둔 뒤 자리를 찾는다. 앞뒤로 돌려도 바닥 크기는 같다.
+                var box = fixture.LocalBox;
+                var turn = Quaternion.Euler(0f, skipWarmerYaw, 0f);
+                if (TryFindSpot(skipWarmerArea, box.size, out var spot)) fixture.transform.SetPositionAndRotation(spot - turn * new Vector3(box.center.x, box.min.y, box.center.z), turn);
+            }
+            if (tray == null)
+            {
+                fry.Complete();
+                Check();
+            }
+            foreach (var slot in fixture.GetComponentsInChildren<WarmerSlot>())
+            {
+                if (tray == null || !slot.CanReceive(tray.GetComponent<Item>())) continue;
+                slot.Receive(tray.GetComponent<Item>());
+                break;
+            }
+        }
+
+        private void Guide(PieceContainer badTray)
         {
             if (!bought) MarkBuy(warmerItem);
             else if (warmer == null)

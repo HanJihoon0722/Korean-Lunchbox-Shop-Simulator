@@ -1,5 +1,6 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들이고, 게임 전체 속도(배속)를 바꾼다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들이고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
 using Dosirak.Orders;
+using Dosirak.Tutorial;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
@@ -15,11 +16,15 @@ namespace Dosirak.Player
         [SerializeField] private int fontSize = 20;
         [Tooltip("이 화면 높이(1080p) 기준 크기로 그리고, 화면 높이에 맞춰 늘리거나 줄인다.")]
         [SerializeField] private float referenceHeight = 1080f;
-        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 440f);
+        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 550f);
         [Tooltip("일반 손님 입장 버튼이 손님을 만드는 스포너.")]
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
         [SerializeField] private PosTerminal pos;
+        [Tooltip("단계 스킵 버튼이 넘길 튜토리얼. 비우면(메인 씬) 버튼이 없다.")]
+        [SerializeField] private TutorialGuide tutorial;
+        [SerializeField] private PlayerInteractor interactor;
+        [SerializeField] private FixtureCarrier carrier;
         [Tooltip("배속 버튼 값. Time.timeScale에 그대로 넣어 시계, 조리, 손님, 물리까지 모두 빨라진다.")]
         [SerializeField] private float[] speeds = { 1f, 2f, 3f, 4f, 5f };
 
@@ -101,7 +106,25 @@ namespace Dosirak.Player
                 if (GUILayout.Button(selected ? $"[{speed:0.#}x]" : $"{speed:0.#}x", buttonStyle)) Time.timeScale = speed;
             }
             GUILayout.EndHorizontal();
+            if (tutorial != null && tutorial.CurrentStep > 0) DrawTutorial();
             GUILayout.EndArea();
+        }
+
+        // 누른 단계까지 끝낸 상태로 만든다. 손에 든 것이 있으면 그 물건을 옮기다 꼬이므로 막는다.
+        private void DrawTutorial()
+        {
+            var now = tutorial.CurrentStep;
+            var handsFull = carrier.IsCarrying || interactor.HeldWhole != null || interactor.HeldPieces.Count > 0;
+            GUILayout.Space(8f);
+            GUILayout.Label(handsFull ? "튜토리얼 스킵 (손을 비워야 한다)" : $"튜토리얼 스킵 (지금 {now}단계)", labelStyle);
+            GUILayout.BeginHorizontal();
+            for (var step = 1; step <= TutorialGuide.StepCount; step++)
+            {
+                GUI.enabled = step >= now && !handsFull;
+                if (GUILayout.Button($"{step}단계", buttonStyle)) tutorial.SkipThrough(step);
+            }
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
         }
     }
 }

@@ -37,6 +37,18 @@ namespace Dosirak.Shop
         public void Order(ShopItemData item, int count) =>
             pending.Add(new Pending { Item = item, Count = count, ArriveTime = Time.time + deliverySeconds });
 
+        // 기다리는 주문을 모두 바로 도착할 때로 만들고 내려놓는다(개발자 패널의 튜토리얼 단계 스킵).
+        public void ArriveNow()
+        {
+            for (var i = 0; i < pending.Count; i++)
+            {
+                var p = pending[i];
+                p.ArriveTime = Time.time;
+                pending[i] = p;
+            }
+            Update();
+        }
+
         // 도착할 때가 된 주문을 순서대로 내려놓는다. 자리가 없으면 다음 프레임에 다시 본다.
         private void Update()
         {
@@ -100,7 +112,7 @@ namespace Dosirak.Shop
         }
 
         // 루트 아래 충돌체를 모두 감싸는 크기. 봉지 상자는 루트 원점이 바닥 중앙이다.
-        private static Vector3 BoxSize(Transform root)
+        public static Vector3 BoxSize(Transform root)
         {
             var colliders = root.GetComponentsInChildren<BoxCollider>(true);
             var bounds = new Bounds(Vector3.zero, Vector3.zero);

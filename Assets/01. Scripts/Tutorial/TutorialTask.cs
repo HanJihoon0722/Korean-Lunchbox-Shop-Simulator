@@ -52,6 +52,34 @@ namespace Dosirak.Tutorial
         // 지금 상태에서 할 일 개수와 다음 할 일을 다시 정한다.
         public abstract void Check();
 
+        // 이 단계를 끝낸 상태로 만든다(개발자 패널의 단계 스킵). 손에는 아무것도 들지 않았을 때 부른다.
+        public abstract void Complete();
+
+        // area 바닥 높이에서 size 크기의 것이 아무것과도 겹치지 않는 자리(바닥 가운데)를 찾는다.
+        public static bool TryFindSpot(Bounds area, Vector3 size, out Vector3 spot)
+        {
+            const float step = 0.1f, gap = 0.03f, lift = 0.02f;
+            // 방금 옮긴 것도 겹침 검사에 잡히게 한다.
+            Physics.SyncTransforms();
+            var half = size * 0.5f + new Vector3(gap, 0f, gap);
+            for (var z = area.min.z + half.z; z <= area.max.z - half.z + 0.001f; z += step)
+            for (var x = area.min.x + half.x; x <= area.max.x - half.x + 0.001f; x += step)
+            {
+                spot = new Vector3(x, area.min.y, z);
+                if (!Physics.CheckBox(spot + Vector3.up * (half.y + lift), half - Vector3.up * (lift * 0.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) return true;
+            }
+            spot = default;
+            return false;
+        }
+
+        // 물건을 area 안 빈자리에 내려놓는다. 자리가 없으면 그대로 둔다.
+        protected static void PutDown(Item item, Bounds area)
+        {
+            var box = item.LocalBox;
+            if (!TryFindSpot(area, box.size, out var spot)) return;
+            item.PlaceAt(new Pose(spot - new Vector3(box.center.x, box.min.y, box.center.z), Quaternion.identity));
+        }
+
         protected void Mark(Transform target, string text, float height)
         {
             MarkTarget = target;

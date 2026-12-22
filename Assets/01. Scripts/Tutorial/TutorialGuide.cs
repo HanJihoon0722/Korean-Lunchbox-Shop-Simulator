@@ -71,8 +71,15 @@ namespace Dosirak.Tutorial
 
         [Header("4단계. 튀김 보온하기")]
         [SerializeField] private TutorialWarm warm;
-        [Tooltip("튀김이 식는다고 화면 위에 잠깐 알리는 패널.")]
+        [Tooltip("튀김이 식는다고 트레이 위에, 워머는 식지 않는다고 워머 위에 잠깐 알리는 패널.")]
         [SerializeField] private TutorialNotice notice;
+        [Tooltip("트레이와 워머 원점에서 알림 패널 밑까지의 높이(m).")]
+        [SerializeField] private float trayNoticeHeight = 0.2f;
+        [SerializeField] private float warmerNoticeHeight = 0.65f;
+
+        [Header("시험용 단계 스킵 (개발자 패널)")]
+        [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
+        [SerializeField] private Bounds skipBoxArea;
 
         // 도착한 튜토리얼 상자 하나. 한 번 주방에 들어오면 다시 나가도 옮긴 것으로 둔다.
         private class Parcel
@@ -90,6 +97,7 @@ namespace Dosirak.Tutorial
         private string taskText;
         private GameObject taskFetch;
         private int taskState;
+        private bool skipping;
         private int shownPending;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
@@ -128,6 +136,7 @@ namespace Dosirak.Tutorial
             marker.SetVisible(!pcOn);
             // PC 화면을 가리지 않게 PC를 쓰는 동안은 외곽선도 숨긴다.
             outline.enabled = !pcOn;
+            if (pcOn) notice.Hide();
             UpdateSkip();
             PlaceKeyBackground();
         }
@@ -188,9 +197,10 @@ namespace Dosirak.Tutorial
                 case Stage.Warm:
                     SetText(Loc.Get("tutorial.warm.title"), Loc.Get("tutorial.warm.desc"));
                     BeginTask(warm);
-                    notice.Show(Loc.Get("tutorial.warm.notice"));
+                    notice.Show(fry.FilledTray, Loc.Get("tutorial.warm.notice"), trayNoticeHeight);
                     break;
                 case Stage.Done:
+                    notice.Show(warm.FilledWarmer, Loc.Get("tutorial.warm.keepNotice"), warmerNoticeHeight);
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
                     outline.Clear();
@@ -206,6 +216,62 @@ namespace Dosirak.Tutorial
                     break;
             }
             ShowRows();
+        }
+
+        // 지금 단계 번호(1부터). 끝났거나 건너뛰었으면 0.
+        public int CurrentStep => stage < Stage.Done ? (int)stage + 1 : 0;
+        public const int StepCount = (int)Stage.Done;
+
+        // 지금 단계부터 step단계까지 차례로 끝낸 상태로 만든다(개발자 패널).
+        public void SkipThrough(int step)
+        {
+            if (!skipping) StartCoroutine(SkipSteps(step));
+        }
+
+        private System.Collections.IEnumerator SkipSteps(int step)
+        {
+            skipping = true;
+            while (CurrentStep > 0 && CurrentStep <= step)
+            {
+                var before = stage;
+                CompleteStage();
+                // 상자의 내용물은 다음 프레임에 채워진다. 단계는 평소처럼 스스로 넘어가고, 1초가 지나도 못 넘어가면 그만둔다.
+                yield return null;
+                for (var wait = 0f; stage == before && wait < 1f; wait += Time.unscaledDeltaTime) yield return null;
+                if (stage == before)
+                {
+                    Debug.LogWarning($"튜토리얼 {CurrentStep}단계를 스킵하지 못했다.");
+                    break;
+                }
+            }
+            skipping = false;
+        }
+
+        private void CompleteStage()
+        {
+            switch (stage)
+            {
+                case Stage.Buy:
+                    // 마지막 상품을 사는 순간 2단계로 넘어간다.
+                    foreach (var goal in buyGoals)
+                        if (Bought(goal.item) < goal.count) window.BuyNow(goal.item, goal.count - Bought(goal.item));
+                    delivery.ArriveNow();
+                    break;
+                case Stage.Carry:
+                    delivery.ArriveNow();
+                    foreach (var p in parcels)
+                        if (!p.Moved && p.Box != null && TutorialTask.TryFindSpot(skipBoxArea, DeliveryZone.BoxSize(p.Box.transform), out var spot))
+                            p.Box.transform.SetPositionAndRotation(spot, Quaternion.identity);
+                    break;
+                case Stage.Fry:
+                    fry.Complete();
+                    break;
+                case Stage.Warm:
+                    if (warm.Missing != null) window.BuyNow(warm.Missing, 1);
+                    delivery.ArriveNow();
+                    warm.Complete();
+                    break;
+            }
         }
 
         private void OnPurchased(ShopItemData item, int count)

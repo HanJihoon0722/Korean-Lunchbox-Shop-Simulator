@@ -22,11 +22,18 @@ namespace Dosirak.Tutorial
         [SerializeField] private float slotHeight = 0.3f;
         [SerializeField] private float drainHeight = 0.3f;
 
+        [Tooltip("단계를 스킵할 때 튀김 트레이를 내려놓을 작업대 윗면(월드 좌표, 바닥 높이가 윗면).")]
+        [SerializeField] private Bounds skipTrayArea;
+
         private readonly List<PieceContainer> trays = new List<PieceContainer>();
         private readonly Goal[] goals = new Goal[6];
+        private readonly HashSet<PieceContainer> sources = new HashSet<PieceContainer>();
         private int inBasket, cooked, trayed;
 
         public override bool Finished => trayed >= goalCount;
+
+        // 잘 튀긴 치킨이 담긴 트레이. 다 담은 뒤 그 위에 알림을 띄운다.
+        public Transform FilledTray { get; private set; }
 
         // 바구니에 넣은 치킨은 이미 잘 튀긴 것을 꺼낸 뒤에도 센다. 빈 통은 배유 밸브 밑 칸에 두었는지 본다.
         public override IReadOnlyList<Goal> Goals
@@ -69,7 +76,11 @@ namespace Dosirak.Tutorial
                 {
                     inBasket++;
                     cooked++;
-                    if (holder != null && holder.GetComponent<Item>().Data == trayItem.BagKind) trayed++;
+                    if (holder != null && holder.GetComponent<Item>().Data == trayItem.BagKind)
+                    {
+                        trayed++;
+                        FilledTray = holder.transform;
+                    }
                     else if (Held(item)) carried = item;
                 }
                 else if (basket)
@@ -80,6 +91,52 @@ namespace Dosirak.Tutorial
                 else if (raw == null || Held(item)) raw = item;
             }
             Guide(can, emptyCan, raw, carried, basketRaw);
+        }
+
+        // 기름을 붓고 빈 통을 칸에 두고 전원을 켠 뒤, 가진 치킨을 잘 튀겨 트레이에 담는다. 모자라는 것은 새로 만든다.
+        public override void Complete()
+        {
+            if (!fryer.HasOil)
+            {
+                OilCan can = null;
+                foreach (var c in FindObjectsByType<OilCan>(FindObjectsInactive.Exclude))
+                    if (!c.IsEmpty) can = c;
+                if (can == null) can = ItemFactory.Create(oilItem.BagPrefab, oilItem.BagKind).GetComponent<OilCan>();
+                fryer.BeginPour(can);
+                fryer.FinishPour();
+                if (!fryer.DrainSlot.HasCan) fryer.DrainSlot.Receive(can.Item);
+                else PutDown(can.Item, skipTrayArea);
+            }
+            if (!fryer.PowerOn) fryer.Use();
+            foreach (var slot in slots)
+                if (slot.IsLowered) slot.Use();
+
+            Check();
+            var left = goalCount - trayed;
+            if (left <= 0) return;
+            // 트레이 밖의 치킨을 모은다. 탔거나 언 것은 쓰지 않는다.
+            var pieces = new List<Item>();
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
+            {
+                if (item.Data != chickenItem.FillKind || item.Doneness == Doneness.Burnt || item.Frozen) continue;
+                var holder = Holder(item);
+                if (holder == null) pieces.Add(item);
+                else if (holder.GetComponent<Item>().Data != trayItem.BagKind) sources.Add(holder);
+            }
+            foreach (var source in sources)
+                while (pieces.Count < left && source.Count > 0 && source.Last.Doneness != Doneness.Burnt && !source.Last.Frozen) pieces.Add(source.TakeOne(null));
+            sources.Clear();
+            while (pieces.Count < left) pieces.Add(ItemFactory.Create(chickenItem.PiecePrefab, chickenItem.FillKind));
+
+            var tray = trays.Find(t => t.Count > 0 && t.CanReceive(pieces[0])) ?? trays.Find(t => t.CanReceive(pieces[0]));
+            if (tray == null) tray = ItemFactory.Create(trayItem.BagPrefab, trayItem.BagKind).GetComponent<PieceContainer>();
+            if (tray.Count == 0) PutDown(tray.GetComponent<Item>(), skipTrayArea);
+            for (var i = 0; i < left; i++)
+            {
+                var profile = pieces[i].Data.CookProfile;
+                if (pieces[i].Doneness == Doneness.Raw) pieces[i].Cook((profile.GoodFrom + profile.BurntFrom) * 0.5f - pieces[i].CookSeconds);
+                tray.Receive(pieces[i]);
+            }
         }
 
         private void Guide(Item can, Item emptyCan, Item raw, Item carried, int basketRaw)

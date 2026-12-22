@@ -24,6 +24,8 @@ namespace Dosirak.Player
         // materials의 원래 색. 빨간색에서 되돌릴 때 쓴다.
         private readonly List<Color> colors = new List<Color>();
         private bool shownBlocked;
+        // 깊이를 쓰지 않는 깊이 재질. 모델의 투명한 면 자리를 채운다.
+        private Material noDepthMaterial;
 
         // 켜져 있으면 놓을 수 없는 자리에서 빨간 실루엣 대신 실루엣을 숨긴다(빨간 미리보기 이전 방식). LegacyNoRedPreviewMode가 켠다.
         public static bool HideBlocked;
@@ -109,32 +111,33 @@ namespace Dosirak.Player
                     colors.Add(ghostMaterials[i].GetColor("_BaseColor"));
                 }
                 ghost.sharedMaterials = ghostMaterials;
-                // 원래 투명한 것(봉지 필름 등)은 깊이를 먼저 그리지 않는다. 그리면 안에 든 낱개가 가려진다.
-                if (depthMaterial != null && !IsTransparent(sourceMaterials)) AddDepthPrime(go.transform, mesh, ghostMaterials.Length);
+                if (depthMaterial != null) AddDepthPrime(go.transform, mesh, sourceMaterials);
             }
             source = target;
             sourceRendererCount = renderers.Count;
             shownBlocked = false;
         }
 
-        private static bool IsTransparent(Material[] sourceMaterials)
-        {
-            foreach (var m in sourceMaterials)
-                if (m != null && m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) return true;
-            return false;
-        }
+        private static bool IsTransparent(Material m) => m != null && m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f;
 
         // 같은 메시를 깊이만 먼저 그려, 반투명 면은 맨 앞 면만 보이게 한다.
-        private void AddDepthPrime(Transform ghost, Mesh mesh, int materialCount)
+        // 원래 투명한 면(봉지 필름, 워머 유리)은 깊이를 쓰지 않는다. 쓰면 안에 든 것이 가려진다. 한 모델에 섞여 있으면 그 면만 뺀다.
+        private void AddDepthPrime(Transform ghost, Mesh mesh, Material[] sourceMaterials)
         {
+            if (System.Array.TrueForAll(sourceMaterials, IsTransparent)) return;
+            if (noDepthMaterial == null)
+            {
+                noDepthMaterial = new Material(depthMaterial);
+                noDepthMaterial.SetFloat("_ZWrite", 0f);
+            }
             var go = new GameObject("깊이");
             go.transform.SetParent(ghost, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
-            var depth = new Material[materialCount];
-            for (var i = 0; i < materialCount; i++) depth[i] = depthMaterial;
+            var depth = new Material[sourceMaterials.Length];
+            for (var i = 0; i < depth.Length; i++) depth[i] = IsTransparent(sourceMaterials[i]) ? noDepthMaterial : depthMaterial;
             r.sharedMaterials = depth;
         }
 
@@ -181,6 +184,7 @@ namespace Dosirak.Player
         private void OnDestroy()
         {
             Clear();
+            if (noDepthMaterial != null) Destroy(noDepthMaterial);
             if (root != null) Destroy(root.gameObject);
         }
     }

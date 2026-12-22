@@ -312,16 +312,26 @@ namespace Dosirak.Shop
         private void Purchase()
         {
             if (cart.Count == 0 || !wallet.TrySpend(Total())) return;
-            foreach (var line in cart)
-            {
-                var perBox = line.Item.IsFixture ? 1 : Mathf.Max(1, line.Item.BagsPerBox);
-                for (var left = line.Count; left > 0; left -= perBox) delivery.Order(line.Item, Mathf.Min(left, perBox));
-            }
+            foreach (var line in cart) Order(line.Item, line.Count);
             var bought = new List<CartLine>(cart);
             cart.Clear();
             ShowCart();
             statusText.text = Loc.Get("shop.ordered");
             foreach (var line in bought) Purchased?.Invoke(line.Item, line.Count);
+        }
+
+        private void Order(ShopItemData item, int count)
+        {
+            var perBox = item.IsFixture ? 1 : Mathf.Max(1, item.BagsPerBox);
+            for (var left = count; left > 0; left -= perBox) delivery.Order(item, Mathf.Min(left, perBox));
+        }
+
+        // 장바구니를 거치지 않고 바로 산다(개발자 패널의 튜토리얼 단계 스킵). 돈이 모자라면 내지 않고 산다.
+        public void BuyNow(ShopItemData item, int count)
+        {
+            wallet.TrySpend(item.Price * count);
+            Order(item, count);
+            Purchased?.Invoke(item, count);
         }
 
         // 돈과 합계, 구매 버튼을 갱신한다. 장바구니가 비었거나 돈이 모자라면 살 수 없다.

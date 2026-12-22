@@ -211,6 +211,8 @@ namespace Dosirak.Cooking
             item.transform.localScale = Vector3.one;
             item.ShowAll();
             if (alignOnTake) item.transform.rotation = transform.rotation;
+            // 다 비어 없어지는 봉지에 붙어 있으면 꺼낸 낱개까지 함께 꺼져, 익는 색과 온도가 멈춘다.
+            item.transform.SetParent(null, true);
             RefreshPile();
             ReplaceIfEmpty();
             return item;

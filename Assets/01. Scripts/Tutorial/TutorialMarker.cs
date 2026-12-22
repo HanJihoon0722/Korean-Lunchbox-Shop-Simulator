@@ -54,32 +54,37 @@ namespace Dosirak.Tutorial
         private void LateUpdate()
         {
             if (target == null || !root.gameObject.activeSelf) return;
-            var world = target.position + Vector3.up * height;
-            var screen = cam.WorldToScreenPoint(world);
-            var behind = screen.z < 0f;
-            if (behind) screen = new Vector3(Screen.width - screen.x, Screen.height - screen.y, 0f);
-
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local);
             var half = canvasRect.rect.size * 0.5f - Vector2.one * edgeMargin;
-            var inside = !behind && Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.y) <= half.y;
+            var inside = Project(cam, canvasRect, target.position + Vector3.up * height, half, out var at, out var dir);
             var bob = Mathf.Sin(Time.unscaledTime * bobSpeed * Mathf.PI * 2f) * bobHeight;
 
             if (inside)
             {
-                root.anchoredPosition = local + Vector2.up * bobHeight;
+                root.anchoredPosition = at + Vector2.up * bobHeight;
                 arrow.anchoredPosition = Vector2.up * bob;
                 arrow.localRotation = Quaternion.identity;
                 return;
             }
 
-            // 화면 밖이면 가운데에서 대상 쪽으로 뻗은 선이 가장자리와 만나는 곳에 붙인다.
-            var dir = local.sqrMagnitude > 0.01f ? local.normalized : Vector2.down;
-            if (behind && dir.y > 0f) dir.y = -dir.y;
-            var scale = Mathf.Min(Mathf.Abs(half.x / (dir.x == 0f ? 1e-4f : dir.x)), Mathf.Abs(half.y / (dir.y == 0f ? 1e-4f : dir.y)));
-            root.anchoredPosition = dir * scale;
+            root.anchoredPosition = at;
             arrow.anchoredPosition = -dir * bob;
             // 화살표는 기본으로 아래(-y)를 가리킨다.
             arrow.localRotation = Quaternion.FromToRotation(Vector2.down, dir);
+        }
+
+        // 월드 위치를 캔버스 가운데 기준 자리로 바꾼다. 가운데에서 half 안에 들면 true다.
+        // 밖이면 가운데에서 대상 쪽(dir)으로 뻗은 선이 그 가장자리와 만나는 곳이다.
+        public static bool Project(Camera cam, RectTransform canvasRect, Vector3 world, Vector2 half, out Vector2 at, out Vector2 dir)
+        {
+            var screen = cam.WorldToScreenPoint(world);
+            var behind = screen.z < 0f;
+            if (behind) screen = new Vector3(Screen.width - screen.x, Screen.height - screen.y, 0f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out at);
+            dir = at.sqrMagnitude > 0.01f ? at.normalized : Vector2.down;
+            if (!behind && Mathf.Abs(at.x) <= half.x && Mathf.Abs(at.y) <= half.y) return true;
+            if (behind && dir.y > 0f) dir.y = -dir.y;
+            at = dir * Mathf.Min(Mathf.Abs(half.x / (dir.x == 0f ? 1e-4f : dir.x)), Mathf.Abs(half.y / (dir.y == 0f ? 1e-4f : dir.y)));
+            return false;
         }
     }
 }
