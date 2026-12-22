@@ -1,4 +1,4 @@
-// 튜토리얼 6단계(치킨마요 만들기)의 진행을 살핀다. 치킨을 슬라이스하고, 보울에 밥, 계란지단, 슬라이스 치킨, 뚜껑, 소스를 차례로 얹도록 다음 할 일을 정한다
+// 튜토리얼 6단계(치킨마요 만들기)의 진행을 살핀다. 치킨을 슬라이스하고, 지단을 홈 트레이에 옮겨 담고, 보울에 밥, 계란지단, 슬라이스 치킨, 뚜껑, 소스를 차례로 얹도록 다음 할 일을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -30,8 +30,10 @@ namespace Dosirak.Tutorial
         [Tooltip("단계를 스킵할 때 보울에 담을 밥(쌀 기준 g).")]
         [SerializeField] private int skipRiceGrams = 100;
 
-        private readonly Goal[] goals = new Goal[6];
+        private readonly Goal[] goals = new Goal[7];
         private RiceBowl bowl;
+        // 작업대 홈에 꽂힌 공용 트레이 중 비었거나 지단이 든 것. 지단이 든 것이 먼저고, 없으면 null이다.
+        private PieceContainer jidanTray;
         private bool sliced;
 
         private ItemData SlicedKind => chickenItem.FillKind.SlicedResult;
@@ -48,10 +50,11 @@ namespace Dosirak.Tutorial
             {
                 goals[0] = One("tutorial.bowl.row.slice", sliced);
                 goals[1] = One("tutorial.bowl.row.rice", bowl != null && bowl.HasRice);
-                goals[2] = One("tutorial.bowl.row.jidan", bowl != null && bowl.HasJidan);
-                goals[3] = One("tutorial.bowl.row.chicken", bowl != null && bowl.HasChicken);
-                goals[4] = One("tutorial.bowl.row.lid", Covered);
-                goals[5] = One("tutorial.bowl.row.sauce", Ready != null);
+                goals[2] = One("tutorial.bowl.row.moveJidan", (bowl != null && bowl.HasJidan) || (jidanTray != null && jidanTray.Count > 0));
+                goals[3] = One("tutorial.bowl.row.jidan", bowl != null && bowl.HasJidan);
+                goals[4] = One("tutorial.bowl.row.chicken", bowl != null && bowl.HasChicken);
+                goals[5] = One("tutorial.bowl.row.lid", Covered);
+                goals[6] = One("tutorial.bowl.row.sauce", Ready != null);
                 return goals;
             }
         }
@@ -60,6 +63,7 @@ namespace Dosirak.Tutorial
         {
             Mark(null, "", 0f);
             bowl = FindBowl();
+            jidanTray = FindJidanTray();
             var slice = Covered || (bowl != null && bowl.HasChicken) ? null : Find(SlicedKind);
             sliced = Covered || (bowl != null && bowl.HasChicken) || slice != null;
             if (Finished) return;
@@ -67,7 +71,7 @@ namespace Dosirak.Tutorial
             else if (bowl == null) MarkBuy(bowlItem);
             else if (!bowl.HasRice) GuideRice();
             else if (Covered) GuideTopping(Find(sauceItem.FillKind), sauceItem, "tutorial.bowl.takeSauce", "tutorial.bowl.row.sauce");
-            else if (!bowl.HasJidan) GuideTopping(Find(jidanItem.FillKind), jidanItem, "tutorial.bowl.takeJidan", "tutorial.bowl.row.jidan");
+            else if (!bowl.HasJidan) GuideJidan();
             else if (!bowl.HasChicken) GuideTopping(slice, chickenItem, "tutorial.bowl.takeSlice", "tutorial.bowl.row.chicken");
             else GuideTopping(Find(lidItem.BagKind), lidItem, "tutorial.bowl.takeLid", "tutorial.bowl.row.lid");
         }
@@ -90,6 +94,41 @@ namespace Dosirak.Tutorial
             return best;
         }
 
+        private PieceContainer FindJidanTray()
+        {
+            PieceContainer best = null;
+            foreach (var slot in FindObjectsByType<TraySlot>(FindObjectsInactive.Exclude))
+            {
+                var c = slot.GetComponentInChildren<PieceContainer>();
+                if (c == null || c.GetComponent<Item>().Data != trayItem.BagKind || (c.Count > 0 && c.Kind != jidanItem.FillKind)) continue;
+                if (best == null || c.Count > best.Count) best = c;
+            }
+            return best;
+        }
+
+        // 지단 팩을 홈 트레이에 전부 옮겨 담은 뒤 트레이에서 꺼내 얹는다. 홈에 트레이가 없으면 팩에서 바로 꺼낸다.
+        private void GuideJidan()
+        {
+            var jidan = Find(jidanItem.FillKind);
+            if (jidan != null && jidanTray != null && !InHand(jidan))
+            {
+                if (jidanTray.Count > 0) jidan = jidanTray.Last;
+                else if (Held(jidan))
+                {
+                    Mark(jidanTray.transform, Loc.Get("tutorial.bowl.row.moveJidan"), itemHeight);
+                    return;
+                }
+                else
+                {
+                    var place = Place(jidan);
+                    Mark(place.transform, Loc.Get("tutorial.bowl.takeJidanBag"), itemHeight);
+                    SetFetch(place);
+                    return;
+                }
+            }
+            GuideTopping(jidan, jidanItem, "tutorial.bowl.takeJidan", "tutorial.bowl.row.jidan");
+        }
+
         private void GuideSlice()
         {
             // 가는 동안은 안내하지 않는다.
@@ -104,8 +143,8 @@ namespace Dosirak.Tutorial
                     MarkLike(fry);
                 }
                 else if (!slicer.CanReceive(fried)) GuideTray();
-                // 튀긴 치킨을 꺼내 오는 것은 안내하지 않고, 들었을 때 넣을 곳만 가리킨다.
-                else if (InHand(fried)) Mark(slicer.transform, Loc.Get("tutorial.bowl.putChicken"), slicerHeight);
+                // 튀긴 치킨을 꺼내 오는 것은 안내하지 않고, 넣을 곳만 들기 전부터 가리킨다.
+                else Mark(slicer.transform, Loc.Get("tutorial.bowl.putChicken"), slicerHeight);
             }
         }
 
@@ -178,6 +217,8 @@ namespace Dosirak.Tutorial
             }
             if (!Covered)
             {
+                var bag = Find(jidanItem.FillKind);
+                if (jidanTray != null && jidanTray.Count == 0 && bag != null && Holder(bag) != null) jidanTray.PourFrom(Holder(bag));
                 if (!bowl.HasJidan) bowl.Receive(TakeOrCreate(jidanItem.FillKind, jidanItem.PiecePrefab));
                 if (!bowl.HasChicken)
                 {
