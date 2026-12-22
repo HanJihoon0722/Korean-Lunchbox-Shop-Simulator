@@ -16,6 +16,8 @@ namespace Dosirak.Tutorial
             public string Label;
             public int Have;
             public int Count;
+            // 글 첫머리가 키 이름이면 그 뒤에 키 모양 배경을 깐다.
+            public bool Key;
         }
 
         [Tooltip("손에 든 것을 알아볼 플레이어 루트.")]
@@ -43,9 +45,16 @@ namespace Dosirak.Tutorial
         // 개수와 상관없이 했는지만 보는 할 일 줄.
         protected static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };
 
+        // 키 이름으로 시작하는 할 일 줄. 키 배경이 옆 글자에 닿지 않게 키 양옆을 띄운다.
+        protected static Goal KeyGoal(InputActionAsset actions, string key, string action, bool done) =>
+            new Goal { Label = Loc.Get(key, $"<space=0.4em>{KeyName(actions, action)}<space=0.35em>"), Have = done ? 1 : 0, Count = 1, Key = true };
+
+        private static string KeyName(InputActionAsset actions, string action) =>
+            actions.FindActionMap("Player", true).FindAction(action, true).GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
+
         // 글의 {0}에 Player 액션의 지금 키 이름을 넣는다.
         protected static string KeyText(InputActionAsset actions, string key, string action) =>
-            Loc.Get(key, actions.FindActionMap("Player", true).FindAction(action, true).GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions));
+            Loc.Get(key, KeyName(actions, action));
 
         // checkSeconds마다 상태를 다시 살핀다. 살폈으면 true다.
         public bool Tick()

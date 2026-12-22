@@ -20,11 +20,14 @@ namespace Dosirak.Player
 
         private bool built;
 
+        // 건설 모드 칩. 튜토리얼이 이 키만 밝게 남기고 화면을 어둡게 할 때 쓴다.
+        public RectTransform BuildChip { get; private set; }
+
         // InfoPanel.Awake가 칩 본을 꺼 둔 뒤에 만들어야 해서 Start에서 만든다.
         private void Start()
         {
             var map = actions.FindActionMap("Player", true);
-            panel.MakeChip(chipRow, new ActionHint(map.FindAction("InteriorMode", true), Loc.Get("guide.build")));
+            BuildChip = (RectTransform)panel.MakeChip(chipRow, new ActionHint(map.FindAction("InteriorMode", true), Loc.Get("guide.build"))).transform;
             panel.MakeChip(chipRow, new ActionHint(map.FindAction("CloseMenu", true), Loc.Get("guide.menu")));
             panel.MakeChip(monitorRow, new ActionHint(map.FindAction("ScrollScreen", true), Loc.Get("guide.scrollOrders")));
             panel.MakeChip(monitorRow, new ActionHint(map.FindAction("Use", true), Loc.Get("guide.leaveMonitor"), alt: map.FindAction("CloseMenu", true)));

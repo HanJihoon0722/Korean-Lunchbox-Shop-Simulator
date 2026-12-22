@@ -111,8 +111,16 @@ namespace Dosirak.Shop
             return Mathf.Max(0, n - (line != null ? line.Count : 0));
         }
 
+        // 더 담아야 할 상품 카드를 맨 위로 올린다. 다 담으면 원래 자리로 돌아간다. cards는 원래 순서 그대로다.
+        private void SortCards()
+        {
+            var index = cardTemplate.transform.GetSiblingIndex() + 1;
+            foreach (var card in cards.OrderBy(c => StillNeeded(cardItems[c]) > 0 ? 0 : 1)) card.transform.SetSiblingIndex(index++);
+        }
+
         private void ShowFrames()
         {
+            SortCards();
             if (highlightTemplate == null) return;
             foreach (var pair in cardItems)
             {

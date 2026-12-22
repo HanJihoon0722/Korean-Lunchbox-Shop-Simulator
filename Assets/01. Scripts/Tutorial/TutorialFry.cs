@@ -205,7 +205,7 @@ namespace Dosirak.Tutorial
                 if (slot != null)
                 {
                     var held = Held(raw) && raw.GetComponentInParent<CardboardBox>() == null;
-                    Mark(slot.transform, Loc.Get(held ? "tutorial.fry.fill" : "tutorial.fry.fetchChicken"), slotHeight);
+                    Mark(slot.transform, Loc.Get("tutorial.fry.fetchChicken"), slotHeight);
                     if (!held) SetFetch(Place(raw));
                     return;
                 }

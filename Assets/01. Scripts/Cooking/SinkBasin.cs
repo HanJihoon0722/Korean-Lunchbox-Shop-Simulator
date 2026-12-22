@@ -1,4 +1,4 @@
-// 싱크대 개수대. 내솥을 끼우고 E나 왼쪽 클릭으로 물을 틀면 쌀 양에 맞는 시간 동안 물이 차고 저절로 멈춘다
+// 싱크대 개수대. 쌀이 든 내솥을 끼우면 저절로 물이 나와 쌀 양에 맞는 시간 동안 차고 멈춘다. 빈 내솥을 끼운 채 쌀을 부었으면 E나 왼쪽 클릭으로 튼다
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -59,6 +59,7 @@ namespace Dosirak.Cooking
         {
             pot = item.GetComponent<RicePot>();
             item.PutInto(socket, Vector3.zero, true);
+            if (pot.CanTakeWater) Use();
         }
 
         public bool TryGetPreviewPose(Item item, out Pose pose)

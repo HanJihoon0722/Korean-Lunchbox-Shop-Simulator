@@ -51,7 +51,7 @@ namespace Dosirak.Tutorial
             get
             {
                 goals[0] = One("tutorial.close.row.blind", Finished || day.CanLeave);
-                goals[1] = new Goal { Label = KeyText(actions, "tutorial.close.row.turn", "InteriorMode"), Have = fridgePlaced ? 1 : 0, Count = 1 };
+                goals[1] = KeyGoal(actions, "tutorial.close.row.turn", "InteriorMode", fridgePlaced);
                 goals[2] = One("tutorial.close.row.fridge", chilled.Count == 0);
                 goals[3] = One("tutorial.close.row.leave", Finished);
                 return goals;

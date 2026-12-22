@@ -219,6 +219,8 @@ namespace Dosirak.Cooking
             if (chicken != null) sheet.AddRow(chicken.Data.Icon, chicken.Data.DisplayName);
             if (sauce != null) sheet.AddRow(sauce.Data.Icon, sauce.Data.DisplayName);
             if (menuHot) sheet.SetThermometer(MenuTemperature, false);
+            // 뚜껑을 덮기 전에는 얹은 치킨의 온도를 보인다.
+            else if (lid == null && chicken != null && chicken.Data.UsesTemperature) sheet.SetThermometer(chicken.Temperature, chicken.Frozen);
         }
 
         // 조각마다 가운데를 둘러싼 원에 놓고, 긴 쪽을 원을 따라 비스듬히 눕힌다. 한쪽 옆을 들어 옆 조각과 기와처럼 겹친다.

@@ -1,4 +1,5 @@
-// 다 쓴 봉지 같은 쓰레기와 음식 낱개를 받아 없애고, 받을 때 회전 뚜껑을 흔드는 쓰레기통
+// 다시 살 수 없는 조리 도구만 빼고 어떤 물건이든 받아 없애고, 받을 때 회전 뚜껑을 흔드는 쓰레기통
+using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ namespace Dosirak.Cooking
         [Tooltip("흔들리는 동안 왕복하는 횟수.")]
         [SerializeField] private float swingCount = 2.5f;
 
+        [Tooltip("버리지 못하는 물건. 상점에서 다시 살 수 없는 조리 도구다(튀김 바구니, 내솥, 주걱, 되박).")]
+        [SerializeField] private ItemData[] keep = new ItemData[0];
+
         private Quaternion flapRest;
         private float swingTimer;
 
@@ -30,7 +34,7 @@ namespace Dosirak.Cooking
             flap.localRotation = flapRest * Quaternion.Euler(angle, 0f, 0f);
         }
 
-        public bool CanReceive(Item item) => item.Data != null && (item.Data.IsTrash || (item.IsPiece && item.Data.IsFood));
+        public bool CanReceive(Item item) => item.Data != null && System.Array.IndexOf(keep, item.Data) < 0;
 
         public void Receive(Item item)
         {

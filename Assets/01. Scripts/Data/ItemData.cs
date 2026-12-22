@@ -51,7 +51,5 @@ namespace Dosirak.Data
         public FinishData Finish => finish;
         public bool IsTrash => trash;
         public bool NeedsFridge => needsFridge;
-        // 쓰레기통에 버릴 수 있는 음식 (조리하거나 온도를 쓰는 것).
-        public bool IsFood => usesTemperature || cookProfile != null;
     }
 }

@@ -100,6 +100,8 @@ namespace Dosirak.Player
         public GameObject Target { get; private set; }
         // 인테리어 모드. 손이 빈 채로 B를 누르면 들어간다. 요리 조작 대신 왼쪽 클릭으로 기구를 들고 놓는다.
         public bool InteriorMode { get; private set; }
+        // 손에 아무것도 들지 않았는지. 이때만 건설 모드에 들어간다.
+        public bool HandsEmpty => HeldWhole == null && heldPieces.Count == 0 && !carrier.IsCarrying;
         // 건설 모드에서 홈 파기 중인지.
         public bool CuttingWell => InteriorMode && wellMode;
         // 인테리어 모드에서 조준한, 옮길 수 있는 기구. 외곽선을 그린다.
@@ -310,9 +312,9 @@ namespace Dosirak.Player
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, pourTarget != null, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanHand(look, out handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, pourTarget != null, out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanTrash(look, out handLabel) ?? PlanHand(look, out handLabel);
             var handPlaces = placing != null;
-            var wholeAction = PlanWhole(look, out var wholeLabel);
+            var wholeAction = PlanTrash(look, out var wholeLabel) ?? PlanWhole(look, out wholeLabel);
             // 왼쪽 클릭이 내려놓기가 아닌 조작(밥 푸기, 담기, 뚜껑 열기 등)이면 오른쪽 클릭 내려놓기 실루엣은 띄우지 않는다. 헷갈리기 때문이다.
             if (handAction != null && !handPlaces && !slotPreview) placing = null;
             var useAction = PlanUse(look, out var useLabel);
@@ -757,6 +759,44 @@ namespace Dosirak.Player
             return () => bowl.ScoopFrom(pot);
         }
 
+        // 왼쪽 클릭과 오른쪽 클릭. 무엇을 들고 있든 쓰레기통을 보면 버린다. 손에 든 낱개는 한 번에 다 버리고, 용기는 담긴 것을 먼저 다 버린다.
+        private Action PlanTrash(Look look, out string label)
+        {
+            label = "";
+            if (!(look.Receiver is TrashBin bin)) return null;
+            if (heldPieces.Count > 0)
+            {
+                if (!heldPieces.TrueForAll(bin.CanReceive)) return null;
+                label = Loc.Get(heldPieces.Count > 1 ? "hint.dumpAll" : "hint.throwAway");
+                return () =>
+                {
+                    while (heldPieces.Count > 0)
+                    {
+                        var last = heldPieces[heldPieces.Count - 1];
+                        RemoveLastPiece();
+                        bin.Receive(last);
+                    }
+                };
+            }
+            var held = HeldWhole;
+            if (held == null) return null;
+            if (held.TryGetComponent<PieceContainer>(out var container) && container.Last != null && bin.CanReceive(container.Last))
+            {
+                label = Loc.Get("hint.dumpAll");
+                return () =>
+                {
+                    while (container.Last != null && bin.CanReceive(container.Last)) bin.Receive(container.TakeOne(held));
+                };
+            }
+            if (!bin.CanReceive(held)) return null;
+            label = Loc.Get("hint.throwAway");
+            return () =>
+            {
+                HeldWhole = null;
+                bin.Receive(held);
+            };
+        }
+
         private Action PlanHand(Look look, out string label)
         {
             label = "";
@@ -916,15 +956,6 @@ namespace Dosirak.Player
                 {
                     HeldWhole = null;
                     machine.Receive(held);
-                };
-            }
-            // 통째로 든 용기를 쓰레기통에 대면 담긴 것을 한 번에 다 버린다 (탄 튀김이 든 바구니).
-            if (heldContainer != null && heldContainer.Last != null && look.Receiver is TrashBin bin && bin.CanReceive(heldContainer.Last))
-            {
-                label = Loc.Get("hint.dumpAll");
-                return () =>
-                {
-                    while (heldContainer.Last != null && bin.CanReceive(heldContainer.Last)) bin.Receive(heldContainer.TakeOne(held));
                 };
             }
             // 빈 용기(튀김 바구니)는 왼쪽 클릭으로도 통째로 넣는다 (튀김기 칸에 걸기).
@@ -1093,7 +1124,7 @@ namespace Dosirak.Player
             if (IsTrayStack(held)) return PlanNest(look, held, out label) ?? PlanPlaceStack(look, held, out label);
             if (!IsPack(held))
             {
-                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고(쓰레기통에 버리기) 내려놓는다.
+                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고 내려놓는다.
                 if (!held.Single) return null;
                 if (look.Receiver != null && look.Receiver.CanReceive(held))
                 {
@@ -1153,7 +1184,7 @@ namespace Dosirak.Player
             };
         }
 
-        // 겹친 더미(보울, 뚜껑, 트레이)를 들고 왼쪽 클릭하면 맨 위 하나만 낱개처럼 내려놓거나, 다른 더미에 겹치거나, 보울에 덮는다. 더미째는 오른쪽 클릭이다.
+        // 겹친 더미(보울, 뚜껑, 트레이)를 들고 왼쪽 클릭하면 맨 위 하나만 낱개처럼 내려놓거나, 다른 더미에 겹치거나, 보울에 덮거나, 홈과 슬라이서에 끼운다. 더미째는 오른쪽 클릭이다.
         private Action PlanStackOne(Look look, Item held, out string label)
         {
             label = "";
@@ -1175,6 +1206,13 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.closeLid");
                 return () => lidLunchbox.Receive(one);
+            }
+            // 작업대 홈, 슬라이서 받침판, 워머 칸에는 맨 위 하나만 빼서 끼운다.
+            if (look.Receiver is IMachineInput machine && machine.CanReceive(one))
+            {
+                label = Loc.Get("hint.put");
+                if (machine.TryGetPreviewPose(one, out var slot)) PreviewAtSlot(one, slot);
+                return () => machine.Receive(one);
             }
             if (!look.CanPlace) return null;
             label = Loc.Get("hint.place");
@@ -1199,7 +1237,7 @@ namespace Dosirak.Player
             };
         }
 
-        // 든 것이 겹친 트레이 더미인지. 더미는 다른 더미에 겹치거나 면에 내려놓기만 한다(워머 칸, 슬라이서, 홈, 상자에는 넣지 않는다).
+        // 든 것이 겹친 트레이 더미인지. 더미째로는 다른 더미에 겹치거나 면에 내려놓기만 하고, 워머 칸, 슬라이서, 홈에는 하나씩 빼서 넣는다.
         private static bool IsTrayStack(Item held) => held.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper;
 
         private Action PlanPlaceStack(Look look, Item held, out string label)
@@ -1225,9 +1263,9 @@ namespace Dosirak.Player
             slotPose = pose;
         }
 
-        // 대상에 넣는 동작의 안내 문구. 손님에게는 건네고 쓰레기통에는 버린다.
+        // 대상에 넣는 동작의 안내 문구. 손님에게는 건넨다.
         private static string ReceiveLabel(IItemReceiver receiver) =>
-            receiver is Customer ? Loc.Get("hint.give") : receiver is TrashBin ? Loc.Get("hint.throwAway") : Loc.Get("hint.put");
+            receiver is Customer ? Loc.Get("hint.give") : Loc.Get("hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;

@@ -17,6 +17,8 @@ namespace Dosirak.Player
         private Transform root;
         private Transform source;
         private int sourceRendererCount;
+        // 봉투에 붙인 영수증을 보인 면(봉투 기준). 없으면 0이다.
+        private Vector3 receiptSide;
         // 렌더러마다 복제한 모델. 비닐봉투처럼 든 채로 모델이 바뀌면(빈 봉투에 담기) 다시 만든다.
         private readonly List<Mesh> sourceMeshes = new List<Mesh>();
         private readonly List<MeshRenderer> renderers = new List<MeshRenderer>();
@@ -42,7 +44,11 @@ namespace Dosirak.Player
             if (root == null) root = new GameObject("내려놓기 미리보기").transform;
             CollectVisibleRenderers(target);
             // 대상이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
-            if (target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target);
+            // 봉투에 붙인 영수증은 놓을 자리에서 플레이어 쪽을 보는 면에 보인다. 그 면이 바뀌어도 다시 만든다.
+            var side = target.TryGetComponent<TakeoutBag>(out var bag) && bag.Receipt != null ? TakeoutBag.SideToPlayer(pose) : Vector3.zero;
+            var sideChanged = side != receiptSide;
+            receiptSide = side;
+            if (sideChanged || target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target);
             if (blocked != shownBlocked) Tint(blocked);
             root.SetPositionAndRotation(pose.position, pose.rotation);
             root.gameObject.SetActive(true);
@@ -97,6 +103,14 @@ namespace Dosirak.Player
                 t.localPosition = toItem * (r.transform.position - itemTransform.position);
                 t.localRotation = toItem * r.transform.rotation;
                 t.localScale = r.transform.lossyScale;
+                if (receiptSide != Vector3.zero && r.transform.IsChildOf(bag.Receipt.transform))
+                {
+                    var receipt = bag.Receipt.transform;
+                    var at = bag.ReceiptPose(receiptSide);
+                    var back = Quaternion.Inverse(receipt.rotation);
+                    t.localPosition = at.position + at.rotation * (back * (r.transform.position - receipt.position));
+                    t.localRotation = at.rotation * (back * r.transform.rotation);
+                }
 
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var ghost = go.AddComponent<MeshRenderer>();

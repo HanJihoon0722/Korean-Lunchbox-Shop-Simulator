@@ -1,4 +1,4 @@
-// 포장 비닐봉투. 수저 세트와 완성 음식(보울, 사각 도시락)을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다. 음식이 든 봉투에는 배달 영수증을 플레이어 쪽 면 위쪽에 붙이고 다시 뗄 수 있다
+// 포장 비닐봉투. 수저 세트와 완성 음식(보울, 사각 도시락)을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다. 음식이 든 봉투에는 배달 영수증을 플레이어 쪽 면 위쪽에 붙이고 다시 뗄 수 있다. 들거나 내려놓을 때마다 플레이어 쪽 면으로 옮긴다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -30,6 +30,7 @@ namespace Dosirak.Cooking
         private readonly Dictionary<Item, List<Renderer>> shown = new Dictionary<Item, List<Renderer>>();
 
         private Item item;
+        private bool wasInHand;
         private MeshFilter filter;
         private BoxCollider box;
         // 음식이 든 봉투 모델. Item이 입힌 데이터 모델이다.
@@ -118,10 +119,14 @@ namespace Dosirak.Cooking
             return receiptItem;
         }
 
-        // 든 봉투에 붙은 영수증은 시선에 맞지 않게 한다(내 손의 영수증을 조준하지 않게).
+        // 들거나 내려놓으면 영수증을 플레이어 쪽 면으로 옮겨 붙인다. 든 봉투에 붙은 영수증은 시선에 맞지 않게 한다(내 손의 영수증을 조준하지 않게).
         private void Update()
         {
-            if (Receipt != null) Receipt.GetComponent<Item>().SetHittable(!item.InHand);
+            var moved = item.InHand != wasInHand;
+            wasInHand = item.InHand;
+            if (Receipt == null) return;
+            if (moved) AttachReceipt();
+            Receipt.GetComponent<Item>().SetHittable(!item.InHand);
         }
 
         public void Receive(Item item)
@@ -130,7 +135,7 @@ namespace Dosirak.Cooking
             if (item.TryGetComponent<DeliveryReceipt>(out var receipt))
             {
                 Receipt = receipt;
-                AttachReceipt(item);
+                AttachReceipt();
                 return;
             }
             item.PutInto(transform, Vector3.zero);
@@ -187,23 +192,31 @@ namespace Dosirak.Cooking
             if (Receipt != null) sheet.AddRow(Receipt.GetComponent<Item>().Data.Icon, Receipt.Title);
         }
 
-        // 플레이어(주 카메라)와 가장 가까운 봉투 면(앞뒤 좌우 중 하나)의 receiptHeight 높이 겉면에, 위를 봉투 쪽으로 receiptTilt만큼 눕혀 붙인다.
-        // 영수증 모델은 윗면(+Y)이 글씨 면이고 글씨 위쪽이 -Z다.
-        private void AttachReceipt(Item receiptItem)
+        // 봉투가 pose에 있을 때 플레이어(주 카메라)와 가장 가까운 면(앞뒤 좌우 중 하나)의 방향(봉투 기준).
+        public static Vector3 SideToPlayer(Pose pose)
         {
-            var side = Vector3.back;
             var cam = Camera.main;
-            if (cam != null)
-            {
-                var toward = transform.InverseTransformDirection(cam.transform.position - transform.position);
-                side = Mathf.Abs(toward.x) > Mathf.Abs(toward.z) ? new Vector3(Mathf.Sign(toward.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(toward.z));
-            }
+            if (cam == null) return Vector3.back;
+            var toward = Quaternion.Inverse(pose.rotation) * (cam.transform.position - pose.position);
+            return Mathf.Abs(toward.x) > Mathf.Abs(toward.z) ? new Vector3(Mathf.Sign(toward.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(toward.z));
+        }
+
+        // side 면의 receiptHeight 높이 겉면에, 위를 봉투 쪽으로 receiptTilt만큼 눕혀 붙인 영수증 자리(봉투 기준).
+        // 영수증 모델은 윗면(+Y)이 글씨 면이고 글씨 위쪽이 -Z다.
+        public Pose ReceiptPose(Vector3 side)
+        {
             var tilt = receiptTilt * Mathf.Deg2Rad;
             var normal = side * Mathf.Cos(tilt) + Vector3.up * Mathf.Sin(tilt);
             var textUp = Vector3.up * Mathf.Cos(tilt) - side * Mathf.Sin(tilt);
-            var surface = SurfaceDistance(side, receiptHeight);
-            receiptItem.PutInto(transform, side * surface + Vector3.up * receiptHeight + normal * receiptGap, true);
-            receiptItem.transform.localRotation = Quaternion.LookRotation(-textUp, normal);
+            return new Pose(side * SurfaceDistance(side, receiptHeight) + Vector3.up * receiptHeight + normal * receiptGap, Quaternion.LookRotation(-textUp, normal));
+        }
+
+        private void AttachReceipt()
+        {
+            var pose = ReceiptPose(SideToPlayer(new Pose(transform.position, transform.rotation)));
+            var receiptItem = Receipt.GetComponent<Item>();
+            receiptItem.PutInto(transform, pose.position, true);
+            receiptItem.transform.localRotation = pose.rotation;
         }
 
         // 부푼 봉투 모델에서 side 방향 겉면이 가운데에서 얼마나 떨어져 있는지(봉투 기준 m). 그 높이 근처 가운데 줄 꼭짓점 중 가장 바깥이다.

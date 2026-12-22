@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Orders;
+using Dosirak.Player;
 using Dosirak.Shop;
 using Dosirak.Texts;
 using UnityEngine;
@@ -59,10 +60,12 @@ namespace Dosirak.Tutorial
         [SerializeField] private Transform pcTarget;
 
         [Header("2단계. 택배 상자 옮기기")]
+        [Tooltip("손에 든 것을 알아볼 플레이어 루트.")]
+        [SerializeField] private Transform player;
         [SerializeField] private DeliveryZone delivery;
         [Tooltip("옮길 상자에 벽을 뚫고 보이는 외곽선을 그린다.")]
         [SerializeField] private TutorialOutline outline;
-        [Tooltip("상자를 옮겨 놓을 주방 안(월드 좌표). 상자를 든 사람이나 놓인 상자가 이 안에 들어오면 옮긴 것으로 본다.")]
+        [Tooltip("상자를 옮겨 놓을 주방 안(월드 좌표). 상자나 내용물을 든 사람, 또는 놓인 상자나 내용물이 이 안에 들어오면 옮긴 것으로 본다.")]
         [SerializeField] private Bounds kitchenArea;
         [Tooltip("상자 바닥에서 화살표 기준 높이까지(m). 상자 위에 뜨게 한다.")]
         [SerializeField] private float boxMarkerHeight = 0.25f;
@@ -84,6 +87,13 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialOpen open;
         [SerializeField] private TutorialBowl bowl;
         [SerializeField] private TutorialPack pack;
+        [Tooltip("화면 오른쪽 아래 키 안내와, 건설 모드 키만 밝게 남기고 화면을 덮을 덮개. 덮개는 꺼 둔다.")]
+        [SerializeField] private KeyGuide keyGuide;
+        [SerializeField] private SpotlightOverlay keyDim;
+        [Tooltip("키 안내 칩에 두를 강조 테두리 본(PC 화면의 것과 같다).")]
+        [SerializeField] private GameObject highlightTemplate;
+        [Tooltip("화면 전체에서 키 안내 칩까지 어둠이 좁혀지는 시간(초).")]
+        [SerializeField] private float keyDimSeconds = 0.9f;
 
         [Header("8단계. 배달 주문")]
         [SerializeField] private TutorialDeliver deliver;
@@ -97,11 +107,15 @@ namespace Dosirak.Tutorial
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
         [SerializeField] private Bounds skipBoxArea;
 
-        // 도착한 튜토리얼 상자 하나. 한 번 주방에 들어오면 다시 나가도 옮긴 것으로 둔다.
+        // 도착한 튜토리얼 택배 하나. 한 번 주방에 들어오면 다시 나가도 옮긴 것으로 둔다.
         private class Parcel
         {
             public ShopItemData Item;
             public GameObject Box;
+            // 상자에 들어 있던 물건(봉지, 트레이 등)이나 풀어서 나온 기구. 상자가 채워지기 전에는 비어 있다.
+            public readonly List<GameObject> Contents = new List<GameObject>();
+            // 지금 외곽선을 그린 것.
+            public GameObject Outlined;
             public bool Moved;
         }
 
@@ -116,6 +130,11 @@ namespace Dosirak.Tutorial
         private bool skipping;
         // 튀김이 식는다는 알림을 띄웠는지. 3단계에서 치킨을 트레이에 다 담으면 한 번만 띄운다.
         private bool coolNoticed;
+        // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림을 띄웠는지. 한 번만 띄운다.
+        private bool pickupNoticed;
+        // 건설 모드 키 안내 칩에 두른 테두리와, 어둠이 좁혀진 시간(초).
+        private GameObject keyFrame;
+        private float keyDimTime;
         private int shownPending;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
@@ -150,6 +169,7 @@ namespace Dosirak.Tutorial
             if (stage >= Stage.Done) return;
             var pcOn = desktop.IsOn;
             hudPanel.SetShown(!pcOn);
+            if (stage <= Stage.Carry) RememberContents();
             if (stage == Stage.Carry) UpdateCarry();
             else if (task != null) UpdateTask();
             marker.SetVisible(!pcOn);
@@ -158,6 +178,26 @@ namespace Dosirak.Tutorial
             if (pcOn) notice.Hide();
             UpdateSkip();
             PlaceKeyBackground();
+            ShowBuildKey();
+        }
+
+        // 건설 모드 키를 눌러야 할 때 키 안내 칩에 깜빡이는 테두리를 두르고, 칩과 튜토리얼 패널만 밝게 남기고 화면을 어둡게 덮는다.
+        // 갑자기 어두워지지 않게, 화면 바깥에서 칩 쪽으로 어둠이 좁혀 들어간다.
+        private void ShowBuildKey()
+        {
+            var chip = keyGuide.BuildChip;
+            var show = stage == Stage.Bowl && bowl.NeedsBuildKey && chip != null && chip.gameObject.activeInHierarchy;
+            if (keyDim.gameObject.activeSelf != show) keyDim.gameObject.SetActive(show);
+            if (keyFrame != null && keyFrame.activeSelf != show) keyFrame.SetActive(show);
+            if (!show)
+            {
+                keyDimTime = 0f;
+                return;
+            }
+            if (keyFrame == null) keyFrame = ShopWindow.AddFrame(highlightTemplate, chip);
+            keyDimTime += Time.unscaledDeltaTime;
+            keyDim.Focus = Mathf.SmoothStep(0f, 1f, keyDimTime / keyDimSeconds);
+            keyDim.SetHoles(new[] { (RectTransform)keyFrame.transform, (RectTransform)hudPanel.transform });
         }
 
         // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 누르는 동안 게이지가 차고, 떼면 처음부터 다시 센다.
@@ -208,7 +248,6 @@ namespace Dosirak.Tutorial
                 case Stage.Carry:
                     SetText(Loc.Get("tutorial.carry.title"), Loc.Get("tutorial.carry.desc"));
                     marker.Hide();
-                    foreach (var p in parcels) outline.Add(p.Box);
                     break;
                 case Stage.Fry:
                     SetText(Loc.Get("tutorial.fry.title"), Loc.Get("tutorial.fry.desc"));
@@ -241,7 +280,6 @@ namespace Dosirak.Tutorial
                 case Stage.Close:
                     deliver.End();
                     day.LeaveLocked = false;
-                    notice.Show(deliver.Pickup, Loc.Get("tutorial.deliver.notice"), pickupNoticeHeight);
                     SetText(Loc.Get("tutorial.close.title"), Loc.Get("tutorial.close.desc"));
                     close.Begin();
                     BeginTask(close);
@@ -257,6 +295,8 @@ namespace Dosirak.Tutorial
                     }
                     notice.Hide();
                     ShowSkipGauge(0f);
+                    keyDim.gameObject.SetActive(false);
+                    if (keyFrame != null) keyFrame.SetActive(false);
                     marker.Hide();
                     outline.Clear();
                     hudPanel.SetShown(false);
@@ -311,17 +351,10 @@ namespace Dosirak.Tutorial
                     delivery.ArriveNow();
                     foreach (var p in parcels)
                     {
-                        if (p.Moved || p.Box == null || kitchenArea.Contains(p.Box.transform.position)) continue;
-                        // 상자 없이 온 쌀 포대는 물건으로 들어 옮긴다. 위에 쌓인 것도 함께 온다.
-                        var bare = p.Box.TryGetComponent<Item>(out var item);
-                        if (!TutorialTask.TryFindSpot(skipBoxArea, bare ? item.LocalBox.size : DeliveryZone.BoxSize(p.Box.transform), out var spot)) continue;
-                        if (!bare)
-                        {
-                            p.Box.transform.SetPositionAndRotation(spot, Quaternion.identity);
-                            continue;
-                        }
-                        item.Hold(transform);
-                        item.PlaceAt(new Pose(spot, Quaternion.identity));
+                        if (p.Moved) continue;
+                        // 남은 것이 상자에 있으면 상자째, 꺼내 두었으면 하나씩 옮긴다.
+                        for (var next = Pending(p); next != null; next = next == p.Box ? null : Pending(p))
+                            if (!MoveToKitchen(next)) break;
                     }
                     break;
                 case Stage.Fry:
@@ -363,22 +396,89 @@ namespace Dosirak.Tutorial
         {
             if (stage != Stage.Buy && stage != Stage.Carry) return;
             if (!buyGoals.Exists(g => g.item == item)) return;
-            parcels.Add(new Parcel { Item = item, Box = box });
-            if (stage == Stage.Carry) outline.Add(box);
+            var parcel = new Parcel { Item = item, Box = box };
+            if (box.TryGetComponent<DeliveryBox>(out var fixtureBox)) fixtureBox.Unpacked += fixture => parcel.Contents.Add(fixture.gameObject);
+            parcels.Add(parcel);
         }
 
-        // 주방에 들어온 상자를 체크하고, 남은 상자 하나에 화살표를 띄운다. 모두 옮기면 다음 단계로 넘어간다.
+        // 상자가 채워지면(도착한 다음 프레임) 든 물건을 기억한다. 봉지 안 낱개는 뺀다.
+        private void RememberContents()
+        {
+            foreach (var p in parcels)
+            {
+                if (p.Contents.Count > 0 || p.Box == null || !p.Box.TryGetComponent<CardboardBox>(out _)) continue;
+                foreach (var item in p.Box.GetComponentsInChildren<Item>(true))
+                    if (!item.IsPiece) p.Contents.Add(item.gameObject);
+            }
+        }
+
+        // 주방 안에 있는지. 손에 든 것은 든 사람의 위치로 본다. 벽 너머로 내민 것을 들어온 것으로 세지 않는다. 버리거나 써서 없어진 것은 옮긴 것으로 본다.
+        private bool InKitchen(GameObject thing)
+        {
+            if (thing == null) return true;
+            return kitchenArea.Contains(Held(thing) ? player.position : thing.transform.position);
+        }
+
+        private bool Held(GameObject thing) => thing.transform.root == player;
+
+        // 이 택배에서 아직 옮기지 않은 것. 상자에 남은 것이 있으면 상자, 꺼내 두었으면 그 물건이다. 상자째 옮기든 내용물만 옮기든 모두 주방에 들어오면 null이다.
+        private GameObject Pending(Parcel p)
+        {
+            if (p.Contents.Count == 0) return InKitchen(p.Box) ? null : p.Box;
+            GameObject loose = null;
+            foreach (var thing in p.Contents)
+            {
+                if (InKitchen(thing)) continue;
+                if (p.Box != null && thing.transform.IsChildOf(p.Box.transform)) return p.Box;
+                if (loose == null || Held(thing)) loose = thing;
+            }
+            return loose;
+        }
+
+        // 단계 스킵용. 상자나 꺼내 둔 물건, 기구를 주방 바닥 빈자리로 옮긴다.
+        private bool MoveToKitchen(GameObject thing)
+        {
+            var bare = thing.TryGetComponent<Item>(out var item);
+            var fixture = thing.GetComponent<Placement.Movable>();
+            var loose = bare || (fixture != null && !thing.TryGetComponent<CardboardBox>(out _) && !thing.TryGetComponent<DeliveryBox>(out _));
+            var box = bare ? item.LocalBox : loose ? fixture.LocalBox : default;
+            if (!TutorialTask.TryFindSpot(skipBoxArea, loose ? box.size : DeliveryZone.BoxSize(thing.transform), out var spot)) return false;
+            if (loose) spot -= new Vector3(box.center.x, box.min.y, box.center.z);
+            if (!bare)
+            {
+                thing.transform.SetPositionAndRotation(spot, Quaternion.identity);
+                return true;
+            }
+            // 물건은 들어 옮긴다. 위에 쌓인 것도 함께 온다.
+            item.Hold(transform);
+            item.PlaceAt(new Pose(spot, Quaternion.identity));
+            return true;
+        }
+
+        // 주방에 들어온 택배를 체크하고, 남은 것 하나에 화살표를 띄운다. 모두 옮기면 다음 단계로 넘어간다.
         private void UpdateCarry()
         {
             var changed = false;
+            Transform next = null;
+            var held = false;
             foreach (var p in parcels)
             {
-                // 손에 든 상자는 플레이어 밑에 붙으므로 루트 위치가 든 사람의 위치다. 벽 너머로 내민 상자를 들어온 것으로 세지 않는다.
-                // 버려서 없어진 상자는 옮긴 것으로 본다.
-                if (p.Moved || (p.Box != null && !kitchenArea.Contains(p.Box.transform.root.position))) continue;
-                p.Moved = true;
-                outline.Remove(p.Box);
-                changed = true;
+                if (p.Moved) continue;
+                var left = Pending(p);
+                if (left != p.Outlined || left == null)
+                {
+                    if (!ReferenceEquals(p.Outlined, null)) outline.Remove(p.Outlined);
+                    if (left != null) outline.Add(left);
+                    p.Outlined = left;
+                }
+                if (left == null)
+                {
+                    p.Moved = true;
+                    changed = true;
+                    continue;
+                }
+                held |= Held(left);
+                if (next == null) next = left.transform;
             }
             var pending = 0;
             foreach (var goal in buyGoals) pending += delivery.PendingBoxes(goal.item);
@@ -390,9 +490,8 @@ namespace Dosirak.Tutorial
             if (changed || pending != shownPending) ShowRows();
             shownPending = pending;
 
-            // 상자를 들고 있는 동안은 화살표를 숨긴다.
-            var held = parcels.Exists(p => !p.Moved && p.Box.transform.parent != null);
-            var next = held ? null : parcels.Find(p => !p.Moved)?.Box.transform;
+            // 옮기는 중에는 화살표를 숨긴다.
+            if (held) next = null;
             if (next == markedBox) return;
             markedBox = next;
             if (next != null) marker.Show(next, Loc.Get("tutorial.carry.marker"), boxMarkerHeight);
@@ -423,11 +522,12 @@ namespace Dosirak.Tutorial
             if (stage == Stage.Fry && fry.Finished && !coolNoticed)
             {
                 coolNoticed = true;
-                notice.Show(fry.FilledTray, Loc.Get("tutorial.warm.notice"), trayNoticeHeight);
-                marker.Hide();
-                outline.Clear();
-                taskMark = null;
-                taskFetch = null;
+                ShowNotice(fry.FilledTray, "tutorial.warm.notice", trayNoticeHeight);
+            }
+            if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
+            {
+                pickupNoticed = true;
+                ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight);
             }
             if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
             {
@@ -449,14 +549,24 @@ namespace Dosirak.Tutorial
             ShowRows();
         }
 
+        // 단계 도중의 알림. 떠 있는 동안 화살표와 외곽선을 지운다.
+        private void ShowNotice(Transform target, string key, float height)
+        {
+            notice.Show(target, Loc.Get(key), height);
+            marker.Hide();
+            outline.Clear();
+            taskMark = null;
+            taskFetch = null;
+        }
+
         private int Bought(ShopItemData item) => bought.TryGetValue(item, out var n) ? n : 0;
 
         // 할 일 줄 하나. 개수가 차면 체크하고 개수 색을 바꾼다.
         // showCount가 꺼져 있으면 0/1 없이 할 일만 적는다. 워머 놓기, 기름 붓기처럼 개수와 상관없는 일이다.
-        private TutorialPanelView.Row GoalRow(string label, int have, int count, bool showCount = true)
+        private TutorialPanelView.Row GoalRow(string label, int have, int count, bool showCount = true, bool key = false)
         {
             var done = have >= count;
-            if (!showCount) return new TutorialPanelView.Row { Text = label, Done = done };
+            if (!showCount) return new TutorialPanelView.Row { Text = label, Done = done, Key = key };
             var color = "#" + ColorUtility.ToHtmlStringRGB(done ? doneCountColor : pendingCountColor);
             return new TutorialPanelView.Row { Text = Loc.Get("tutorial.goal", label, have, count, color), Done = done };
         }
@@ -485,7 +595,7 @@ namespace Dosirak.Tutorial
             }
             else if (task != null)
             {
-                foreach (var goal in task.Goals) rows.Add(GoalRow(goal.Label, goal.Have, goal.Count, goal.Count > 1));
+                foreach (var goal in task.Goals) rows.Add(GoalRow(goal.Label, goal.Have, goal.Count, goal.Count > 1, goal.Key));
                 if (task.ToBuy != null) left[task.ToBuy] = 1;
             }
             hudPanel.SetRows(rows);

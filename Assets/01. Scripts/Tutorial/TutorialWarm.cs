@@ -46,7 +46,6 @@ namespace Dosirak.Tutorial
             {
                 goals.Clear();
                 goals.AddRange(fry.Goals);
-                goals.Add(One("tutorial.warm.row.place", placed));
                 goals.Add(One("tutorial.warm.row.tray", Finished));
                 return goals;
             }

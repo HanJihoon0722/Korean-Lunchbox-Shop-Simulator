@@ -18,6 +18,8 @@ namespace Dosirak.Shop
         private ShopItemData item;
 
         public ShopItemData Item => item;
+        // 상자를 풀어 나온 기구를 알린다.
+        public event System.Action<Movable> Unpacked;
         public Vector3 Size { get; private set; }
         public string UseLabel => Loc.Get("delivery.unpack");
 
@@ -51,6 +53,7 @@ namespace Dosirak.Shop
             fixture.name = item.DisplayName;
             GetComponent<BoxCollider>().enabled = false;
             Destroy(gameObject);
+            Unpacked?.Invoke(fixture);
             return fixture;
         }
     }

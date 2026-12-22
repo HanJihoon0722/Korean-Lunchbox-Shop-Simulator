@@ -17,7 +17,6 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialFry fry;
         [SerializeField] private TutorialRice rice;
         [SerializeField] private ChickenSlicer slicer;
-        [SerializeField] private RiceCooker cooker;
         [SerializeField] private RicePot pot;
         [SerializeField] private ShopItemData chickenItem;
         [SerializeField] private ShopItemData trayItem;
@@ -63,7 +62,7 @@ namespace Dosirak.Tutorial
             get
             {
                 goals[0] = One("tutorial.bowl.row.slice", sliced);
-                goals[1] = new Goal { Label = KeyText(actions, "tutorial.bowl.row.well", "InteriorMode"), Have = slot != null || JidanMoved ? 1 : 0, Count = 1 };
+                goals[1] = KeyGoal(actions, "tutorial.bowl.row.well", "InteriorMode", slot != null || JidanMoved);
                 goals[2] = One("tutorial.bowl.row.moveJidan", JidanMoved);
                 goals[3] = One("tutorial.bowl.row.rice", bowl != null && bowl.HasRice);
                 goals[4] = One("tutorial.bowl.row.jidan", bowl != null && bowl.HasJidan);
@@ -127,10 +126,13 @@ namespace Dosirak.Tutorial
 
         private bool ForJidan(PieceContainer c) => c.Count == 0 || c.Kind == jidanItem.FillKind;
 
+        // 지금 건설 모드 키를 눌러야 하는지. 손에 든 것이 있으면 들어가지 못하므로 빈손일 때만이다.
+        public bool NeedsBuildKey => sliced && !JidanMoved && slot == null && !interactor.InteriorMode && interactor.HandsEmpty;
+
         // 작업대에 홈을 파고, 공용 트레이를 꽂고, 지단 팩을 전부 옮겨 담게 한다.
         private void GuideJidanTray()
         {
-            // 건설 모드를 켜고 끄는 것은 패널 줄과 화면 위 띠가 알려 주므로 화살표를 띄우지 않는다. 홈 파기에 들어간 뒤에도 띄우지 않는다.
+            // 건설 모드를 켜는 것은 패널 줄과 화면 오른쪽 아래 키 강조(NeedsBuildKey)가, 끄는 것은 화면 위 띠가 알려 주므로 화살표를 띄우지 않는다. 홈 파기에 들어간 뒤에도 띄우지 않는다.
             if (interactor.InteriorMode)
             {
                 if (slot == null && !interactor.CuttingWell) Mark(table.transform, KeyText(actions, "tutorial.bowl.startWell", "Use"), tableHeight);
@@ -214,24 +216,19 @@ namespace Dosirak.Tutorial
             }
         }
 
-        // 보울을 들고 밥솥에 대면 바로 담긴다. 주걱으로 떠서 담아도 된다.
+        // 밥이 있으면 보울에 밥을 담으라고만 한다. 보울을 들고 밥솥에 대든 주걱으로 뜨든 상관없다.
         private void GuideRice()
         {
-            RicePaddle paddle = null;
-            foreach (var p in FindObjectsByType<RicePaddle>(FindObjectsInactive.Exclude))
-                if (Held(p)) paddle = p;
-            if (paddle != null && paddle.HasRice) Mark(bowl.transform, Loc.Get("tutorial.bowl.row.rice"), itemHeight);
-            else if (!pot.Cooked)
+            if (!pot.Cooked)
             {
                 rice.Check();
                 MarkLike(rice);
             }
-            else if (pot.transform.IsChildOf(cooker.transform) && !cooker.LidOpen) Mark(cooker.transform, Loc.Get("tutorial.rice.openLid"), cookerHeight);
-            else if (paddle != null || Held(bowl)) Mark(pot.transform, Loc.Get(paddle != null ? "tutorial.bowl.scoop" : "tutorial.bowl.row.rice"), cookerHeight);
+            else if (Held(bowl)) Mark(pot.transform, Loc.Get("tutorial.bowl.row.rice"), cookerHeight);
             else
             {
                 var place = Place(bowl.GetComponent<Item>());
-                Mark(place.transform, Loc.Get("tutorial.bowl.takeBowl"), itemHeight);
+                Mark(place.transform, Loc.Get("tutorial.bowl.row.rice"), itemHeight);
                 SetFetch(place);
             }
         }

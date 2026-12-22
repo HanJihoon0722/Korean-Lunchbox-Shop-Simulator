@@ -75,6 +75,8 @@ namespace Dosirak.Orders
         public DeliveryApp App { get; set; }
         // 수락한 뒤 가게에 나타나기까지 남은 시간. 그동안은 등장 자리에 숨어 있고 시간도 흐르지 않는다.
         public float DispatchLeft { get; private set; }
+        // 켜져 있으면 배차 시간이 흐르지 않는다. 튜토리얼 기사는 봉투를 픽업대에 올려야 나타난다.
+        public bool HoldDispatch { get; set; }
         public bool IsDispatching => DispatchLeft > 0f;
         // 수락한 배달 주문의 기사가 아직 배달 칸 자리에 서지 않았다(배차 중이거나 걸어오는 중). 주문 내역에 "배차 중"으로 보인다.
         public bool RiderOnTheWay => IsDelivery && !counting && phase <= Phase.Waiting;
@@ -100,6 +102,13 @@ namespace Dosirak.Orders
             TimeLeft = WaitSeconds;
             DispatchLeft = dispatch;
             if (dispatch > 0f) SetShown(false);
+        }
+
+        // 배차 시간을 기다리지 않고 바로 나타나게 한다(튜토리얼).
+        public void DispatchNow()
+        {
+            HoldDispatch = false;
+            DispatchLeft = Mathf.Min(DispatchLeft, Mathf.Epsilon);
         }
 
         // 배차 중에는 몸과 조준 캡슐을 숨긴다.
@@ -137,6 +146,7 @@ namespace Dosirak.Orders
             if (flow == null || Spot == null) return;
             if (DispatchLeft > 0f)
             {
+                if (HoldDispatch) return;
                 DispatchLeft = Mathf.Max(0f, DispatchLeft - Time.deltaTime);
                 if (DispatchLeft > 0f) return;
                 SetShown(true);

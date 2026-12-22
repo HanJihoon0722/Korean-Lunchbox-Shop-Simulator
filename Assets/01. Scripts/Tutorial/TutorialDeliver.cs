@@ -1,4 +1,4 @@
-// 튜토리얼 8단계(배달 주문)의 진행을 살핀다. 포스기에 치킨마요 하나짜리 배달 주문을 띄우고, 수락, 만들기, 영수증 붙이기, 픽업대에 올리기까지 다음 할 일을 정한다
+// 튜토리얼 8단계(배달 주문)의 진행을 살핀다. 포스기에 치킨마요 하나짜리 배달 주문을 띄우고, 수락, 만들기, 영수증 붙이기, 픽업대에 올리기까지 다음 할 일을 정한다. 봉투를 올리면 기사가 바로 나타나고, 가져가면 끝난다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Orders;
@@ -31,6 +31,9 @@ namespace Dosirak.Tutorial
         private bool HasFood => bag != null;
         private bool HasReceipt => bag != null && rider != null && bag.Receipt != null && bag.Receipt.Number == rider.Number;
 
+        // 이 기사의 영수증을 붙인 봉투가 배달 칸 상판에 놓였는지.
+        public bool OnPickup => HasReceipt && bag.KeepFoodsWarm;
+
         public Transform Pickup => pickup.DropZone;
 
         public override bool Finished => delivered;
@@ -42,7 +45,7 @@ namespace Dosirak.Tutorial
                 goals[0] = One("tutorial.deliver.row.accept", delivered || rider != null);
                 goals[1] = One("tutorial.deliver.row.make", delivered || (rider != null && HasFood));
                 goals[2] = One("tutorial.deliver.row.receipt", delivered || HasReceipt);
-                goals[3] = One("tutorial.deliver.row.put", delivered);
+                goals[3] = One("tutorial.deliver.row.put", delivered || OnPickup);
                 return goals;
             }
         }
@@ -54,12 +57,14 @@ namespace Dosirak.Tutorial
             spawner.Spawned += OnSpawned;
         }
 
-        // 튜토리얼이 끝났거나 건너뛰었을 때 부른다. 끝까지 했으면 봉투가 이미 픽업대에 있으므로 기사는 와서 바로 가져간다.
+        // 튜토리얼이 끝났거나 건너뛰었을 때 부른다.
         public void End()
         {
             spawner.Spawned -= OnSpawned;
             pos.Patient = false;
-            if (rider != null) rider.Patient = false;
+            if (rider == null) return;
+            rider.Patient = false;
+            rider.HoldDispatch = false;
         }
 
         private void OnDestroy()
@@ -72,10 +77,10 @@ namespace Dosirak.Tutorial
             if (rider != null || !customer.IsDelivery || customer.Order.Count != 1 || customer.Order[0] != open.Menu) return;
             rider = customer;
             customer.Patient = true;
+            customer.HoldDispatch = true;
             customer.Finished += OnFinished;
         }
 
-        // 기사가 이미 서 있으면 봉투를 올리는 순간 가져간다.
         private void OnFinished(OrderCustomer customer, ServeResult result)
         {
             rider = null;
@@ -87,9 +92,12 @@ namespace Dosirak.Tutorial
         {
             Mark(null, "", 0f);
             bag = FindBag();
-            // 배달 칸 상판에 올라간 봉투는 음식 온도를 붙잡아 둔다. 기사가 오기 전이라도 올린 것으로 본다.
-            if (HasReceipt && bag.KeepFoodsWarm) delivered = true;
             if (delivered) return;
+            if (OnPickup)
+            {
+                rider.DispatchNow();
+                return;
+            }
             if (rider == null)
             {
                 if (pos.Ringing)
@@ -150,11 +158,16 @@ namespace Dosirak.Tutorial
             return null;
         }
 
-        // 주문을 받아 치킨마요를 담고 영수증을 붙인 봉투를 픽업대에 올린다.
+        // 주문을 받아 치킨마요를 담고 영수증을 붙인 봉투를 픽업대에 올리고 기사를 바로 세운다.
         public override void Complete()
         {
             Check();
             if (delivered) return;
+            if (OnPickup)
+            {
+                rider.ArriveNow();
+                return;
+            }
             if (rider == null)
             {
                 if (!pos.Ringing) pos.Ring(Order());
@@ -169,6 +182,8 @@ namespace Dosirak.Tutorial
                 bag.Receive(FindReceipt());
             }
             bag.GetComponent<Item>().PlaceAt(new Pose(Pickup.position, Quaternion.identity));
+            rider.DispatchNow();
+            rider.ArriveNow();
         }
     }
 }

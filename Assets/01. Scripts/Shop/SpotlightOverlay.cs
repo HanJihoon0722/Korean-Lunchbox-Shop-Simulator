@@ -18,6 +18,9 @@ namespace Dosirak.Shop
         private static Texture2D cornerTexture;
         private static readonly Vector2 SolidUv = new Vector2(0.02f, 0.02f);
 
+        // 첫 구멍이 좁혀진 정도. 0이면 화면 전체라 어두운 곳이 없고, 1이면 대상 크기다. 튜토리얼이 0에서 1로 올려 대상 쪽으로 좁혀 들어가게 한다.
+        public float Focus { get; set; } = 1f;
+
         private readonly List<RectTransform> holes = new List<RectTransform>();
         private readonly List<Rect> rects = new List<Rect>();
         private readonly List<float> ys = new List<float>();
@@ -63,8 +66,10 @@ namespace Dosirak.Shop
             vh.Clear();
             var area = rectTransform.rect;
             rects.Clear();
-            foreach (var hole in holes)
+            var narrowing = -1;
+            for (var h = 0; h < holes.Count; h++)
             {
+                var hole = holes[h];
                 if (hole == null || !hole.gameObject.activeInHierarchy) continue;
                 hole.GetWorldCorners(corners);
                 var min = (Vector2)rectTransform.InverseTransformPoint(corners[0]);
@@ -72,7 +77,13 @@ namespace Dosirak.Shop
                 var r = Rect.MinMaxRect(Mathf.Min(min.x, max.x) - holePadding, Mathf.Min(min.y, max.y) - holePadding,
                     Mathf.Max(min.x, max.x) + holePadding, Mathf.Max(min.y, max.y) + holePadding);
                 r = Rect.MinMaxRect(Mathf.Max(r.xMin, area.xMin), Mathf.Max(r.yMin, area.yMin), Mathf.Min(r.xMax, area.xMax), Mathf.Min(r.yMax, area.yMax));
-                if (r.width > 0f && r.height > 0f) rects.Add(r);
+                if (r.width <= 0f || r.height <= 0f) continue;
+                if (h == 0 && Focus < 1f)
+                {
+                    r = Rect.MinMaxRect(Mathf.Lerp(area.xMin, r.xMin, Focus), Mathf.Lerp(area.yMin, r.yMin, Focus), Mathf.Lerp(area.xMax, r.xMax, Focus), Mathf.Lerp(area.yMax, r.yMax, Focus));
+                    narrowing = rects.Count;
+                }
+                rects.Add(r);
             }
 
             ys.Clear();
@@ -104,20 +115,25 @@ namespace Dosirak.Shop
             }
 
             // 구멍 네 모서리를 둥글게 메운다. 구멍 안쪽 모서리 칸에 사분원 밖만 칠한 조각을 붙인다.
-            foreach (var r in rects)
+            for (var i = 0; i < rects.Count; i++)
             {
-                var radius = Mathf.Min(holeRadius, r.width * 0.5f, r.height * 0.5f);
+                var r = rects[i];
+                // 좁혀지는 동안에는 모서리를 크게 둥글려 둥근 창이 오므라들듯 보이게 한다.
+                var radius = Mathf.Min(i == narrowing ? Mathf.Lerp(area.height * 0.3f, holeRadius, Focus) : holeRadius, r.width * 0.5f, r.height * 0.5f);
                 if (radius <= 0f) continue;
-                Corner(vh, r.xMin, r.yMin, r.xMin + radius, r.yMin + radius);
-                Corner(vh, r.xMax, r.yMin, r.xMax - radius, r.yMin + radius);
-                Corner(vh, r.xMin, r.yMax, r.xMin + radius, r.yMax - radius);
-                Corner(vh, r.xMax, r.yMax, r.xMax - radius, r.yMax - radius);
+                Corner(vh, i, r.xMin, r.yMin, r.xMin + radius, r.yMin + radius);
+                Corner(vh, i, r.xMax, r.yMin, r.xMax - radius, r.yMin + radius);
+                Corner(vh, i, r.xMin, r.yMax, r.xMin + radius, r.yMax - radius);
+                Corner(vh, i, r.xMax, r.yMax, r.xMax - radius, r.yMax - radius);
             }
         }
 
         // (outerX, outerY)가 구멍 꼭짓점, (innerX, innerY)가 둥근 모서리 중심이다. UV (0,0)이 꼭짓점, (1,1)이 중심에 온다.
-        private void Corner(VertexHelper vh, float outerX, float outerY, float innerX, float innerY)
+        // 다른 구멍 안에 드는 모서리는 메우지 않는다.
+        private void Corner(VertexHelper vh, int index, float outerX, float outerY, float innerX, float innerY)
         {
+            for (var i = 0; i < rects.Count; i++)
+                if (i != index && rects[i].Contains(new Vector2(outerX, outerY))) return;
             var start = vh.currentVertCount;
             vh.AddVert(new Vector3(outerX, outerY), color, new Vector2(0f, 0f));
             vh.AddVert(new Vector3(outerX, innerY), color, new Vector2(0f, 1f));

@@ -13,11 +13,13 @@ namespace Dosirak.Tutorial
         {
             public string Text;
             public bool Done;
+            // 글의 첫 글자가 키 이름이라 키 모양 배경을 깐다.
+            public bool Key;
         }
 
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text descText;
-        [Tooltip("할 일 줄의 본. 꺼 둔 채로 두고 복제한다. 자식 \"칸/체크\"(체크 표시)와 \"글\"(TMP)을 가진다.")]
+        [Tooltip("할 일 줄의 본. 꺼 둔 채로 두고 복제한다. 자식 \"칸/체크\"(체크 표시), \"키\"(글 뒤에 까는 키 배경, 꺼 둔다), \"글\"(TMP)을 가진다.")]
         [SerializeField] private GameObject rowTemplate;
         [SerializeField] private Color rowColor = new Color(0.17f, 0.13f, 0.09f);
         [SerializeField] private Color doneRowColor = new Color(0.62f, 0.56f, 0.48f);
@@ -25,6 +27,8 @@ namespace Dosirak.Tutorial
 
         private CanvasGroup group;
         private readonly List<GameObject> rows = new List<GameObject>();
+        // 켜 둔 키 배경과 그 줄의 글.
+        private readonly List<(RectTransform cap, TMP_Text label)> keys = new List<(RectTransform, TMP_Text)>();
         private bool shown = true;
 
         private void Awake()
@@ -50,6 +54,7 @@ namespace Dosirak.Tutorial
                 Destroy(row);
             }
             rows.Clear();
+            keys.Clear();
             foreach (var r in list)
             {
                 var row = Instantiate(rowTemplate, rowTemplate.transform.parent);
@@ -59,6 +64,19 @@ namespace Dosirak.Tutorial
                 label.text = r.Text;
                 label.color = r.Done ? doneRowColor : rowColor;
                 rows.Add(row);
+                if (r.Key) keys.Add(((RectTransform)row.transform.Find("키"), label));
+            }
+        }
+
+        // 키 배경을 글의 첫 글자 가운데에 맞춘다. 글자 자리가 정해진 뒤에 켠다.
+        private void LateUpdate()
+        {
+            foreach (var (cap, label) in keys)
+            {
+                if (label.textInfo.characterCount == 0) continue;
+                var first = label.textInfo.characterInfo[0];
+                cap.position = label.transform.TransformPoint((first.bottomLeft + first.topRight) * 0.5f);
+                if (!cap.gameObject.activeSelf) cap.gameObject.SetActive(true);
             }
         }
 
