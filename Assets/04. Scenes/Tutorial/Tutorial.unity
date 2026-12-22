@@ -10392,6 +10392,7 @@ MonoBehaviour:
   maxQuantity: 99
   tabColor: {r: 0.85, g: 0.82, b: 0.76, a: 1}
   selectedTabColor: {r: 1, g: 0.78, b: 0.35, a: 1}
+  lockedIconColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   highlightTemplate: {fileID: 1601229844}
 --- !u!114 &696294299
 MonoBehaviour:
@@ -16003,8 +16004,8 @@ MonoBehaviour:
   m_Color: {r: 0, g: 0, b: 0, a: 0.8}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  holePadding: -2
-  holeRadius: 22
+  holePadding: -1.2
+  holeRadius: 13.200001
 --- !u!1 &945083574
 GameObject:
   m_ObjectHideFlags: 0
@@ -27714,7 +27715,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 20, y: 20}
+  m_SizeDelta: {x: 12, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1601229847
 MonoBehaviour:
@@ -36506,8 +36507,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Tutorial.UiPulse
   minAlpha: 0.5
   speed: 1.2
-  outset: 10
-  growth: 4
+  outset: 6
+  growth: 2.5
 --- !u!114 &2062614469
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36537,7 +36538,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.75
+  m_PixelsPerUnitMultiplier: 1.25
 --- !u!222 &2062614470
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -37223,6 +37224,7 @@ GameObject:
   - component: {fileID: 2101759150}
   - component: {fileID: 2101759149}
   - component: {fileID: 2101759151}
+  - component: {fileID: 2101759152}
   m_Layer: 0
   m_Name: "\uD29C\uD1A0\uB9AC\uC5BC"
   m_TagString: Untagged
@@ -37279,6 +37281,7 @@ MonoBehaviour:
     m_Center: {x: 2.45, y: 1.4, z: 2.47}
     m_Extent: {x: 3.5, y: 1.5, z: 5.42}
   boxMarkerHeight: 0.25
+  fry: {fileID: 2101759152}
 --- !u!4 &2101759150
 Transform:
   m_ObjectHideFlags: 0
@@ -37310,6 +37313,34 @@ MonoBehaviour:
   markMaterial: {fileID: 2100000, guid: ce757daecb4ce0141934b868688592d3, type: 2}
   shellMaterial: {fileID: 2100000, guid: edfe76ff1a653c949bca608b24277876, type: 2}
   width: 5
+--- !u!114 &2101759152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101759148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ae249d65d553545bbf40561fc22fe8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Tutorial.TutorialFry
+  fryer: {fileID: 1900795254}
+  slots:
+  - {fileID: 1656687891}
+  - {fileID: 573723505}
+  - {fileID: 1848501811}
+  player: {fileID: 1066987583}
+  delivery: {fileID: 1823918267}
+  pcTarget: {fileID: 854587900}
+  oilItem: {fileID: 11400000, guid: d6c0bdfee5fb28940a6dbc3774f1ed93, type: 2}
+  chickenItem: {fileID: 11400000, guid: 0a36ea9c712814945a5642aaaa1cea8e, type: 2}
+  trayItem: {fileID: 11400000, guid: 4a3281e469a0fa047bdccbee6500f985, type: 2}
+  goalCount: 10
+  checkSeconds: 0.1
+  fryerHeight: 0.6
+  slotHeight: 0.3
+  itemHeight: 0.1
 --- !u!1 &2110472283
 GameObject:
   m_ObjectHideFlags: 0

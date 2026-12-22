@@ -29,7 +29,8 @@ namespace Dosirak.Tutorial
         public void Add(GameObject target)
         {
             var filters = new List<MeshFilter>(target.GetComponentsInChildren<MeshFilter>());
-            filters.RemoveAll(f => f.GetComponentInParent<Item>(true) != null);
+            var own = target.GetComponent<Item>();
+            filters.RemoveAll(f => f.GetComponentInParent<Item>(true) != own);
             targets[target] = filters;
         }
 

@@ -20,7 +20,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -66,6 +66,9 @@ namespace Dosirak.Tutorial
         [Tooltip("상자 바닥에서 화살표 기준 높이까지(m). 상자 위에 뜨게 한다.")]
         [SerializeField] private float boxMarkerHeight = 0.25f;
 
+        [Header("3단계. 치킨 튀기기")]
+        [SerializeField] private TutorialFry fry;
+
         // 도착한 튜토리얼 상자 하나. 한 번 주방에 들어오면 다시 나가도 옮긴 것으로 둔다.
         private class Parcel
         {
@@ -76,6 +79,11 @@ namespace Dosirak.Tutorial
 
         private readonly List<Parcel> parcels = new List<Parcel>();
         private Transform markedBox;
+        // 3단계에서 지금 띄운 화살표와 외곽선, 할 일 개수.
+        private Transform fryMark;
+        private string fryText;
+        private GameObject fryFetch;
+        private int fryState = -1;
         private int shownPending;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
@@ -110,6 +118,7 @@ namespace Dosirak.Tutorial
             var pcOn = desktop.IsOn;
             hudPanel.SetShown(!pcOn);
             if (stage == Stage.Carry) UpdateCarry();
+            else if (stage == Stage.Fry) UpdateFry();
             marker.SetVisible(!pcOn);
             // PC 화면을 가리지 않게 PC를 쓰는 동안은 외곽선도 숨긴다.
             outline.enabled = !pcOn;
@@ -165,9 +174,15 @@ namespace Dosirak.Tutorial
                     marker.Hide();
                     foreach (var p in parcels) outline.Add(p.Box);
                     break;
+                case Stage.Fry:
+                    SetText(Loc.Get("tutorial.fry.title"), Loc.Get("tutorial.fry.desc"));
+                    marker.Hide();
+                    outline.Clear();
+                    break;
                 case Stage.Done:
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
+                    outline.Clear();
                     break;
                 case Stage.Skipped:
                     ShowSkipGauge(0f);
@@ -215,7 +230,7 @@ namespace Dosirak.Tutorial
             foreach (var goal in buyGoals) pending += delivery.PendingBoxes(goal.item);
             if (pending == 0 && parcels.TrueForAll(p => p.Moved))
             {
-                Begin(Stage.Done);
+                Begin(Stage.Fry);
                 return;
             }
             if (changed || pending != shownPending) ShowRows();
@@ -228,6 +243,34 @@ namespace Dosirak.Tutorial
             markedBox = next;
             if (next != null) marker.Show(next, Loc.Get("tutorial.carry.marker"), boxMarkerHeight);
             else marker.Hide();
+        }
+
+        // 다음에 할 일이 바뀔 때만 화살표, 외곽선, 할 일 줄을 고친다. 트레이에 다 담으면 끝난다.
+        private void UpdateFry()
+        {
+            if (!fry.Tick()) return;
+            if (fry.Finished)
+            {
+                Begin(Stage.Done);
+                return;
+            }
+            if (fry.MarkTarget != fryMark || fry.MarkText != fryText)
+            {
+                fryMark = fry.MarkTarget;
+                fryText = fry.MarkText;
+                if (fryMark != null) marker.Show(fryMark, fryText, fry.MarkHeight);
+                else marker.Hide();
+            }
+            if (fry.Fetch != fryFetch)
+            {
+                outline.Clear();
+                fryFetch = fry.Fetch;
+                if (fryFetch != null) outline.Add(fryFetch);
+            }
+            var state = System.HashCode.Combine(fry.OilDone, fry.PowerDone, fry.InBasket, fry.Cooked, fry.Trayed);
+            if (state == fryState) return;
+            fryState = state;
+            ShowRows();
         }
 
         private int Bought(ShopItemData item) => bought.TryGetValue(item, out var n) ? n : 0;
@@ -261,6 +304,14 @@ namespace Dosirak.Tutorial
                     var boxes = parcels.FindAll(p => p.Item == goal.item);
                     rows.Add(GoalRow(Loc.Get("box.title", goal.item.DisplayName), boxes.FindAll(p => p.Moved).Count, boxes.Count + delivery.PendingBoxes(goal.item)));
                 }
+            }
+            else if (stage == Stage.Fry)
+            {
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.oil"), fry.OilDone, 1));
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.power"), fry.PowerDone, 1));
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.basket"), fry.InBasket, fry.GoalCount));
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.cook"), fry.Cooked, fry.GoalCount));
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.tray"), fry.Trayed, fry.GoalCount));
             }
             hudPanel.SetRows(rows);
             // 줄은 본 뒤에 붙으므로 건너뛰기 글을 다시 맨 아래로 보내고, 키 배경을 그 바로 앞에 둔다.

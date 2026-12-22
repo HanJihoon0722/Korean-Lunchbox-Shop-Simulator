@@ -11,9 +11,9 @@ namespace Dosirak.Tutorial
         [Tooltip("1초에 몇 번 깜빡이는지.")]
         [SerializeField] private float speed = 1.2f;
         [Tooltip("테두리 바깥 선이 대상 밖으로 나온 거리(캔버스 단위). 테두리 본의 크기 여유 절반과 같게 둔다.")]
-        [SerializeField] private float outset = 10f;
+        [SerializeField] private float outset = 6f;
         [Tooltip("밝을 때 바깥 선이 사방으로 더 나가는 거리(캔버스 단위).")]
-        [SerializeField] private float growth = 4f;
+        [SerializeField] private float growth = 2.5f;
 
         private Image graphic;
         private float basePixels;
