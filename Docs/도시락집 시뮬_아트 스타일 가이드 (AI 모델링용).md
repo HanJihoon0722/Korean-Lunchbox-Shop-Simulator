@@ -164,12 +164,15 @@ baked highlights, rust, heavy grime, multiple objects, base platform, ground pla
 
 `[초안]` 1인칭에서 가까이 보는 순서대로 예산을 크게 준다.
 
-`[확정]` 음식(`SM_Food_`)은 재료, 완성 음식, 튀김, 낱개 모두 삼각형 1000개를 절대 넘지 않는다. 화면에서 작게 보이는 데다 팩, 트레이, 워머, 도시락에 한꺼번에 아주 많이 놓여 부하가 크기 때문이다. AI(VARCO)로 만들 때도 결과물은 원본(`...High`)으로 남기고, 게임에 쓰는 모델은 1000개 아래로 줄인 뒤 원본에서 색과 노멀을 굽는다. 모양이 무너지지 않는 선에서 더 적게 쓸수록 좋다. 도시락 칸 반찬은 아래 A-1대로 500개 아래다.
+`[확정]` 음식(`SM_Food_`)은 재료, 완성 음식, 튀김, 낱개 모두 삼각형도, Unity로 가져온 뒤의 정점도 1000개를 절대 넘지 않는다. 정점이 넘으면 UV 조각을 크게 합치고 텍스처를 새 UV로 다시 굽는다. 화면에서 작게 보이는 데다 팩, 트레이, 워머, 도시락에 한꺼번에 아주 많이 놓여 부하가 크기 때문이다. AI(VARCO)로 만들 때도 결과물은 원본(`...High`)으로 남기고, 게임에 쓰는 모델은 1000개 아래로 줄인 뒤 원본에서 색과 노멀을 굽는다. 모양이 무너지지 않는 선에서 더 적게 쓸수록 좋다. 도시락 칸 반찬은 아래 A-1대로 500개 아래다.
+
+`[확정]` 한 손에 드는 물건(보울, 뚜껑, 도시락 용기, 소스, 수저 세트, 재료 팩과 빈 팩, 비닐봉투, 주걱, 튀김 바구니, 트레이)은 삼각형도, Unity로 가져온 뒤의 정점도 1000개를 넘지 않는다. 쌓이거나 상자에 담겨 한꺼번에 많이 놓이기 때문이다. 정점은 UV 이음매와 날카로운 모서리에서 갈라져 늘어나므로 Blender가 아니라 Unity 메시의 `vertexCount`로 잰다. 줄이기 전 원본은 blend 안에 `...High`로 남긴다. 구겨진 빈 팩은 면마다 각지게(flat) 두면 정점이 세 배가 되므로, 부드럽게 두고 크게 꺾인 모서리만 날카롭게 한다. 노멀맵을 쓰지 않는 모델이 정점 1000개를 조금 넘으면 가져오기 설정의 Tangents를 None으로 둔다. 두 손으로 드는 큰 물건(쌀 포대, 18L 식용유 통, 밥솥 내솥)은 A 등급을 따른다.
 
 | 등급 | 예시 | 삼각형 수 | 텍스처 크기 |
 | --- | --- | --- | --- |
-| A-0. 음식 | 모든 재료, 음식, 튀김, 낱개(`SM_Food_`) | **1000 넘지 않음** | 512–1024 |
-| A. 히어로 | 도시락 용기, 손에 드는 도구 | 1k–5k | 1024–2048 |
+| A-0. 음식 | 모든 재료, 음식, 튀김, 낱개(`SM_Food_`) | **1000 넘지 않음** (정점도) | 512–1024 |
+| A-2. 한 손에 드는 물건 | 용기, 뚜껑, 소스, 팩, 비닐봉투, 주걱, 바구니 | **1000 넘지 않음** (정점도) | 512–1024 |
+| A. 히어로 | 두 손으로 드는 큰 물건(쌀 포대, 식용유 통, 내솥) | 1k–5k | 1024–2048 |
 | A-1. 도시락 칸 반찬 | 칸 모양(`SM_Food_{이름}Slot`) | 500 아래 | 512 |
 | B. 상호작용 소품 | 밥솥, 튀김기, 포스기, 바트 | 2k–10k | 1024 |
 | C. 큰 가구 | 작업대, 카운터, 냉장고, 테이블 | 1k–8k | 트림 시트 / 타일링 (2048 공용) |
@@ -193,8 +196,8 @@ baked highlights, rust, heavy grime, multiple objects, base platform, ground pla
 | 카테고리 | 접두어 | 등급 | 예시 | 폴더 |
 | --- | --- | --- | --- | --- |
 | 음식 | SM_Food_ | A-0 | `SM_Food_PorkCutlet` | `Assets/05. Art/Models/Food/` |
-| 용기와 포장 | SM_Pack_ | A | `SM_Pack_Lunchbox6Slot` | `Assets/05. Art/Models/Packaging/` |
-| 주방 도구 | SM_Tool_ | A | `SM_Tool_RicePaddle` | `Assets/05. Art/Models/Tools/` |
+| 용기와 포장 | SM_Pack_ | A-2 (큰 것은 A) | `SM_Pack_Lunchbox6Slot` | `Assets/05. Art/Models/Packaging/` |
+| 주방 도구 | SM_Tool_ | A-2 | `SM_Tool_RicePaddle` | `Assets/05. Art/Models/Tools/` |
 | 주방 기기 | SM_Equip_ | B | `SM_Equip_RiceCooker` | `Assets/05. Art/Models/Equipment/` |
 | 가구 | SM_Furn_ | C | `SM_Furn_WorkTable` | `Assets/05. Art/Models/Furniture/` |
 | 건물과 환경 | SM_Env_ | C/D | `SM_Env_WallPanel` | `Assets/05. Art/Models/Environment/` |
