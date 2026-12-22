@@ -20,7 +20,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Done, Skipped }
+        private enum Stage { Buy, Carry, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -57,6 +57,26 @@ namespace Dosirak.Tutorial
         [Tooltip("화살표가 가리킬 PC 자리.")]
         [SerializeField] private Transform pcTarget;
 
+        [Header("2단계. 택배 상자 옮기기")]
+        [SerializeField] private DeliveryZone delivery;
+        [Tooltip("옮길 상자에 벽을 뚫고 보이는 외곽선을 그린다.")]
+        [SerializeField] private TutorialOutline outline;
+        [Tooltip("상자를 옮겨 놓을 주방 안(월드 좌표). 상자를 든 사람이나 놓인 상자가 이 안에 들어오면 옮긴 것으로 본다.")]
+        [SerializeField] private Bounds kitchenArea;
+        [Tooltip("상자 바닥에서 화살표 기준 높이까지(m). 상자 위에 뜨게 한다.")]
+        [SerializeField] private float boxMarkerHeight = 0.25f;
+
+        // 도착한 튜토리얼 상자 하나. 한 번 주방에 들어오면 다시 나가도 옮긴 것으로 둔다.
+        private class Parcel
+        {
+            public ShopItemData Item;
+            public GameObject Box;
+            public bool Moved;
+        }
+
+        private readonly List<Parcel> parcels = new List<Parcel>();
+        private Transform markedBox;
+        private int shownPending;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
         private InputAction skip;
@@ -65,12 +85,14 @@ namespace Dosirak.Tutorial
         private void Awake()
         {
             window.Purchased += OnPurchased;
+            delivery.Delivered += OnDelivered;
             skip = actions.FindActionMap("Player", true).FindAction("SkipTutorial", true);
         }
 
         private void OnDestroy()
         {
             if (window != null) window.Purchased -= OnPurchased;
+            if (delivery != null) delivery.Delivered -= OnDelivered;
         }
 
         private void Start()
@@ -87,7 +109,10 @@ namespace Dosirak.Tutorial
             if (stage == Stage.Skipped) return;
             var pcOn = desktop.IsOn;
             hudPanel.SetShown(!pcOn);
+            if (stage == Stage.Carry) UpdateCarry();
             marker.SetVisible(!pcOn);
+            // PC 화면을 가리지 않게 PC를 쓰는 동안은 외곽선도 숨긴다.
+            outline.enabled = !pcOn;
             UpdateSkip();
             PlaceKeyBackground();
         }
@@ -135,6 +160,11 @@ namespace Dosirak.Tutorial
                     SetText(Loc.Get("tutorial.buy.title"), Loc.Get("tutorial.buy.desc"));
                     marker.Show(pcTarget, Loc.Get("tutorial.buy.marker"));
                     break;
+                case Stage.Carry:
+                    SetText(Loc.Get("tutorial.carry.title"), Loc.Get("tutorial.carry.desc"));
+                    marker.Hide();
+                    foreach (var p in parcels) outline.Add(p.Box);
+                    break;
                 case Stage.Done:
                     SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
                     marker.Hide();
@@ -142,6 +172,7 @@ namespace Dosirak.Tutorial
                 case Stage.Skipped:
                     ShowSkipGauge(0f);
                     marker.Hide();
+                    outline.Clear();
                     hudPanel.SetShown(false);
                     desktopPanel.SetShown(false, true);
                     day.OpenLocked = false;
@@ -154,13 +185,62 @@ namespace Dosirak.Tutorial
         {
             if (stage != Stage.Buy) return;
             bought[item] = Bought(item) + count;
-            if (buyGoals.TrueForAll(g => Bought(g.item) >= g.count)) Begin(Stage.Done);
+            if (buyGoals.TrueForAll(g => Bought(g.item) >= g.count)) Begin(Stage.Carry);
             else ShowRows();
+        }
+
+        // 1단계에서 살 상품의 상자만 센다. 1단계가 끝나기 전에 먼저 도착한 상자도 기억해 두고, 2단계에 들어가면 강조한다.
+        private void OnDelivered(ShopItemData item, GameObject box)
+        {
+            if (stage != Stage.Buy && stage != Stage.Carry) return;
+            if (!buyGoals.Exists(g => g.item == item)) return;
+            parcels.Add(new Parcel { Item = item, Box = box });
+            if (stage == Stage.Carry) outline.Add(box);
+        }
+
+        // 주방에 들어온 상자를 체크하고, 남은 상자 하나에 화살표를 띄운다. 모두 옮기면 다음 단계로 넘어간다.
+        private void UpdateCarry()
+        {
+            var changed = false;
+            foreach (var p in parcels)
+            {
+                // 손에 든 상자는 플레이어 밑에 붙으므로 루트 위치가 든 사람의 위치다. 벽 너머로 내민 상자를 들어온 것으로 세지 않는다.
+                // 버려서 없어진 상자는 옮긴 것으로 본다.
+                if (p.Moved || (p.Box != null && !kitchenArea.Contains(p.Box.transform.root.position))) continue;
+                p.Moved = true;
+                outline.Remove(p.Box);
+                changed = true;
+            }
+            var pending = 0;
+            foreach (var goal in buyGoals) pending += delivery.PendingBoxes(goal.item);
+            if (pending == 0 && parcels.TrueForAll(p => p.Moved))
+            {
+                Begin(Stage.Done);
+                return;
+            }
+            if (changed || pending != shownPending) ShowRows();
+            shownPending = pending;
+
+            // 상자를 들고 있는 동안은 화살표를 숨긴다.
+            var held = parcels.Exists(p => !p.Moved && p.Box.transform.parent != null);
+            var next = held ? null : parcels.Find(p => !p.Moved)?.Box.transform;
+            if (next == markedBox) return;
+            markedBox = next;
+            if (next != null) marker.Show(next, Loc.Get("tutorial.carry.marker"), boxMarkerHeight);
+            else marker.Hide();
         }
 
         private int Bought(ShopItemData item) => bought.TryGetValue(item, out var n) ? n : 0;
 
-        // 1단계 할 일 줄을 다시 그리고, 아직 다 사지 않은 상품을 PC에서 강조한다.
+        // 할 일 줄 하나. 개수가 차면 체크하고 개수 색을 바꾼다.
+        private TutorialPanelView.Row GoalRow(string label, int have, int count)
+        {
+            var done = have >= count;
+            var color = "#" + ColorUtility.ToHtmlStringRGB(done ? doneCountColor : pendingCountColor);
+            return new TutorialPanelView.Row { Text = Loc.Get("tutorial.goal", label, have, count, color), Done = done };
+        }
+
+        // 지금 단계의 할 일 줄을 다시 그리고, 아직 다 사지 않은 상품을 PC에서 강조한다.
         private void ShowRows()
         {
             var rows = new List<TutorialPanelView.Row>();
@@ -170,10 +250,16 @@ namespace Dosirak.Tutorial
                 foreach (var goal in buyGoals)
                 {
                     var have = Mathf.Min(Bought(goal.item), goal.count);
-                    var done = have >= goal.count;
-                    var color = "#" + ColorUtility.ToHtmlStringRGB(done ? doneCountColor : pendingCountColor);
-                    rows.Add(new TutorialPanelView.Row { Text = Loc.Get("tutorial.goal", goal.item.DisplayName, have, goal.count, color), Done = done });
-                    if (!done) left[goal.item] = goal.count - have;
+                    rows.Add(GoalRow(goal.item.DisplayName, have, goal.count));
+                    if (have < goal.count) left[goal.item] = goal.count - have;
+                }
+            }
+            else if (stage == Stage.Carry)
+            {
+                foreach (var goal in buyGoals)
+                {
+                    var boxes = parcels.FindAll(p => p.Item == goal.item);
+                    rows.Add(GoalRow(Loc.Get("box.title", goal.item.DisplayName), boxes.FindAll(p => p.Moved).Count, boxes.Count + delivery.PendingBoxes(goal.item)));
                 }
             }
             hudPanel.SetRows(rows);

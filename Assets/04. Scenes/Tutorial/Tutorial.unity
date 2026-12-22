@@ -36930,6 +36930,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2101759150}
   - component: {fileID: 2101759149}
+  - component: {fileID: 2101759151}
   m_Layer: 0
   m_Name: "\uD29C\uD1A0\uB9AC\uC5BC"
   m_TagString: Untagged
@@ -36980,6 +36981,12 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: b08af5cd804a444468d14305ff6f4cd6, type: 2}
     count: 1
   pcTarget: {fileID: 854587900}
+  delivery: {fileID: 1823918267}
+  outline: {fileID: 2101759151}
+  kitchenArea:
+    m_Center: {x: 2.45, y: 1.4, z: 2.47}
+    m_Extent: {x: 3.5, y: 1.5, z: 5.42}
+  boxMarkerHeight: 0.25
 --- !u!4 &2101759150
 Transform:
   m_ObjectHideFlags: 0
@@ -36995,6 +37002,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2101759151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101759148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8477b445c173a01469dd9e851f6e9570, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Tutorial.TutorialOutline
+  cam: {fileID: 1030896617}
+  markMaterial: {fileID: 2100000, guid: ce757daecb4ce0141934b868688592d3, type: 2}
+  shellMaterial: {fileID: 2100000, guid: edfe76ff1a653c949bca608b24277876, type: 2}
+  width: 5
 --- !u!1 &2110472283
 GameObject:
   m_ObjectHideFlags: 0

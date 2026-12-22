@@ -22,6 +22,7 @@ namespace Dosirak.Tutorial
 
         private Transform target;
         private RectTransform canvasRect;
+        private float height;
 
         private void Awake()
         {
@@ -29,9 +30,11 @@ namespace Dosirak.Tutorial
             Hide();
         }
 
-        public void Show(Transform newTarget, string text)
+        // extraHeight는 대상 원점에서 윗면까지의 높이(m). 바닥이 원점인 큰 물건에 쓴다.
+        public void Show(Transform newTarget, string text, float extraHeight = 0f)
         {
             target = newTarget;
+            height = worldHeight + extraHeight;
             label.text = text;
             root.gameObject.SetActive(true);
             LateUpdate();
@@ -51,7 +54,7 @@ namespace Dosirak.Tutorial
         private void LateUpdate()
         {
             if (target == null || !root.gameObject.activeSelf) return;
-            var world = target.position + Vector3.up * worldHeight;
+            var world = target.position + Vector3.up * height;
             var screen = cam.WorldToScreenPoint(world);
             var behind = screen.z < 0f;
             if (behind) screen = new Vector3(Screen.width - screen.x, Screen.height - screen.y, 0f);

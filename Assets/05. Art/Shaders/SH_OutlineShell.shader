@@ -5,6 +5,8 @@ Shader "Dosirak/OutlineShell"
     {
         _Color ("Color", Color) = (1, 0.85, 0.3, 1)
         _Offset ("Offset (px)", Vector) = (0, 0, 0, 0)
+        // Always면 벽에 가려도 그린다(튜토리얼 강조).
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
     }
     SubShader
     {
@@ -14,7 +16,7 @@ Shader "Dosirak/OutlineShell"
             Name "Shell"
             Tags { "LightMode" = "SRPDefaultUnlit" }
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Cull Back
             Stencil { Ref 64 ReadMask 64 Comp NotEqual }
 

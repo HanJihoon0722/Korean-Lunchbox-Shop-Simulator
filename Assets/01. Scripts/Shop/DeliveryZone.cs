@@ -27,6 +27,12 @@ namespace Dosirak.Shop
 
         private readonly List<Pending> pending = new List<Pending>();
 
+        // 상자가 택배 존에 놓이면 상품과 상자를 알린다.
+        public event System.Action<ShopItemData, GameObject> Delivered;
+
+        // 주문했지만 아직 도착하지 않은 그 상품의 상자 수.
+        public int PendingBoxes(ShopItemData item) => pending.FindAll(p => p.Item == item).Count;
+
         // 상자 하나를 주문한다. count는 봉지 상자에 담을 봉지(낱개) 수다.
         public void Order(ShopItemData item, int count) =>
             pending.Add(new Pending { Item = item, Count = count, ArriveTime = Time.time + deliverySeconds });
@@ -47,17 +53,17 @@ namespace Dosirak.Shop
             {
                 var box = Instantiate(fixtureBoxPrefab);
                 box.Init(item);
-                return Settle(box.gameObject, box.Size);
+                return Settle(item, box.gameObject, box.Size);
             }
             var bagBox = Instantiate(item.BagBox);
             // 묶음으로 파는 것(보울 10개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
             var name = item.PiecesPerUnit > 1 ? item.BagKind.NameText : item.NameText;
             bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count * item.PiecesPerUnit, name, item.Icon);
-            return Settle(bagBox.gameObject, BoxSize(bagBox.transform));
+            return Settle(item, bagBox.gameObject, BoxSize(bagBox.transform));
         }
 
         // 빈자리를 찾아 상자를 놓는다. 자리가 없으면 상자를 없애고 false.
-        private bool Settle(GameObject box, Vector3 boxSize)
+        private bool Settle(ShopItemData item, GameObject box, Vector3 boxSize)
         {
             box.SetActive(false);
             if (!TryFindSpot(boxSize, out var position))
@@ -67,6 +73,7 @@ namespace Dosirak.Shop
             }
             box.transform.SetPositionAndRotation(position, transform.rotation);
             box.SetActive(true);
+            Delivered?.Invoke(item, box);
             return true;
         }
 
