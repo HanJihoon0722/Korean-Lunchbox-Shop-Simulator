@@ -21,7 +21,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Deliver, Done, Skipped }
+        private enum Stage { Buy, Carry, Fry, Warm, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -91,6 +91,9 @@ namespace Dosirak.Tutorial
         [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float pickupNoticeHeight = 0.45f;
 
+        [Header("10단계. 마감과 퇴근")]
+        [SerializeField] private TutorialClose close;
+
         [Header("시험용 단계 스킵 (개발자 패널)")]
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
         [SerializeField] private Bounds skipBoxArea;
@@ -142,7 +145,7 @@ namespace Dosirak.Tutorial
 
         private void Update()
         {
-            if (stage == Stage.Skipped) return;
+            if (stage >= Stage.Done) return;
             var pcOn = desktop.IsOn;
             hudPanel.SetShown(!pcOn);
             if (stage == Stage.Carry) UpdateCarry();
@@ -191,8 +194,7 @@ namespace Dosirak.Tutorial
 
         private void Begin(Stage next)
         {
-            // 끝까지 마친 뒤에 건너뛰기를 눌러도 손님 계획을 다시 세우지 않는다.
-            var openBegun = stage >= Stage.Open && stage < Stage.Done;
+            var openBegun = stage >= Stage.Open;
             stage = next;
             task = null;
             switch (stage)
@@ -239,19 +241,21 @@ namespace Dosirak.Tutorial
                     deliver.Begin();
                     BeginTask(deliver);
                     break;
-                case Stage.Done:
-                    open.End(false);
+                case Stage.Close:
                     deliver.End();
                     notice.Show(deliver.Pickup, Loc.Get("tutorial.deliver.notice"), pickupNoticeHeight);
-                    SetText(Loc.Get("tutorial.done.title"), Loc.Get("tutorial.done.desc"));
-                    marker.Hide();
-                    outline.Clear();
+                    SetText(Loc.Get("tutorial.close.title"), Loc.Get("tutorial.close.desc"));
+                    close.Begin();
+                    BeginTask(close);
                     break;
+                // 퇴근해 다음 날이 되면 끝난다. 건너뛴 것과 똑같이 패널을 없애고 평소 영업으로 돌린다.
+                case Stage.Done:
                 case Stage.Skipped:
                     if (openBegun)
                     {
-                        open.End(true);
+                        open.End(stage == Stage.Skipped);
                         deliver.End();
+                        close.End();
                     }
                     notice.Hide();
                     ShowSkipGauge(0f);
@@ -343,6 +347,9 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Deliver:
                     deliver.Complete();
+                    break;
+                case Stage.Close:
+                    close.Complete();
                     break;
             }
         }

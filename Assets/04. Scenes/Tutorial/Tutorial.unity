@@ -32187,6 +32187,7 @@ MonoBehaviour:
   panelPrefab: {fileID: 949582888521992070, guid: 952973d5c9dfb7343863d92e440d4c2f, type: 3}
   ledger: {fileID: 925422923}
   reputation: {fileID: 925422924}
+  menuLevel: {fileID: 925422924}
 --- !u!4 &1821824382
 Transform:
   m_ObjectHideFlags: 0
@@ -37831,6 +37832,7 @@ GameObject:
   - component: {fileID: 2101759156}
   - component: {fileID: 2101759155}
   - component: {fileID: 2101759158}
+  - component: {fileID: 2101759159}
   m_Layer: 0
   m_Name: "\uD29C\uD1A0\uB9AC\uC5BC"
   m_TagString: Untagged
@@ -37900,6 +37902,7 @@ MonoBehaviour:
   pack: {fileID: 2101759155}
   deliver: {fileID: 2101759158}
   pickupNoticeHeight: 0.45
+  close: {fileID: 2101759159}
   skipBoxArea:
     m_Center: {x: 4.2749996, y: 0.5, z: -1.125}
     m_Extent: {x: 0.67499995, y: 0.5, z: 1.575}
@@ -38128,6 +38131,29 @@ MonoBehaviour:
   orderSeconds: 6
   posHeight: 0.54
   pickupHeight: 0.2
+--- !u!114 &2101759159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101759148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 908deb5c8ba80b648983449245f77f8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Tutorial.TutorialClose
+  player: {fileID: 1066987583}
+  delivery: {fileID: 1823918267}
+  pcTarget: {fileID: 854587900}
+  checkSeconds: 0.1
+  itemHeight: 0.1
+  day: {fileID: 1781522690}
+  settlement: {fileID: 988212808}
+  van: {fileID: 1668130612}
+  blind: {fileID: 882910325}
+  blindHeight: -0.35
+  vanHeight: 2
 --- !u!1 &2110472283
 GameObject:
   m_ObjectHideFlags: 0

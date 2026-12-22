@@ -29,6 +29,8 @@ namespace Dosirak.Data
         [SerializeField] private Texture2D icon;
         [Tooltip("[PoC] 판매 가격(원). 손님이 봉투를 받을 때 이 메뉴 하나마다 낸다.")]
         [SerializeField] private int price = 5000;
+        [Tooltip("가게가 이 레벨이 되면 손님이 시킨다. 0과 1은 처음부터 시킨다.")]
+        [SerializeField] private int unlockLevel;
 
         public string DisplayName => Loc.Get(nameText);
         public LocalizedString NameText => nameText;
@@ -37,5 +39,6 @@ namespace Dosirak.Data
         public ItemData Sauce => sauce;
         public Texture2D Icon => icon;
         public int Price => price;
+        public int UnlockLevel => unlockLevel;
     }
 }

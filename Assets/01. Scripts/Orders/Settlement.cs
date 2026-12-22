@@ -55,6 +55,8 @@ namespace Dosirak.Orders
 
         // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
         public bool Busy { get; private set; }
+        // 켜져 있으면 21:00 전이어도 경고 없이 바로 정산한다. 튜토리얼 첫날은 일찍 퇴근시키기 때문이다.
+        public bool SkipWarning { get; set; }
 
         private void Awake()
         {
@@ -75,7 +77,7 @@ namespace Dosirak.Orders
             van = from;
             controller.MenuOpen = true;
             day.Paused = true;
-            if (day.Over)
+            if (day.Over || SkipWarning)
             {
                 ShowSummary();
                 return;
@@ -133,15 +135,28 @@ namespace Dosirak.Orders
             controller.Frozen = true;
             fade.blocksRaycasts = true;
             yield return Fade(0f, 1f);
-            spoilage.Run();
-            day.StartNextDay();
-            var point = van.ArrivePoint;
-            controller.Teleport(point.position, point.eulerAngles.y);
+            Advance();
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;
             controller.Frozen = false;
             day.Paused = false;
             Busy = false;
+        }
+
+        // 창과 연출 없이 바로 다음 날로 넘어간다(개발자 패널의 튜토리얼 단계 스킵).
+        public void LeaveNow(ShopVan from)
+        {
+            if (Busy) return;
+            van = from;
+            Advance();
+        }
+
+        private void Advance()
+        {
+            spoilage.Run();
+            day.StartNextDay();
+            var point = van.ArrivePoint;
+            controller.Teleport(point.position, point.eulerAngles.y);
         }
 
         private IEnumerator Fade(float from, float to)

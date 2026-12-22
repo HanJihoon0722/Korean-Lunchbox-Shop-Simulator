@@ -136,7 +136,7 @@ namespace Dosirak.Orders
         }
 
         // 새 주문을 띄운다. 개발자 패널도 이것을 부른다. 이미 떠 있거나 배달 칸이 꽉 찼으면 띄우지 않는다.
-        public bool Ring() => Ring(flow.RollOrder());
+        public bool Ring() => Ring(flow.RollOrder(spawner.MenuLevel));
 
         // 정해진 메뉴로 주문을 띄운다. 하루 계획의 배달 건이 이것으로 뜬다.
         public bool Ring(List<MenuData> order)

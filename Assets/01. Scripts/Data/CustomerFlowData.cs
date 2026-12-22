@@ -129,26 +129,26 @@ namespace Dosirak.Data
         // 주문 한 건의 메뉴 수 상한. 머리 위 패널 칸이 3개다.
         public const int MaxMenusPerOrder = 3;
 
-        // 개발자 패널용 한 건. 메뉴 개수는 menuCountWeights로 뽑는다.
-        public List<MenuData> RollOrder() => RollMenus(RollMenuCount());
+        // 개발자 패널용 한 건. 메뉴 개수는 menuCountWeights로 뽑는다. level까지 열린 메뉴만 나온다.
+        public List<MenuData> RollOrder(int level) => RollMenus(RollMenuCount(), level);
 
         // 메뉴 개수 확률로 1~MaxMenusPerOrder개 중 하나를 뽑는다.
         public int RollMenuCount() => Mathf.Clamp(Pick(Mathf.Min(menuCountWeights.Length, MaxMenusPerOrder), i => menuCountWeights[i]) + 1, 1, MaxMenusPerOrder);
 
-        // 메뉴 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
-        public List<MenuData> RollMenus(int count)
+        // level까지 열린 메뉴 중에서 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
+        private List<MenuData> RollMenus(int count, int level)
         {
             var order = new List<MenuData>();
             for (var n = 0; n < count; n++)
             {
-                var index = Pick(menus.Count, i => menus[i].Menu != null ? menus[i].Weight : 0f);
+                var index = Pick(menus.Count, i => menus[i].Menu != null && menus[i].Menu.UnlockLevel <= level ? menus[i].Weight : 0f);
                 if (index >= 0 && menus[index].Menu != null) order.Add(menus[index].Menu);
             }
             return order;
         }
 
         // 그날 주문 계획. 건수와 메뉴 총수를 먼저 뽑고 건마다 메뉴 수를 나눈 뒤, 시각을 rush 곡선 비율로 뽑아 이른 순으로 둔다.
-        public List<PlannedOrder> PlanDay(float openMinutes)
+        public List<PlannedOrder> PlanDay(float openMinutes, int level)
         {
             var orderCount = Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
             var deliveries = Mathf.RoundToInt(orderCount * deliveryShare);
@@ -158,7 +158,7 @@ namespace Dosirak.Data
             for (var i = 0; i < orderCount; i++)
             {
                 var order = new PlannedOrder { Minutes = RushHour(fromHour, toHour) * 60f };
-                order.Menus.AddRange(RollMenus(RollMenuCount()));
+                order.Menus.AddRange(RollMenus(RollMenuCount(), level));
                 plan.Add(order);
             }
             // 메뉴 수와 상관없이 무작위 건을 배달로 정한다.

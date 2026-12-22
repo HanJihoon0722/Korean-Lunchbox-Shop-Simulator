@@ -27,6 +27,8 @@ namespace Dosirak.Orders
         [SerializeField] private DayLedger ledger;
         [Tooltip("손님 결과로 별점과 레벨을 올리고 깎는 곳.")]
         [SerializeField] private ShopReputation reputation;
+        [Tooltip("이 가게 레벨까지 열린 메뉴만 손님이 시킨다. 비우면 모든 메뉴를 시킨다.")]
+        [SerializeField] private ShopReputation menuLevel;
 
         private readonly List<OrderCustomer> customers = new List<OrderCustomer>();
         // 그날 주문 계획 중 아직 들어오지 않은 건. 이른 순이다.
@@ -51,6 +53,9 @@ namespace Dosirak.Orders
 
         // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
         public bool RiderRoom => deliveryLane != null && deliveryLane.HasRoom;
+
+        // 손님이 시킬 메뉴를 고를 때 쓰는 가게 레벨.
+        public int MenuLevel => menuLevel != null ? menuLevel.Level : int.MaxValue;
 
         private void OnEnable()
         {
@@ -96,7 +101,7 @@ namespace Dosirak.Orders
         public void PlanRest()
         {
             plan.Clear();
-            plan.AddRange(flow.PlanDay(day.Minutes));
+            plan.AddRange(flow.PlanDay(day.Minutes, MenuLevel));
             walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
         }
 
@@ -151,7 +156,7 @@ namespace Dosirak.Orders
         public void SpawnNow()
         {
             var lane = ShortestLane();
-            if (lane != null) Spawn(lane, flow.RollOrder());
+            if (lane != null) Spawn(lane, flow.RollOrder(MenuLevel));
         }
 
         // 포스기에서 수락한 배달 주문. 영수증 번호를 붙인 기사를 만들어 배달 칸 줄에 세운다. 기사는 dispatch초 뒤에 나타난다.
