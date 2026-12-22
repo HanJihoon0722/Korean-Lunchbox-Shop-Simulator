@@ -23,6 +23,7 @@ namespace Dosirak.Cooking
 
         private void Awake() => oil = GetComponentInParent<FryerOil>();
 
+        public bool HasCan => can != null;
         public bool HasEmptyCan => can != null && can.IsEmpty;
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.

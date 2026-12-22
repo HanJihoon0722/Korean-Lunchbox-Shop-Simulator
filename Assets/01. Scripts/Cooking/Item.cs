@@ -129,9 +129,10 @@ namespace Dosirak.Cooking
         // 손에 들려 있는지. 놓거나 어디에 넣으면 꺼진다. 빈 비닐봉투는 들면 손잡이를 위로 세운 모양으로 바뀐다.
         public bool InHand { get; private set; }
 
-        public void Hold(Transform holdPoint)
+        // keepYaw면 전에 기억한 방향을 그대로 둔다. 붓느라 기울었던 통이 손으로 돌아올 때 기운 각도를 방향으로 기억하지 않게 한다.
+        public void Hold(Transform holdPoint, bool keepYaw = false)
         {
-            PickedYaw = transform.eulerAngles.y;
+            if (!keepYaw) PickedYaw = transform.eulerAngles.y;
             InHand = true;
             // 위에 쌓인 것(누운 쌀 포대 위)은 충돌체가 켜져 있을 때 찾아 함께 든다.
             if (TryGetComponent<StackTop>(out var stack)) stack.Lift();

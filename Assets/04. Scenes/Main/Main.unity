@@ -11504,7 +11504,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8077936272833962161, guid: 7d84da82b905f7e43a016aba7577c1cd, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.91
+      value: -0.86
       objectReference: {fileID: 0}
     - target: {fileID: 8077936272833962161, guid: 7d84da82b905f7e43a016aba7577c1cd, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18833,6 +18833,9 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
+  fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
+  fryFxFullCount: 10
+  fryFxLeast: 0.35
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -22680,6 +22683,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.ShopWindow
   wallet: {fileID: 925422921}
   delivery: {fileID: 1823918267}
+  reputation: {fileID: 0}
   items:
   - {fileID: 11400000, guid: 4a3281e469a0fa047bdccbee6500f985, type: 2}
   - {fileID: 11400000, guid: 1f4c46e02d7a8184e9c9b6f5772af7d1, type: 2}
@@ -22728,6 +22732,7 @@ MonoBehaviour:
   maxQuantity: 99
   tabColor: {r: 0.85, g: 0.82, b: 0.76, a: 1}
   selectedTabColor: {r: 1, g: 0.78, b: 0.35, a: 1}
+  lockedIconColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   highlightTemplate: {fileID: 0}
 --- !u!114 &696294299
 MonoBehaviour:
@@ -60607,6 +60612,9 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
+  fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
+  fryFxFullCount: 10
+  fryFxLeast: 0.35
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -67661,6 +67669,9 @@ MonoBehaviour:
   lowerDepth: 0.2
   lowerSeconds: 0.8
   oil: {fileID: 1900795254}
+  fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
+  fryFxFullCount: 10
+  fryFxLeast: 0.35
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -69897,6 +69908,10 @@ MonoBehaviour:
   lampOnBase: {r: 1, g: 0.25, b: 0.15, a: 1}
   lampOnGlow: {r: 6, g: 0.6, b: 0.25, a: 1}
   lampOffBase: {r: 0.18, g: 0.02, b: 0.015, a: 1}
+  heaterRenderer: {fileID: 1700128787225341865}
+  heaterHotBase: {r: 0.3, g: 0.075, b: 0.045, a: 1}
+  heaterHotGlow: {r: 0.22, g: 0.022, b: 0.005, a: 1}
+  heatSeconds: 3
   flowSpeed: {x: 0.012, y: 0.005}
   swayAmount: 0.02
   swaySeconds: 6

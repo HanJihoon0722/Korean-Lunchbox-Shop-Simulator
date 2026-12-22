@@ -57,6 +57,14 @@ namespace Dosirak.Cooking
         [ColorUsage(false, true)]
         [SerializeField] private Color lampOnGlow = new Color(6f, 0.6f, 0.25f);
         [SerializeField] private Color lampOffBase = new Color(0.18f, 0.02f, 0.015f);
+        [Header("열선")]
+        [Tooltip("기름통 안 열선. 전원을 켜면 천천히 달궈지고 끄면 천천히 식는다. 비워 두면 바뀌지 않는다.")]
+        [SerializeField] private Renderer heaterRenderer;
+        [SerializeField] private Color heaterHotBase = new Color(0.3f, 0.075f, 0.045f);
+        [ColorUsage(false, true)]
+        [SerializeField] private Color heaterHotGlow = new Color(0.22f, 0.022f, 0.005f);
+        [Tooltip("다 달궈지거나 다 식는 데 걸리는 시간(초).")]
+        [SerializeField] private float heatSeconds = 3f;
         [Header("기름 표면")]
         [Tooltip("기름 표면 잔물결(노멀 맵)이 흘러가는 속도(UV/초). 아주 작게 두어 살짝만 움직이게 한다.")]
         [SerializeField] private Vector2 flowSpeed = new Vector2(0.012f, 0.005f);
@@ -72,6 +80,10 @@ namespace Dosirak.Cooking
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         // 이 튀김기만의 표시등 재질 사본. 같은 재질을 쓰는 다른 기구 표시등은 그대로 둔다.
         private Material lamp;
+        // 이 튀김기만의 열선 재질 사본과 달궈진 정도(0~1).
+        private Material heater;
+        private Color heaterCold;
+        private float heat;
         private static readonly int BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
         private Vector2 tiling = Vector2.one;
         private Vector2 flow;
@@ -82,6 +94,9 @@ namespace Dosirak.Cooking
         public float Dirt { get; private set; }
         public bool ValveOpen { get; private set; }
         public float PourSeconds => pourSeconds;
+        // 기름 표면 높이(월드).
+        public float SurfaceY => oilRenderer.bounds.max.y;
+        public OilCanSlot DrainSlot => drainSlot;
         // 켜져 있어야 내린 바구니가 튀겨진다. E나 왼쪽 클릭으로 켜고 끈다.
         public bool PowerOn { get; private set; }
 
@@ -138,6 +153,15 @@ namespace Dosirak.Cooking
                 lampRenderer.sharedMaterials = materials;
             }
             RefreshLamp();
+            if (heaterRenderer != null)
+            {
+                heater = new Material(heaterRenderer.sharedMaterial) { name = heaterRenderer.sharedMaterial.name + " (열선)" };
+                heater.EnableKeyword("_EMISSION");
+                heaterCold = heater.GetColor(BaseColor);
+                heaterRenderer.sharedMaterial = heater;
+                heat = PowerOn ? 1f : 0f;
+                RefreshHeater();
+            }
             if (startsFull) Level = 1f;
             RefreshOil();
         }
@@ -145,6 +169,22 @@ namespace Dosirak.Cooking
         private void OnDestroy()
         {
             if (lamp != null) Destroy(lamp);
+            if (heater != null) Destroy(heater);
+        }
+
+        private void AnimateHeater()
+        {
+            var goal = PowerOn ? 1f : 0f;
+            if (heater == null || heat == goal) return;
+            heat = Mathf.MoveTowards(heat, goal, heatSeconds > 0f ? Time.deltaTime / heatSeconds : 1f);
+            RefreshHeater();
+        }
+
+        private void RefreshHeater()
+        {
+            var eased = Mathf.SmoothStep(0f, 1f, heat);
+            heater.SetColor(BaseColor, Color.Lerp(heaterCold, heaterHotBase, eased));
+            heater.SetColor(EmissionColor, heaterHotGlow * eased);
         }
 
         // 켜져 있으면 표시등을 밝게 빛내고, 꺼져 있으면 빛을 끄고 어둡게 한다.
@@ -158,6 +198,7 @@ namespace Dosirak.Cooking
         private void Update()
         {
             AnimateValve();
+            AnimateHeater();
             Flow();
             if (!ValveOpen) return;
             Level = Mathf.Max(0f, Level - Time.deltaTime / drainSeconds);

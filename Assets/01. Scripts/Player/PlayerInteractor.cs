@@ -374,14 +374,14 @@ namespace Dosirak.Player
             }
             fryer.FinishPour();
             pouringInto = null;
-            HoldWhole(HeldWhole);
+            HeldWhole.Hold(holdPoint, true);
         }
 
         private void CancelPour()
         {
             pouringInto.CancelPour();
             pouringInto = null;
-            HoldWhole(HeldWhole);
+            HeldWhole.Hold(holdPoint, true);
         }
 
         // E. 기구 조작. 택배 상자는 풀면서 나온 기구를 곧바로 들어 배치 상태가 되므로 손이 비어 있어야 한다.

@@ -267,7 +267,7 @@ namespace Dosirak.Tutorial
                 fryFetch = fry.Fetch;
                 if (fryFetch != null) outline.Add(fryFetch);
             }
-            var state = System.HashCode.Combine(fry.OilDone, fry.PowerDone, fry.InBasket, fry.Cooked, fry.Trayed);
+            var state = System.HashCode.Combine(fry.OilDone, fry.CanDone, fry.PowerDone, fry.InBasket, fry.Cooked, fry.Trayed);
             if (state == fryState) return;
             fryState = state;
             ShowRows();
@@ -308,6 +308,7 @@ namespace Dosirak.Tutorial
             else if (stage == Stage.Fry)
             {
                 rows.Add(GoalRow(Loc.Get("tutorial.fry.row.oil"), fry.OilDone, 1));
+                rows.Add(GoalRow(Loc.Get("tutorial.fry.row.can"), fry.CanDone, 1));
                 rows.Add(GoalRow(Loc.Get("tutorial.fry.row.power"), fry.PowerDone, 1));
                 rows.Add(GoalRow(Loc.Get("tutorial.fry.row.basket"), fry.InBasket, fry.GoalCount));
                 rows.Add(GoalRow(Loc.Get("tutorial.fry.row.cook"), fry.Cooked, fry.GoalCount));

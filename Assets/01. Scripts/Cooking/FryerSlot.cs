@@ -17,6 +17,11 @@ namespace Dosirak.Cooking
         [SerializeField] private float lowerSeconds = 0.8f;
         [Tooltip("이 칸이 걸린 기름통. 비워 두면 기름 없이 튀긴다 (PoC 씬).")]
         [SerializeField] private FryerOil oil;
+        [Tooltip("튀기는 동안 기름 표면에 띄우는 기포와 튀는 기름 방울 프리팹. 비워 두면 없다.")]
+        [SerializeField] private ParticleSystem fryFxPrefab;
+        [Tooltip("이만큼 담으면 파티클이 가장 많이 나온다. 적게 담으면 줄어들고, 1개만 담아도 fryFxLeast 비율은 나온다.")]
+        [SerializeField] private int fryFxFullCount = 10;
+        [SerializeField] private float fryFxLeast = 0.35f;
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.fryerBasketSlot");
 
         private Item basket;
@@ -24,6 +29,8 @@ namespace Dosirak.Cooking
         private Vector3 raisedPosition;
         // 0이면 다 올라갔고 1이면 다 내려갔다.
         private float lowered;
+        private ParticleSystem[] fryFx;
+        private float[] fryRates;
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
@@ -74,11 +81,39 @@ namespace Dosirak.Cooking
             }
             // 내린 뒤에 기름을 빼면 더 익지 않는다.
             // 끝까지 내려가 기름에 잠긴 뒤부터 익는다.
-            if (!IsLowered || lowered < 1f || (oil != null && (!oil.HasOil || !oil.PowerOn))) return;
+            var frying = IsLowered && lowered >= 1f && (oil == null || (oil.HasOil && oil.PowerOn));
+            ShowFryFx(frying && contents.Count > 0);
+            if (!frying) return;
             contents.Cook(Time.deltaTime);
             // 많이 쓴 기름에서 튀기면 익힘 점수가 깎인다.
             if (oil != null)
                 foreach (var piece in contents.Pieces) piece.MarkOil(oil.ScoreFactor);
+        }
+
+        // 튀기는 동안 기름 표면에 기포와 기름 방울을 낸다. 담은 개수가 많을수록 많이 나온다.
+        private void ShowFryFx(bool show)
+        {
+            if (fryFxPrefab == null || oil == null || (!show && fryFx == null)) return;
+            if (fryFx == null)
+            {
+                fryFx = Instantiate(fryFxPrefab, transform).GetComponentsInChildren<ParticleSystem>();
+                fryRates = System.Array.ConvertAll(fryFx, p => p.emission.rateOverTimeMultiplier);
+            }
+            if (!show)
+            {
+                if (fryFx[0].isEmitting) fryFx[0].Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                return;
+            }
+            var place = transform.position;
+            place.y = oil.SurfaceY;
+            fryFx[0].transform.position = place;
+            var amount = Mathf.Lerp(fryFxLeast, 1f, (float)contents.Count / fryFxFullCount);
+            for (var i = 0; i < fryFx.Length; i++)
+            {
+                var emission = fryFx[i].emission;
+                emission.rateOverTimeMultiplier = fryRates[i] * amount;
+            }
+            if (!fryFx[0].isEmitting) fryFx[0].Play(true);
         }
 
         // 방금 꺼낸 자기 바구니는 Update 전이라도 다시 받는다.

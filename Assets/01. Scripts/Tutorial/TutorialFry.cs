@@ -29,6 +29,7 @@ namespace Dosirak.Tutorial
         [SerializeField] private float fryerHeight = 0.6f;
         [SerializeField] private float slotHeight = 0.3f;
         [SerializeField] private float itemHeight = 0.1f;
+        [SerializeField] private float drainHeight = 0.3f;
 
         private readonly List<PieceContainer> trays = new List<PieceContainer>();
         private float timer;
@@ -36,6 +37,8 @@ namespace Dosirak.Tutorial
 
         public int GoalCount => goalCount;
         public int OilDone => fryer.HasOil ? 1 : 0;
+        // 다 부은 빈 통을 배유 밸브 밑 칸에 두었는지.
+        public int CanDone => fryer.DrainSlot.HasCan ? 1 : 0;
         public int PowerDone => fryer.PowerOn ? 1 : 0;
         // 바구니에 든 치킨. 이미 잘 튀긴 것은 꺼낸 뒤에도 센다.
         public int InBasket => Mathf.Min(inBasket, goalCount);
@@ -61,13 +64,17 @@ namespace Dosirak.Tutorial
 
         private void Check()
         {
-            Item can = null, raw = null, carried = null;
+            Item can = null, emptyCan = null, raw = null, carried = null;
             var basketRaw = 0;
             inBasket = cooked = trayed = 0;
             trays.Clear();
             foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
             {
-                if (item.TryGetComponent<OilCan>(out var oil) && !oil.IsEmpty && (can == null || Held(item))) can = item;
+                if (item.TryGetComponent<OilCan>(out var oil))
+                {
+                    if (!oil.IsEmpty && (can == null || Held(item))) can = item;
+                    else if (oil.IsEmpty && (emptyCan == null || Held(item))) emptyCan = item;
+                }
                 // 슬라이서에 꽂힌 트레이는 담을 자리로 안내하지 않는다.
                 if (item.Data == trayItem.BagKind && item.GetComponentInParent<ChickenSlicer>() == null && item.TryGetComponent<PieceContainer>(out var tray)) trays.Add(tray);
                 if (item.Data != chickenItem.FillKind || item.Doneness == Doneness.Burnt) continue;
@@ -87,10 +94,10 @@ namespace Dosirak.Tutorial
                 }
                 else if (raw == null || Held(item)) raw = item;
             }
-            Guide(can, raw, carried, basketRaw);
+            Guide(can, emptyCan, raw, carried, basketRaw);
         }
 
-        private void Guide(Item can, Item raw, Item carried, int basketRaw)
+        private void Guide(Item can, Item emptyCan, Item raw, Item carried, int basketRaw)
         {
             Mark(null, "", 0f);
             // 내려 둔 바구니가 먼저다. 타기 전에 올려야 한다.
@@ -134,6 +141,13 @@ namespace Dosirak.Tutorial
                 if (can == null && !pouring) MarkBuy(oilItem);
                 else Mark(fryer.transform, Loc.Get(pouring ? "tutorial.fry.pour" : "tutorial.fry.fetchOil"), fryerHeight);
                 if (can != null && !pouring) SetFetch(Place(can));
+                return;
+            }
+            // 빈 통을 버렸으면 건너뛴다.
+            if (CanDone == 0 && emptyCan != null)
+            {
+                Mark(fryer.DrainSlot.transform, Loc.Get("tutorial.fry.drainCan"), drainHeight);
+                SetFetch(Place(emptyCan));
                 return;
             }
             if (!fryer.PowerOn)
