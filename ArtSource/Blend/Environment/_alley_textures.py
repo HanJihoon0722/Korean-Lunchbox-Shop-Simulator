@@ -1,4 +1,4 @@
-# 가게 옆 골목의 낡은 콘크리트 바닥(T_Env_AlleyFloor, 1024x4096)과 골목 소품(T_Env_AlleyProps, 1024) 그림을 그리는 스크립트. 알파는 매끈함이다
+# 가게 옆 골목의 낡은 콘크리트 바닥(T_Env_AlleyFloor, 1024x4096)과 골목 소품(T_Env_AlleyProps, 1024), 이음매에 번진 시멘트와 흙(T_Env_AlleyEdge, 2048x512) 그림을 그리는 스크립트. 알파는 매끈함이다
 # 바닥 그림은 골목 전체(x -4.5~-1.26, z -8.75~8.1)에 한 장을 편다. 위가 큰길 쪽이고 왼쪽이 옆 건물 쪽이다
 import os, random, math
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -76,3 +76,17 @@ def crumple(k):  # 비닐 주름. 뾰족한 능선이 이리저리 지나간다
 for x, c, lo, sm in ((0, (222, 224, 220), .84, 150), (512, (46, 47, 50), .55, 175)):
     r = crumple(1.6); m = r.point(lambda v: int(255 * (lo + (1 - lo) * min(1, v / 150)))); put(x, 512, 512, 512, mul(Image.new("RGB", (N, N), c), m, C(120, 225, 255)), r, sm)
 im.putalpha(a); im.save(OUT + "T_Env_AlleyProps_BC.png"); normal(h, 1.3).save(OUT + "T_Env_AlleyProps_N.png")
+
+W2, H2 = 2048, 512; S = (W2, H2, W2 / 3.34, H2 / 1.3); C = lambda c, lo, hi, amp=110: cloud(S, c, lo, hi, amp)  # 아래가 골목, 위가 보도블록이나 뒷마당 쪽. 이음매는 아래에서 45%
+def band(pts):  # 아래에서 잰 높이(0~1)마다의 세기
+    o = Image.new("L", (1, H2))
+    for y in range(H2):
+        t = 1 - y / H2
+        for (a, u), (b, v) in zip(pts, pts[1:]):
+            if a <= t <= b: o.putpixel((0, y), int(u + (v - u) * (t - a) / (b - a)))
+    return o.resize((W2, H2))
+nz = lambda *l: ImageChops.add(C(l[0], 0, 150), C(l[1], 0, 105))
+cem = step(ImageChops.add(nz(.32, .07), band([(0, 0), (.42, 0), (.47, 150), (.58, 60), (.8, 0), (1, 0)])), 185, 225); cem = ImageChops.multiply(cem, band([(0, 0), (.44, 0), (.47, 235), (.62, 205), (.85, 0), (1, 0)]))
+dirt = ImageChops.multiply(step(nz(.4, .05), 70, 190), band([(0, 0), (.12, 20), (.4, 150), (.47, 215), (.62, 130), (.92, 0), (1, 0)]))
+im = mul(Image.new("RGB", (W2, H2), (66, 61, 50)), C(.1, 210, 255)); im = Image.composite(mul(Image.new("RGB", (W2, H2), (138, 133, 122)), C(.2, 215, 255), C(.03, 222, 255)), im, step(cem, 20, 120))
+a = ImageChops.lighter(cem, dirt); im.putalpha(a.filter(ImageFilter.GaussianBlur(.8))); im.save(OUT + "T_Env_AlleyEdge_BC.png")

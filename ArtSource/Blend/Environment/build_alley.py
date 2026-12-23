@@ -94,12 +94,28 @@ def lamppost(mats, sc):  # 콘크리트 전봇대등. 등은 -Y로 뻗는다
     M.box(-.012, .012, -.62, -.12, 5.09, 5.115, STEEL); M.box(-.1, .1, -1.42, -.92, 5.075, 5.15, DARK, "d"); M.box(-.07, .07, -1.36, -.98, 5.15, 5.18, DARK, "d"); M.quad([(-.1, -.92, 5.075), (.1, -.92, 5.075), (.1, -1.42, 5.075), (-.1, -1.42, 5.075)], LAMP, 1)
     M.box(-.11, .11, -.22, -.13, 2.3, 2.8, STEEL, "b"); M.box(-.085, .085, -.226, -.22, 2.5, 2.74, DARK, "b"); M.box(-.02, .02, -.17, -.13, 2.8, 4.72, DARK, "bd")  # 계량기함과 전선관
     return smooth(M.build("SM_Env_AlleyLamp", mats, sc))
-def floor(mats, sc):  # 0 바닥 그림, 1 소품 그림(벽 밑 잡초)
+def floor(mats, sc):  # 0 바닥 그림, 1 소품 그림(벽 밑 잡초), 2 이음매에 번진 시멘트와 흙
     M = Mesh(); g = random.Random(4); a = (-4.5, -1.26, -8.75, 8.1); M.flat(*a, -.012, [(0, 0), (1, 0), (1, 1), (0, 1)], 0)
     for x, y in ((-4.44, 7.2), (-4.4, 5.1), (-4.43, 1.2), (-4.4, -.9), (-1.32, 6.4), (-1.3, 3.3), (-1.33, .6), (-1.3, -2.2), (-4.42, -7.6), (-3.95, .4), (-4.42, -1.9), (-4.3, -8.6)):
         for _ in range(g.randint(9, 15)):
             t, l, h, X, Y = g.uniform(0, 6.28), g.uniform(.03, .1), g.uniform(.07, .2), x + g.uniform(-.04, .06), y + g.uniform(-.13, .13); c, s = math.cos(t), math.sin(t); w = .007; u = g.choice((GRASS1, GRASS2)); q = [(X - s * w, Y + c * w, -.012), (X + s * w, Y - c * w, -.012), (X + c * l * .4 + s * w * .7, Y + s * l * .4 - c * w * .7, h * .6), (X + c * l, Y + s * l, h), (X + c * l * .4 - s * w * .7, Y + s * l * .4 + c * w * .7, h * .6)]
             M.quad(q, (u * 2)[:5], 1); M.quad(q[::-1], (u * 2)[:5], 1)
+    g = random.Random(9); fu = lambda x, z: ((x + 4.5) / 3.24, (z + 8.75) / 16.85)  # 시멘트 마감은 바닥 그림의 매끈한 메운 자국(x -2.6~-1.3, z -3.1~-.3)을 접어 가며 쓴다
+    def strip(z0, z1, prof, wob, uv, mat):  # z를 따라 이어지는 띠. prof는 (x, 높이)이고 가장자리만 구불거린다
+        n = max(2, round((z1 - z0) / .27)); rows = []
+        for i in range(n + 1): z = z0 + (z1 - z0) * i / n; rows.append([(x + (g.uniform(-wob, wob) if j in (0, len(prof) - 1) else 0), z, h) for j, (x, h) in enumerate(prof)])
+        for i, (a, b) in enumerate(zip(rows, rows[1:])):
+            for j in range(len(prof) - 1): M.quad([a[j], a[j + 1], b[j + 1], b[j]], [uv(i, j), uv(i, j + 1), uv(i + 1, j + 1), uv(i + 1, j)], mat)
+    fold = lambda i: -.35 - .27 * (i % 20 if i % 20 <= 10 else 20 - i % 20)
+    P1 = [(-1.52, -.0095), (-1.32, -.0045), (-1.2, .0005), (-1.11, .0025)]; strip(-8.5, -3.05, P1, .035, lambda i, j: fu(P1[j][0] - .75, fold(i)), 0)  # 뒷마당과 골목의 단차
+    P2 = [(-1.31, -.0095), (-1.155, .028)]; strip(-3.05, 8.1, P2, .0, lambda i, j: fu(P2[j][0] - .7, fold(i)), 0)  # 가게 벽 밑
+    P3 = [(-1.78, -.0085, 0), (-1.52, -.0065, .24), (-1.32, -.0015, .4), (-1.2, .0035, .5), (-1.11, .0055, .6), (-.8, .0045, 1)]; strip(-8.5, -3.05, [q[:2] for q in P3], 0, lambda i, j: (i / 20, P3[j][2]), 2)
+    x = -4.5
+    while x < -1.17:  # 보행로와 만나는 경계석
+        w = min(g.uniform(.5, .62), -1.16 - x); w = -1.16 - x if -1.16 - x - w < .2 else w; a, b, c, d, t = x + .004, x + w - .004, 8.045 + g.uniform(-.006, .006), 8.2, -.006 + g.uniform(-.002, .002); u0, v0 = g.uniform(-2.55, -2.0), g.uniform(-2.9, -.7); q = lambda *p: [fu(u0 + (X - x), v0 + (Y - 8.0)) for X, Y, Z in p]
+        O, I = [(a, c, -.02), (b, c, -.02), (b, d, -.02), (a, d, -.02)], [(a + .009, c + .009, t), (b - .009, c + .009, t), (b - .009, d - .009, t), (a + .009, d - .009, t)]
+        M.quad(I, q(*I), 0); [M.quad([O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]], q(O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]), 0) for k in range(4)]; x += w
+    M.flat(-4.5, -1.16, 7.62, 8.92, -.0025, [(0, 0), (1, 0), (1, 1), (0, 1)], 2)
     return M.build("SM_Env_AlleyFloor", mats, sc)
 def smooth(o, deg=38):  # 붙은 점을 합치고 꺾인 모서리만 날카롭게 둔다
     b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0004); bmesh.ops.dissolve_degenerate(b, edges=b.edges, dist=.0002)
@@ -110,4 +126,4 @@ def main():
     sc = bpy.data.scenes.get("골목") or bpy.data.scenes.new("골목"); bpy.context.window.scene = sc
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     pr = material("M_Env_AlleyProps", "T_Env_AlleyProps_BC.png", "T_Env_AlleyProps_N.png"); fl = material("M_Env_AlleyFloor", "T_Env_AlleyFloor_BC.png", "T_Env_AlleyFloor_N.png"); at = material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png")
-    return sc, [dumpster([pr], sc), dumpster_lid([pr], sc), clutter([pr], sc), lamppost([pr, at], sc), floor([fl, pr], sc)]
+    return sc, [dumpster([pr], sc), dumpster_lid([pr], sc), clutter([pr], sc), lamppost([pr, at], sc), floor([fl, pr, material("M_Env_AlleyEdge", "T_Env_AlleyEdge_BC.png", alpha=True)], sc)]
