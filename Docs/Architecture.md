@@ -372,7 +372,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `GroupPhone`(카운터의 유선 전화기, `IInteractable`, `IInfoSource`). `BusinessDay.Opened`에 그날 전화가 올지 정한다. `groupFirstDay`(2) 전에는 없고, 아직 한 번도 안 왔으면 반드시, 그 뒤로는 `chance`로 뽑는다. 안 오면 `groupChanceStep`만큼 올리고, 울리면 `groupChance`로 되돌린다. 확률은 아직 저장하지 않는다. 시각은 `CustomerFlowData.RollGroupCallMinutes`가 바쁜 시각(`groupRushHours`)을 `groupRushShare` 확률로만 뽑는다. `Accepting`일 때 울리고, 못 받으면 `groupRetryMinutes` 뒤 한 번 더 울린다.
   - 상태는 Idle, Ringing, Talking이다. `Ring()`(개발자 패널 버튼도 부른다)은 통화 중이거나 찾아가지 않은 예약이 있거나 `CustomerSpawner.GroupRoom`이 거짓이면 울리지 않는다. 벨소리(`SFX_Phone_Ring`)가 나는 동안만 `몸`을 `hopHeight`(3.5cm) 띄우고 `shakeAngle`(5도)로 떤다.
   - 모델은 `SM_Equip_PhoneBody`, `SM_Equip_PhoneHandset`, `SM_Equip_PhoneCord`(놓인 줄), `SM_Equip_PhoneCordTaut`(당겨진 줄) 넷이고 재질 `M_Equip_Phone` 하나를 쓴다. 받는 동안 수화기를 `수화기 든 자리`로 옮기고, 당겨진 줄을 두 끝(`줄 나오는 자리`, `줄 꽂는 자리`)에 맞춰 z 배율로 늘인다. 만드는 스크립트는 `ArtSource/Blend/Equipment/build_phone.py`, `_phone_texture.py`, `_phone_ring.py`다.
-  - 통화 창은 포스기 팝업을 본뜬 World Space 캔버스다. 버튼은 `PosButton`에 `phone`을 채워 쓴다. 예약이 있는 동안 벽 메모지(`예약 메모지`)에 시각과 남은 개수를 보인다.
+  - 통화 창은 포스기 팝업을 본뜬 World Space 캔버스다. 버튼은 `PosButton`에 `phone`을 채워 쓴다. 예약이 있는 동안 벽 메모지(`예약 메모지`)를 켠다. 종이는 모델 `SM_Equip_StickyNote`(아래로 갈수록 벽에서 3cm까지 뜬다)이고, 글은 World Space 캔버스 `글`에 줄마다 따로 두어 `build_stickynote.py`의 `lift` 식대로 띄우고 기울였다. 종이의 휨을 바꾸면 줄 자리도 같은 식으로 다시 맞춘다. 주소는 받을 때 `addressKeys` 중 하나를, 전화번호는 실제로 쓰이지 않는 010-0, 010-1 번호를 고른다. 벽 그림자는 그림(`T_Equip_StickyNoteShadow_BC`)이다.
 - 수락하면 `CustomerSpawner.SpawnGroup(메뉴, 개수, 시각)`이 숨은 손님을 `단체 줄`(`groupLane`, 자리 하나)에 세우고, 약속한 시각보다 걷는 시간(`riderWalkSeconds`)만큼 먼저 `DispatchNow`로 내보낸다. `단체 줄`에는 봉투 놓을 자리(`dropZone`)가 없어 상판의 봉투를 집어 가지 않는다.
 - `OrderCustomer.BeginGroup`은 `IsGroup`과 `PickupMinutes`를 채우고 기다리는 시간을 `GroupWaitSeconds`(메뉴 하나 방문 손님과 같다)로 둔다. `OrderCustomer`는 `IItemReceiver`를 구현하지만 `CanReceive(Item)`은 서 있는 단체 손님이 주문한 메뉴가 든, 영수증 없는 봉투를 볼 때만 참이다. `PlayerInteractor`의 보통 넣기 흐름을 그대로 타고 안내만 `hint.give`("건네기")다. 받은 만큼 `Order`에서 빼고, 다 받으면 전체 주문으로 되돌려 `Served`와 `Finished`를 낸다.
 - `OrderPanel`과 `OrderBoard`는 단체 주문을 한 칸에 `orderBoard.groupMenu`("치킨마요 x6")로 모아 보이고, 오기 전(`GroupOnTheWay`)에는 `orderBoard.pickupAt`("14:30 픽업")을 보인다.
@@ -489,7 +489,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 
 ## 7. 폰트
 
-- 모든 글씨는 배민 주아체(`Assets/08. Fonts/BMJUA_ttf.ttf`)를 쓴다. 가게 앞 거리의 간판만 예외로 검은고딕, 도현체, 나눔붓, 나눔명조를 섞는다. 이 글꼴들은 `ArtSource/Fonts`에 라이선스(OFL)와 함께 두고, 게임에는 그림과 모델로만 들어간다.
+- 모든 글씨는 배민 주아체(`Assets/08. Fonts/BMJUA_ttf.ttf`)를 쓴다. 가게 앞 거리의 간판만 예외로 검은고딕, 도현체, 나눔붓, 나눔명조를 섞는다. 이 글꼴들은 `ArtSource/Fonts`에 라이선스(OFL)와 함께 두고, 게임에는 그림과 모델로만 들어간다. 전화 예약 메모지의 손글씨도 예외로 나눔붓(`Assets/08. Fonts/NanumBrushScript_SDF.asset`)을 쓴다.
 - TextMeshPro용 동적 폰트 에셋은 `Assets/08. Fonts/BMJUA_SDF.asset`이다. 아틀라스 채우기 모드는 Dynamic이라 처음 쓰는 글자를 그때 아틀라스에 추가한다. 빌드할 때는 동적으로 추가된 글자를 비운다.
 - `TMP Settings`의 기본 폰트를 이 에셋으로 지정했다. 새 TMP 텍스트는 따로 고르지 않아도 이 폰트가 된다.
 - IMGUI는 TMP 에셋을 쓸 수 없어서, PoC HUD는 같은 TTF를 `Font`로 직접 받는다.

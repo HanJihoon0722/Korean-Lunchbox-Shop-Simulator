@@ -59,8 +59,13 @@ namespace Dosirak.Orders
 
         [Header("예약 메모지")]
         [SerializeField] private GameObject memo;
-        [SerializeField] private TMP_Text memoTime;
+        [SerializeField] private TMP_Text memoAddress;
+        [SerializeField] private TMP_Text memoNumber;
+        [SerializeField] private RawImage memoIcon;
         [SerializeField] private TMP_Text memoOrder;
+        [SerializeField] private TMP_Text memoTime;
+        [Tooltip("메모지에 적을 주소의 문자열 키. 받을 때마다 하나를 고른다. 분위기용이라 배달과는 상관없다.")]
+        [SerializeField] private string[] addressKeys = { "phone.address1", "phone.address2", "phone.address3", "phone.address4", "phone.address5", "phone.address6" };
 
         private State state;
         // 지금 단체 전화 확률. 안 온 날마다 오르고, 오면 처음 값으로 돌아간다.
@@ -171,6 +176,10 @@ namespace Dosirak.Orders
             if (state != State.Talking) return;
             guest = spawner.SpawnGroup(menu, count, pickupMinutes);
             HangUp();
+            memoAddress.text = Loc.Get("phone.memoAddress", Loc.Get(addressKeys[Random.Range(0, addressKeys.Length)]));
+            // 010 다음이 0이나 1로 시작하는 번호는 실제로 쓰이지 않는다.
+            memoNumber.text = Loc.Get("phone.memoNumber", $"010-{Random.Range(200, 2000):0000}-{Random.Range(0, 10000):0000}");
+            memoIcon.texture = menu.Icon;
         }
 
         // 거절하거나 대답하지 않고 끊겨도 아무 일도 없다. 돈을 더 벌지 못할 뿐이다.
@@ -232,7 +241,7 @@ namespace Dosirak.Orders
             tautCord.localScale = new Vector3(1f, 1f, along.magnitude / cordLength);
         }
 
-        // 예약한 손님이 떠날 때까지 메모지에 시각과 남은 개수를 보인다.
+        // 예약한 손님이 떠날 때까지 메모지를 붙여 두고 남은 개수를 맞춘다.
         private void RefreshMemo()
         {
             var open = guest != null && guest.IsOpen;
@@ -242,7 +251,7 @@ namespace Dosirak.Orders
                 guest = null;
                 return;
             }
-            memoTime.text = Loc.Get("phone.memoTime", BusinessDay.Clock(pickupMinutes));
+            memoTime.text = Loc.Get("phone.memoPickup", BusinessDay.Clock(pickupMinutes));
             memoOrder.text = Loc.Get("phone.memoOrder", menu.DisplayName, guest.Order.Count);
         }
 
