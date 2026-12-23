@@ -56,6 +56,16 @@ namespace Dosirak.Orders
             Changed?.Invoke();
         }
 
+        // 스토리 단체를 배달했다. 개수를 다 채웠으면 주문 하나만큼 별점과 경험치(exp)가 오르고, 모자랐으면 별점만 penalty만큼 깎인다.
+        public void RecordStory(bool success, int exp, float penalty)
+        {
+            var before = Rating;
+            Rating = Mathf.Clamp(Rating + (success ? successGain : -penalty), 0f, maxRating);
+            LastChange = Rating - before;
+            if (success) AddExp(exp);
+            Changed?.Invoke();
+        }
+
         private void AddExp(int amount)
         {
             Exp += amount;

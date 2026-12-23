@@ -16,7 +16,7 @@ namespace Dosirak.Player
         [SerializeField] private int fontSize = 20;
         [Tooltip("이 화면 높이(1080p) 기준 크기로 그리고, 화면 높이에 맞춰 늘리거나 줄인다.")]
         [SerializeField] private float referenceHeight = 1080f;
-        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 550f);
+        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 590f);
         [Tooltip("일반 손님 입장 버튼이 손님을 만드는 스포너.")]
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
@@ -100,6 +100,7 @@ namespace Dosirak.Player
             if (GUILayout.Button("일반 손님 입장", buttonStyle) && spawner != null) spawner.SpawnNow();
             if (GUILayout.Button(pos != null && pos.Ringing ? "배달 손님 입장 (주문이 떠 있음)" : "배달 손님 입장", buttonStyle) && pos != null) pos.Ring();
             if (phone != null && GUILayout.Button(phone.Busy ? "단체 전화 울리기 (통화 중)" : "단체 전화 울리기", buttonStyle)) phone.Ring();
+            if (phone != null && GUILayout.Button(phone.Busy ? "스토리 단체 전화 (통화 중)" : "스토리 단체 전화", buttonStyle)) phone.RingStory();
             GUILayout.Space(8f);
             GUILayout.Label("배속", labelStyle);
             GUILayout.BeginHorizontal();

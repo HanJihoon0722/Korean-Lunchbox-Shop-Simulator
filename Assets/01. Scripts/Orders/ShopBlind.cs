@@ -3,11 +3,13 @@ using System.Collections;
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
+using UnityEngine.Localization;
 
 namespace Dosirak.Orders
 {
-    public class ShopBlind : MonoBehaviour, IInteractable
+    public class ShopBlind : MonoBehaviour, IInteractable, IInfoSource
     {
+        [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.blind");
         [SerializeField] private BusinessDay day;
         [Tooltip("천. 메시는 위 끝이 원점이고 높이가 1m인 지그재그 주름이다. 높이만 늘이고 줄여서, 올리면 주름이 접혀 쌓인다.")]
         [SerializeField] private Transform fabric;
@@ -40,6 +42,15 @@ namespace Dosirak.Orders
         public string UseLabel => !day.CanToggle ? "" : day.BlindUp ? Loc.Get("hint.closeShop") : Loc.Get("hint.openShop");
 
         public void Use() => day.ToggleBlind();
+
+        // 단체만 처리하는 날에는 왜 영업을 열 수 없는지도 알린다.
+        public void Describe(InfoSheet sheet)
+        {
+            sheet.Title = Loc.Get(nameText);
+            if (!day.GroupOnly) return;
+            sheet.Disabled = true;
+            sheet.Note = Loc.Get("story.blindNote");
+        }
 
         private void Awake()
         {

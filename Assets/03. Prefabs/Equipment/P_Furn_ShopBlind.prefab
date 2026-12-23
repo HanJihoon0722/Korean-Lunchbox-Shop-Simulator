@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 109622203726875930}
   - component: {fileID: 3334913378462364601}
-  - component: {fileID: 5006781655900710603}
   - component: {fileID: 198542276343007615}
   m_Layer: 0
   m_Name: P_Furn_ShopBlind
@@ -56,30 +55,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.92, y: 1.2, z: 0.05}
   m_Center: {x: 0, y: -0.6, z: 0.045}
---- !u!114 &5006781655900710603
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4254388935726228625}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
-  nameText:
-    m_TableReference:
-      m_TableCollectionName: Names
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: fixture.blind
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
-  references:
-    version: 2
-    RefIds: []
 --- !u!114 &198542276343007615
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92,6 +67,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca082026d89fca14992958fd31d32353, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Orders.ShopBlind
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: fixture.blind
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   day: {fileID: 0}
   fabric: {fileID: 6031036351049317131}
   rail: {fileID: 6996804831194865049}
@@ -100,9 +84,14 @@ MonoBehaviour:
   raisedVisible: 0.015
   dipDepth: 0.035
   lowerOvershoot: 0.02
+  minHitHeight: 0.45
+  minHitDepth: 0.3
   dipSeconds: 0.12
   raiseSeconds: 0.4
   lowerSeconds: 0.7
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &4273622653315808699
 PrefabInstance:
   m_ObjectHideFlags: 0

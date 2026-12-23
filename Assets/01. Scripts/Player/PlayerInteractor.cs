@@ -1263,9 +1263,9 @@ namespace Dosirak.Player
             slotPose = pose;
         }
 
-        // 대상에 넣는 동작의 안내 문구. 손님에게는 건넨다.
+        // 대상에 넣는 동작의 안내 문구. 손님에게는 건네고 차에는 싣는다.
         private static string ReceiveLabel(IItemReceiver receiver) =>
-            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : Loc.Get("hint.put");
+            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : Loc.Get(receiver is ShopVan ? "hint.load" : "hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;

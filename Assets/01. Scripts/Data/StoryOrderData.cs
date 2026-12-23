@@ -1,0 +1,65 @@
+// 스토리 단체 주문 하나. 전화가 오는 날이나 레벨, 메뉴와 개수, 통화와 도착 대사, 보상과 실패 벌점을 정의하는 데이터
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dosirak.Data
+{
+    // 대사 한 줄. 문자열 표(UI)의 키와 말하는 사람이다.
+    [Serializable]
+    public struct StoryLine
+    {
+        [Tooltip("켜져 있으면 손님(대표)의 말, 꺼져 있으면 사장의 말이다.")]
+        [SerializeField] private bool guest;
+        [SerializeField] private string key;
+
+        public bool Guest => guest;
+        public string Key => key;
+    }
+
+    [CreateAssetMenu(menuName = "Dosirak/Story Order")]
+    public class StoryOrderData : ScriptableObject
+    {
+        [Header("전화")]
+        [Tooltip("이 날부터 전화가 온다. 1부터 세고, 0이면 날짜는 보지 않는다.")]
+        [SerializeField] private int callDay;
+        [Tooltip("가게가 이 레벨이 되어야 전화가 온다. 0과 1은 처음부터다.")]
+        [SerializeField] private int callLevel;
+        [Tooltip("통화 화면에 보이는 대표의 사진. 일반 단체처럼 검은 모습이 아니라 얼굴이 다 보인다.")]
+        [SerializeField] private Texture2D portrait;
+        [Tooltip("대화 창에 적는 대표의 이름(문자열 표 UI의 키).")]
+        [SerializeField] private string speakerKey;
+
+        [Header("주문")]
+        [SerializeField] private MenuData menu;
+        [SerializeField] private int count = 40;
+        [Tooltip("메모지에 적는 배달할 곳(문자열 표 UI의 키).")]
+        [SerializeField] private string addressKey;
+
+        [Header("대사")]
+        [Tooltip("전화 대화. 스토리라서 거절할 수 없고, 다 들으면 주문을 받은 것이다.")]
+        [SerializeField] private List<StoryLine> talk = new List<StoryLine>();
+        [Tooltip("도착해서 개수를 다 채웠을 때와 모자랐을 때의 대화.")]
+        [SerializeField] private List<StoryLine> success = new List<StoryLine>();
+        [SerializeField] private List<StoryLine> failure = new List<StoryLine>();
+
+        [Header("결과")]
+        [Tooltip("성공했을 때 오르는 경험치. 보통 주문은 1이다.")]
+        [SerializeField] private int exp = 10;
+        [Tooltip("개수가 모자랐을 때 깎이는 별점. 돈은 실은 만큼 받는다.")]
+        [SerializeField] private float failPenalty = 0.5f;
+
+        public int CallDay => callDay;
+        public int CallLevel => callLevel;
+        public Texture2D Portrait => portrait;
+        public string SpeakerKey => speakerKey;
+        public MenuData Menu => menu;
+        public int Count => count;
+        public string AddressKey => addressKey;
+        public IReadOnlyList<StoryLine> Talk => talk;
+        public IReadOnlyList<StoryLine> Success => success;
+        public IReadOnlyList<StoryLine> Failure => failure;
+        public int Exp => exp;
+        public float FailPenalty => failPenalty;
+    }
+}

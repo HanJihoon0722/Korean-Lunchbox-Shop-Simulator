@@ -1,4 +1,4 @@
-// 통화 화면. 게임을 멈추고 화면을 어둡게 한 뒤, 아래 대화 창에 한 글자씩 말을 찍고 오른쪽에 검은 손님을 세우며, 마지막에 수락과 거절을 고르게 한다
+// 통화 화면. 게임을 멈추고 화면을 어둡게 한 뒤, 아래 대화 창에 한 글자씩 말을 찍고 오른쪽에 손님(일반은 검은 모습, 스토리는 사진)을 세우며, 마지막에 수락과 거절을 고르게 한다
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -42,13 +42,23 @@ namespace Dosirak.Orders
         [SerializeField] private CanvasGroup guestGlow;
         [SerializeField] private RawImage guestImage;
         [SerializeField] private float guestSeconds = 0.5f;
-        [Tooltip("손님이 말하지 않을 때 손님에게 곱하는 색과 뒤쪽 빛의 세기. 말할 때는 둘 다 1이다.")]
+        [Tooltip("손님이 말하지 않을 때 손님에게 곱하는 색과 뒤쪽 빛의 세기. 빛의 세기는 사장의 수화기도 같다. 말할 때는 둘 다 1이다.")]
         [SerializeField] private Color quietColor = new Color(0.22f, 0.22f, 0.25f);
+        [Tooltip("사진이 보이는 스토리 인물이 말하지 않을 때 곱하는 색. 너무 어두우면 검은 모습과 구별되지 않는다.")]
+        [SerializeField] private Color quietPhotoColor = new Color(0.6f, 0.6f, 0.65f);
         [Range(0f, 1f)] [SerializeField] private float quietGlow = 0.12f;
         [Tooltip("말하는 사람이 바뀔 때 밝기가 바뀌는 데 걸리는 시간(초).")]
         [SerializeField] private float quietSeconds = 0.2f;
         [Tooltip("전화를 받고 화면이 어두워지기까지(초). 수화기를 드는 모습이 보인다.")]
         [SerializeField] private float pickUpSeconds = 0.5f;
+
+        [Header("사장의 수화기 (도착 대화처럼 수화기가 없으면 보이지 않는다)")]
+        [SerializeField] private CanvasGroup owner;
+        [SerializeField] private CanvasGroup ownerGlow;
+        [Tooltip("화면 전체에 겹치는 수화기 그림. 어둡게 덮인 진짜 수화기 위에 같은 자리로 놓인다.")]
+        [SerializeField] private RawImage ownerImage;
+        [Tooltip("사장이 말하지 않을 때 수화기에 곱하는 색.")]
+        [SerializeField] private Color quietHandsetColor = new Color(0.42f, 0.42f, 0.46f);
 
         [Header("말")]
         [SerializeField] private TMP_Text nameText;
@@ -88,6 +98,8 @@ namespace Dosirak.Orders
         private Vector2 arrowHome;
         private float timeScale;
         private bool open;
+        private string guestName;
+        private bool photo;
         // 손님의 밝기. 1이면 말하는 중, 0이면 듣는 중이다.
         private float guestLight;
 
@@ -111,16 +123,30 @@ namespace Dosirak.Orders
         }
 
         // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나 화면이 닫히면 answered(수락 여부)를 부른다.
-        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered)
+        // accepted가 null이면 고르지 않고 talk만 보인 뒤 닫는다(스토리 단체).
+        // guestNameKey는 대화 창에 적는 이름의 키다. 주면 portrait가 검은 모습이 아니라 사진인 스토리 인물이다.
+        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, string guestNameKey = null)
         {
             if (open) return;
             open = true;
+            photo = guestNameKey != null;
+            guestName = photo ? guestNameKey : "phone.guestName";
             guestImage.texture = portrait;
+            owner.gameObject.SetActive(false);
             timeScale = Time.timeScale;
             Time.timeScale = 0f;
             controller.MenuOpen = true;
             map.Enable();
             StartCoroutine(Run(talk, accepted, rejected, answered));
+        }
+
+        // 들고 있는 수화기를 어두운 화면 위에 다시 보여 사장이 말할 때 빛나게 한다. shot은 화면 전체 크기의 그림이고 spot은 수화기의 자리(0~1)다.
+        public void ShowHandset(Texture shot, Vector2 spot)
+        {
+            ownerImage.texture = shot;
+            var glow = (RectTransform)ownerGlow.transform;
+            glow.anchorMin = glow.anchorMax = spot;
+            owner.gameObject.SetActive(true);
         }
 
         private void Resume()
@@ -152,8 +178,11 @@ namespace Dosirak.Orders
 
             foreach (var line in talk) yield return Say(line);
             var accept = false;
-            yield return Choose(picked => accept = picked);
-            foreach (var line in accept ? accepted : rejected) yield return Say(line);
+            if (accepted != null)
+            {
+                yield return Choose(picked => accept = picked);
+                foreach (var line in accept ? accepted : rejected) yield return Say(line);
+            }
 
             for (var t = 0f; t < boxSeconds; t += Time.unscaledDeltaTime)
             {
@@ -169,6 +198,7 @@ namespace Dosirak.Orders
         private void Slide(float dark, float panel, float person)
         {
             dim.alpha = Mathf.Clamp01(dark);
+            owner.alpha = dim.alpha;
             box.anchoredPosition = boxHome + Vector2.down * ((1f - Ease(panel)) * (box.rect.height + boxHome.y + 80f));
             guest.anchoredPosition = guestHome + Vector2.right * ((1f - Ease(person)) * guest.rect.width * 1.1f);
         }
@@ -211,13 +241,15 @@ namespace Dosirak.Orders
             arrow.gameObject.SetActive(false);
         }
 
-        private void ShowSpeaker(Line line) => nameText.text = Loc.Get(line.Guest ? "phone.guestName" : "phone.ownerName");
+        private void ShowSpeaker(Line line) => nameText.text = Loc.Get(line.Guest ? guestName : "phone.ownerName");
 
         private void LightGuest(float light)
         {
             guestLight = light;
-            guestImage.color = Color.Lerp(quietColor, Color.white, light);
+            guestImage.color = Color.Lerp(photo ? quietPhotoColor : quietColor, Color.white, light);
             guestGlow.alpha = Mathf.Lerp(quietGlow, 1f, light);
+            ownerImage.color = Color.Lerp(Color.white, quietHandsetColor, light);
+            ownerGlow.alpha = Mathf.Lerp(1f, quietGlow, light);
         }
 
         private bool Pressed() => confirm.WasPressedThisFrame() || click.WasPressedThisFrame();

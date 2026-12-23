@@ -1,4 +1,4 @@
-// 퇴근 화면. 21:00 전이면 경고를 띄우고, 하루 정산 창을 보인 뒤 화면을 어둡게 했다 밝히며 다음 날 차 옆에서 시작하게 한다
+// 퇴근 화면과 확인 창. 21:00 전이면 경고를 띄우고, 하루 정산 창을 보인 뒤 화면을 어둡게 했다 밝히며 다음 날 차 옆에서 시작하게 한다
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
@@ -52,6 +52,8 @@ namespace Dosirak.Orders
 
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
+        private System.Action confirmed;
+        private Vector2 confirmHome;
 
         // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
         public bool Busy { get; private set; }
@@ -60,7 +62,8 @@ namespace Dosirak.Orders
 
         private void Awake()
         {
-            warningConfirm.onClick.AddListener(ShowSummary);
+            warningConfirm.onClick.AddListener(Confirm);
+            confirmHome = ((RectTransform)warningConfirm.transform).anchoredPosition;
             warningCancel.onClick.AddListener(Cancel);
             nextButton.onClick.AddListener(() => StartCoroutine(NextDay()));
             rowTemplate.SetActive(false);
@@ -70,22 +73,55 @@ namespace Dosirak.Orders
             fade.blocksRaycasts = false;
         }
 
-        public void Begin(ShopVan from)
+        // now면 21:00 전이어도 묻지 않고 바로 정산한다(스토리 단체 배달을 마친 날).
+        public void Begin(ShopVan from, bool now = false)
         {
             if (Busy) return;
-            Busy = true;
             van = from;
-            controller.MenuOpen = true;
-            day.Paused = true;
-            if (day.Over || SkipWarning)
+            if (now || day.Over || SkipWarning)
             {
+                Hold();
                 ShowSummary();
                 return;
             }
-            warningText.text = Loc.Get("settle.warning");
-            warningConfirmLabel.text = Loc.Get("settle.leave");
+            Ask(Loc.Get("settle.warning"), Loc.Get("settle.leave"), () =>
+            {
+                Hold();
+                ShowSummary();
+            });
+        }
+
+        // 확인 창으로 묻는다. 확인을 누르면 창을 닫고 게임을 되돌린 뒤 onConfirm을 부른다. 취소하면 아무 일도 없다.
+        public void Ask(string text, string confirm, System.Action onConfirm) => Open(text, confirm, onConfirm, true);
+
+        // 확인만 있는 창으로 알린다.
+        public void Tell(string text, string confirm, System.Action onConfirm) => Open(text, confirm, onConfirm, false);
+
+        private void Open(string text, string confirm, System.Action onConfirm, bool canCancel)
+        {
+            if (Busy) return;
+            Hold();
+            confirmed = onConfirm;
+            warningText.text = text;
+            warningConfirmLabel.text = confirm;
             warningCancelLabel.text = Loc.Get("settle.cancel");
+            warningCancel.gameObject.SetActive(canCancel);
+            ((RectTransform)warningConfirm.transform).anchoredPosition = canCancel ? confirmHome : new Vector2(0f, confirmHome.y);
             warningPanel.SetActive(true);
+        }
+
+        private void Confirm()
+        {
+            Cancel();
+            confirmed();
+        }
+
+        // 창이 떠 있는 동안 커서를 풀고 시계를 멈춘다.
+        private void Hold()
+        {
+            Busy = true;
+            controller.MenuOpen = true;
+            day.Paused = true;
         }
 
         private void Cancel()
@@ -98,7 +134,6 @@ namespace Dosirak.Orders
 
         private void ShowSummary()
         {
-            warningPanel.SetActive(false);
             summaryTitle.text = Loc.Get("settle.title", day.Day);
             foreach (var row in rows) Destroy(row);
             rows.Clear();
