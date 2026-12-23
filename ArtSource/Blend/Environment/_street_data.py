@@ -59,3 +59,7 @@ for i in range(8): add("tw%d" % i, t=["정보처리학원", "간호조무사반"
 add("tw_side", t="배움터직업학원", sub="", st="blade", w=1.5, h=9)
 add("shoe", t="구두수선", sub="열쇠 도장", st="flex", w=1.7, h=.5); add("shoe2", t="구두수선", sub="", st="blade", w=.5, h=1.5); add("park", t="P", sub="골목공영주차장", st="parking", w=1.5, h=.75); add("park2", t="P", sub="고객 전용 주차장", st="parking", w=1.8, h=.7)
 for i, t in enumerate(["볶은콩 메밀", "옛날통닭", "햇마늘 직판", "수제 어묵", "오늘의 과일", "오늘 할인", "신상 입고", "예약 환영"]): add("st%d" % i, t=t, sub="", st="stand", w=.62, h=1.05)
+for b in B:  # 우리 가게 건물이 좌우 대칭이 되도록 오른쪽으로 넓어진 만큼 옆 단층 가게를 비율대로 줄인다
+    if b["n"] == "LowShop":
+        q = 2.6 / b["w"]; b["w"] = 2.6
+        for s in b["shops"]: s.update(x0=s["x0"] * q, x1=s["x1"] * q, w=s["w"] * q, h=s["h"] * q)

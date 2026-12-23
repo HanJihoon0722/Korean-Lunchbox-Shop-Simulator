@@ -59,6 +59,8 @@ namespace Dosirak.Shop
         private List<CartLine> cart = new List<CartLine>();
         // 강조할 상품과 더 사야 할 개수. 장바구니에 담긴 만큼 빼고 남은 것만 강조한다.
         private readonly Dictionary<ShopItemData, int> needed = new Dictionary<ShopItemData, int>();
+        // 이번에 상점을 연 동안 맨 위로 올린 상품.
+        private readonly HashSet<ShopItemData> raised = new HashSet<ShopItemData>();
         // 지금 보이는 상품 카드와 그 위의 강조 테두리.
         private readonly Dictionary<GameObject, ShopItemData> cardItems = new Dictionary<GameObject, ShopItemData>();
         private readonly Dictionary<GameObject, GameObject> cardFrames = new Dictionary<GameObject, GameObject>();
@@ -111,11 +113,13 @@ namespace Dosirak.Shop
             return Mathf.Max(0, n - (line != null ? line.Count : 0));
         }
 
-        // 더 담아야 할 상품 카드를 맨 위로 올린다. 다 담으면 원래 자리로 돌아간다. cards는 원래 순서 그대로다.
+        // 더 담아야 할 상품 카드를 맨 위로 올린다. 다 담아도 카드가 밀리지 않게 그대로 두고, 상점을 다시 열 때 원래 자리로 돌린다. cards는 원래 순서 그대로다.
         private void SortCards()
         {
             var index = cardTemplate.transform.GetSiblingIndex() + 1;
-            foreach (var card in cards.OrderBy(c => StillNeeded(cardItems[c]) > 0 ? 0 : 1)) card.transform.SetSiblingIndex(index++);
+            foreach (var item in needed.Keys)
+                if (StillNeeded(item) > 0) raised.Add(item);
+            foreach (var card in cards.OrderBy(c => raised.Contains(cardItems[c]) ? 0 : 1)) card.transform.SetSiblingIndex(index++);
         }
 
         private void ShowFrames()
@@ -201,6 +205,7 @@ namespace Dosirak.Shop
                 cart = new List<CartLine>();
                 carts[categories] = cart;
             }
+            raised.Clear();
             panel.SetActive(true);
             statusText.text = "";
             Show(current);

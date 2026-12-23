@@ -410,7 +410,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
   - 냉장고는 `FridgeDoor`가 달린 `Movable`이다. 문과 안에 놓인 물건을 뺀 충돌체를 그 기구 기준 상자 하나로 묶고, 물건 위치를 기구 기준으로 바꿔 그 상자 안인지 본다. 기구를 돌려 놓아도 맞는다.
   - 낱개가 사라지는 조건(`Spoils`). `NeedsFridge`이고 `CookSeconds`가 0이면 냉장고 밖일 때, 아니면 `UsesTemperature`이거나 익힌 적이 있으면 늘 사라진다.
   - 통째로 없애는 것. 비지 않은 `TakeoutBag`, `RiceBowl`, `SquareLunchbox`, 냉장고 밖의 `CardboardBox.HoldsChilled`(냉장 재료 팩이 남은 상자), 사라질 낱개가 든 팩(`PieceContainer.IsBag`, 다 비면 빈 팩으로 바뀌는 용기). 그 밖의 용기(트레이, 바구니)는 `PieceContainer.RemoveWhere`로 낱개만 없앤다.
-  - `ChickenSlicer.DiscardLoaded`, `RicePaddle.Spoil`, 냉장고 밖 `RicePot.Spoil`로 기계와 주걱과 내솥의 음식을 비운다.
+  - `ChickenSlicer.DiscardLoaded`, `RicePaddle.Spoil`, `RicePot.Spoil`(냉장고 안이어도)로 기계와 주걱과 내솥의 음식을 비운다.
   - 없앨 물건은 먼저 모은 뒤 `PlayerInteractor.Forget`으로 손에서 놓고, 들고 나르던 상자면 `FixtureCarrier.Discard`, 아니면 `Destroy`한다.
 
 ## 5-8. 튜토리얼 [초안]
@@ -419,9 +419,9 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 
 - `TutorialGuide`(씬에 하나, `Dosirak.Tutorial`). 단계 순서대로 진행한다. 지금은 0단계 내 가게 간판 걸기, 1단계 재료 구매, 2단계 택배 옮기기, 3단계 치킨 튀기기(워머에 넣기까지), 4단계 밥하기, 5단계 가게 열기, 6단계 치킨마요 만들기, 7단계 포장해서 건네기, 8단계 배달 주문, 9단계 마감과 퇴근이 있다.
   - 튜토리얼 패널(설명 패널과 같은 전표 모양, 테이프)에 단계 제목, 한 줄 설명, 할 일 줄을 위에서 아래로 보인다. 패널은 둘이다. HUD 오른쪽 위(`hudPanel`)와 PC 바탕화면 오른쪽(`desktopPanel`, `바탕화면` 맨 끝)이고, 둘 다 `TutorialPanelView`(제목, 설명, 줄 본, `CanvasGroup` 알파를 `fadeSeconds` 동안 바꾸는 페이드)다. 할 일 줄은 체크 칸과 글로, 끝난 줄은 체크 표시와 흐린 글이 된다. 글이 길어 두 줄이 되면 체크 칸은 첫 줄 왼쪽에 붙는다.
-  - 0단계는 `TutorialSign`(`TutorialTask`)이 맡는다. 이름이 걸리기 전에는 간판을, 그 뒤에는 `legs`(구역과 가리킬 자리) 중 플레이어가 있는 첫 구역의 자리를 가리킨다. 이름이 걸렸고 플레이어가 `shopArea` 안이면 끝난다. 건너뛰면 `NameIfEmpty`로 기본 이름(`sign.defaultName`)을 건다. 튜토리얼 씬의 플레이어는 가게 앞 인도에 놓고 `PlayerController.startPitch`로 간판을 올려다보게 한다.
-  - `ShopSign`(간판, `IInteractable`, `IInfoSource`)은 걸어 둔 이름(`ShopName`)을 들고 월드 TMP 글자로 보인다. `SignEditor`(간판 고치기 화면)는 카메라를 `ShopSign.ViewPoint`로 옮기고, 적는 동안 조합 중인 한글까지 `Preview`로 간판에 보인다. 글자가 조작 키로 먹히지 않게 여는 동안 `Player` 맵을 끄고 `Sign` 맵(`Cancel`)만 켠다. 최대 글자 수는 `maxLetters`(10)다. 저장 기능이 생기면 `ShopName`을 함께 저장한다.
-  - 건물 외벽(`SM_Env_OurShop`)은 `P_Env_Street` 안에 있고 기존 1층 벽 바깥을 1cm 띄워 덮는다. 간판(`SM_Env_ShopSign`)은 `Tutorial` 씬에만 있다.
+  - 0단계는 `TutorialSign`(`TutorialTask`)이 맡는다. 이름이 걸리기 전에는 화살표가 없고, 그 뒤에는 `door`(뒷문)를 가리킨다. 이름이 걸렸고 플레이어가 `shopArea` 안이면 끝난다. 건너뛰면 `NameIfEmpty`로 기본 이름(`sign.defaultName`)을 건다. 튜토리얼 씬의 플레이어는 가게 앞 인도에 놓고 `PlayerController.startPitch`로 간판을 올려다보게 한다.
+  - `ShopSign`(간판, `IInteractable`, `IInfoSource`)은 걸어 둔 이름(`ShopName`)을 들고 월드 TMP 글자로 보인다. `SignEditor`(간판 고치기 화면)는 카메라를 `ShopSign.ViewPoint`로 옮기고, 적는 동안 조합 중인 한글까지 `Preview`로 간판에 보인다. 글자가 조작 키로 먹히지 않게 여는 동안 `Player` 맵을 끄고 `Sign` 맵(`Cancel`)만 켠다. 최대 글자 수는 `maxLetters`(10)다. 조준하기 쉽게 간판 앞에 트리거 상자를 하나 더 두었다. 가게 안 카운터에서 내다볼 때 닿지 않도록 z 9.6보다 앞에 둔다. 저장 기능이 생기면 `ShopName`을 함께 저장한다.
+  - 건물 외벽(`SM_Env_OurShop`)은 `P_Env_Street` 안에 있고 기존 1층 벽 바깥을 1cm 띄워 덮는다. 앞면이 대칭이 되도록 오른쪽으로 1.1m 더 넓다(안쪽 벽은 그대로다). 간판 사진은 게임의 도시락을 찍은 `T_Env_ShopSignPhoto_BC`다(`_shop_sign_photo.py`). 간판(`SM_Env_ShopSign`)은 `Tutorial` 씬에만 있다.
   - 1단계 할 일은 `buyGoals`(상품과 개수) 한 줄씩이다. 줄 글은 `tutorial.goal`(이름, 산 수, 살 수)이다. 장바구니가 아니라 `ShopWindow.Purchased`로 실제로 산 개수를 센다. 모두 사면 다음 단계로 넘어간다.
   - 2단계는 `buyGoals` 상품의 상자를 옮기는 일이다. `DeliveryZone.Delivered`로 도착한 상자를 기억하고(1단계 중에 먼저 온 것 포함), 아직 오지 않은 상자는 `PendingBoxes`로 센다. 할 일 줄은 상품마다 한 줄(옮긴 상자 수/전체 상자 수)이다. 상자가 채워지면 든 물건을 `Contents`로 기억하고(기구 상자는 `DeliveryBox.Unpacked`로 나온 기구), 그것이 모두 `kitchenArea`(가게 안, 월드 좌표) 안이면 옮긴 것으로 본다. 상자째 옮기든 내용물만 옮기든 같다. 다시 나가도 되돌리지 않는다. 손에 든 것은 플레이어 위치로 보므로, 벽 너머로 내민 것은 세지 않는다. 버리거나 써서 없어진 것은 옮긴 것으로 본다. 외곽선과 화살표는 남은 것이 든 상자, 꺼내 두었으면 그 물건에 띄운다(`Pending`).
   - 3단계부터는 단계마다 추상 클래스 `TutorialTask`를 이은 컴포넌트가 맡는다. 할 일 줄(`Goals`), 화살표 대상과 글(`MarkTarget`, `MarkText`), 외곽선 대상(`Fetch`), PC에서 강조할 상품(`ToBuy`), 끝났는지(`Finished`)를 알려 주고, `TutorialGuide`가 그대로 그린다. 새 단계는 이 클래스를 이어 `Check()`에서 지금 상태를 보고 정한다.
@@ -444,7 +444,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
   - 잠긴 상품. `ShopWindow`는 분류 안에서 `UnlockLevel` 순으로 카드를 놓고, `reputation.Level`보다 높은 상품은 카드 자식 `잠금`(회색 덮개, 자물쇠, `shop.locked` 글)을 켜고 수량과 담기 버튼을 끈다. 레벨은 창을 열거나 분류를 고를 때 읽는다. `reputation`을 비우면 잠그지 않는다. 지금은 튜토리얼 씬에만 연결했고, 메인 씬은 시험용이라 비워 두었다.
   - 강조는 상품과 더 사야 할 개수(`IReadOnlyDictionary<ShopItemData, int>`)로 넘긴다. 할 일 줄 개수 글자 색은 `TutorialGuide.pendingCountColor`(붉음)와 `doneCountColor`(초록)를 `tutorial.goal`의 `<color>`에 넣는다.
   - `PcDesktop.SetHighlights`는 상품 분류가 그 앱의 분류 목록에 있는 앱 아이콘을 강조한다. 남은 상품이 여러 앱에 걸치면 그 앱을 모두 강조한다. 앱 아이콘 테두리와 덮개는 PC에 들어가 바탕화면을 보는 동안(`State.Desktop`)만 켠다. 밖에서 보는 모니터는 평소 바탕화면에 바탕화면 패널만 보인다. 바탕화면을 보는 중이고 강조가 있고 앱 창이 닫혀 있으면 `바탕화면`의 앱 아이콘과 작업줄 위에 어두운 덮개(`dimOverlay`, `SpotlightOverlay`)를 켠다. `SpotlightOverlay`(`Dosirak.Shop`, `Graphic`)는 대상 `RectTransform`들(강조 테두리) 자리만 구멍을 뚫고 나머지를 사각형들로 채워, 테두리 안쪽은 원래 밝기로 남고 바깥만 어두워진다. 구멍은 대상보다 `holePadding`만큼 넓고(지금 -1.2, 테두리 바깥선), 네 모서리는 `holeRadius`(13.2) 반지름으로 둥글게 메워 노란 테두리 모양에 맞춘다. 모서리 조각은 실행 때 만든 사분원 그림(64x64)을 쓰고, 나머지 사각형은 그 그림의 불투명한 구석 UV를 쓴다. 아이콘 색은 바꾸지 않는다. 앱 창이 열리면 덮개를 끈다.
-  - `ShopWindow.SetHighlights`는 더 사야 할 개수에서 지금 앱 장바구니에 담긴 개수를 뺀 값이 남은 상품 카드와, 그 상품이 있는 분류 탭을 강조한다. 카드 테두리 위 가운데의 표(본의 자식 `구매 수`)에 그 값을 `shop.needCount`("N개 구매")로 보인다. 장바구니가 바뀔 때마다 카드를 다시 만들지 않고 테두리와 순서만 고친다. 남은 상품 카드는 맨 위로 올리고, 다 담으면 원래 순서로 돌린다(`SortCards`).
+  - `ShopWindow.SetHighlights`는 더 사야 할 개수에서 지금 앱 장바구니에 담긴 개수를 뺀 값이 남은 상품 카드와, 그 상품이 있는 분류 탭을 강조한다. 카드 테두리 위 가운데의 표(본의 자식 `구매 수`)에 그 값을 `shop.needCount`("N개 구매")로 보인다. 장바구니가 바뀔 때마다 카드를 다시 만들지 않고 테두리와 순서만 고친다. 남은 상품 카드는 맨 위로 올리고(`raised`), 다 담아도 그대로 두었다가 상점을 다시 열 때 원래 순서로 돌린다(`SortCards`).
 - `SmoothScroll`(`Dosirak.Shop`, 구매 창 목록 ScrollRect). 휠 입력을 대신 받아 목표 자리로 `smoothTime` 동안 부드럽게 미끄러지게 한다. 휠 한 칸 거리는 ScrollRect의 원래 `scrollSensitivity`(상품 목록 42, 장바구니 28)이고, ScrollRect는 끌기와 스크롤바만 맡는다.
 - `ShopWindow.Purchased(상품, 개수)`는 구매가 끝나면 장바구니 줄마다 한 번 알린다.
 - `ButtonFeedback`(`Dosirak.Shop`). PC 화면의 모든 버튼(앱 아이콘, 탭, 수량, 담기, 장바구니 빼기, 구매하기, 닫기)에 붙는다. 마우스를 올리면 `hoverScale`(1.03배)까지 `seconds` 동안 커지고, 누를 수 없는 버튼은 커지지 않는다. 색은 버튼의 Color Tint가 맡는다(올리면 0.85, 누르면 0.7, `fadeDuration` 0.08초). 앱 아이콘은 원래대로 흰 막이 비친다. 구매 뒤 알림(`shop.ordered`)은 "구매 완료"를 장바구니 아래 가운데에 보인다.

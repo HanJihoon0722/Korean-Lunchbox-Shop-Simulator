@@ -97,8 +97,6 @@ namespace Dosirak.Cooking
             }
             if (Cooked)
             {
-                // 지은 밥은 내솥째 냉장고에 넣어야 다음 날까지 남는다.
-                sheet.Cold = true;
                 sheet.Note = Loc.Get("rice.cooked", Grams * 2);
                 return;
             }
@@ -149,7 +147,7 @@ namespace Dosirak.Cooking
             return taken;
         }
 
-        // 다음 날 냉장고 밖에 있던 밥을 버린다. 내솥은 빈 채로 남는다.
+        // 다음 날 남은 밥을 버린다. 내솥은 빈 채로 남는다.
         public void Spoil() => TakeCooked(Grams);
 
         // 밥이 든 내솥이나 물 없는 빈 내솥에 자리가 있으면 밥을 되돌린다.

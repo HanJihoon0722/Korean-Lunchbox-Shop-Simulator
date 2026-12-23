@@ -10,7 +10,7 @@ namespace Dosirak.Orders
     // 규칙(GDD 3절 "보관과 폐기").
     // 냉장 재료(익히기 전)는 냉장고 안에 있어야 남는다. 튀기거나 데운 음식은 어디 있든 사라진다.
     // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 도시락과 봉투는 통째로 사라진다.
-    // 지은 밥은 내솥째 냉장고에 있어야 남는다.
+    // 지은 밥은 냉장고에 넣어도 사라진다.
     public class Spoilage : MonoBehaviour
     {
         [SerializeField] private PlayerInteractor interactor;
@@ -37,7 +37,7 @@ namespace Dosirak.Orders
             foreach (var paddle in FindObjectsByType<RicePaddle>(FindObjectsSortMode.None))
                 if (paddle.HasRice) paddle.Spoil();
             foreach (var pot in FindObjectsByType<RicePot>(FindObjectsSortMode.None))
-                if (pot.Cooked && !InFridge(pot.transform.position)) pot.Spoil();
+                if (pot.Cooked) pot.Spoil();
 
             foreach (var container in FindObjectsByType<PieceContainer>(FindObjectsSortMode.None))
             {
