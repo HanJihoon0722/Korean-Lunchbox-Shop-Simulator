@@ -1,5 +1,6 @@
 // 손님 머리 위에서 플레이어를 바라보며 주문 메뉴(아이콘, 이름)와 남은 시간(원형 게이지, 분:초)을 보여 주는 월드 패널
 using System.Collections.Generic;
+using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -82,14 +83,16 @@ namespace Dosirak.Orders
             var show = customer.IsWaiting && customer.Order.Count > 0;
             gameObject.SetActive(show);
             if (!show) return;
-            foreach (var menu in customer.Order)
+            // 단체 주문은 개수가 많아 칸 하나에 남은 개수로 모아 보인다.
+            for (var i = 0; i < (customer.IsGroup ? 1 : customer.Order.Count); i++)
             {
+                var menu = customer.Order[i];
                 var cell = Instantiate(cellTemplate, cellTemplate.transform.parent);
                 cell.SetActive(true);
                 var icon = cell.transform.Find("Icon").GetComponent<RawImage>();
                 icon.texture = menu.Icon;
                 icon.enabled = menu.Icon != null;
-                cell.transform.Find("Name").GetComponent<TMP_Text>().text = menu.DisplayName;
+                cell.transform.Find("Name").GetComponent<TMP_Text>().text = customer.IsGroup ? Loc.Get("orderBoard.groupMenu", menu.DisplayName, customer.Order.Count) : menu.DisplayName;
                 cells.Add(cell);
             }
         }

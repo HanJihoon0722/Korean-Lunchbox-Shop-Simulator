@@ -1,4 +1,4 @@
-// 포스기 화면의 수락, 거절 버튼. 다가가지 않고 에임으로 보고 E나 왼쪽 클릭으로 누른다. 에임이 닿으면 커지고 밝아진다
+// 포스기 화면과 전화 통화 창의 수락, 거절 버튼. 다가가지 않고 에임으로 보고 E나 왼쪽 클릭으로 누른다. 에임이 닿으면 커지고 밝아진다
 using Dosirak.Interaction;
 using Dosirak.Player;
 using Dosirak.Texts;
@@ -12,6 +12,8 @@ namespace Dosirak.Orders
     public class PosButton : MonoBehaviour, IInteractable
     {
         [SerializeField] private PosTerminal pos;
+        [Tooltip("전화 통화 창의 버튼이면 포스기 대신 이것을 채운다.")]
+        [SerializeField] private GroupPhone phone;
         [Tooltip("켜면 수락 버튼, 끄면 거절 버튼이다.")]
         [SerializeField] private bool accept;
         [SerializeField] private LocalizedString label;
@@ -31,7 +33,7 @@ namespace Dosirak.Orders
         private Color normalColor;
         private float scale = 1f;
 
-        public string UseLabel => pos != null && pos.Ringing ? Loc.Get(label) : "";
+        public string UseLabel => phone != null || (pos != null && pos.Ringing) ? Loc.Get(label) : "";
 
         private void Awake()
         {
@@ -57,7 +59,9 @@ namespace Dosirak.Orders
         public void Use()
         {
             scale = pressScale;
-            if (accept) pos.Accept();
+            if (phone != null && accept) phone.Accept();
+            else if (phone != null) phone.Reject();
+            else if (accept) pos.Accept();
             else pos.Reject();
         }
     }

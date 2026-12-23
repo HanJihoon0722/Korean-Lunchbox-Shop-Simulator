@@ -17,6 +17,8 @@ namespace Dosirak.Orders
         [SerializeField] private CounterLane[] lanes;
         [Tooltip("배달 기사가 서는 배달 칸 줄.")]
         [SerializeField] private CounterLane deliveryLane;
+        [Tooltip("전화로 받은 단체 손님이 서는 배달 칸 옆자리. 단체 전화가 없는 씬은 비운다.")]
+        [SerializeField] private CounterLane groupLane;
         [Tooltip("손님이 떠나며 걸어가 사라지는 자리.")]
         [SerializeField] private Transform exitPoint;
         [Tooltip("손님 애니메이터(걷기와 서기, Moving 값).")]
@@ -54,6 +56,9 @@ namespace Dosirak.Orders
         // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
         public bool RiderRoom => deliveryLane != null && deliveryLane.HasRoom;
 
+        // 단체 손님이 설 자리가 비었는지. 앞 손님이 돌아서 나가기 시작하면 빈다.
+        public bool GroupRoom => groupLane != null && groupLane.HasRoom;
+
         // 손님이 시킬 메뉴를 고를 때 쓰는 가게 레벨.
         public int MenuLevel => menuLevel != null ? menuLevel.Level : int.MaxValue;
 
@@ -79,6 +84,7 @@ namespace Dosirak.Orders
             plan.Clear();
             foreach (var lane in lanes) lane.Clear();
             if (deliveryLane != null) deliveryLane.Clear();
+            if (groupLane != null) groupLane.Clear();
             count = 0;
             deliveryCount = 0;
             lastWalkIn = float.NegativeInfinity;
@@ -172,6 +178,27 @@ namespace Dosirak.Orders
             rider.BeginDelivery(flow, menus, exitPoint, dispatch);
             Enter(rider, deliveryLane);
             return rider;
+        }
+
+        // 전화로 받은 단체 주문. 손님은 숨어 있다가 pickupMinutes(게임 분)에 배달 칸 옆에 선다.
+        public OrderCustomer SpawnGroup(MenuData menu, int menuCount, float pickupMinutes)
+        {
+            var guest = Create(flow.CustomerPrefabs, "단체 손님");
+            if (guest == null) return null;
+            var order = new List<MenuData>();
+            for (var i = 0; i < menuCount; i++) order.Add(menu);
+            guest.BeginGroup(flow, order, exitPoint, pickupMinutes);
+            Enter(guest, groupLane);
+            StartCoroutine(SendGroup(guest));
+            return guest;
+        }
+
+        // 약속한 시각에 카운터 앞에 서도록 걷는 시간만큼 먼저 내보낸다.
+        private IEnumerator SendGroup(OrderCustomer guest)
+        {
+            var minutes = guest.PickupMinutes - flow.ArriveWalkSeconds * day.MinutesPerSecond;
+            while (day.Minutes < minutes) yield return null;
+            guest.DispatchNow();
         }
 
         private OrderCustomer Create(IReadOnlyList<GameObject> prefabs, string bodyName)

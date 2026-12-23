@@ -13,7 +13,11 @@ namespace Dosirak.Orders
         [SerializeField] private float successGain = 0.02f;
         [Tooltip("실패(시간 초과, 덜 담은 봉투, 식은 음식) 한 번마다 깎이는 별점.")]
         [SerializeField] private float failPenalty = 0.2f;
+        [Tooltip("수락한 단체 주문을 시간 안에 다 건네지 못했을 때 깎이는 별점.")]
+        [SerializeField] private float groupLatePenalty = 0.4f;
         [Header("레벨")]
+        [Tooltip("단체 주문을 다 건넸을 때 오르는 경험치. 보통 주문은 1이다.")]
+        [SerializeField] private int groupExp = 3;
         [Tooltip("레벨 1에서 2로 오르는 데 필요한 판매 손님 수.")]
         [SerializeField] private int firstLevelCustomers = 10;
         [Tooltip("레벨이 하나 오를 때마다 다음 레벨에 더 필요한 판매 손님 수.")]
@@ -36,9 +40,10 @@ namespace Dosirak.Orders
         public void Record(OrderCustomer customer, ServeResult result)
         {
             var before = Rating;
-            Rating = Mathf.Clamp(Rating + (result == ServeResult.Success ? successGain : -failPenalty), 0f, maxRating);
+            var penalty = customer.IsGroup && result == ServeResult.TimedOut ? groupLatePenalty : failPenalty;
+            Rating = Mathf.Clamp(Rating + (result == ServeResult.Success ? successGain : -penalty), 0f, maxRating);
             LastChange = Rating - before;
-            if (result == ServeResult.Success || result == ServeResult.Cold) AddExp();
+            if (result == ServeResult.Success || result == ServeResult.Cold) AddExp(customer.IsGroup ? groupExp : 1);
             Changed?.Invoke();
         }
 
@@ -51,9 +56,9 @@ namespace Dosirak.Orders
             Changed?.Invoke();
         }
 
-        private void AddExp()
+        private void AddExp(int amount)
         {
-            Exp++;
+            Exp += amount;
             while (ExpToNext > 0 && Exp >= ExpToNext)
             {
                 Exp -= ExpToNext;

@@ -111,7 +111,7 @@ namespace Dosirak.Orders
             if (customers.RemoveAll(c => c == null) > 0) dirty = true;
             waiting.Clear();
             foreach (var customer in customers)
-                if ((customer.IsWaiting || customer.RiderOnTheWay) && customer.Order.Count > 0) waiting.Add(customer);
+                if ((customer.IsWaiting || customer.RiderOnTheWay || customer.GroupOnTheWay) && customer.Order.Count > 0) waiting.Add(customer);
             if (dirty || !SameAsShown()) Rebuild();
             for (var i = 0; i < cards.Count; i++)
                 if (i < shown.Count) UpdateTime(cards[i], shown[i]);
@@ -148,7 +148,7 @@ namespace Dosirak.Orders
         // 메뉴 하나가 한 줄이다. 같은 메뉴가 둘이면 두 줄로 따로 보인다.
         private void Fill(Card card, OrderCustomer customer)
         {
-            card.Number.text = Loc.Get(customer.IsDelivery ? "orderBoard.delivery" : "orderBoard.number", customer.Number);
+            card.Number.text = customer.IsGroup ? Loc.Get("orderBoard.group") : Loc.Get(customer.IsDelivery ? "orderBoard.delivery" : "orderBoard.number", customer.Number);
             // 배달 칸은 주문을 받은 앱의 색으로 종이, 번호, 줄을 물들인다.
             card.Paper.color = customer.IsDelivery ? customer.App.BoardPaper : paperColor;
             card.Number.color = customer.IsDelivery ? customer.App.BoardNumber : numberColor;
@@ -156,14 +156,16 @@ namespace Dosirak.Orders
             card.LineBar.sprite = customer.IsDelivery && customer.App.BoardLineSprite != null ? customer.App.BoardLineSprite : lineSprite;
             foreach (var line in card.Lines) Destroy(line);
             card.Lines.Clear();
-            foreach (var menu in customer.Order)
+            // 단체 주문은 한 줄에 남은 개수로 모아 보인다.
+            for (var i = 0; i < (customer.IsGroup ? 1 : customer.Order.Count); i++)
             {
+                var menu = customer.Order[i];
                 var line = Instantiate(card.LineTemplate, card.LineTemplate.transform.parent);
                 line.SetActive(true);
                 var icon = line.transform.Find("Icon").GetComponent<RawImage>();
                 icon.texture = menu.Icon;
                 icon.enabled = menu.Icon != null;
-                line.transform.Find("Name").GetComponent<TMP_Text>().text = menu.DisplayName;
+                line.transform.Find("Name").GetComponent<TMP_Text>().text = customer.IsGroup ? Loc.Get("orderBoard.groupMenu", menu.DisplayName, customer.Order.Count) : menu.DisplayName;
                 card.Lines.Add(line);
             }
         }
@@ -174,6 +176,12 @@ namespace Dosirak.Orders
             if (customer.RiderOnTheWay)
             {
                 card.Time.text = Loc.Get("orderBoard.dispatching");
+                card.Time.color = timeColors.Pick(1f);
+                return;
+            }
+            if (customer.GroupOnTheWay)
+            {
+                card.Time.text = Loc.Get("orderBoard.pickupAt", BusinessDay.Clock(customer.PickupMinutes));
                 card.Time.color = timeColors.Pick(1f);
                 return;
             }

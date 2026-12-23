@@ -657,7 +657,7 @@ namespace Dosirak.Player
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is ShopBlind) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
@@ -1265,7 +1265,7 @@ namespace Dosirak.Player
 
         // 대상에 넣는 동작의 안내 문구. 손님에게는 건넨다.
         private static string ReceiveLabel(IItemReceiver receiver) =>
-            receiver is Customer ? Loc.Get("hint.give") : Loc.Get("hint.put");
+            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : Loc.Get("hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;

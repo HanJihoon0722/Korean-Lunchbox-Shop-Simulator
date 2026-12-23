@@ -17,6 +17,8 @@ namespace Dosirak.Orders
         // 자정부터 센 게임 분.
         public float Minutes { get; private set; }
         public float CloseMinutes => data.CloseMinutes;
+        // 현실 1초에 흐르는 게임 분.
+        public float MinutesPerSecond => data.MinutesPerSecond;
         // 문 닫는 시각까지 남은 현실 초.
         public float SecondsLeft => data.MinutesPerSecond > 0f ? (data.CloseMinutes - Minutes) / data.MinutesPerSecond : 0f;
         // 켜져 있는 동안 시계가 멈춘다. 퇴근 경고와 정산 창이 떠 있는 동안 쓴다.
@@ -65,13 +67,12 @@ namespace Dosirak.Orders
         }
 
         // "09:00"처럼 시와 분으로.
-        public string ClockText
+        public string ClockText => Clock(Minutes);
+
+        public static string Clock(float minutes)
         {
-            get
-            {
-                var total = Mathf.FloorToInt(Minutes);
-                return $"{total / 60:00}:{total % 60:00}";
-            }
+            var total = Mathf.FloorToInt(minutes);
+            return $"{total / 60:00}:{total % 60:00}";
         }
     }
 }

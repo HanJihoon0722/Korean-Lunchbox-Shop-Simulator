@@ -74,6 +74,29 @@ namespace Dosirak.Data
         [Tooltip("배달 기사 모습. 비워 두면 손님 모습에서 고른다.")]
         [SerializeField] private List<GameObject> riderPrefabs = new List<GameObject>();
 
+        [Header("단체 전화")]
+        [Tooltip("하루에 단체 전화가 올 확률. 안 온 날마다 groupChanceStep만큼 오르고, 오면 이 값으로 돌아간다. 하루에 한 번만 온다. 난이도별로 바꿀 수 있다.")]
+        [Range(0f, 1f)] [SerializeField] private float groupChance = 0.3f;
+        [Range(0f, 1f)] [SerializeField] private float groupChanceStep = 0.05f;
+        [Tooltip("단체 전화가 처음 오는 날. 이날은 확률과 상관없이 온다.")]
+        [SerializeField] private int groupFirstDay = 2;
+        [Tooltip("전화가 오는 시각 범위(시).")]
+        [SerializeField] private Vector2 groupCallHours = new Vector2(10f, 14f);
+        [Tooltip("그중 바쁜 시각(시)과, 전화가 이 시각에 올 확률. 나머지 확률은 바쁘지 않은 시각에 고루 나뉜다.")]
+        [SerializeField] private Vector2 groupRushHours = new Vector2(11f, 13f);
+        [Range(0f, 1f)] [SerializeField] private float groupRushShare = 0.3f;
+        [Tooltip("벨이 울리는 시간(초)과, 받지 못했을 때 다시 울리기까지의 게임 분.")]
+        [SerializeField] private float groupRingSeconds = 20f;
+        [SerializeField] private float groupRetryMinutes = 60f;
+        [Tooltip("받은 뒤 수락이나 거절을 고를 수 있는 시간(초). 넘기면 끊긴다.")]
+        [SerializeField] private float groupTalkSeconds = 30f;
+        [Tooltip("시키는 메뉴와 개수(최소, 최대).")]
+        [SerializeField] private MenuData groupMenu;
+        [SerializeField] private Vector2Int groupCount = new Vector2Int(5, 8);
+        [Tooltip("전화를 받은 뒤 찾으러 오기까지의 현실 초(최소, 최대). 말해 주는 시각은 groupClockStep분 단위로 맞춘다.")]
+        [SerializeField] private Vector2 groupPickupSeconds = new Vector2(150f, 180f);
+        [SerializeField] private float groupClockStep = 10f;
+
         [Header("걷기")]
         [Tooltip("걷는 속도(m/초).")]
         [SerializeField] private float walkSpeed = 1.4f;
@@ -131,6 +154,38 @@ namespace Dosirak.Data
         public float BodyHeight => bodyHeight;
         public float BodyRadius => bodyRadius;
         public float PanelHeight => panelHeight;
+
+        public float GroupChance => groupChance;
+        public float GroupChanceStep => groupChanceStep;
+        public int GroupFirstDay => groupFirstDay;
+        public float GroupLastCallMinutes => groupCallHours.y * 60f;
+        public float GroupRingSeconds => groupRingSeconds;
+        public float GroupRetryMinutes => groupRetryMinutes;
+        public float GroupTalkSeconds => groupTalkSeconds;
+        public MenuData GroupMenu => groupMenu;
+        // 단체 손님이 걸어 나와 서기까지 걷는 시간(초). 약속한 시각에 맞춰 서게 하려고 이만큼 먼저 나타난다.
+        public float ArriveWalkSeconds => riderWalkSeconds;
+        // 찾으러 온 단체 손님은 메뉴 하나를 시킨 방문 손님만큼 기다린다.
+        public float GroupWaitSeconds => WaitSeconds(1);
+
+        public int RollGroupCount() => UnityEngine.Random.Range(groupCount.x, groupCount.y + 1);
+
+        // 단체 전화가 올 시각(게임 분). 바쁜 시각은 groupRushShare 확률로만 뽑는다.
+        public float RollGroupCallMinutes()
+        {
+            if (UnityEngine.Random.value < groupRushShare) return UnityEngine.Random.Range(groupRushHours.x, groupRushHours.y) * 60f;
+            var before = groupRushHours.x - groupCallHours.x;
+            var hour = groupCallHours.x + UnityEngine.Random.Range(0f, before + groupCallHours.y - groupRushHours.y);
+            if (hour > groupRushHours.x) hour += groupRushHours.y - groupRushHours.x;
+            return hour * 60f;
+        }
+
+        // 지금 전화를 받았을 때 찾으러 올 시각(게임 분).
+        public float RollGroupPickupMinutes(float now, float minutesPerSecond)
+        {
+            var minutes = now + UnityEngine.Random.Range(groupPickupSeconds.x, groupPickupSeconds.y) * minutesPerSecond;
+            return Mathf.Round(minutes / groupClockStep) * groupClockStep;
+        }
 
         // 주문 한 건의 메뉴 수 상한. 머리 위 패널 칸이 3개다.
         public const int MaxMenusPerOrder = 3;

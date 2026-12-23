@@ -188,6 +188,11 @@ namespace Dosirak.Cooking
                     }
                     counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
                 }
+            // 체온계는 담긴 음식 중 가장 식은 것의 온도다.
+            var coldest = float.MaxValue;
+            foreach (var food in foods)
+                if (TryGetMenu(food, out _, out var temperature, out var hot) && hot) coldest = Mathf.Min(coldest, temperature);
+            if (coldest <= 1f) sheet.SetThermometer(coldest, false);
             foreach (var name in order) sheet.AddRow(icons[name], name, $"x{counts[name]}");
             if (Receipt != null) sheet.AddRow(Receipt.GetComponent<Item>().Data.Icon, Receipt.Title);
         }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Interaction;
 using UnityEngine;
 
 namespace Dosirak.Orders
@@ -20,7 +21,7 @@ namespace Dosirak.Orders
         TimedOut,
     }
 
-    public class OrderCustomer : MonoBehaviour
+    public class OrderCustomer : MonoBehaviour, IItemReceiver
     {
         private static readonly int MovingParam = Animator.StringToHash("Moving");
         private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
@@ -46,6 +47,9 @@ namespace Dosirak.Orders
         // 처음 줄 자리에 선 뒤부터 참. 그때부터 남은 시간이 흐른다.
         private bool counting;
         private readonly List<MenuData> order = new List<MenuData>();
+        // 단체 주문에서 이미 건넨 메뉴와, 그중 식은 것이 있었는지.
+        private readonly List<MenuData> handed = new List<MenuData>();
+        private bool handedCold;
 
         public IReadOnlyList<MenuData> Order => order;
         // 그날 몇 번째 손님인지. 주문 내역 화면에 주문 번호로 보인다.
@@ -80,6 +84,61 @@ namespace Dosirak.Orders
         public bool IsDispatching => DispatchLeft > 0f;
         // 수락한 배달 주문의 기사가 아직 배달 칸 자리에 서지 않았다(배차 중이거나 걸어오는 중). 주문 내역에 "배차 중"으로 보인다.
         public bool RiderOnTheWay => IsDelivery && !counting && phase <= Phase.Waiting;
+
+        // 전화로 받은 단체 주문. 봉투를 상판에서 집어 가지 않고, 플레이어가 봉투를 들고 손님을 클릭해 하나씩 건넨다.
+        public bool IsGroup { get; private set; }
+        // 찾으러 오기로 한 시각(게임 분).
+        public float PickupMinutes { get; private set; }
+        // 단체 손님이 아직 카운터에 서지 않았다. 주문 내역에 찾으러 올 시각으로 보인다.
+        public bool GroupOnTheWay => IsGroup && !counting && phase <= Phase.Waiting;
+        // 주문이 아직 끝나지 않았다(오는 중이거나 기다리는 중).
+        public bool IsOpen => phase <= Phase.Waiting;
+
+        // 단체 손님으로 시작한다. DispatchNow를 부를 때까지 숨어 있다.
+        public void BeginGroup(CustomerFlowData data, List<MenuData> menus, Transform exit, float pickupMinutes)
+        {
+            Begin(data, menus, exit);
+            IsGroup = true;
+            PickupMinutes = pickupMinutes;
+            WaitSeconds = flow.GroupWaitSeconds;
+            TimeLeft = WaitSeconds;
+            DispatchLeft = Mathf.Epsilon;
+            HoldDispatch = true;
+            SetShown(false);
+        }
+
+        // 주문한 메뉴가 하나라도 든 봉투만 받는다. 배달 영수증을 붙인 봉투는 기사 것이라 받지 않는다.
+        public bool CanReceive(Item item)
+        {
+            if (!IsGroup || !IsStanding || !item.TryGetComponent<TakeoutBag>(out var bag) || bag.Receipt != null) return false;
+            foreach (var food in bag.Foods)
+                if (TakeoutBag.TryGetMenu(food, out var menu, out _, out _) && order.Contains(menu)) return true;
+            return false;
+        }
+
+        // 단체 손님이 봉투 하나를 받는다. 든 만큼 남은 주문이 줄고, 다 받아야 값을 낸다.
+        private void ReceiveGroup(TakeoutBag bag)
+        {
+            foreach (var food in bag.Foods)
+            {
+                if (!TakeoutBag.TryGetMenu(food, out var menu, out var temperature, out var hot) || !order.Remove(menu)) continue;
+                handed.Add(menu);
+                handedCold |= hot && temperature < flow.ColdLimit;
+            }
+            Destroy(bag.gameObject);
+            if (order.Count > 0)
+            {
+                OrderChanged?.Invoke();
+                return;
+            }
+            order.AddRange(handed);
+            foreach (var menu in order) Served?.Invoke(menu);
+            Finish(handedCold ? ServeResult.Cold : ServeResult.Success);
+            order.Clear();
+            phase = Phase.Lingering;
+            lingerLeft = flow.LeaveDelay;
+            OrderChanged?.Invoke();
+        }
 
         // 주문을 정한다. 걸어갈 자리는 줄(CounterLane.Join)이 MoveTo로 정한다.
         public void Begin(CustomerFlowData data, List<MenuData> menus, Transform exit)
@@ -287,6 +346,11 @@ namespace Dosirak.Orders
         public void Receive(Item item)
         {
             if (!item.TryGetComponent<TakeoutBag>(out var bag)) return;
+            if (IsGroup)
+            {
+                ReceiveGroup(bag);
+                return;
+            }
             var bowls = new List<BaggedFood>();
             foreach (var food in bag.Foods)
                 if (TakeoutBag.TryGetMenu(food, out var foodMenu, out var temperature, out var hot)) bowls.Add(new BaggedFood { Menu = foodMenu, Temperature = temperature, Hot = hot });

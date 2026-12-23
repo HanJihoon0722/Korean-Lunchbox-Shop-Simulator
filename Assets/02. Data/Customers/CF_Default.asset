@@ -135,6 +135,19 @@ MonoBehaviour:
   lateRiderSpread: 0.25
   minDispatchShare: 0.5
   riderPrefabs: []
+  groupChance: 0.3
+  groupChanceStep: 0.05
+  groupFirstDay: 2
+  groupCallHours: {x: 10, y: 14}
+  groupRushHours: {x: 11, y: 13}
+  groupRushShare: 0.3
+  groupRingSeconds: 20
+  groupRetryMinutes: 60
+  groupTalkSeconds: 30
+  groupMenu: {fileID: 11400000, guid: 97ebbafbc035570449ed6986ce347f7a, type: 2}
+  groupCount: {x: 5, y: 8}
+  groupPickupSeconds: {x: 150, y: 180}
+  groupClockStep: 10
   walkSpeed: 1.4
   walkClipSpeed: 1.91
   turnSpeed: 180

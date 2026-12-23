@@ -1,4 +1,4 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문을 바로 들이고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문, 단체 전화를 바로 들이고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
 using Dosirak.Orders;
 using Dosirak.Tutorial;
 using UnityEngine;
@@ -21,6 +21,8 @@ namespace Dosirak.Player
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
         [SerializeField] private PosTerminal pos;
+        [Tooltip("단체 전화 버튼이 울릴 전화기. 비우면(메인 씬) 버튼이 없다.")]
+        [SerializeField] private GroupPhone phone;
         [Tooltip("단계 스킵 버튼이 넘길 튜토리얼. 비우면(메인 씬) 버튼이 없다.")]
         [SerializeField] private TutorialGuide tutorial;
         [SerializeField] private PlayerInteractor interactor;
@@ -97,6 +99,7 @@ namespace Dosirak.Player
             GUILayout.Label("손님", labelStyle);
             if (GUILayout.Button("일반 손님 입장", buttonStyle) && spawner != null) spawner.SpawnNow();
             if (GUILayout.Button(pos != null && pos.Ringing ? "배달 손님 입장 (주문이 떠 있음)" : "배달 손님 입장", buttonStyle) && pos != null) pos.Ring();
+            if (phone != null && GUILayout.Button(phone.Busy ? "단체 전화 울리기 (통화 중)" : "단체 전화 울리기", buttonStyle)) phone.Ring();
             GUILayout.Space(8f);
             GUILayout.Label("배속", labelStyle);
             GUILayout.BeginHorizontal();
