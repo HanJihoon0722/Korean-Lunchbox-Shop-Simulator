@@ -1,0 +1,127 @@
+// 가게 앞 거리에 차를 띄엄띄엄 내보내 정해진 길을 따라 지나가게 하는 MonoBehaviour
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Dosirak.Street
+{
+    public class StreetTraffic : MonoBehaviour
+    {
+        [Serializable]
+        private class Route
+        {
+            [Tooltip("차가 지나는 꺾이는 점들(이 오브젝트 기준 좌표). 첫 점에서 나타나 끝 점에서 사라진다.")]
+            public Vector3[] points;
+        }
+
+        [Serializable]
+        private class Lane
+        {
+            [Tooltip("이 차로로 들어오고 나가는 길들. 차마다 하나를 무작위로 고른다. 앞차와 겹치지 않게 차로까지의 길이를 같게 둔다.")]
+            public Route[] routes;
+            [NonSerialized] public float wait;
+        }
+
+        private class Car
+        {
+            public Transform body;
+            public List<Vector3> path;
+            public int next;
+        }
+
+        [SerializeField] private Lane[] lanes;
+        [Tooltip("지나갈 차들. 앞(+z)이 가는 쪽이다.")]
+        [SerializeField] private GameObject[] carPrefabs;
+        [Tooltip("차 빠르기(m/s).")]
+        [SerializeField] private float speed = 8f;
+        [Tooltip("한 차로에 다음 차가 나올 때까지의 시간(초). 최소와 최대 사이에서 뽑는다.")]
+        [SerializeField] private Vector2 interval = new Vector2(6f, 16f);
+        [Tooltip("길이 꺾이는 곳을 둥글게 도는 거리(m).")]
+        [SerializeField] private float cornerDistance = 4.5f;
+
+        private const int CornerSteps = 10;
+        private readonly List<Car> cars = new List<Car>();
+
+        // 시작할 때 거리가 비어 보이지 않게 차로마다 한 대를 길 중간에 둔다.
+        private void Start()
+        {
+            foreach (var lane in lanes)
+            {
+                var car = Spawn(lane);
+                Advance(car, Length(car.path) * Random.Range(0.2f, 0.6f));
+            }
+        }
+
+        private void Update()
+        {
+            foreach (var lane in lanes)
+            {
+                lane.wait -= Time.deltaTime;
+                if (lane.wait <= 0f) Spawn(lane);
+            }
+            for (var i = cars.Count - 1; i >= 0; i--)
+            {
+                if (Advance(cars[i], speed * Time.deltaTime)) continue;
+                Destroy(cars[i].body.gameObject);
+                cars.RemoveAt(i);
+            }
+        }
+
+        private Car Spawn(Lane lane)
+        {
+            lane.wait = Random.Range(interval.x, interval.y);
+            var path = Rounded(lane.routes[Random.Range(0, lane.routes.Length)].points);
+            var body = Instantiate(carPrefabs[Random.Range(0, carPrefabs.Length)], transform).transform;
+            body.localPosition = path[0];
+            body.localRotation = Quaternion.LookRotation(path[1] - path[0]);
+            var car = new Car { body = body, path = path, next = 1 };
+            cars.Add(car);
+            return car;
+        }
+
+        // 길을 따라 distance만큼 나아간다. 끝에 닿으면 false다.
+        private static bool Advance(Car car, float distance)
+        {
+            while (car.next < car.path.Count)
+            {
+                var step = car.path[car.next] - car.body.localPosition;
+                var length = step.magnitude;
+                if (length > 0.001f) car.body.localRotation = Quaternion.LookRotation(step);
+                if (length > distance)
+                {
+                    car.body.localPosition += step / length * distance;
+                    return true;
+                }
+                car.body.localPosition = car.path[car.next++];
+                distance -= length;
+            }
+            return false;
+        }
+
+        // 꺾이는 점마다 앞뒤 cornerDistance를 곡선으로 바꾼다.
+        private List<Vector3> Rounded(Vector3[] points)
+        {
+            var path = new List<Vector3> { points[0] };
+            for (var i = 1; i < points.Length - 1; i++)
+            {
+                var from = Vector3.MoveTowards(points[i], points[i - 1], cornerDistance);
+                var to = Vector3.MoveTowards(points[i], points[i + 1], cornerDistance);
+                for (var s = 0; s <= CornerSteps; s++)
+                {
+                    var t = s / (float)CornerSteps;
+                    path.Add(Vector3.Lerp(Vector3.Lerp(from, points[i], t), Vector3.Lerp(points[i], to, t), t));
+                }
+            }
+            path.Add(points[points.Length - 1]);
+            return path;
+        }
+
+        private static float Length(List<Vector3> path)
+        {
+            var sum = 0f;
+            for (var i = 1; i < path.Count; i++) sum += Vector3.Distance(path[i - 1], path[i]);
+            return sum;
+        }
+    }
+}
