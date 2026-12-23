@@ -25,6 +25,9 @@ namespace Dosirak.Shop
         [Tooltip("벽, 바닥, 날개마다 충돌 상자를 붙인다 (열고 안의 봉지를 꺼내는 봉지 상자). 끄면 루트 충돌체 하나만 쓴다.")]
         [SerializeField] private bool partColliders;
 
+        // 날개를 뺀 상자 몸통의 바깥 크기(m).
+        public Vector3 Size => size;
+
         private const float Skin = 0.0006f;
         private Transform frame;
         private Transform leftHinge;

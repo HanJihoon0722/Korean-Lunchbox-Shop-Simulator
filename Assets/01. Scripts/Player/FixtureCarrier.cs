@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Placement;
+using Dosirak.Shop;
 using UnityEngine;
 
 namespace Dosirak.Player
@@ -178,10 +179,10 @@ namespace Dosirak.Player
                 // 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
-                // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다.
+                // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다. 아래 상자보다 넓으면 빨간 미리보기로만 보인다.
                 if (!StackSnapOff && StackBelow(hit) is Movable below)
                 {
-                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose);
+                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose) && FitsOn(below);
                     surface = null;
                 }
                 else
@@ -227,6 +228,14 @@ namespace Dosirak.Player
             var below = hit.collider.GetComponentInParent<Movable>();
             if (below == null || below == carried || !below.TryGetComponent<CardboardBox>(out _)) return null;
             return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? below : null;
+        }
+
+        // 든 상자의 바닥 넓이가 아래 상자보다 크지 않은지. 날개를 연 만큼 커지지 않게 충돌 상자가 아니라 상자 몸통 크기로 잰다.
+        private bool FitsOn(Movable below)
+        {
+            // PoC 씬의 옛 상자에는 BoxModel이 없다.
+            if (!carried.TryGetComponent<BoxModel>(out var top) || !below.TryGetComponent<BoxModel>(out var bottom)) return true;
+            return top.Size.x * top.Size.z <= bottom.Size.x * bottom.Size.z + 0.0001f;
         }
 
         // 놓을 면이 없을 때 빨간 미리보기를 보일 자리. 시선이 발밑 높이 평면에 닿으면(reach 안) 그곳, 아니면 시선 끝 아래 발밑 높이에 둔다.

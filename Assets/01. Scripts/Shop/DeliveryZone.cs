@@ -69,7 +69,7 @@ namespace Dosirak.Shop
             }
             if (item.ComesBare) return DeliverBare(item, count);
             var bagBox = Instantiate(item.BagBox);
-            // 묶음으로 파는 것(보울 10개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
+            // 묶음으로 파는 것(보울 20개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
             var name = item.PiecesPerUnit > 1 ? item.BagKind.NameText : item.NameText;
             bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count * item.PiecesPerUnit, name, item.Icon);
             return Settle(item, bagBox.gameObject, BoxSize(bagBox.transform));
