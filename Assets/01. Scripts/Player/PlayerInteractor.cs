@@ -48,6 +48,9 @@ namespace Dosirak.Player
         private InputAction carry;
         // E 길게. 사장 차량 퇴근.
         private InputAction holdUse;
+        private InputAction holdHand;
+        // 봉고를 보고 빈손으로 왼쪽 클릭을 누르기 시작했는지. 도시락을 싣던 클릭을 그대로 누르고 있어 출발하는 일을 막는다.
+        private bool vanPressed;
         private InputAction rotate;
         private InputAction lookInput;
         private bool rotating;
@@ -153,6 +156,7 @@ namespace Dosirak.Player
             use = map.FindAction("Use", true);
             carry = map.FindAction("Carry", true);
             holdUse = map.FindAction("HoldUse", true);
+            holdHand = map.FindAction("HoldHand", true);
             rotate = map.FindAction("Rotate", true);
             lookInput = map.FindAction("Look", true);
             gridToggle = map.FindAction("GridToggle", true);
@@ -336,17 +340,20 @@ namespace Dosirak.Player
             if (useAction != null && !(handAction != null && handLabel == useLabel)) hints.Add(new ActionHint(use, useLabel));
             if (movable != null) hints.Add(new ActionHint(carry, Loc.Get("hint.move"), true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
-            // 사장 차량은 실수로 퇴근하지 않게 E를 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
+            // 사장 차량은 실수로 퇴근하지 않게 E나 빈손 왼쪽 클릭을 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
             var van = look.Interactable is ShopVan aimedVan && aimedVan.UseLabel.Length > 0 ? aimedVan : null;
-            if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true));
+            if (hand.WasPressedThisFrame()) vanPressed = van != null && HandsEmpty;
+            else if (van == null) vanPressed = false;
+            if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true, HandsEmpty ? hand : null));
             if (van != null && holdUse.IsInProgress()) CarryProgress = holdUse.GetTimeoutCompletionPercentage();
+            else if (vanPressed && holdHand.IsInProgress()) CarryProgress = holdHand.GetTimeoutCompletionPercentage();
 
             if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);
             else if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useAction != null) useAction();
             else if (carry.WasPerformedThisFrame() && movable != null) PickUp(movable);
-            else if (holdUse.WasPerformedThisFrame() && van != null) van.Use();
+            else if (van != null && (holdUse.WasPerformedThisFrame() || (vanPressed && holdHand.WasPerformedThisFrame()))) van.Use();
             else return false;
             return true;
         }
@@ -706,7 +713,7 @@ namespace Dosirak.Player
         {
             label = "";
             if (HeldWhole != null && HeldWhole.TryGetComponent<RicePaddle>(out var paddle)) return PlanPaddle(paddle, target, out label);
-            if (HeldWhole != null && HeldWhole.TryGetComponent<RiceBowl>(out var heldBowl)) return PlanBowlScoop(heldBowl, target, out label);
+            if (HeldWhole != null && HeldWhole.TryGetComponent<TrayNest>(out var bowls) && bowls.TopItem.TryGetComponent<RiceBowl>(out var heldBowl)) return PlanBowlScoop(heldBowl, target, out label);
             if (HeldWhole == null || !HeldWhole.TryGetComponent<RiceStock>(out var stock)) return null;
             // 위에 다른 것을 쌓은 채 든 포대는 옮기기만 한다.
             if (HeldWhole.TryGetComponent<StackTop>(out var stack) && stack.HasRiders) return null;
@@ -748,7 +755,7 @@ namespace Dosirak.Player
             return () => paddle.Serve(bowl);
         }
 
-        // 왼쪽 클릭. 빈 보울을 들고 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 주걱 없이 바로 한 번 담는다.
+        // 왼쪽 클릭. 빈 보울을 들고 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 주걱 없이 바로 한 번 담는다. 겹친 더미를 들었으면 맨 위 보울에 담는다.
         private Action PlanBowlScoop(RiceBowl bowl, Collider target, out string label)
         {
             label = "";
@@ -819,6 +826,13 @@ namespace Dosirak.Player
                     if (item.IsPiece) AddPiece(item, source);
                     else HoldWhole(item);
                 };
+            }
+            // 택배 상자 자체를 보면 열지 않아도 안의 팩이나 더미 하나를 통째로 꺼낸다. 냉장고 맨 위 칸에서는 상자 속이 보이지 않기 때문이다.
+            if (look.Item == null && look.Interactable is CardboardBox carton && carton.NextPack != null)
+            {
+                label = Loc.Get("hint.takeOut");
+                var pack = carton.NextPack;
+                return () => HoldWhole(pack);
             }
             // 빈 공용 트레이는 왼쪽 클릭으로도 든다. 겹친 더미는 맨 위 하나만 든다.
             if (look.Item != null && look.Item.TryGetComponent<TrayNest>(out var tray) && tray.IsEmpty)

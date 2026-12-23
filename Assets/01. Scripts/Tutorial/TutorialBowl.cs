@@ -86,7 +86,7 @@ namespace Dosirak.Tutorial
             else if (bowl == null) MarkBuy(bowlItem);
             else if (!bowl.HasRice) GuideRice();
             else if (Covered) GuideTopping(Find(sauceItem.FillKind), sauceItem, "tutorial.bowl.takeSauce", "tutorial.bowl.row.sauce");
-            else if (!bowl.HasJidan) GuideTopping(jidanTray != null && jidanTray.Count > 0 ? jidanTray.Last : Find(jidanItem.FillKind), jidanItem, "tutorial.bowl.takeJidan", "tutorial.bowl.row.jidan");
+            else if (!bowl.HasJidan) GuideTopping(NextJidan(), jidanItem, "tutorial.bowl.takeJidan", "tutorial.bowl.row.jidan");
             else if (!bowl.HasChicken) GuideTopping(slice, chickenItem, "tutorial.bowl.takeSlice", "tutorial.bowl.row.chicken");
             else GuideTopping(Find(lidItem.BagKind), lidItem, "tutorial.bowl.takeLid", "tutorial.bowl.row.lid");
         }
@@ -233,11 +233,22 @@ namespace Dosirak.Tutorial
             }
         }
 
+        // 손에 든 지단이 먼저다. 없으면 홈 트레이의 것, 그 밖의 것 순이다.
+        private Item NextJidan()
+        {
+            var item = Find(jidanItem.FillKind);
+            return (item == null || !InHand(item)) && jidanTray != null && jidanTray.Count > 0 ? jidanTray.Last : item;
+        }
+
         // 낱개를 들었으면 보울을, 아니면 가져올 물건을 가리킨다.
         private void GuideTopping(Item item, ShopItemData shopItem, string takeKey, string putKey)
         {
             if (item == null) MarkBuy(shopItem);
-            else if (InHand(item)) Mark(bowl.transform, Loc.Get(putKey), itemHeight);
+            else if (InHand(item))
+            {
+                Mark(bowl.transform, Loc.Get(putKey), itemHeight);
+                SetFetch(bowl.gameObject);
+            }
             // 팩이나 상자째 들고 있는 동안은 안내하지 않는다.
             else if (!Held(item))
             {

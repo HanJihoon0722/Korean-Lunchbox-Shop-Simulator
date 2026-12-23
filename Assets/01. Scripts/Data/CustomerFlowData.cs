@@ -30,21 +30,23 @@ namespace Dosirak.Data
     {
         [Header("하루 주문")]
         [Tooltip("하루 주문 건수(방문 손님과 배달 합쳐, 최소, 최대). 영업을 시작할 때 뽑는다.")]
-        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(12, 14);
+        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(10, 12);
+        [Tooltip("2일차 주문 건수. 무작위로 뽑지 않고 늘 이만큼 온다. 세 번쯤 실수해도 2일차에 레벨 2가 되게 맞춘 수다. 0이면 다른 날처럼 뽑는다.")]
+        [SerializeField] private int secondDayOrders = 11;
         [Tooltip("주문 한 건의 메뉴 개수 확률 가중치. [0]이 1개, [1]이 2개, [2]가 3개다. 건마다 따로 뽑는다. 난이도별로 바꿀 수 있다.")]
         [SerializeField] private float[] menuCountWeights = { 66f, 24f, 10f };
         [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
-        [Tooltip("문을 연 뒤 이 분(게임 분) 안에 방문 손님이 적어도 한 명 온다. 열었는데 아무도 안 오면 답답해서다.")]
+        [Tooltip("첫 주문은 늘 방문 손님이고, 문을 연 뒤 이 분(게임 분) 안에 온다. 열었는데 아무도 안 오면 답답해서다.")]
         [SerializeField] private float firstGuestWithinMinutes = 40f;
-        [Tooltip("방문 손님 사이 최소 간격. 그날 방문 손님 평균 간격(문 연 시각부터 lastOrderHour까지를 방문 손님 수로 나눈 것)의 이 비율이다. 시각이 몰리거나 줄이 막혀 밀려도 이 간격보다 붙어 들어오지 않는다.")]
+        [Tooltip("방문 손님 사이 최소 간격. 그날 방문 손님 평균 간격(문 연 시각부터 lastOrderHour까지를 방문 손님 수로 나눈 것)의 이 비율이다. 칸 경계에 두 명이 붙거나 줄이 막혀 밀려도 이 간격보다 붙어 들어오지 않는다.")]
         [Range(0f, 1f)] [SerializeField] private float walkInGapShare = 0.3f;
         [Tooltip("주문이 들어오는 마지막 시각(시). 문 닫기 직전에는 오지 않는다.")]
         [SerializeField] private float lastOrderHour = 20.5f;
-        [Tooltip("시각(시, 가로)마다 주문이 몰리는 정도(세로). 높은 시각에 많이 온다. 점심(12시)과 저녁(18시)이 높다.")]
-        [SerializeField] private AnimationCurve rush = new AnimationCurve(
-            new Keyframe(9f, 0.4f), new Keyframe(10.5f, 0.6f), new Keyframe(12f, 2f), new Keyframe(13.5f, 0.6f),
-            new Keyframe(15f, 0.4f), new Keyframe(16.5f, 0.6f), new Keyframe(18f, 1.8f), new Keyframe(19.5f, 0.6f), new Keyframe(21f, 0.2f));
+        [Tooltip("하루를 주문 건수만큼 똑같은 칸으로 나누고 칸마다 한 건씩 둔다. 칸 가운데에 올 확률이 칸 양 끝에 올 확률의 몇 배인지. 1이면 칸 안에서 고르게 온다.")]
+        [Min(1f)] [SerializeField] private float slotPeak = 2f;
+        [Tooltip("칸 가운데에 몰리는 폭(정규분포의 표준편차). 칸 절반 길이에 대한 비율이다. 작을수록 가운데가 뾰족하다.")]
+        [Range(0.05f, 1f)] [SerializeField] private float slotSpread = 0.35f;
         [Tooltip("손님 모습. 하나를 무작위로 고른다.")]
         [SerializeField] private List<GameObject> customerPrefabs = new List<GameObject>();
 
@@ -82,9 +84,6 @@ namespace Dosirak.Data
         [SerializeField] private int groupFirstDay = 2;
         [Tooltip("전화가 오는 시각 범위(시).")]
         [SerializeField] private Vector2 groupCallHours = new Vector2(10f, 14f);
-        [Tooltip("그중 바쁜 시각(시)과, 전화가 이 시각에 올 확률. 나머지 확률은 바쁘지 않은 시각에 고루 나뉜다.")]
-        [SerializeField] private Vector2 groupRushHours = new Vector2(11f, 13f);
-        [Range(0f, 1f)] [SerializeField] private float groupRushShare = 0.3f;
         [Tooltip("벨이 울리는 시간(초)과, 받지 못했을 때 다시 울리기까지의 게임 분.")]
         [SerializeField] private float groupRingSeconds = 20f;
         [SerializeField] private float groupRetryMinutes = 60f;
@@ -167,15 +166,8 @@ namespace Dosirak.Data
 
         public int RollGroupCount() => UnityEngine.Random.Range(groupCount.x, groupCount.y + 1);
 
-        // 단체 전화가 올 시각(게임 분). 바쁜 시각은 groupRushShare 확률로만 뽑는다.
-        public float RollGroupCallMinutes()
-        {
-            if (UnityEngine.Random.value < groupRushShare) return UnityEngine.Random.Range(groupRushHours.x, groupRushHours.y) * 60f;
-            var before = groupRushHours.x - groupCallHours.x;
-            var hour = groupCallHours.x + UnityEngine.Random.Range(0f, before + groupCallHours.y - groupRushHours.y);
-            if (hour > groupRushHours.x) hour += groupRushHours.y - groupRushHours.x;
-            return hour * 60f;
-        }
+        // 단체 전화가 올 시각(게임 분).
+        public float RollGroupCallMinutes() => UnityEngine.Random.Range(groupCallHours.x, groupCallHours.y) * 60f;
 
         // 지금 전화를 받았을 때 찾으러 올 시각(게임 분).
         public float RollGroupPickupMinutes(float now, float minutesPerSecond)
@@ -205,41 +197,41 @@ namespace Dosirak.Data
             return order;
         }
 
-        // 그날 주문 계획. 기사가 문 닫은 뒤에 도착할 배달 건은 제때 도착하는 시각 안에서 다시 뽑는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
-        // 건수와 메뉴 총수를 먼저 뽑고 건마다 메뉴 수를 나눈 뒤, 시각을 rush 곡선 비율로 뽑아 이른 순으로 둔다.
-        public List<PlannedOrder> PlanDay(float openMinutes, int level, float closeMinutes, float secondsLeft)
+        // 그날 주문 계획. openMinutes부터 마지막 주문 시각까지를 건수만큼 똑같은 칸으로 나누고, 칸마다 한 건을 가운데쯤에 둬서 한꺼번에 몰리지 않게 한다.
+        // 첫 건은 방문 손님이고, 나머지 중 무작위 건이 배달이다. 기사가 문 닫은 뒤에 도착할 늦은 건은 배달로 뽑지 않는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
+        public List<PlannedOrder> PlanDay(int day, float openMinutes, int level, float closeMinutes, float secondsLeft)
         {
-            var orderCount = Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
-            var deliveries = Mathf.RoundToInt(orderCount * deliveryShare);
+            var orderCount = day == 2 && secondDayOrders > 0 ? secondDayOrders : Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
             var plan = new List<PlannedOrder>();
-            var fromHour = openMinutes / 60f;
-            var toHour = Mathf.Max(fromHour, lastOrderHour);
+            var canDeliver = new List<PlannedOrder>();
+            var slot = Mathf.Max(0f, lastOrderHour * 60f - openMinutes) / orderCount;
             for (var i = 0; i < orderCount; i++)
             {
-                var order = new PlannedOrder { Minutes = RushHour(fromHour, toHour) * 60f };
+                var length = i == 0 ? Mathf.Min(slot, firstGuestWithinMinutes) : slot;
+                var order = new PlannedOrder { Minutes = openMinutes + slot * i + length * RollInSlot() };
                 order.Menus.AddRange(RollMenus(RollMenuCount(), level));
                 plan.Add(order);
+                var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(order.Menus.Count) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
+                if (i > 0 && order.Minutes <= latest) canDeliver.Add(order);
             }
-            // 메뉴 수와 상관없이 무작위 건을 배달로 정한다.
-            for (var i = 0; i < deliveries; i++)
+            for (var left = Mathf.RoundToInt(orderCount * deliveryShare); left > 0 && canDeliver.Count > 0; left--)
             {
-                var j = UnityEngine.Random.Range(i, orderCount);
-                var swap = plan[i];
-                plan[i] = plan[j];
-                plan[j] = swap;
-                plan[i].Delivery = true;
-                var menuCount = plan[i].Menus.Count;
-                var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(menuCount) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
-                // 닫을 시각이 가까워 제때 올 수 없으면 방문 손님으로 둔다.
-                if (latest <= openMinutes) plan[i].Delivery = false;
-                else if (plan[i].Minutes > latest) plan[i].Minutes = RushHour(fromHour, latest / 60f) * 60f;
+                var pick = UnityEngine.Random.Range(0, canDeliver.Count);
+                canDeliver[pick].Delivery = true;
+                canDeliver.RemoveAt(pick);
             }
-            // 문을 연 뒤 firstGuestWithinMinutes 안에 방문 손님이 없으면 방문 손님 한 건을 그 안으로 당긴다.
-            var walkIns = plan.FindAll(o => !o.Delivery);
-            if (walkIns.Count > 0 && !walkIns.Exists(o => o.Minutes <= openMinutes + firstGuestWithinMinutes))
-                walkIns[UnityEngine.Random.Range(0, walkIns.Count)].Minutes = openMinutes + UnityEngine.Random.Range(0f, firstGuestWithinMinutes);
-            plan.Sort((a, b) => a.Minutes.CompareTo(b.Minutes));
             return plan;
+        }
+
+        // 칸 안의 자리(0~1). 바닥을 높인 정규분포라 가운데가 가장 잦고, 양 끝은 그 1/slotPeak쯤이다.
+        private float RollInSlot()
+        {
+            while (true)
+            {
+                var x = UnityEngine.Random.value;
+                var z = (x * 2f - 1f) / slotSpread;
+                if (UnityEngine.Random.value * slotPeak <= 1f + (slotPeak - 1f) * Mathf.Exp(-0.5f * z * z)) return x;
+            }
         }
 
         // 그날 계획의 방문 손님 사이 최소 간격(게임 분). 방문 손님 평균 간격의 walkInGapShare배다.
@@ -250,23 +242,6 @@ namespace Dosirak.Data
                 if (!order.Delivery) walkIns++;
             if (walkIns == 0) return 0f;
             return Mathf.Max(0f, lastOrderHour * 60f - openMinutes) / walkIns * walkInGapShare;
-        }
-
-        // from시부터 to시 사이에서 rush 곡선 높이에 비례하게 시각 하나를 뽑는다.
-        private float RushHour(float from, float to)
-        {
-            const int steps = 120;
-            var total = 0f;
-            for (var i = 0; i < steps; i++) total += Mathf.Max(0f, rush.Evaluate(Mathf.Lerp(from, to, (i + 0.5f) / steps)));
-            if (total <= 0f) return UnityEngine.Random.Range(from, to);
-            var roll = UnityEngine.Random.value * total;
-            for (var i = 0; i < steps; i++)
-            {
-                var weight = Mathf.Max(0f, rush.Evaluate(Mathf.Lerp(from, to, (i + 0.5f) / steps)));
-                if (roll <= weight) return Mathf.Lerp(from, to, (i + roll / weight) / steps);
-                roll -= weight;
-            }
-            return to;
         }
 
         public float WaitSeconds(int menuCount) => waitBaseSeconds + waitPerMenuSeconds * menuCount;

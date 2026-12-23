@@ -291,7 +291,7 @@ namespace Dosirak.Cooking
             foreach (var p in pieces)
             {
                 // 익히기 시작한 것은 냉장 보관할 날재료가 아니다.
-                if (p.Data.NeedsFridge && p.CookSeconds <= 0f) sheet.Cold = true;
+                if (p.KeepsInFridge) sheet.Cold = true;
                 var i = kinds.IndexOf(p.Data);
                 if (i < 0)
                 {

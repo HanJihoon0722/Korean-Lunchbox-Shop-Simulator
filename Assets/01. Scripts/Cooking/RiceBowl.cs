@@ -1,4 +1,4 @@
-// 일회용 보울. 주걱으로 밥을 담거나 보울을 들고 밥솥에 대어 바로 담고, 밥이 있으면 썬 치킨과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹으면 테이프로 붙인다
+// 일회용 보울. 주걱으로 밥을 담거나 보울을 들고 밥솥에 대어 바로 담고, 밥이 있으면 썬 치킨(이나 튀긴 햄)과 계란지단을 순서 없이 하나씩 얹는다. 지단은 밥 윗면을 덮는 층으로 보인다. 담긴 것이 메뉴와 맞을 때만 뚜껑을 덮고, 덮으면 그 메뉴가 되며 뚜껑 위에 소스를 얹으면 테이프로 붙인다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -15,6 +15,8 @@ namespace Dosirak.Cooking
         [Tooltip("설명 패널 밥 줄의 아이콘.")]
         [SerializeField] private Texture2D riceIcon;
         [SerializeField] private ItemData chickenKind;
+        [Tooltip("썬 치킨 대신 얹는 튀긴 햄(햄마요). 치킨과 햄은 하나만 얹는다.")]
+        [SerializeField] private ItemData hamKind;
         [SerializeField] private ItemData jidanKind;
         [Header("썬 치킨. 물건 대신 낱개 조각을 가운데를 둘러 비스듬히 눕혀 원을 그린다")]
         [Tooltip("원 가운데(보울 로컬 m). y는 쓰지 않는다.")]
@@ -69,6 +71,7 @@ namespace Dosirak.Cooking
         private float menuHold;
         private float menuCool;
         private float menuTimer;
+        // 얹은 고기(썬 치킨이나 튀긴 햄).
         private Item chicken;
         private Item jidan;
         private Item lid;
@@ -128,7 +131,11 @@ namespace Dosirak.Cooking
             if (riceGrams <= 0) return false;
             if (lid != null) return item.IsPiece && sauce == null && Menu.Sauce != null && item.Data == Menu.Sauce;
             if (item.Data == lidKind) return !(item.TryGetComponent<TrayNest>(out var stack) && stack.HasUpper) && FindMenu() != null;
-            return item.IsPiece && ((item.Data == chickenKind && chicken == null) || (item.Data == jidanKind && jidan == null));
+            if (!item.IsPiece) return false;
+            if (item.Data == jidanKind) return jidan == null;
+            if (chicken != null) return false;
+            // 햄은 슬라이서를 거치지 않으므로 잘 튀겨졌는지 여기서 본다.
+            return item.Data == chickenKind || (hamKind != null && item.Data == hamKind && item.Doneness == Doneness.Good && !item.Frozen);
         }
 
         public void Receive(Item item)
@@ -151,7 +158,7 @@ namespace Dosirak.Cooking
                 item.PutInto(transform, lidPosition);
                 return;
             }
-            if (item.Data == chickenKind) chicken = item;
+            if (item.Data != jidanKind) chicken = item;
             else
             {
                 jidan = item;

@@ -61,6 +61,8 @@ namespace Dosirak.Cooking
         // 튀긴 기름 상태에 따른 익힘 점수 배율. 깨끗한 기름이면 1이고, 더러운 기름에서 튀긴 적이 있으면 그중 가장 낮은 값이다.
         public float OilScore { get; private set; } = 1f;
         public bool IsCookable => profile != null;
+        // 냉장고 안에 두어야 다음 날 남는 상태인지. 튀기는 재료는 익히기 전만, 썬 치킨처럼 익는 재료가 아닌 것은 늘 그렇다.
+        public bool KeepsInFridge => data != null && data.NeedsFridge && (CookSeconds <= 0f || data.CookProfile == null);
         public Doneness Doneness => profile != null ? profile.Evaluate(CookSeconds) : Doneness.Good;
         // 보온 기구 안에 있는 동안 켜진다. 켜져 있으면 온도가 떨어지지 않는다.
         public bool KeepWarm { get; set; }
@@ -186,7 +188,7 @@ namespace Dosirak.Cooking
         {
             if (data == null) return;
             sheet.Title = data.DisplayName;
-            if (data.NeedsFridge && CookSeconds <= 0f) sheet.Cold = true;
+            if (KeepsInFridge) sheet.Cold = true;
             // 겹친 더미(보울, 뚜껑, 트레이)는 이름 오른쪽에 모두 몇 개인지 보인다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.InStack)
                 sheet.Title = Loc.Get("stack.title", data.DisplayName, nest.StackCount);

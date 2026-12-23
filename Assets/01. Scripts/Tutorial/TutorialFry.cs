@@ -80,7 +80,8 @@ namespace Dosirak.Tutorial
                         trayed++;
                         FilledTray = holder.transform;
                     }
-                    else if (Held(item)) carried = item;
+                    // 손에 든 것과, 튀김기 칸이 아닌 곳에 내려놓은 바구니에 든 것도 트레이에 담을 때까지 안내한다.
+                    else if (Held(item) || (!basket && carried == null)) carried = item;
                 }
                 else if (basket)
                 {

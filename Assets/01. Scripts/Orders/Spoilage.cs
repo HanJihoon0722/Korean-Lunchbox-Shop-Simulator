@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Dosirak.Orders
 {
     // 규칙(GDD 3절 "보관과 폐기").
-    // 냉장 재료(익히기 전)는 냉장고 안에 있어야 남는다. 튀기거나 데운 음식은 어디 있든 사라진다.
+    // 냉장 재료(익히기 전의 재료와 썬 치킨)는 냉장고 안에 있어야 남는다. 그 밖의 튀기거나 데운 음식은 어디 있든 사라진다.
     // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 도시락과 봉투는 통째로 사라진다.
     // 지은 밥은 냉장고에 넣어도 사라진다.
     public class Spoilage : MonoBehaviour
@@ -74,7 +74,7 @@ namespace Dosirak.Orders
                 if (box.HoldsChilled && !InFridge(box.transform.position)) found.Add(box.gameObject);
             foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
             {
-                if (!item.IsPiece || !item.Data.NeedsFridge || item.CookSeconds > 0f) continue;
+                if (!item.IsPiece || !item.KeepsInFridge) continue;
                 if (item.GetComponentInParent<CardboardBox>() != null || item.GetComponentInParent<RiceBowl>() != null) continue;
                 var holder = item.GetComponentInParent<PieceContainer>();
                 var place = holder != null ? holder.gameObject : item.gameObject;
@@ -82,11 +82,11 @@ namespace Dosirak.Orders
             }
         }
 
-        // 냉장 재료는 익히기 전이면 냉장고 안에서만 남는다. 그 밖의 음식(튀긴 것, 데운 것, 밥)은 다음 날 남지 않는다.
+        // 냉장 재료(익히기 전의 재료와 썬 치킨)는 냉장고 안에서만 남는다. 그 밖의 음식(튀긴 것, 데운 것, 밥)은 다음 날 남지 않는다.
         private static bool Spoils(Item item, bool inFridge)
         {
             var data = item.Data;
-            if (data.NeedsFridge && item.CookSeconds <= 0f) return !inFridge;
+            if (item.KeepsInFridge) return !inFridge;
             return data.UsesTemperature || item.CookSeconds > 0f;
         }
 

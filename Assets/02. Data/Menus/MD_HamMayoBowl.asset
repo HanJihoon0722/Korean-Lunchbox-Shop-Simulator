@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f221773aebd551f4fb0b1e016618a580, type: 3}
+  m_Name: MD_HamMayoBowl
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.MenuData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: MD_HamMayoBowl
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  steps:
+  - {fileID: 11400000, guid: e927d21b9f1fb47418491703b3a4d66a, type: 2}
+  - {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
+  packaging: []
+  sauce: {fileID: 11400000, guid: 70b9341053305d548af98810ccfd0f83, type: 2}
+  icon: {fileID: 2800000, guid: f74818481a5bf3f45b7687e9768718a2, type: 3}
+  price: 5500
+  unlockLevel: 2
+  references:
+    version: 2
+    RefIds: []

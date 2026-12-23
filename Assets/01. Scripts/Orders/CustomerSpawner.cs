@@ -107,7 +107,7 @@ namespace Dosirak.Orders
         public void PlanRest()
         {
             plan.Clear();
-            plan.AddRange(flow.PlanDay(day.Minutes, MenuLevel, day.CloseMinutes, day.SecondsLeft));
+            plan.AddRange(flow.PlanDay(day.Day, day.Minutes, MenuLevel, day.CloseMinutes, day.SecondsLeft));
             walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
         }
 

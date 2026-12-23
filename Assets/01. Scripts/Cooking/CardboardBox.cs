@@ -200,6 +200,9 @@ namespace Dosirak.Cooking
             return bottom;
         }
 
+        // 맨손 왼쪽 클릭으로 꺼낼 것. 나중에 담은(위층) 것부터다. 비었으면 null이다.
+        public Item NextPack => slots == null ? null : System.Array.FindLast(slots, bag => bag != null);
+
         private int FreeSlot() => System.Array.IndexOf(slots, null);
 
         private void Place(int index, Item bag)
