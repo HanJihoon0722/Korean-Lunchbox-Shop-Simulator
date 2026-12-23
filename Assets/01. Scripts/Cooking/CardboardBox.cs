@@ -71,7 +71,9 @@ namespace Dosirak.Cooking
             // 이름이 이미 "상자"로 끝나면 상자를 한 번 더 붙이지 않고, 봉지도 아니므로 "봉지"도 붙이지 않는다.
             var isBox = name.EndsWith(Loc.Get("box.title", "").Trim());
             sheet.Title = isBox ? name : Loc.Get("box.title", name);
-            sheet.AddRow(contentsIcon, fillKind != null && !isBox ? Loc.Get("box.bags", name) : name, $"x{count}");
+            // 상품 이름이 담긴 용기 이름과 같으면(햄 캔) 이미 용기 이름이므로 "팩"을 붙이지 않는다.
+            var isPack = fillKind != null && !isBox && name != bagKind.DisplayName;
+            sheet.AddRow(contentsIcon, isPack ? Loc.Get("box.bags", name) : name, $"x{count}");
             sheet.Cold = fillKind != null && fillKind.NeedsFridge;
         }
 

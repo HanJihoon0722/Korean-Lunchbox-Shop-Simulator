@@ -87,6 +87,8 @@ namespace Dosirak.Orders
         {
             var data = item.Data;
             if (item.KeepsInFridge) return !inFridge;
+            // 냉장 재료가 아닌 튀김 재료(캔 햄)는 튀기기 전이면 어디에 두어도 남는다.
+            if (data.CookProfile != null && item.CookSeconds <= 0f) return false;
             return data.UsesTemperature || item.CookSeconds > 0f;
         }
 

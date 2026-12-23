@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004b8afa0776eee42be007c77799d68a, type: 3}
+  m_Name: CP_Ham
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CookProfileData
+  goodFrom: 18
+  burntFrom: 27
+  gaugeSeconds: 30
+  blendSeconds: 0.3
+  rawMaterial: {fileID: 2100000, guid: 6a54da9b55422e94b8cb60f803c92cce, type: 2}
+  goodMaterial: {fileID: 2100000, guid: 5ebb78046bfd5e24a91a129d9e78b7ed, type: 2}
+  burntMaterial: {fileID: 2100000, guid: 87acbb7ec2c359a46bd90978d23ccbc1, type: 2}
+  rawColor: {r: 0.93, g: 0.65, b: 0.62, a: 1}
+  goodColor: {r: 0.8, g: 0.45, b: 0.25, a: 1}
+  burntColor: {r: 0.25, g: 0.15, b: 0.08, a: 1}

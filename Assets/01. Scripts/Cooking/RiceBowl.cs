@@ -17,6 +17,10 @@ namespace Dosirak.Cooking
         [SerializeField] private ItemData chickenKind;
         [Tooltip("썬 치킨 대신 얹는 튀긴 햄(햄마요). 치킨과 햄은 하나만 얹는다.")]
         [SerializeField] private ItemData hamKind;
+        [Tooltip("햄 한 조각의 밑면 높이(보울 로컬 m. 지단이 있으면 jidanLift만큼 더 올라간다)와 기울기(도), 원래 크기에 대한 배율. 썰지 않고 통째로 한 장을 얹는다.")]
+        [SerializeField] private float hamBaseY = 0.043f;
+        [SerializeField] private float hamTilt = 6f;
+        [SerializeField] private float hamScale = 1f;
         [SerializeField] private ItemData jidanKind;
         [Header("썬 치킨. 물건 대신 낱개 조각을 가운데를 둘러 비스듬히 눕혀 원을 그린다")]
         [Tooltip("원 가운데(보울 로컬 m). y는 쓰지 않는다.")]
@@ -237,6 +241,13 @@ namespace Dosirak.Cooking
             chickenShown.Clear();
             if (chicken == null) return;
             var rng = new System.Random(seed);
+            if (chicken.Data == hamKind)
+            {
+                var hamY = hamBaseY + (jidan != null ? jidanLift : 0f);
+                AddTopping("햄", chicken.Data.Mesh, chicken.GetComponentInChildren<MeshRenderer>(true).sharedMaterials,
+                    new Vector3(chickenPosition.x, hamY, chickenPosition.z), Quaternion.Euler(hamTilt, Next(rng, 0f, 360f), 0f), hamScale);
+                return;
+            }
             var start = Next(rng, 0f, 360f);
             var baseY = chickenBaseY + (jidan != null ? jidanLift : 0f);
             var mats = chicken.GetComponentInChildren<MeshRenderer>(true).sharedMaterials;
@@ -262,15 +273,20 @@ namespace Dosirak.Cooking
                 var lift = ext.x * Mathf.Sin(tilt) + ext.z * Mathf.Sin(roll * Mathf.Deg2Rad) + (isEnd ? ext.y * 2f : 0f) + i * chickenStack;
                 var center = new Vector3(chickenPosition.x, baseY + lift, chickenPosition.z)
                     + outward * Next(rng, chickenRadius.x, chickenRadius.y);
-                var go = new GameObject("치킨 조각");
-                go.transform.SetParent(transform, false);
-                go.transform.SetLocalPositionAndRotation(center, rotation);
-                go.transform.localScale = Vector3.one * chickenScale;
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterials = mats;
-                chickenShown.Add(r);
+                AddTopping("치킨 조각", mesh, mats, center, rotation, chickenScale);
             }
+        }
+
+        private void AddTopping(string label, Mesh mesh, Material[] mats, Vector3 position, Quaternion rotation, float scale)
+        {
+            var go = new GameObject(label);
+            go.transform.SetParent(transform, false);
+            go.transform.SetLocalPositionAndRotation(position, rotation);
+            go.transform.localScale = Vector3.one * scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            chickenShown.Add(r);
         }
 
         // 보울에 든 채 식어 얼어붙으면 치킨 조각도 서리빛으로 바꾼다.
