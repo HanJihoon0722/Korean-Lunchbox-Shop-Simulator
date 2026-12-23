@@ -42,10 +42,13 @@ namespace Dosirak.Orders
         [SerializeField] private CanvasGroup guestGlow;
         [SerializeField] private RawImage guestImage;
         [SerializeField] private float guestSeconds = 0.5f;
-        [Tooltip("손님 뒤에 비치는 빛은 손님이 말할 때 1, 사장이 말할 때 이 값이다.")]
-        [Range(0f, 1f)] [SerializeField] private float quietAlpha = 0.25f;
+        [Tooltip("손님이 말하지 않을 때 손님에게 곱하는 색과 뒤쪽 빛의 세기. 말할 때는 둘 다 1이다.")]
+        [SerializeField] private Color quietColor = new Color(0.22f, 0.22f, 0.25f);
+        [Range(0f, 1f)] [SerializeField] private float quietGlow = 0.12f;
+        [Tooltip("말하는 사람이 바뀔 때 밝기가 바뀌는 데 걸리는 시간(초).")]
+        [SerializeField] private float quietSeconds = 0.2f;
         [Tooltip("전화를 받고 화면이 어두워지기까지(초). 수화기를 드는 모습이 보인다.")]
-        [SerializeField] private float pickUpSeconds = 0.35f;
+        [SerializeField] private float pickUpSeconds = 0.5f;
 
         [Header("말")]
         [SerializeField] private TMP_Text nameText;
@@ -69,6 +72,8 @@ namespace Dosirak.Orders
         [SerializeField] private Color normalBox = Color.white;
         [SerializeField] private Color pickedBox = new Color(1f, 0.83f, 0.42f);
         [SerializeField] private float pickedScale = 1.06f;
+        [Tooltip("고른 칸이 커지고 색이 바뀌는 빠르기(1/초). 클수록 빠르다.")]
+        [SerializeField] private float pickedSpeed = 14f;
         [Tooltip("고르기가 뜨고 이 시간(초)이 지나야 고를 수 있다. 대화를 빨리 넘기다 잘못 고르지 않게 한다.")]
         [SerializeField] private float choiceGuard = 0.3f;
 
@@ -83,6 +88,8 @@ namespace Dosirak.Orders
         private Vector2 arrowHome;
         private float timeScale;
         private bool open;
+        // 손님의 밝기. 1이면 말하는 중, 0이면 듣는 중이다.
+        private float guestLight;
 
         private void Awake()
         {
@@ -103,7 +110,7 @@ namespace Dosirak.Orders
             if (open) Resume();
         }
 
-        // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나면 answered(수락 여부)를 부른다.
+        // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나 화면이 닫히면 answered(수락 여부)를 부른다.
         public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered)
         {
             if (open) return;
@@ -130,10 +137,10 @@ namespace Dosirak.Orders
         {
             yield return new WaitForSecondsRealtime(pickUpSeconds);
             speech.text = "";
-            nameText.text = Loc.Get("phone.guestName");
+            ShowSpeaker(talk[0]);
+            LightGuest(talk[0].Guest ? 1f : 0f);
             arrow.gameObject.SetActive(false);
             choices.SetActive(false);
-            guestGlow.alpha = 1f;
             root.SetActive(true);
             var total = Mathf.Max(dimSeconds, boxSeconds, guestSeconds);
             for (var t = 0f; t < total; t += Time.unscaledDeltaTime)
@@ -171,14 +178,14 @@ namespace Dosirak.Orders
         // 한 줄을 한 글자씩 찍는다. 찍는 중에 누르면 다 보이고, 다 보인 뒤에 누르면 다음으로 넘어간다.
         private IEnumerator Say(Line line)
         {
-            nameText.text = Loc.Get(line.Guest ? "phone.guestName" : "phone.ownerName");
+            ShowSpeaker(line);
             speech.text = line.Text;
             speech.maxVisibleCharacters = 0;
             speech.ForceMeshUpdate();
             var count = speech.textInfo.characterCount;
             var shown = 0f;
             var sounded = -lettersPerSound;
-            var target = line.Guest ? 1f : quietAlpha;
+            var target = line.Guest ? 1f : 0f;
             yield return null;
             while (shown < count)
             {
@@ -191,10 +198,10 @@ namespace Dosirak.Orders
                     voice.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
                     voice.PlayOneShot(line.Guest ? guestLetter : ownerLetter);
                 }
-                guestGlow.alpha = Mathf.MoveTowards(guestGlow.alpha, target, Time.unscaledDeltaTime * 4f);
+                LightGuest(Mathf.MoveTowards(guestLight, target, Time.unscaledDeltaTime / quietSeconds));
                 yield return null;
             }
-            guestGlow.alpha = target;
+            LightGuest(target);
             arrow.gameObject.SetActive(true);
             while (!Pressed())
             {
@@ -204,6 +211,15 @@ namespace Dosirak.Orders
             arrow.gameObject.SetActive(false);
         }
 
+        private void ShowSpeaker(Line line) => nameText.text = Loc.Get(line.Guest ? "phone.guestName" : "phone.ownerName");
+
+        private void LightGuest(float light)
+        {
+            guestLight = light;
+            guestImage.color = Color.Lerp(quietColor, Color.white, light);
+            guestGlow.alpha = Mathf.Lerp(quietGlow, 1f, light);
+        }
+
         private bool Pressed() => confirm.WasPressedThisFrame() || click.WasPressedThisFrame();
 
         // 가운데에 위아래로 놓인 수락과 거절을 고른다. 마우스를 올려 누르거나, 위아래 키로 옮기고 확인 키를 누른다.
@@ -211,6 +227,11 @@ namespace Dosirak.Orders
         {
             choiceTexts[0].text = Loc.Get("pos.accept");
             choiceTexts[1].text = Loc.Get("pos.reject");
+            foreach (var box in choiceBoxes)
+            {
+                box.color = normalBox;
+                box.rectTransform.localScale = Vector3.one;
+            }
             choices.SetActive(true);
             var index = 0;
             var mouse = point.ReadValue<Vector2>();
@@ -224,8 +245,10 @@ namespace Dosirak.Orders
                 if (down.WasPressedThisFrame()) index = 1;
                 for (var i = 0; i < choiceBoxes.Length; i++)
                 {
-                    choiceBoxes[i].color = i == index ? pickedBox : normalBox;
-                    choiceBoxes[i].rectTransform.localScale = Vector3.one * (i == index ? pickedScale : 1f);
+                    var step = 1f - Mathf.Exp(-pickedSpeed * Time.unscaledDeltaTime);
+                    var scale = Vector3.one * (i == index ? pickedScale : 1f);
+                    choiceBoxes[i].color = Color.Lerp(choiceBoxes[i].color, i == index ? pickedBox : normalBox, step);
+                    choiceBoxes[i].rectTransform.localScale = Vector3.Lerp(choiceBoxes[i].rectTransform.localScale, scale, step);
                 }
                 if (wait >= choiceGuard)
                 {

@@ -43,9 +43,11 @@ namespace Dosirak.Orders
 
         [Header("수화기")]
         [SerializeField] private Transform handset;
-        [Tooltip("받는 동안 수화기가 가 있는 자리.")]
-        [SerializeField] private Transform handsetUp;
-        [SerializeField] private float liftSpeed = 9f;
+        [Tooltip("받는 동안 수화기를 대는 귀 자리(카메라 기준). 화면 밖이라 통화 중에는 수화기가 보이지 않는다.")]
+        [SerializeField] private Vector3 earOffset = new Vector3(-0.2f, -0.08f, 0f);
+        [Tooltip("수화기를 귀까지 들거나 내려놓는 데 걸리는 시간(초)과, 가는 길에 위로 휘는 높이(m).")]
+        [SerializeField] private float liftSeconds = 0.45f;
+        [SerializeField] private float liftArc = 0.12f;
         [Tooltip("놓여 있을 때 보이는 늘어진 줄.")]
         [SerializeField] private GameObject restCord;
         [Tooltip("받는 동안 보이는 당겨진 줄. 앞(z)으로 cordLength만큼 뻗은 모델이고, 두 끝에 맞춰 늘인다.")]
@@ -59,8 +61,10 @@ namespace Dosirak.Orders
         [SerializeField] private CallScreen screen;
         [Tooltip("전화하는 손님. 받을 때마다 하나를 골라 통화 화면에는 검은 모습을 보이고, 찾으러 올 때는 그 손님이 온다.")]
         [SerializeField] private Caller[] callers;
-        [Tooltip("주문하는 말의 문자열 키. 받을 때마다 하나를 고른다. {0}은 메뉴 이름, {1}은 개수다.")]
-        [SerializeField] private string[] orderKeys = { "phone.order1", "phone.order2", "phone.order3" };
+        [Tooltip("손님 말투의 수. 말투마다 phone.order, phone.acceptReply, phone.rejectReply 뒤에 1부터 번호를 붙인 문자열이 있다.")]
+        [SerializeField] private int guestStyles = 8;
+        [Tooltip("사장 말의 수. phone.hello, phone.accept, phone.reject 뒤에 1부터 번호를 붙인 문자열이 있다.")]
+        [SerializeField] private int ownerLines = 3;
 
         [Header("예약 메모지")]
         [SerializeField] private GameObject memo;
@@ -86,6 +90,8 @@ namespace Dosirak.Orders
         private int count;
         private float pickupMinutes;
         private OrderCustomer guest;
+        // 지난 통화의 손님 말투. 같은 말투가 잇달아 나오지 않게 한다.
+        private int lastStyle;
 
         public bool Busy => state != State.Idle;
         public string UseLabel => state == State.Ringing ? Loc.Get("phone.answer") : "";
@@ -165,22 +171,32 @@ namespace Dosirak.Orders
             state = State.Talking;
             ringer.Stop();
             pickupMinutes = flow.RollGroupPickupMinutes(day.Minutes, day.MinutesPerSecond);
-            var clock = BusinessDay.Clock(pickupMinutes);
+            var hour = Mathf.FloorToInt(pickupMinutes / 60f);
+            var minute = Mathf.RoundToInt(pickupMinutes % 60f);
+            var clock = minute == 0 ? Loc.Get("phone.hour", hour) : Loc.Get("phone.hourMinute", hour, minute);
             var caller = callers[Random.Range(0, callers.Length)];
+            var style = Random.Range(1, guestStyles + 1);
+            if (style == lastStyle) style = style % guestStyles + 1;
+            lastStyle = style;
             var talk = new[]
             {
-                Guest("phone.hello"),
-                Owner("phone.helloReply"),
-                Guest(orderKeys[Random.Range(0, orderKeys.Length)], menu.DisplayName, count),
-                Guest("phone.pickup", clock),
+                new CallScreen.Line(false, OwnerLine("phone.hello")),
+                new CallScreen.Line(true, Loc.Get("phone.order" + style, clock, menu.DisplayName, count)),
             };
-            var accepted = new[] { Owner("phone.accept", clock), Guest("phone.acceptReply") };
-            var rejected = new[] { Owner("phone.reject"), Guest("phone.rejectReply") };
+            var accepted = new[]
+            {
+                new CallScreen.Line(false, OwnerLine("phone.accept", clock)),
+                new CallScreen.Line(true, Loc.Get("phone.acceptReply" + style)),
+            };
+            var rejected = new[]
+            {
+                new CallScreen.Line(false, OwnerLine("phone.reject")),
+                new CallScreen.Line(true, Loc.Get("phone.rejectReply" + style)),
+            };
             screen.Open(caller.silhouette, talk, accepted, rejected, accept => Answer(accept, caller.body));
         }
 
-        private static CallScreen.Line Guest(string key, params object[] args) => new CallScreen.Line(true, Loc.Get(key, args));
-        private static CallScreen.Line Owner(string key, params object[] args) => new CallScreen.Line(false, Loc.Get(key, args));
+        private string OwnerLine(string key, params object[] args) => Loc.Get(key + Random.Range(1, ownerLines + 1), args);
 
         // 거절해도 아무 일도 없다. 돈을 더 벌지 못할 뿐이다.
         private void Answer(bool accept, GameObject body)
@@ -231,13 +247,21 @@ namespace Dosirak.Orders
             body.localRotation = Quaternion.Euler(0f, shake, shake * 0.6f);
         }
 
-        // 받으면 수화기를 들어 올리고 줄을 두 끝에 맞춰 당긴다. 통화 중에는 게임이 멈춰 있어 멈추지 않는 시간으로 잰다.
+        // 받으면 수화기를 플레이어 귀로 가져가고 줄을 두 끝에 맞춰 당긴다. 통화 중에는 게임이 멈춰 있어 멈추지 않는 시간으로 잰다.
         private void MoveHandset()
         {
-            lift = Mathf.Lerp(lift, state == State.Talking ? 1f : 0f, 1f - Mathf.Exp(-liftSpeed * Time.unscaledDeltaTime));
-            if (state != State.Talking && lift < 0.02f) lift = 0f;
-            handset.localPosition = Vector3.Lerp(restPosition, handsetUp.localPosition, lift);
-            handset.localRotation = Quaternion.Slerp(restRotation, handsetUp.localRotation, lift);
+            lift = Mathf.MoveTowards(lift, state == State.Talking ? 1f : 0f, Time.unscaledDeltaTime / liftSeconds);
+            handset.localPosition = restPosition;
+            handset.localRotation = restRotation;
+            if (lift > 0f)
+            {
+                // 줄이 꽂힌 쪽(앞, z)이 입으로 내려가고 등(위, y)이 머리 바깥을 본다.
+                var head = Camera.main.transform;
+                var ear = Quaternion.LookRotation(head.forward * 0.3f - head.up, -head.right);
+                var way = Mathf.SmoothStep(0f, 1f, lift);
+                handset.position = Vector3.Lerp(handset.position, head.TransformPoint(earOffset), way) + Vector3.up * (Mathf.Sin(way * Mathf.PI) * liftArc);
+                handset.rotation = Quaternion.Slerp(handset.rotation, ear, way);
+            }
             var lifted = lift > 0f;
             if (restCord.activeSelf == lifted) restCord.SetActive(!lifted);
             if (tautCord.gameObject.activeSelf != lifted) tautCord.gameObject.SetActive(lifted);

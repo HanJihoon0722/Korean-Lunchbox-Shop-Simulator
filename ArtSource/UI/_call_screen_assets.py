@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 
 for i in range(1, 5):  # 각진 윤곽을 흐린 뒤 다시 잘라 둥글리고, 왼쪽 위 가장자리에 푸른 빛을 얇게 얹는다
     m = Image.open(os.path.join(HERE, f"CallerMask_0{i}.png")).convert("L").filter(ImageFilter.GaussianBlur(9)).point(lambda v: max(0, min(255, (v - 118) * 14)))
-    rim = ImageChops.subtract(m, ImageChops.offset(m, 13, 7)).filter(ImageFilter.GaussianBlur(3)); im = Image.composite(Image.new("RGB", m.size, (96, 122, 168)), Image.new("RGB", m.size, (9, 10, 15)), rim.point(lambda v: int(v * .8)))
+    rim = ImageChops.subtract(m, ImageChops.offset(m, 13, 7)).filter(ImageFilter.GaussianBlur(3)); im = Image.composite(Image.new("RGB", m.size, (128, 156, 208)), Image.new("RGB", m.size, (34, 41, 64)), rim.point(lambda v: int(v * .8)))
     im.putalpha(m); im.resize((900, 1000), Image.LANCZOS).save(os.path.join(UI, f"T_UI_Caller_0{i}.png"))
 
 S = 4; N = 128 * S; box = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(box); r = lambda k, rad, c: d.rounded_rectangle((k * S, k * S, N - 1 - k * S, N - 1 - k * S), rad * S, fill=c)

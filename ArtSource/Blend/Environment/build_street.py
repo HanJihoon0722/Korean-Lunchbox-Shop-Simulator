@@ -38,7 +38,9 @@ class Mesh:
         P = [(math.cos(k * 2 * math.pi / n), math.sin(k * 2 * math.pi / n)) for k in range(n)]
         for k in range(n): a, b = P[k], P[(k + 1) % n]; self.quad([(x + r0 * a[0], y + r0 * a[1], z0), (x + r0 * b[0], y + r0 * b[1], z0), (x + r1 * b[0], y + r1 * b[1], z1), (x + r1 * a[0], y + r1 * a[1], z1)], uv, mat)
         if cap: self.quad([(x + r1 * a, y + r1 * b, z1) for a, b in P], (uv * 6)[:n], mat)
-    def grime(self, x0, x1, z0, z1, kind, y=-.012): self.face(x0, x1, z0, z1, y, GR[kind], GRIME)
+    def grime(self, x0, x1, z0, z1, kind, y=-.012):  # 긴 벽에서 그림이 옆으로 늘어나지 않게 제 비율에 가까운 폭으로 나눠, 하나 걸러 좌우를 뒤집어 잇는다
+        n = max(1, round((x1 - x0) / ((z1 - z0) * (2.1 if kind == "splash" else 1.5)))); w = (x1 - x0) / n; a, b, c, d = GR[kind]
+        for i in range(n): self.face(x0 + i * w, x0 + (i + 1) * w, z0, z1, y, [b, a, d, c] if i % 2 else [a, b, c, d], GRIME)
     def build(self, name, mats, scene):
         used = sorted(set(self.m)); me = bpy.data.meshes.new(name); me.from_pydata(self.v, [], self.f); uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for face in self.u for p in face for c in p])
         for i in used: me.materials.append(mats[i])
@@ -441,7 +443,7 @@ def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블�
         if x1 > x0 and y1 > y0: M.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(a / tile, b / tile) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], mat)
     def line(x0, x1, y0, y1, sw): M.flat(x0, x1, y0, y1, -.143, swatch(sw))
     cuts = [(-32.5, -26.4), (-13.0, -1.0), (11.4, 15.2)]  # 차가 드나드는 자리
-    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); M.box(L - 3, R + 3, 13.0, 13.2, RD, OW, CURB, "fd"); flat(-4.5, -1.26, -8.75, 8.1, OW + .003, 0)
+    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); M.box(L - 3, R + 3, 13.0, 13.2, RD, OW, CURB, "fd")  # 가게 옆 골목 바닥은 build_alley.py가 만든다
     x = L - 3
     for a, b in cuts + [(R + 3, R + 3)]:
         flat(max(x, L - 2.8), min(a, R + 2.8), 20.4, 23.75, OP, 2, 2); M.box(x, a, 20.2, 20.4, RD, OP, CURB, "bd")

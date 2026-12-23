@@ -15199,8 +15199,9 @@ MonoBehaviour:
   shakeRate: 14
   hopSpeed: 14
   handset: {fileID: 701494727}
-  handsetUp: {fileID: 1864439849}
-  liftSpeed: 9
+  earOffset: {x: -0.2, y: -0.08, z: 0}
+  liftSeconds: 0.45
+  liftArc: 0.12
   restCord: {fileID: 2054964511}
   tautCord: {fileID: 649362194}
   cordLength: 0.25
@@ -15216,10 +15217,8 @@ MonoBehaviour:
     silhouette: {fileID: 2800000, guid: c47aa0e35be4c6349b65b7425cf9f38e, type: 3}
   - body: {fileID: 7296818736855454420, guid: 1e702983913400042ac3fcd1173a6d37, type: 3}
     silhouette: {fileID: 2800000, guid: 92027b6c5f75f814098e15b3c28c2a4d, type: 3}
-  orderKeys:
-  - phone.order1
-  - phone.order2
-  - phone.order3
+  guestStyles: 8
+  ownerLines: 3
   memo: {fileID: 56815476}
   memoNumber: {fileID: 1233399040}
   memoIcon: {fileID: 942049613}
@@ -32518,6 +32517,7 @@ MonoBehaviour:
   - {fileID: 7169153054693281777}
   - {fileID: 8788349589095238863}
   - {fileID: 7876706668879474377}
+  - {fileID: 63638697537731797}
   lampIntensity:
     serializedVersion: 2
     m_Curve:
@@ -38160,7 +38160,6 @@ Transform:
   - {fileID: 2054964512}
   - {fileID: 649362194}
   - {fileID: 238257116}
-  - {fileID: 1864439849}
   m_Father: {fileID: 761804916}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1790443085
@@ -39683,8 +39682,10 @@ MonoBehaviour:
   guestGlow: {fileID: 48382569}
   guestImage: {fileID: 1385417361}
   guestSeconds: 0.5
-  quietAlpha: 0.25
-  pickUpSeconds: 0.35
+  quietColor: {r: 0.22, g: 0.22, b: 0.25, a: 1}
+  quietGlow: 0.12
+  quietSeconds: 0.2
+  pickUpSeconds: 0.5
   nameText: {fileID: 402252904}
   speech: {fileID: 1524253733}
   lettersPerSecond: 26
@@ -39705,6 +39706,7 @@ MonoBehaviour:
   normalBox: {r: 1, g: 1, b: 1, a: 1}
   pickedBox: {r: 1, g: 0.83, b: 0.42, a: 1}
   pickedScale: 1.06
+  pickedSpeed: 14
   choiceGuard: 0.3
 --- !u!82 &1845150171
 AudioSource:
@@ -40550,37 +40552,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0779a330faa692349a4f22fb494370cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.RicePot
---- !u!1 &1864439848
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1864439849}
-  m_Layer: 0
-  m_Name: "\uC218\uD654\uAE30 \uB4E0 \uC790\uB9AC"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1864439849
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864439848}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.3249626, y: 0.15230687, z: -0.0975897, w: 0.9282663}
-  m_LocalPosition: {x: 0.05, y: 0.17, z: 0.05}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1786081620}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1876262480
 GameObject:
   m_ObjectHideFlags: 0
@@ -41463,7 +41434,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fcf2205098851264f8a15a396167d243, type: 2}
+  - {fileID: 2100000, guid: 2ef82211ff937bb4fb4bc5f9933628a1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -46598,6 +46569,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+--- !u!108 &63638697537731797 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 2761513093092360782, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+  m_PrefabInstance: {fileID: 63638697537731796}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &563863387719898310
 Transform:
   m_ObjectHideFlags: 0

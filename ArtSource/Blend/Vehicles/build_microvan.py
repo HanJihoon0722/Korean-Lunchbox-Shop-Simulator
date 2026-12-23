@@ -64,6 +64,16 @@ def cyl(name, c, center, r, depth, axis, verts=24, bwid=0.006, seg=2):
     bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
     o = fin(name, bm, c)
     if bwid > 0: bevel(o, bwid, seg)
+# 옆면의 문 틈 선과 줄무늬를 바퀴 구멍(가장자리 둥글림 포함)만큼 잘라 타이어 위로 내려오지 않게 한다
+trim = []
+for y in WY:
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=0.372, radius2=0.372, depth=2.4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((0, y, WR)) @ Matrix.Rotation(math.pi/2, 4, 'Y'), verts=bm.verts)
+    me = bpy.data.meshes.new("Trim"); bm.to_mesh(me); bm.free(); c = bpy.data.objects.new("Trim", me); col.objects.link(c); trim.append(c)
+def cut_arch():
+    for o in parts:
+        if o.name.split(".")[0] in ("Seam", "Stripe") and not o.modifiers:
+            for c in trim: m = o.modifiers.new("Trim", "BOOLEAN"); m.object = c; m.solver = 'EXACT'
 
 # 옆 유리
 side_poly("WinFront", 9, [(-1.40,1.17),(-0.56,1.17),(-0.56,1.74),(-1.00,1.74)])
@@ -92,6 +102,7 @@ for y in (-0.50, 0.36, 0.80):
 y0, y1, z0, z1 = -1.30, 1.70, 0.52, 0.84
 for off, h, c, inset in ((0.0, 0.045, 8, 0.0), (0.065, 0.022, 7, 0.012)):
     side_poly("Stripe", c, [(y0+inset,z0+off),(y1-inset,z1+off),(y1-inset,z1+off+h),(y0+inset,z0+off+h)], 0.004, 0)
+cut_arch()
 for y in (-0.68, 0.20): side_poly("Handle", 1, [(y,1.05),(y+0.13,1.05),(y+0.13,1.09),(y,1.09)], 0.03, 0.006)
 # 앞
 box("BumperF", 1, (0,-1.735,0.31), (1.62,0.14,0.26), 0.03, 3)
@@ -177,7 +188,7 @@ for o in parts:
             uv.data[li].uv = (u0 + span*((a2 + 2.0)/4.0), v0 + span*((b2 + 2.0)/4.0))
     no = bpy.data.objects.new("P", me); col.objects.link(no); baked.append(no)
 for o in parts: bpy.data.objects.remove(o)
-for o in cutters: bpy.data.objects.remove(o)
+for o in cutters + trim: bpy.data.objects.remove(o)
 van = baked[0]
 with bpy.context.temp_override(active_object=van, object=van, selected_objects=baked, selected_editable_objects=baked):
     bpy.ops.object.join()
