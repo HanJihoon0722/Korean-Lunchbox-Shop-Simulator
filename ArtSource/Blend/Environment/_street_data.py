@@ -18,11 +18,13 @@ SHORT = "당구 요가 치과 한의원 피부과 노래방 태권도 PC방 미�
 NAMES = ["한빛빌딩", "가람타워", "동성상가", "대명빌딩", "새한프라자", "우정빌딩", "청솔빌딩", "명성상가", "금강빌딩", "은성빌딩", "삼정빌딩", "보광상가", "태양빌딩", "신흥상가", "장원빌딩", "한솔상가", "유성빌딩", "광명프라자", "서진빌딩", "동산상가", "영진빌딩", "제일상가"]
 NAMES = [n for n in NAMES if n not in ("제일상가", "한솔상가")]
 WALLS = ["brickW", "brickB", "brickC", "tile", "panel", "stucco", "stuccoY"]
+GAP = 0.8  # 붙어 선 건물 사이의 틈(m). 틈은 _GapA, B, C 모델이 채운다
 # 이름, 폭, 층, 깊이, 벽, 창 모양, 가게 수, 그 밖
 B = [dict(n="OppA", w=11, fl=4, d=10, wall="tile", st="punch", k=3, sideR=1), dict(n="OppB", w=9, fl=5, d=10, wall="brickC", st="glass", k=2, sideL=1, sideR=1), dict(n="OppC", w=9, fl=3, d=10, wall="brickB", st="ribbon", k=2, skR=6, sideL=1, sideR=1), dict(n="OppD", w=7.6, fl=4, d=10, wall="panel", st="stripe", k=1, skL=6, rnd=2.0, sideL=1, sideR=1),
-     dict(n="OwnA", w=9, fl=4, d=17, wall="stucco", st="punch", k=2, sideL=1), dict(n="OwnB", w=14, fl=3, d=10, wall="brickW", st="ribbon", k=4), dict(n="OwnC", w=10, fl=5, d=10, wall="panel", st="glass", k=3), dict(n="OwnD", w=7.5, fl=2, d=10, wall="stuccoY", st="punch", k=2), dict(n="OwnE", w=8.2, fl=3, d=10, wall="brickC", st="punch", k=2), dict(n="OwnF", w=8.5, fl=5, d=10, wall="tile", st="stripe", k=2, sideL=1)]
+     dict(n="OwnA", w=8.2, fl=4, d=17, wall="stucco", st="punch", k=2, sideL=1), dict(n="OwnB", w=13.2, fl=3, d=10, wall="brickW", st="ribbon", k=4), dict(n="OwnC", w=9.2, fl=5, d=10, wall="panel", st="glass", k=3), dict(n="OwnD", w=7.5, fl=2, d=10, wall="stuccoY", st="punch", k=2), dict(n="OwnE", w=5.8, fl=3, d=10, wall="brickC", st="punch", k=2, sideR=1), dict(n="OwnF", w=5.6, fl=5, d=10, wall="tile", st="stripe", k=1, sideL=1)]
 ends = [(14, 3, "brickB", "ribbon", 4), (12, 5, "panel", "glass", 3), (9, 2, "stucco", "punch", 2), (13, 4, "brickC", "punch", 3), (15, 3, "tile", "ribbon", 4), (12, 5, "brickW", "stripe", 3), (11, 4, "stuccoY", "punch", 3), (14, 3, "brickC", "ribbon", 3), (10, 5, "panel", "stripe", 2), (13, 4, "tile", "glass", 3), (9, 3, "brickB", "punch", 2), (18, 4, "stucco", "ribbon", 4)]
-B += [dict(n=("EndL%d" if i < 6 else "EndR%d") % (i % 6 + 1), w=a, fl=b, d=10, wall=c, st=e, k=k) for i, (a, b, c, e, k) in enumerate(ends)]
+B += [dict(n=("EndL%d" if i < 6 else "EndR%d") % (i % 6 + 1), w=a if i in (5, 6) else a - GAP, fl=b, d=10, wall=c, st=e, k=k) for i, (a, b, c, e, k) in enumerate(ends)]
+B.append(dict(n="LowShop", w=3.4, fl=1, d=5.4, wall="brickW", st="punch", k=1))  # 가게를 오른쪽으로 넓힐 때 치울 단층 가게
 SIGNS = {}
 R.shuffle(SHORT)
 def add(key, **k): SIGNS[key] = k; return key
@@ -39,7 +41,8 @@ for i, b in enumerate(B):
         bw = xs[j + 1] - xs[j]; w = bw - R.choice([.06, .06, .5, 1.0]); h = R.choice([.85, 1.05, 1.25, 1.5, 1.7]); w = max(w, 2.2)
         if len(nm) > 5: w = bw - .06
         if st == "letters": h = R.choice([.7, .85, 1.0])
-        s = dict(x0=xs[j], x1=xs[j + 1], w=w, h=h, off=R.uniform(-1, 1) * (bw - w) / 2, st=st, nm=nm, kind=kind, y=R.choice([.18, .3, .45]), aw=R.choice([0, 0, 6, 7, 8]), ex=R.choice([0, 1, 2, 3, 4, 5]), door=R.random(), font=R.choice(["BH", "DH", "JUA", "BH"]))
+        s = dict(x0=xs[j], x1=xs[j + 1], w=w, h=h, off=R.uniform(-1, 1) * (bw - w) / 2, st=st, nm=nm, kind=kind, y=R.choice([.18, .3, .45]), aw=R.choice([0, 0, 6, 7, 8]), ex=R.choice([0, 1, 2, 3, 4, 5]), door=R.random(), font=R.choice(["BH", "DH", "JUA", "BH"]), sub=sub)
+        s["dw"] = 1.0 / (bw - .4); s["dr"] = .06 + s["door"] * (.88 - s["dw"])  # 문이 유리 너비에서 차지하는 자리
         if st != "letters": s["sign"] = add(b["n"] + "_s%d" % j, t=nm, sub=sub, st="flex" if st == "photo" and kind not in (4, 7) else st, kind=kind, w=w, h=h, font=s["font"])
         if R.random() < (.8 if near else .4): s["pil"] = add(b["n"] + "_p%d" % j, t=nm if len(nm) <= 5 else sub.split()[0], sub="", st="blade", w=.5, h=2.0)
         b["shops"].append(s)
@@ -48,11 +51,11 @@ for i, b in enumerate(B):
             r = R.random()
             if r < .42: h = R.choice([.65, .8, .95]); b["ups"].append(("strip", f, j, add(b["n"] + "_u%d%d" % (f, j), t=nxt(), sub="", st=R.choice(["old", "panel", "flex"]), w=min(W / max(1, round(W / 4.2)) - .1, R.choice([3.0, 3.8, 4.4])), h=h)))
             elif r < .62: b["ups"].append(("vinyl", f, j, add(b["n"] + "_v%d%d" % (f, j), t=nxt(), sub="", st="vinyl", w=2.6, h=.6)))
-    n = R.choice([1, 2]) if b["fl"] > 2 else 1
+    n = R.choice([1, 2]) if b["fl"] > 2 else b["fl"] - 1
     for j in range(n): h = R.choice([1.6, 2.4, 3.4]); t = nxt() if h > 2 else SHORT.pop(0); b["ups"].append(("blade", 1, j, add(b["n"] + "_b%d" % j, t=t, sub="", st="blade", w=.75, h=h)))
     if b["fl"] > 2 and R.random() < .5: b["ups"].append(("banner", 0, 0, add(b["n"] + "_h", t=R.choice(["임대 문의 환영", "신규 회원 모집", "여름 특강 접수", "봄맞이 할인", "단체 예약 환영", "주차장 완비"]), sub="", st="banner", w=4.6, h=.75)))
 add("big_top", t="", sub="", st="base2", w=13, h=1.3); add("big_poster", t="한마음볼링", sub="건물 전체가 볼링장", st="poster", w=5, h=5); add("big_food", t="장터한우마을", sub="숯불구이 갈비탕", st="photo", w=9, h=1.4); add("big_left", t="갈비탕", sub="점심 특선", st="flex", w=2.4, h=2.4)
 for i in range(8): add("tw%d" % i, t=["정보처리학원", "간호조무사반", "이미용자격반", "제과제빵반", "용접기능반", "전기기사반", "회계실무반", "바리스타반"][i], sub="", st=["old", "panel", "flex"][i % 3], w=5.2, h=1.1)
 add("tw_side", t="배움터직업학원", sub="", st="blade", w=1.5, h=9)
 add("shoe", t="구두수선", sub="열쇠 도장", st="flex", w=1.7, h=.5); add("shoe2", t="구두수선", sub="", st="blade", w=.5, h=1.5); add("park", t="P", sub="골목공영주차장", st="parking", w=1.5, h=.75); add("park2", t="P", sub="고객 전용 주차장", st="parking", w=1.8, h=.7)
-for i, t in enumerate(["볶은콩 메밀", "옛날통닭", "햇마늘 직판", "수제 어묵", "오늘의 과일"]): add("st%d" % i, t=t, sub="", st="stand", w=.62, h=1.05)
+for i, t in enumerate(["볶은콩 메밀", "옛날통닭", "햇마늘 직판", "수제 어묵", "오늘의 과일", "오늘 할인", "신상 입고", "예약 환영"]): add("st%d" % i, t=t, sub="", st="stand", w=.62, h=1.05)

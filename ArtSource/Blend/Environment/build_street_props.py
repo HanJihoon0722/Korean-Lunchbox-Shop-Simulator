@@ -48,6 +48,7 @@ def pole(atlas, sc):
         M.box(-.05, .05, -.95, .95, z, z + .09, ALU)
         for y in (-.85, 0, .85) if z > 9 else (-.85, .85): tube(M, [(0, y, z + .09), (0, y, z + .16), (0, y, z + .25)], [.045, .055, .03], 6, CREAM, cap=True)
     tube(M, [(.42, 0, 6.9), (.42, 0, 7.0), (.42, 0, 7.75), (.42, 0, 7.85)], [.2, .25, .25, .18], 10, ALU, cap=True); M.box(.1, .3, -.05, .05, 7.1, 7.18, FRAME); M.box(.1, .3, -.05, .05, 7.55, 7.63, FRAME)
+    M.quad([(.42 + .2 * math.cos(-q * math.pi / 5), .2 * math.sin(-q * math.pi / 5), 6.9) for q in range(10)], swatch(ALU) * 3)  # 변압기 밑면
     M.box(-.32, -.13, -.16, .16, 5.6, 6.05, ACW); M.box(-.05, .05, -.26, -.12, 6.15, 6.3, FRAME); M.box(-.17, .17, -.21, -.17, 2.3, 2.75, CREAM); M.box(-.13, .13, -.215, -.205, 2.42, 2.63, AW1, "b")
     return single(M).build("SM_Env_UtilityPole", [atlas], sc)
 
