@@ -150,7 +150,7 @@ namespace Dosirak.Tutorial
         private GameObject keyFrame;
         private float keyDimTime;
         private int shownPending;
-        // 주방에 들인 뒤 외곽선을 그린 워머나 그 상자.
+        // 외곽선을 그린 워머 자리(워머를 든 동안)나, 주방에 들인 뒤의 워머 또는 그 상자.
         private GameObject warmerFetch;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
@@ -547,6 +547,8 @@ namespace Dosirak.Tutorial
             if (holding)
             {
                 next = warmerSpot.transform;
+                // 자리에 둔 보이지 않는 워머 모양(MeshFilter)에 외곽선을 그려 놓을 곳을 알린다.
+                fetch = warmerSpot.gameObject;
                 key = "tutorial.carry.placeWarmer";
                 height = warmerMarkerHeight;
             }

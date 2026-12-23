@@ -46694,6 +46694,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1902260003}
   - component: {fileID: 1902260004}
+  - component: {fileID: 1902260005}
   m_Layer: 0
   m_Name: "\uC6CC\uBA38 \uC790\uB9AC"
   m_TagString: Untagged
@@ -46716,6 +46717,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2101759150}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!33 &1902260005
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1902260002}
+  m_Mesh: {fileID: -4572013983969406783, guid: 6963265ac3ed90c438599a943b090906, type: 3}
 --- !u!114 &1902260004
 MonoBehaviour:
   m_ObjectHideFlags: 0
