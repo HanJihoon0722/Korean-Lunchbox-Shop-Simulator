@@ -61,6 +61,9 @@ namespace Dosirak.Player
         // 그리드를 쓸 수 있는지. 인테리어 모드에서 들었거나 모드 전용 기구일 때만 켠다. 꺼져 있으면 칸에 맞추지 않고 그리드도 보이지 않는다.
         public bool GridAllowed { get; set; }
 
+        // 이 자리 근처를 겨누면 여기에 맞춰 놓는다. 튜토리얼이 정해진 기구를 든 동안만 정한다.
+        public SnapSpot Spot { get; set; }
+
         public void ToggleGrid() => gridOn = !gridOn;
         public Movable Carried => carried;
 
@@ -146,7 +149,12 @@ namespace Dosirak.Player
             var canPlace = false;
             var pose = default(Pose);
             var cell = gridOn && GridAllowed ? cellSize : 0f;
-            if (carried.Kind == MoveKind.Wall)
+            if (Spot != null && Spot.TrySnap(ray, reach, carried.LocalBox, out var spotPose, out var spotFree))
+            {
+                pose = spotPose;
+                canPlace = spotFree;
+            }
+            else if (carried.Kind == MoveKind.Wall)
             {
                 if (TryFindSurface(ray, reach, SurfaceKind.Wall, out var wall, out var hit, out _) && wall.TryGetWallFace(hit.normal, out var face))
                 {

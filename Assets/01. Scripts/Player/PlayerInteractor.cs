@@ -681,10 +681,21 @@ namespace Dosirak.Player
                 return cooker.ToggleLid;
             }
             if (heldPieces.Count > 0 || !cooker.CanUseWith(HeldWhole)) return null;
-            if (cooker.CanCook)
+            // 내솥이나 꽂힌 주걱을 직접 보면 그것을 집는다.
+            if (target.GetComponentInParent<Item>() != null) return null;
+            // 거치대를 보면 밥 짓기보다 주걱을 꽂고 드는 일이 먼저다.
+            var holder = target.GetComponentInParent<PaddleHolder>();
+            if (holder != null && HeldWhole != null && holder.CanReceive(HeldWhole)) return null;
+            if (cooker.CanCook && (HeldWhole != null || holder == null || holder.Paddle == null))
             {
                 label = Loc.Get("hint.cookRice");
                 return cooker.StartCook;
+            }
+            // 맨손으로 바깥 몸체를 누르면 거치대에 꽂힌 주걱을 든다.
+            if (HeldWhole == null && (holder != null && holder.Paddle != null ? holder.Paddle : cooker.DockedPaddle) is Item docked)
+            {
+                label = Loc.Get("hint.takePaddle");
+                return () => HoldWhole(docked);
             }
             return null;
         }
@@ -736,6 +747,8 @@ namespace Dosirak.Player
         private Action PlanPaddle(RicePaddle paddle, Collider target, out string label)
         {
             label = "";
+            // 거치대를 보면 밥을 푸지 않고 꽂는다.
+            if (target.GetComponentInParent<PaddleHolder>() is PaddleHolder holder && holder.CanReceive(HeldWhole)) return null;
             var pot = target.GetComponentInParent<RicePot>();
             if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
             if (pot != null && paddle.CanScoop(pot))

@@ -73,6 +73,13 @@ namespace Dosirak.Tutorial
         [Tooltip("상자 바닥에서 화살표 기준 높이까지(m). 상자 위에 뜨게 한다.")]
         [SerializeField] private float boxMarkerHeight = 0.25f;
 
+        [Tooltip("워머까지 주방에 들인 뒤 정해진 자리에 놓게 한다. 워머를 든 동안 이 자리에 딱 맞춰진다.")]
+        [SerializeField] private ShopItemData warmerItem;
+        [SerializeField] private Placement.SnapSpot warmerSpot;
+        [SerializeField] private FixtureCarrier carrier;
+        [Tooltip("워머 자리와 놓인 워머 바닥에서 화살표 기준 높이까지(m).")]
+        [SerializeField] private float warmerMarkerHeight = 0.6f;
+
         [Header("3단계. 치킨 튀기기")]
         [SerializeField] private TutorialFry fry;
         [Tooltip("튀긴 뒤 워머에 넣기까지. 3단계 전체를 맡는다.")]
@@ -124,6 +131,10 @@ namespace Dosirak.Tutorial
 
         private readonly List<Parcel> parcels = new List<Parcel>();
         private Transform markedBox;
+        private string markedKey;
+        // 상자에서 꺼낸 워머와, 정해진 자리에 놓았는지.
+        private Placement.Movable warmer;
+        private bool warmerSet;
         // 3단계부터 단계마다 하나씩 맡는 진행과, 지금 띄운 화살표, 외곽선, 할 일 상태.
         private TutorialTask task;
         private Transform taskMark;
@@ -139,6 +150,8 @@ namespace Dosirak.Tutorial
         private GameObject keyFrame;
         private float keyDimTime;
         private int shownPending;
+        // 주방에 들인 뒤 외곽선을 그린 워머나 그 상자.
+        private GameObject warmerFetch;
         private Stage stage;
         private readonly Dictionary<ShopItemData, int> bought = new Dictionary<ShopItemData, int>();
         private InputAction skip;
@@ -242,6 +255,7 @@ namespace Dosirak.Tutorial
             var openBegun = stage >= Stage.Open;
             stage = next;
             task = null;
+            carrier.Spot = null;
             switch (stage)
             {
                 case Stage.Sign:
@@ -368,6 +382,7 @@ namespace Dosirak.Tutorial
                         for (var next = Pending(p); next != null; next = next == p.Box ? null : Pending(p))
                             if (!MoveToKitchen(next)) break;
                     }
+                    PlaceWarmer();
                     break;
                 case Stage.Fry:
                     if (warm.Missing != null) window.BuyNow(warm.Missing, 1);
@@ -409,7 +424,11 @@ namespace Dosirak.Tutorial
             if (stage != Stage.Buy && stage != Stage.Carry) return;
             if (!buyGoals.Exists(g => g.item == item)) return;
             var parcel = new Parcel { Item = item, Box = box };
-            if (box.TryGetComponent<DeliveryBox>(out var fixtureBox)) fixtureBox.Unpacked += fixture => parcel.Contents.Add(fixture.gameObject);
+            if (box.TryGetComponent<DeliveryBox>(out var fixtureBox)) fixtureBox.Unpacked += fixture =>
+            {
+                parcel.Contents.Add(fixture.gameObject);
+                if (item == warmerItem) warmer = fixture;
+            };
             parcels.Add(parcel);
         }
 
@@ -467,7 +486,18 @@ namespace Dosirak.Tutorial
             return true;
         }
 
-        // 주방에 들어온 택배를 체크하고, 남은 것 하나에 화살표를 띄운다. 모두 옮기면 다음 단계로 넘어간다.
+        // 단계 스킵용. 워머 상자를 풀어 정해진 자리에 놓는다.
+        private void PlaceWarmer()
+        {
+            if (warmer == null)
+            {
+                var parcel = parcels.Find(p => p.Item == warmerItem);
+                if (parcel != null && parcel.Box != null && parcel.Box.TryGetComponent<DeliveryBox>(out var box)) box.Unpack();
+            }
+            if (warmer != null) warmer.transform.SetPositionAndRotation(warmerSpot.transform.position, warmerSpot.transform.rotation);
+        }
+
+        // 주방에 들어온 택배를 체크하고, 남은 것 하나에 화살표를 띄운다. 모두 옮기고 워머를 정해진 자리에 놓으면 다음 단계로 넘어간다.
         private void UpdateCarry()
         {
             var changed = false;
@@ -494,7 +524,14 @@ namespace Dosirak.Tutorial
             }
             var pending = 0;
             foreach (var goal in buyGoals) pending += delivery.PendingBoxes(goal.item);
-            if (pending == 0 && parcels.TrueForAll(p => p.Moved))
+            // 워머를 상자에서 꺼내 들면 다른 택배가 남아 있어도 놓을 자리를 가리킨다. 다 옮긴 뒤에는 워머 상자나 엉뚱한 곳에 놓은 워머를 가리킨다.
+            var holding = warmer != null && Held(warmer.gameObject);
+            carrier.Spot = holding ? warmerSpot : null;
+            var set = warmer != null && !holding && warmerSpot.IsAt(warmer);
+            changed |= set != warmerSet;
+            warmerSet = set;
+            var allMoved = pending == 0 && parcels.TrueForAll(p => p.Moved);
+            if (allMoved && warmerSet)
             {
                 Begin(Stage.Fry);
                 return;
@@ -504,9 +541,34 @@ namespace Dosirak.Tutorial
 
             // 옮기는 중에는 화살표를 숨긴다.
             if (held) next = null;
-            if (next == markedBox) return;
+            var key = "tutorial.carry.marker";
+            var height = boxMarkerHeight;
+            GameObject fetch = null;
+            if (holding)
+            {
+                next = warmerSpot.transform;
+                key = "tutorial.carry.placeWarmer";
+                height = warmerMarkerHeight;
+            }
+            else if (allMoved)
+            {
+                var box = warmer == null ? parcels.Find(p => p.Item == warmerItem)?.Box : null;
+                fetch = warmer != null ? warmer.gameObject : box;
+                if (fetch != null && Held(fetch)) fetch = null;
+                next = fetch != null ? fetch.transform : null;
+                key = warmer != null ? "tutorial.carry.moveWarmer" : "tutorial.warm.unpack";
+                height = warmerMarkerHeight;
+            }
+            if (fetch != warmerFetch)
+            {
+                if (!ReferenceEquals(warmerFetch, null)) outline.Remove(warmerFetch);
+                if (fetch != null) outline.Add(fetch);
+                warmerFetch = fetch;
+            }
+            if (next == markedBox && key == markedKey) return;
             markedBox = next;
-            if (next != null) marker.Show(next, Loc.Get("tutorial.carry.marker"), boxMarkerHeight);
+            markedKey = key;
+            if (next != null) marker.Show(next, Loc.Get(key), height);
             else marker.Hide();
         }
 
@@ -604,6 +666,7 @@ namespace Dosirak.Tutorial
                     var boxes = parcels.FindAll(p => p.Item == goal.item);
                     rows.Add(GoalRow(goal.item.ComesBare ? goal.item.DisplayName : Loc.Get("box.title", goal.item.DisplayName), boxes.FindAll(p => p.Moved).Count, boxes.Count + delivery.PendingBoxes(goal.item)));
                 }
+                rows.Add(GoalRow(Loc.Get("tutorial.carry.row.warmer"), warmerSet ? 1 : 0, 1, false));
             }
             else if (task != null)
             {

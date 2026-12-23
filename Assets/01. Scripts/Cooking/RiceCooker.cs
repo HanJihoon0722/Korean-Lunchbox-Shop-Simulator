@@ -1,4 +1,4 @@
-// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 누르거나 E로 밥을 짓는다. 짓는 동안 앞면 표시등이 켜진다
+// 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 누르거나 E로 밥을 짓는다. 짓는 동안 앞면 표시등이 켜진다. 양옆 거치대에 주걱을 꽂아 두고 맨손으로 몸체를 누르면 든다
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -33,6 +33,10 @@ namespace Dosirak.Cooking
         [ColorUsage(false, true)]
         [SerializeField] private Color lampOnGlow = new Color(1.6f, 0.04f, 0.02f);
 
+        [Header("주걱 거치대")]
+        [Tooltip("밥솥 양옆의 주걱 거치대.")]
+        [SerializeField] private PaddleHolder[] paddleHolders;
+
         private Quaternion lidClosed;
         // 0이면 닫힘, 1이면 열림.
         private float lidTimer;
@@ -54,6 +58,33 @@ namespace Dosirak.Cooking
 
         // 맨손이나 주걱을 든 채로 패널을 누른다.
         public bool CanUseWith(Item held) => held == null || (lidTools != null && Array.IndexOf(lidTools, held.Data) >= 0);
+
+        // 거치대에 꽂힌 주걱. 맨손으로 몸체를 누르면 이것을 든다. 없으면 null.
+        public Item DockedPaddle
+        {
+            get
+            {
+                foreach (var holder in paddleHolders)
+                    if (holder.Paddle != null) return holder.Paddle;
+                return null;
+            }
+        }
+
+        // 든 주걱을 꽂을 빈 거치대. 둘 다 비었으면 손에서 가까운 쪽이다.
+        private PaddleHolder FreeHolder(Item paddle)
+        {
+            PaddleHolder best = null;
+            var bestDistance = float.MaxValue;
+            foreach (var holder in paddleHolders)
+            {
+                if (!holder.CanReceive(paddle)) continue;
+                var distance = (holder.transform.position - paddle.transform.position).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                best = holder;
+                bestDistance = distance;
+            }
+            return best;
+        }
 
         // 짓는 동안은 뚜껑이 열리지 않는다.
         public bool CanToggleLid => !Cooking;
@@ -149,19 +180,26 @@ namespace Dosirak.Cooking
             lid.localRotation = lidClosed * Quaternion.Euler(lidOpenAngle * Mathf.SmoothStep(0f, 1f, lidTimer), 0f, 0f);
         }
 
-        // 방금 꺼낸 자기 내솥은 Update 전이라도 다시 받는다.
+        // 방금 꺼낸 자기 내솥은 Update 전이라도 다시 받는다. 빈 주걱은 거치대로 보낸다.
         public bool CanReceive(Item item) =>
-            LidOpen && item.TryGetComponent<RicePot>(out _)
-            && (pot == null || (pot == item && item.transform.parent != socket));
+            item.TryGetComponent<RicePot>(out _)
+                ? LidOpen && (pot == null || (pot == item && item.transform.parent != socket))
+                : FreeHolder(item) != null;
 
         public void Receive(Item item)
         {
+            if (FreeHolder(item) is PaddleHolder holder)
+            {
+                holder.Receive(item);
+                return;
+            }
             pot = item;
             item.PutInto(socket, Vector3.zero, LidOpen);
         }
 
         public bool TryGetPreviewPose(Item item, out Pose pose)
         {
+            if (FreeHolder(item) is PaddleHolder holder) return holder.TryGetPreviewPose(item, out pose);
             pose = new Pose(socket.position, socket.rotation);
             return true;
         }
