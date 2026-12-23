@@ -16,8 +16,8 @@ def tube(M, pts, rad, n, sw, mat=1, cap=False):  # 점들을 잇는 관
         rings.append([tuple(p[k] + r * (math.cos(q * 2 * math.pi / n) * s[k] + math.sin(q * 2 * math.pi / n) * u[k]) for k in range(3)) for q in range(n)])
     for i in range(len(pts) - 1):
         c = sw(i) if callable(sw) else sw
-        for q in range(n): M.quad([rings[i][q], rings[i][(q + 1) % n], rings[i + 1][(q + 1) % n], rings[i + 1][q]], swatch(c), mat)
-    if cap: M.quad(list(rings[-1]), swatch(sw(len(pts) - 2) if callable(sw) else sw) * 4, mat)
+        for q in range(n): M.quad([rings[i][(q + 1) % n], rings[i][q], rings[i + 1][q], rings[i + 1][(q + 1) % n]], swatch(c), mat)
+    if cap: M.quad(rings[-1][::-1], swatch(sw(len(pts) - 2) if callable(sw) else sw) * 4, mat)
 
 def tree(name, seed, atlas, leaf, sc):
     M, rng = Mesh(), random.Random(seed); bend = [rng.uniform(-.12, .12) for _ in range(4)]

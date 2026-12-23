@@ -24,7 +24,7 @@ B = [dict(n="OppA", w=11, fl=4, d=10, wall="tile", st="punch", k=3, sideR=1), di
      dict(n="OwnA", w=8.2, fl=4, d=17, wall="stucco", st="punch", k=2, sideL=1), dict(n="OwnB", w=13.2, fl=3, d=10, wall="brickW", st="ribbon", k=4), dict(n="OwnC", w=9.2, fl=5, d=10, wall="panel", st="glass", k=3), dict(n="OwnD", w=7.5, fl=2, d=10, wall="stuccoY", st="punch", k=2), dict(n="OwnE", w=5.8, fl=3, d=10, wall="brickC", st="punch", k=2, sideR=1), dict(n="OwnF", w=5.6, fl=5, d=10, wall="tile", st="stripe", k=1, sideL=1)]
 ends = [(14, 3, "brickB", "ribbon", 4), (12, 5, "panel", "glass", 3), (9, 2, "stucco", "punch", 2), (13, 4, "brickC", "punch", 3), (15, 3, "tile", "ribbon", 4), (12, 5, "brickW", "stripe", 3), (11, 4, "stuccoY", "punch", 3), (14, 3, "brickC", "ribbon", 3), (10, 5, "panel", "stripe", 2), (13, 4, "tile", "glass", 3), (9, 3, "brickB", "punch", 2), (18, 4, "stucco", "ribbon", 4)]
 B += [dict(n=("EndL%d" if i < 6 else "EndR%d") % (i % 6 + 1), w=a if i in (5, 6) else a - GAP, fl=b, d=10, wall=c, st=e, k=k) for i, (a, b, c, e, k) in enumerate(ends)]
-B.append(dict(n="LowShop", w=3.4, fl=1, d=5.4, wall="brickW", st="punch", k=1))  # 가게를 오른쪽으로 넓힐 때 치울 단층 가게
+B.append(dict(n="LowShop", w=3.4, fl=1, d=5.4, wall="brickW", st="punch", k=1))  # 우리 가게 바로 오른쪽의 단층 가게
 SIGNS = {}
 R.shuffle(SHORT)
 def add(key, **k): SIGNS[key] = k; return key

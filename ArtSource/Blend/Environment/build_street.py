@@ -71,9 +71,17 @@ def blade(M, key, x, z, h, w=.75):  # 벽에서 튀어나온 세로 간판
     y0, y1 = -.2 - w, -.2; u = rect(key); M.box(x - .11, x + .11, y0, y1, z, z + h, FRAME, "lr")
     M.quad([(x + .11, y0, z), (x + .11, y1, z), (x + .11, y1, z + h), (x + .11, y0, z + h)], u, SIGN); M.quad([(x - .11, y1, z), (x - .11, y0, z), (x - .11, y0, z + h), (x - .11, y1, z + h)], u, SIGN)
     for b in (z + .15, z + h - .2): M.box(x - .03, x + .03, y1, 0, b, b + .06, FRAME, "fb")
-def standee(M, key, x, y, a=0):
-    u = rect(key)
-    for s in (1, -1): p = [(x - .31, y - .24 * s, .04), (x + .31, y - .24 * s, .04), (x + .31, y, 1.05), (x - .31, y, 1.05)]; M.quad(p if s > 0 else [p[1], p[0], p[3], p[2]], u, SIGN)
+def standee(M, key, x, y):  # 앞뒤 두 판이 위에서 맞닿은 입간판. 판마다 두께와 다리가 있다
+    u = rect(key); w, d, h0, h1, t = .31, .24, .1, 1.05, .025; bk = swatch(ACW); ed = swatch(FRAME)
+    for s in (1, -1):
+        X = lambda a, o, z: (x + a * s, y - s * (d * (h1 - z) / (h1 - .04) + .012 + o), z)  # o는 바깥쪽 두께
+        A = [X(-w, t, h0), X(w, t, h0), X(w, t, h1), X(-w, t, h1)]; Z = [X(-w, 0, h0), X(w, 0, h0), X(w, 0, h1), X(-w, 0, h1)]
+        M.quad(A, u, SIGN); M.quad([Z[1], Z[0], Z[3], Z[2]], bk)
+        for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)): M.quad([Z[a], Z[b], A[b], A[a]], ed)
+        for q in (-w, w - .035):
+            P = [X(q, t, 0), X(q + .035, t, 0), X(q + .035, t, h0), X(q, t, h0)]; R = [X(q, 0, 0), X(q + .035, 0, 0), X(q + .035, 0, h0), X(q, 0, h0)]
+            M.quad(P, ed); M.quad([R[1], R[0], R[3], R[2]], ed); M.quad([R[0], P[0], P[3], R[3]], ed); M.quad([P[1], R[1], R[2], P[2]], ed)
+    for q in (-w + .06, w - .08): M.box(x + q, x + q + .02, y - .15, y + .15, .42, .44, ALU)
 def parasol(M, x, y, c):
     M.tube(x, y, 0, 2.35, .03, .03, 6, swatch(ALU), cap=False); M.tube(x, y, 0, .22, .25, .22, 8, swatch(DARKC))
     for k in range(8):
@@ -253,7 +261,7 @@ def biglot(mats, scene):  # x -16~2, y 23.7~54
     M.at(); M.face(-7.45, -6.55, 1.15, 2.2, 27.79, window(3)); frame(M, -7.45, -6.55, 1.15, 2.2, 27.795, FRAME, []); board(M, "park2", -7.9, -6.1, 2.7, 3.4, 27.7, .1)
     for s in (-1, 1):
         x = -7 + s * 1.05; M.paint(x - .14, x + .14, 27.0, 27.3, 0, 1.0, "YEL", "d")
-        for k in range(5): a, b = sorted((x + s * (.1 + k * .52), x + s * (.62 + k * .52))); M.paint(a, b, 27.1, 27.18, .82, .92, "RED" if k % 2 else "WHITE")
+        for k in range(7): a, b = sorted((x + s * (.1 + k * .52), x + s * (.62 + k * .52))); M.paint(a, b, 27.1, 27.18, .82, .92, "RED" if k % 2 else "WHITE")
         for k in range(8): bollard(M, -7 + s * (5.6 - k * .22), 24.3 + k * 1.15)
         stripe(M, -7 + s * 5.9, 23.8, -7 + s * 4.2, 33, .12, "YEL")
     for a in range(5): stripe(M, -7 - .9 + a * .18, 24.6 + a * .5, -7 + .9 - a * .18, 24.6 + a * .5, .1, "YEL")
@@ -351,33 +359,12 @@ def house(b, mats, scene):  # 간판 없는 뒷골목 집. 앞면(-Y)에 계단,
 HOUSES = [dict(n="BackA", w=10, fl=3, d=8, wall="brickC", seed=51, rail="STEEL", door="GREEN", tank=TANKB, stair=2.2, duct=1), dict(n="BackB", w=7, fl=3, d=7, wall="brickB", seed=52, rail="GREEN", door="STEEL", tank=TANKY, terrace=[(1, .5, 3.4), (2, 2.2, 4.9)], duct=1),
           dict(n="BackC", w=9.5, fl=4, d=8, wall="stucco", seed=53, rail="RUST", door="BLUE", tank=TANKB, stair=2.6, terrace=[(3, 5.0, 8.4)]), dict(n="BackD", w=8.2, fl=3, d=7, wall="brickW", seed=54, rail="INK", door="WINE", tank=TANKY, terrace=[(1, 4.4, 7.4)], duct=0),
           dict(n="AlleyHouse", w=11, fl=3, d=4.5, wall="brickC", seed=55, rail="STEEL", door="RUST", tank=TANKY, stair=5.0, duct=0, terrace=[(1, .6, 3.4)]), dict(n="RoadHouse", w=14, fl=4, d=8, wall="stuccoY", seed=56, rail="GREEN", door="GREEN", tank=TANKB, terrace=[(1, 1, 4), (2, 6, 9), (3, 9.5, 12.5)], duct=1)]
-def backlane(mats, scene):  # 뒷마당 담 너머의 길과 텃밭. 가게를 넓혀도 그대로 남는다
-    M = Mesh()
-    for a in ((-13, 17, -15.3, -8.76), (6.2, 11.0, -8.76, 8.09)): M.flat(*a, -.01, swatch(DARKC))
-    M.box(7.2, 10.2, -14.4, -12.6, -.01, .14, BROWN, "d"); rng = random.Random(9)
-    for k in range(4):
-        for q in range(6): x, y = 7.5 + q * .48, -14.15 + k * .44; h = rng.uniform(.12, .34); M.box(x - .14, x + .14, y - .12, y + .12, .14, .14 + h, AW1, "d")
-    for x in (7.2, 8.7, 10.2): M.box(x - .02, x + .02, -12.62, -12.58, 0, .7, STONE, "d")
-    M.box(7.2, 10.2, -12.61, -12.59, .5, .53, STONE)
-    for x, c in ((-6.5, "GREEN"),): M.paint(x, x + 1.1, -10.35, -9.75, 0, .95, c, "d"); M.paint(x - .04, x + 1.14, -10.4, -9.7, .95, 1.03, "INK")
-    blockwall(M, 16.4, -10.5, 16.4, -15.2, 2.4); return M.build("SM_Env_BackLane", mats, scene)
-def lowhouse(mats, scene):  # 뒷마당 바로 뒤의 낡은 단층집과 장독대. 가게를 뒤로 넓힐 때 치운다
-    M = Mesh(); w, D, h, r = 6.4, 3.6, 2.45, 3.6; e = .45; M.box(0, w, 0, D, 0, h, CREAM, "td"); M.box(-.02, w + .02, -.03, 0, 0, .5, STONE, "bd")
-    for x, s in ((0, 1), (w, -1)): p = [(x, D, h), (x, 0, h), (x, D / 2, r)]; M.quad(p if s > 0 else [p[1], p[0], p[2]], swatch(CREAM))
-    z0 = h - e * (r - h) / (D / 2)
-    for y0, y1, za, zb in ((-e, D / 2, z0, r), (D / 2, D + e, r, z0)):
-        p = [(-e, y0, za), (w + e, y0, za), (w + e, y1, zb), (-e, y1, zb)]; M.quad([(a, b, c + .06) for a, b, c in p], [(0, 0), (w / 2, 0), (w / 2, .6), (0, .6)], WALL); M.quad(p[::-1], swatch(DARKC))
-    M.box(-e, w + e, D / 2 - .1, D / 2 + .1, r + .02, r + .16, DARKC, "d"); M.box(-e, w + e, -e - .02, -e, z0 - .04, z0 + .1, STONE); M.grime(0, w, 0, 1.1, "splash", -.035)
-    door(M, 3.3, 0, "TEAL"); [pane(M, x, .95, .7, 1.0, t, True, "STEEL") for x, t in ((1.4, 0), (5.2, 2))]; fan(M, 2.45, 1.6); aircon(M, 4.35, .0)
-    for k, (x, y, q) in enumerate(((.5, -.75, .3), (1.15, -.8, .24), (.85, -1.2, .2), (1.65, -.7, .27), (5.9, -.8, .28))): M.tube(x, y, 0, q * 1.1, q * .7, q, 9, swatch(BROWN), cap=False); M.tube(x, y, q * 1.1, q * 2, q, q * .62, 9, swatch(BROWN), cap=False); M.tube(x, y, q * 2, q * 2.25, q * .75, q * .3, 9, swatch(TANKB))
-    for k in range(3): x = 4.3 + k * .42; M.box(x, x + .34, -.95, -.6, 0, .28, [RED, STONE, DARKC][k], "d"); M.box(x + .04, x + .3, -.91, -.64, .28, .6 + .14 * k, AW1, "d")
-    return M.build("SM_Env_LowHouse", mats, scene)
-def lowshed(mats, scene):  # 골함석 창고. 가게를 오른쪽과 뒤 오른쪽으로 넓힐 때 치운다
-    M = Mesh(); w, D, a, b = 4.8, 3.4, 2.5, 3.05; M.wall(0, w, 0, a); M.at(w, 0, 0, 1); M.quad([(0, 0, 0), (D, 0, 0), (D, 0, b), (0, 0, a)], [(0, 0), (D / 4, 0), (D / 4, b / 4), (0, a / 4)], WALL); M.at(0, D, 0, -1); M.quad([(0, 0, 0), (D, 0, 0), (D, 0, a), (0, 0, b)], [(0, 0), (D / 4, 0), (D / 4, a / 4), (0, b / 4)], WALL); M.at(w, D, -1, 0); M.wall(0, w, 0, b); M.at()
-    p = [(-.15, -.3, a - .02), (w + .15, -.3, a - .02), (w + .15, D + .15, b + .07), (-.15, D + .15, b + .07)]; M.quad([(x, y, z + .07) for x, y, z in p], col("GBLUE"), SIGN); M.quad(p[::-1], swatch(DARKC)); M.box(-.15, w + .15, -.32, -.3, a - .05, a + .06, ALU)
-    M.grime(0, w, 0, 1.0, "splash"); M.paint(.5, 2.5, -.05, 0, 0, 2.1, "STEEL", "bd"); [M.box(.5, 2.5, -.075, -.05, q, q + .03, DARKC, "blr") for q in (.4, .8, 1.2, 1.6)]; pane(M, 3.5, 1.1, .5, .75, 3, True, "STEEL")
-    for k in range(3): M.paint(2.85, 3.35, -.6, -.1, k * .3, k * .3 + .28, ["YEL", "BLUE", "RED"][k], "d")
-    M.tube(4.2, -.4, 0, .85, .27, .27, 10, col("BLUE"), SIGN); return M.build("SM_Env_LowShed", mats, scene)
+def backlane(mats, scene):  # 뒷마당 담 너머의 좁은 길과 가게 오른쪽 빈 바닥
+    M = Mesh(); uv = lambda x0, x1, y0, y1: [(x0 / 4, y0 / 4), (x1 / 4, y0 / 4), (x1 / 4, y1 / 4), (x0 / 4, y1 / 4)]
+    for a in ((-13, 16, -10.6, -8.76), (6.2, 7.5, -8.76, -1.9), (6.2, 11.0, -1.9, 8.09)): M.flat(*a, -.01, swatch(DARKC))
+    for x, c in ((-6.5, "GREEN"), (7.9, "BLUE")): M.paint(x, x + 1.1, -10.35, -9.75, 0, .95, c, "d"); M.paint(x - .04, x + 1.14, -10.4, -9.7, .95, 1.03, "INK")
+    for x, r in ((3.2, .3), (3.75, .24), (9.4, .32)): M.tube(x, -10.1, 0, r * 1.6, r, r * .7, 8, col("WHITE" if x < 3.5 else "SKY"), SIGN)
+    return M.build("SM_Env_BackLane", mats, scene)
 def gap(mats, scene, n):  # 건물 사이의 0.8m 틈. 가운데가 원점이고 앞이 -Y다
     M = Mesh(); a = .39; M.flat(-a, a, .02, 9, .006, swatch(DARKC)); M.at(0, 8.6); M.wall(-a, a, 0, 9); M.at()
     for z, y in ((3.4, .7), (4.9, 1.6), (6.6, 1.0)): M.box(-a, a, y, y + .05, z, z + .05, FAN); M.box(-a, a, y + .5, y + .54, z - .3, z - .26, STONE)
@@ -430,26 +417,26 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     planter(M, 8.3, -.5, 1.1); bike(M, 21.4 - 7.7 * c + .5 * -s, 33.7 - 7.7 * s + .5 * c, c, s, "BLUE"); return M.build("SM_Env_StreetFill", mats, scene)
 
 L0, R0 = -45.0, 23.0
-def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록
+def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
     M = Mesh(); L, R = L0, R0; RD, OW, OP = -0.15, -0.015, 0.0
     def flat(x0, x1, y0, y1, z, mat, tile=4.0):
         if x1 > x0 and y1 > y0: M.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(a / tile, b / tile) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], mat)
     def line(x0, x1, y0, y1, sw): M.flat(x0, x1, y0, y1, -.143, swatch(sw))
     cuts = [(-32.5, -26.4), (-13.0, -1.0), (11.4, 15.2)]  # 차가 드나드는 자리
-    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.82, R + 2.82, 8.1, 13.02, OW, 2, 2); M.box(L - 3, R + 3, 13.02, 13.2, RD, OW, CURB, "fd"); flat(-4.5, -1.26, -8.75, 8.1, OW + .003, 0)
+    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); M.box(L - 3, R + 3, 13.0, 13.2, RD, OW, CURB, "fd"); flat(-4.5, -1.26, -8.75, 8.1, OW + .003, 0)
     x = L - 3
     for a, b in cuts + [(R + 3, R + 3)]:
-        flat(max(x, L - 2.82), min(a, R + 2.82), 20.38, 23.75, OP, 2, 2); M.box(x, a, 20.2, 20.38, RD, OP, CURB, "bd")
+        flat(max(x, L - 2.8), min(a, R + 2.8), 20.4, 23.75, OP, 2, 2); M.box(x, a, 20.2, 20.4, RD, OP, CURB, "bd")
         if b > a: M.quad([(a, 20.2, RD), (b, 20.2, RD), (b, 20.75, OP), (a, 20.75, OP)], [(a / 4, 0), (b / 4, 0), (b / 4, .14), (a / 4, .14)], 0); flat(a, b, 20.75, 23.75, OP, 0); M.quad([(a, 20.2, RD), (a, 20.75, OP), (a, 20.2, OP)], swatch(CURB)); M.quad([(b, 20.2, RD), (b, 20.2, OP), (b, 20.75, OP)], swatch(CURB))
         x = b
-    flat(-37, -24, 23.75, 72, OP, 0); flat(-19, 4, 23.75, 72, OP, 0); flat(4, 25.82, 23.75, 72, OP - .004, 0)
+    flat(-37, -24, 23.75, 72, OP, 0); flat(-19, 4, 23.75, 72, OP, 0); flat(4, 25.8, 23.75, 72, OP - .004, 0)
     X0, X1 = 2.2, 5.6  # 가게 앞 횡단보도
     for a, b in ((L, X0 - 1.4), (X1 + 1.4, R)): line(max(a, L + 3), min(b, R - 3), 16.63, 16.77, YEL); line(max(a, L + .7), min(b, R - .7), 13.5, 13.6, YEL); line(max(a, L + .7), min(b, R - .7), 19.8, 19.9, YEL)
     for k in range(8): line(X0, X1, 13.75 + k * .78, 14.15 + k * .78, WHITE)
     line(X0 - 1.2, X0 - .9, 13.6, 16.5, WHITE); line(X1 + .9, X1 + 1.2, 16.9, 19.8, WHITE)
     for s, e in ((-1, L), (1, R)):
-        X = lambda a, b: (min(e + s * a, e + s * b), max(e + s * a, e + s * b)); flat(*X(3, 10), -20, 72, RD, 0); flat(*X(10.18, 13.55), -20, 72, OP, 2, 2); flat(*X(0, 2.82), -20, 8.1, OW, 2, 2); flat(*X(0, 2.82), 23.75, 72, OP + .004, 2, 2)
-        M.box(*X(10, 10.18), -20, 72, RD, OP, CURB, "d"); M.box(*X(2.82, 3), -20, 13.02, RD, OW, CURB, "db"); M.box(*X(2.82, 3), 20.38, 72, RD, OP, CURB, "df"); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
+        X = lambda a, b: (min(e + s * a, e + s * b), max(e + s * a, e + s * b)); flat(*X(3, 10), -20, 72, RD, 0); flat(*X(10.2, 13.55), -20, 72, OP, 2, 2); flat(*X(0, 2.8), -20, 8.1, OW, 2, 2); flat(*X(0, 2.8), 23.75, 72, OP + .004, 2, 2)
+        M.box(*X(10, 10.2), -20, 72, RD, OP, CURB, "d"); M.box(*X(2.8, 3), -20, 13.0, RD, OW, CURB, "db"); M.box(*X(2.8, 3), 20.4, 72, RD, OP, CURB, "df"); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
         for k in range(8): line(*X(-.6, 2.4), 13.75 + k * .78, 14.15 + k * .78, WHITE)
     for x, y in ((-20, 15.2), (9, 18.6), (-9, 14.4)): M.quad([(x + .38 * math.cos(q * math.pi / 5), y + .38 * math.sin(q * math.pi / 5), -.142) for q in range(10)], swatch(DARKC) * 3)  # 맨홀
     return M.build("SM_Env_StreetGround", mats, scene)
@@ -469,6 +456,6 @@ def main():
     W = {k: material("M_Env_Wall_" + k, "T_Env_%s_BC.png" % v, "T_Env_%s_N.png" % v) for k, v in dict(brickW="Brick", brickB="Brick", brickC="Brick", tile="Tile", panel="Panel", stucco="Stucco", stuccoY="Stucco", corr="Corrugated").items()}
     com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png")]; out = []; mt = lambda w: [W[w]] + com
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
-    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), lowhouse(mt("corr"), sc), lowshed(mt("corr"), sc), fill(mt("stucco"), sc)] + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
+    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc)] + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
     out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), backgate(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
     return sc, out

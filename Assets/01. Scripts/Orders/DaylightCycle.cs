@@ -27,6 +27,13 @@ namespace Dosirak.Orders
             (9f, new Color(1f, 0.96f, 0.9f)), (16.5f, new Color(1f, 0.95f, 0.88f)), (18f, new Color(1f, 0.7f, 0.45f)),
             (19f, new Color(1f, 0.5f, 0.3f)), (20f, new Color(0.85f, 0.35f, 0.3f)));
 
+        [Header("달빛")]
+        [Tooltip("시각마다 달빛 세기. 해 세기가 0인 동안 해 조명을 달 자리로 옮겨 비춘다. 0이면 달이 없다.")]
+        [SerializeField] private AnimationCurve moonIntensity = new AnimationCurve(new Keyframe(9f, 0f));
+        [SerializeField] private Color moonColor = new Color(0.62f, 0.74f, 1f);
+        [Tooltip("달 높이(x)와 방위(y), 도.")]
+        [SerializeField] private Vector2 moonAngles = new Vector2(50f, 20f);
+
         [Header("주변광과 하늘")]
         [SerializeField] private Gradient ambientSky = Make(
             (9f, new Color(0.52f, 0.52f, 0.52f)), (17f, new Color(0.5f, 0.48f, 0.46f)), (18.5f, new Color(0.46f, 0.34f, 0.3f)),
@@ -37,17 +44,30 @@ namespace Dosirak.Orders
         [SerializeField] private Gradient ambientGround = Make(
             (9f, new Color(0.4f, 0.37f, 0.33f)), (17f, new Color(0.38f, 0.34f, 0.3f)), (18.5f, new Color(0.34f, 0.25f, 0.2f)),
             (19.5f, new Color(0.18f, 0.12f, 0.1f)), (20.3f, new Color(0.04f, 0.035f, 0.04f)));
-        [Tooltip("하늘(스카이박스) 밝기.")]
-        [SerializeField] private AnimationCurve skyExposure = new AnimationCurve(
-            new Keyframe(9f, 1.3f), new Keyframe(17f, 1.25f), new Keyframe(18.5f, 1.0f), new Keyframe(19.5f, 0.6f),
-            new Keyframe(20.3f, 0.04f), new Keyframe(21f, 0.02f));
-        [Tooltip("하늘(스카이박스) 색조. 절차 하늘은 색조를 거꾸로 받아, 파란 쪽으로 줄수록 하늘이 붉어진다(노을).")]
-        [SerializeField] private Gradient skyTint = Make(
-            (9f, new Color(0.5f, 0.5f, 0.5f)), (17f, new Color(0.5f, 0.5f, 0.5f)), (18f, new Color(0.34f, 0.47f, 0.66f)),
-            (18.8f, new Color(0.22f, 0.5f, 0.75f)), (20f, new Color(0.2f, 0.45f, 0.72f)));
-        [Tooltip("하늘 대기 두께. 두꺼울수록 해 근처가 붉고 짙다.")]
-        [SerializeField] private AnimationCurve atmosphere = new AnimationCurve(
-            new Keyframe(9f, 1f), new Keyframe(17f, 1f), new Keyframe(18.5f, 2f), new Keyframe(21f, 2f));
+        [Tooltip("머리 위 하늘 색.")]
+        [SerializeField] private Gradient skyTop = Make(
+            (9f, new Color(0.256f, 0.328f, 0.45f)), (17f, new Color(0.256f, 0.328f, 0.45f)), (18f, new Color(0.27f, 0.32f, 0.47f)),
+            (18.8f, new Color(0.24f, 0.27f, 0.42f)), (19.5f, new Color(0.14f, 0.16f, 0.29f)), (20f, new Color(0.08f, 0.1f, 0.19f)),
+            (20.5f, new Color(0.07f, 0.09f, 0.17f)));
+        [Tooltip("머리 위와 지평선 사이 하늘 색.")]
+        [SerializeField] private Gradient skyMid = Make(
+            (9f, new Color(0.44f, 0.557f, 0.71f)), (17f, new Color(0.44f, 0.557f, 0.71f)), (18f, new Color(0.58f, 0.55f, 0.62f)),
+            (18.8f, new Color(0.6f, 0.45f, 0.52f)), (19.5f, new Color(0.38f, 0.28f, 0.38f)), (20f, new Color(0.17f, 0.16f, 0.27f)),
+            (20.5f, new Color(0.12f, 0.15f, 0.25f)));
+        [Tooltip("지평선 하늘 색.")]
+        [SerializeField] private Gradient skyHorizon = Make(
+            (9f, new Color(0.81f, 0.91f, 0.945f)), (17f, new Color(0.81f, 0.91f, 0.945f)), (18f, new Color(0.95f, 0.77f, 0.6f)),
+            (18.8f, new Color(0.98f, 0.62f, 0.38f)), (19.5f, new Color(0.8f, 0.4f, 0.28f)), (20f, new Color(0.36f, 0.23f, 0.28f)),
+            (20.5f, new Color(0.18f, 0.22f, 0.33f)));
+        [Tooltip("해나 달 둘레로 번지는 빛 색.")]
+        [SerializeField] private Gradient skyGlow = Make(
+            (9f, new Color(0.25f, 0.29f, 0.35f)), (17f, new Color(0.3f, 0.3f, 0.32f)), (18f, new Color(0.7f, 0.45f, 0.28f)),
+            (18.8f, new Color(0.85f, 0.42f, 0.2f)), (19.5f, new Color(0.65f, 0.25f, 0.13f)), (20f, new Color(0.15f, 0.08f, 0.08f)),
+            (20.5f, new Color(0.08f, 0.1f, 0.15f)));
+        [Tooltip("하늘에 뜬 해의 밝기.")]
+        [SerializeField] private float sunDisk = 8f;
+        [Tooltip("하늘에 뜬 달의 밝기.")]
+        [SerializeField] private float moonDisk = 1.6f;
         [Tooltip("하늘이 비치는 반사 세기. 밤에 스텐이 하늘빛을 비추지 않게 줄인다.")]
         [SerializeField] private AnimationCurve reflection = new AnimationCurve(
             new Keyframe(9f, 1f), new Keyframe(18f, 0.9f), new Keyframe(20.3f, 0.35f));
@@ -87,12 +107,18 @@ namespace Dosirak.Orders
         private void Apply(float hour)
         {
             var t = Mathf.InverseLerp(gradientFromHour, gradientToHour, hour);
+            // 주광은 하나만 그림자를 만들 수 있어, 해가 진 뒤에는 같은 조명을 달로 쓴다.
+            var sunlight = sunIntensity.Evaluate(hour);
+            var moonlight = sunlight > 0f ? 0f : moonIntensity.Evaluate(hour);
+            var moon = moonlight > 0f;
             if (sun != null)
             {
-                sun.transform.rotation = Quaternion.Euler(elevation.Evaluate(hour), azimuth.Evaluate(hour), 0f);
+                sun.transform.rotation = moon
+                    ? Quaternion.Euler(moonAngles.x, moonAngles.y, 0f)
+                    : Quaternion.Euler(elevation.Evaluate(hour), azimuth.Evaluate(hour), 0f);
                 // 해가 져도 끄지 않고 세기만 0으로 둔다. 주광이 꺼지면 투명한 재질이 하늘색으로 깨져 보인다.
-                sun.intensity = Mathf.Max(0f, sunIntensity.Evaluate(hour));
-                sun.color = sunColor.Evaluate(t);
+                sun.intensity = Mathf.Max(0f, moon ? moonlight : sunlight);
+                sun.color = moon ? moonColor : sunColor.Evaluate(t);
             }
             var lamp = lampIntensity.Evaluate(hour);
             foreach (var light in streetLamps)
@@ -106,9 +132,15 @@ namespace Dosirak.Orders
             RenderSettings.reflectionIntensity = Mathf.Clamp01(reflection.Evaluate(hour));
             if (sky != null)
             {
-                sky.SetFloat("_Exposure", Mathf.Max(0f, skyExposure.Evaluate(hour)));
-                sky.SetColor("_SkyTint", skyTint.Evaluate(t));
-                sky.SetFloat("_AtmosphereThickness", Mathf.Max(0f, atmosphere.Evaluate(hour)));
+                sky.SetColor("_TopColor", skyTop.Evaluate(t));
+                sky.SetColor("_MidColor", skyMid.Evaluate(t));
+                sky.SetColor("_HorizonColor", skyHorizon.Evaluate(t));
+                sky.SetColor("_GlowColor", skyGlow.Evaluate(t));
+                if (sun != null)
+                {
+                    sky.SetVector("_DiskDirection", -sun.transform.forward);
+                    sky.SetColor("_DiskColor", sun.color * (moon ? moonDisk : sunDisk * sun.intensity));
+                }
             }
         }
 
