@@ -20,15 +20,21 @@ namespace Dosirak.Street
         {
             [Tooltip("이 차로로 들어오고 나가는 길들. 차마다 하나를 무작위로 고른다. 앞차와 겹치지 않게 차로까지의 길이를 같게 둔다.")]
             public Route[] routes;
+            [Tooltip("빨간불에 멈출 정지선의 한 점(이 오브젝트 기준 좌표).")]
+            public Vector3 stopLine;
             [NonSerialized] public float wait;
         }
 
         private class Car
         {
             public StreetCar body;
+            public Lane lane;
             public List<Vector3> path;
             public float length;
             public float distance;
+            public float speed;
+            public float stopAt;
+            public bool passing;
         }
 
         [SerializeField] private Lane[] lanes;
@@ -36,6 +42,16 @@ namespace Dosirak.Street
         [SerializeField] private StreetCar[] carPrefabs;
         [Tooltip("차 빠르기(m/s).")]
         [SerializeField] private float speed = 8f;
+        [Tooltip("가게 앞 횡단보도 신호등.")]
+        [SerializeField] private StreetSignal signal;
+        [Tooltip("멈출 때 줄이는 빠르기(m/s²).")]
+        [SerializeField] private float braking = 3.5f;
+        [Tooltip("다시 출발할 때 붙는 빠르기(m/s²).")]
+        [SerializeField] private float acceleration = 2.5f;
+        [Tooltip("멈춘 차 가운데에서 정지선까지의 거리(m).")]
+        [SerializeField] private float stopGap = 3.1f;
+        [Tooltip("앞차 가운데에서 뒤차 가운데까지 남기는 거리(m).")]
+        [SerializeField] private float carGap = 6.5f;
         [Tooltip("한 차로에 다음 차가 나올 때까지의 시간(초). 최소와 최대 사이에서 뽑는다.")]
         [SerializeField] private Vector2 interval = new Vector2(6f, 16f);
         [Tooltip("길이 꺾이는 곳을 둥글게 도는 거리(m).")]
@@ -64,10 +80,30 @@ namespace Dosirak.Street
             }
             for (var i = cars.Count - 1; i >= 0; i--)
             {
-                if (Advance(cars[i], speed * Time.deltaTime)) continue;
+                var car = cars[i];
+                car.speed = Mathf.Min(Mathf.MoveTowards(car.speed, speed, acceleration * Time.deltaTime), SafeSpeed(car, i));
+                if (Advance(car, car.speed * Time.deltaTime)) continue;
                 Destroy(cars[i].body.gameObject);
                 cars.RemoveAt(i);
             }
+        }
+
+        // 정지선이나 앞차 뒤에 멈출 수 있는 가장 빠른 빠르기.
+        private float SafeSpeed(Car car, int index)
+        {
+            var room = float.MaxValue;
+            var toLine = car.stopAt - car.distance;
+            // 초록불이 꺼지는 순간 이미 멈출 수 없는 거리였으면 그대로 지나간다.
+            if (signal.CarsMayGo) car.passing = toLine < car.speed * car.speed / (2f * braking);
+            else if (!car.passing) room = toLine;
+            // 목록은 나온 순서라, 같은 차로에서 바로 앞에 나온 차가 앞차다.
+            for (var i = index - 1; i >= 0; i--)
+            {
+                if (cars[i].lane != car.lane) continue;
+                room = Mathf.Min(room, cars[i].distance - car.distance - carGap);
+                break;
+            }
+            return Mathf.Sqrt(2f * braking * Mathf.Max(0f, room));
         }
 
         private Car Spawn(Lane lane)
@@ -75,7 +111,8 @@ namespace Dosirak.Street
             lane.wait = Random.Range(interval.x, interval.y);
             var path = Rounded(lane.routes[Random.Range(0, lane.routes.Length)].points);
             var body = Instantiate(carPrefabs[Random.Range(0, carPrefabs.Length)], transform);
-            var car = new Car { body = body, path = path, length = Length(path) };
+            var car = new Car { body = body, lane = lane, path = path, length = Length(path), speed = speed };
+            car.stopAt = DistanceTo(path, lane.stopLine) - stopGap;
             Advance(car, 0f);
             cars.Add(car);
             return car;
@@ -104,6 +141,25 @@ namespace Dosirak.Street
                 distance -= step;
             }
             return path[i - 1] + (path[i] - path[i - 1]).normalized * distance;
+        }
+
+        // 길에서 point와 가장 가까운 곳까지의 거리.
+        private static float DistanceTo(List<Vector3> path, Vector3 point)
+        {
+            float walked = 0f, best = 0f, nearest = float.MaxValue;
+            for (var i = 1; i < path.Count; i++)
+            {
+                var step = path[i] - path[i - 1];
+                var along = Mathf.Clamp(Vector3.Dot(point - path[i - 1], step.normalized), 0f, step.magnitude);
+                var gap = Vector3.Distance(path[i - 1] + step.normalized * along, point);
+                if (gap < nearest)
+                {
+                    nearest = gap;
+                    best = walked + along;
+                }
+                walked += step.magnitude;
+            }
+            return best;
         }
 
         // 꺾이는 점마다 앞뒤 cornerDistance를 곡선으로 바꾼다.

@@ -87,6 +87,7 @@ def parasol(M, x, y, c):
     for k in range(8):
         a, b = k * math.pi / 4, (k + 1) * math.pi / 4; p = [(x + 1.25 * math.cos(a), y + 1.25 * math.sin(a), 1.95), (x + 1.25 * math.cos(b), y + 1.25 * math.sin(b), 1.95), (x, y, 2.5)]; M.quad(p, col(c[k % len(c)]), SIGN); M.quad(p[::-1], swatch(DARKC))
 
+STAND = []  # 입간판 자리. 거리가 어수선하지 않게 둘 중 하나만 세운다
 def shop(M, s, key, rng):
     x0, x1, kind = s["x0"], s["x1"], s["kind"]; a, b, top, dep = x0 + .2, x1 - .2, 2.7, .3; alu = s["door"] < .5; fr = ALU if alu else FRAME
     M.box(x0, a, -.06, 0, 0, top, STONE, "bd"); M.box(b, x1, -.06, 0, 0, top, STONE, "bd"); opening(M, a, b, 0, top, dep, DARKC); M.box(a, b, dep - .12, dep, 0, .3, DARKC, "bdlr")
@@ -109,7 +110,8 @@ def shop(M, s, key, rng):
     if free[1] - free[0] < 1.3: ex = 2 if ex else 0
     if ex in (1, 5):  # 앞에 내놓은 매대
         q, e = free[0], min(free[1], free[0] + 1.7); cx, cy = kind % 4 * 512, 1024 + kind // 4 * 341; M.box(q, e, -1.05, -.35, 0, .42, BROWN, "dtb"); M.quad([(q, -1.05, .42), (e, -1.05, .42), (e, -.35, .74), (q, -.35, .74)], px(cx + 20, cy + 226, cx + 340, cy + 288)); M.quad([(e, -1.05, .42), (e, -.35, .42), (e, -.35, .74)], swatch(BROWN)); M.quad([(q, -.35, .42), (q, -1.05, .42), (q, -.35, .74)], swatch(BROWN))
-    if ex == 2: standee(M, "st%d" % rng.choice([1, 3] if kind == 7 else [0, 2, 4] if any(k in s["nm"] for k in ("마트", "상회", "건어물")) else [7, 7] if kind == 6 else [5, 6]), free[0] + .3, -1.0)
+    if ex == 2: STAND.append(key)
+    if ex == 2 and len(STAND) % 2: standee(M, "st%d" % rng.choice([1, 3] if kind == 7 else [0, 2, 4] if any(k in s["nm"] for k in ("마트", "상회", "건어물")) else [7, 7] if kind == 6 else [5, 6]), free[0] + .3, -1.0)
     if ex == 3:
         for q in (free[0], free[0] + .55): h = rng.uniform(.35, .75); M.box(q, q + .4, -.55, -.15, 0, .38, rng.choice([DARKC, RED, STONE]), "d"); M.box(q + .04, q + .36, -.51, -.19, .38, .38 + h, AW1, "d")
     if ex == 4:  # 파라솔과 상자
@@ -290,7 +292,7 @@ def alley(mats, scene):  # 비스듬한 골목. 왼쪽 벽은 (11, 23.7)에서 (
     for q, z in ((1.6, 1.2), (2.3, 1.2), (3.0, 1.2)): M.box(q, q + .4, -.22, 0, z, z + .5, ACW, "b"); M.box(q + .18, q + .22, -.12, -.06, .1, z, TANKY, "td")  # 계량기
     for k, q in enumerate((4.6, 5.2, 5.75)): M.box(q, q + .42, -.55, -.12, 0, .36, [RED, DARKC, STONE][k], "d"); M.box(q + .05, q + .37, -.5, -.17, .36, .7 + k * .15, AW1, "d")
     for q, r in ((8.0, .34), (8.6, .28), (8.35, .3)): M.tube(q, -.5 + (q - 8.35), 0, r, r, r * .75, 7, col("SKY" if q < 8.5 else "WHITE"), SIGN)
-    M.at(); standee(M, "st1", 11.4, 23.0); standee(M, "st6", 15.7, 22.7); return M.build("SM_Env_Alley", mats, scene)
+    M.at(); standee(M, "st6", 15.7, 22.7); return M.build("SM_Env_Alley", mats, scene)
 
 def backgate(mats, scene):  # 우리 가게 옆 골목 끝의 담과 철문
     M = Mesh(); blockwall(M, -1.25, -8.75, -4.5, -8.75, 2.4); M.at(-1.25, -8.75, -1, 0); M.box(1.0, 2.6, -.05, 0, 0, 2.0, col("STEEL"), "bd", SIGN); [M.box(q, q + .03, -.07, -.05, .05, 1.95, DARKC, "b") for q in (1.4, 1.8, 2.2)]; M.at(); return M.build("SM_Env_BackGate", mats, scene)
@@ -395,7 +397,7 @@ def bike(M, x, y, dx, dy, c):  # 앞이 dx, dy 쪽이다
     for p, q in (((0, .33), (.42, .33)), ((.42, .33), (.3, .82)), ((0, .33), (.33, .7)), ((.33, .7), (.86, .74)), ((.42, .33), (.86, .7)), ((1.02, .33), (.84, .95))): beam(M, (p[0], 0, p[1]), (q[0], 0, q[1]), .035, c)
     M.box(.17, .43, -.07, .07, .82, .88, FAN); M.box(.8, .86, -.27, .27, .95, .98, ALU); M.box(.95, 1.25, -.17, .17, .72, .95, STONE); M.at()
 def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건. 좌표는 유니티 (x, z)다
-    M = Mesh(); bench(M, 7.7, 20.75); planter(M, 1.3, 20.8, .5); planter(M, 11.35, 20.7, .5, CONC); planter(M, 16.4, 20.7, 1.3); planter(M, 5.95, 20.85, .4, CONC)
+    M = Mesh(); bench(M, 7.7, 20.75); planter(M, 11.35, 20.7, .5, CONC); planter(M, 16.4, 20.7, 1.3); planter(M, 5.95, 20.85, .4, CONC)
     M.box(-14.9, -13.7, 20.65, 21.2, .08, 1.35, ACW, "d"); M.box(-14.95, -13.65, 20.6, 21.25, 0, .08, CONC, "d"); M.box(-14.31, -14.29, 20.63, 20.65, .1, 1.33, DARKC, "b"); M.at(-13.7, 21.2, -1, 0)
     for x, k in ((.12, "st0"), (.75, "st3")): M.face(x, x + .36, .55, 1.15, -.012, rect(k), SIGN)  # 배전함에 붙은 전단지
     M.at(); M.paint(15.75, 16.25, 20.65, 21.2, 0, 1.5, "GREEN", "d"); M.box(15.85, 16.15, 21.2, 21.23, 1.05, 1.3, DARKC, "b"); M.box(15.7, 16.3, 20.6, 21.25, 1.5, 1.56, DARKC)  # 의류 수거함
@@ -403,10 +405,6 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     for r in range(2):
         for k in range(4): M.paint(1.44 + k * .12, 1.52 + k * .12, 23.0, 23.03, 1.05 + r * .34, 1.27 + r * .34, ["YEL", "BLUE", "GREEN", "ORG"][(k + r) % 4], "b")
     M.box(1.5, 1.8, 23.02, 23.05, .3, .5, DARKC, "b")
-    for x, y in ((1.75, 20.55), (6.15, 12.75)):  # 횡단보도 표지판
-        M.tube(x, y, 0, 2.9, .035, .035, 6, swatch(ALU))
-        for s in (-1, 1): M.at(x, y, -s, 0) if s > 0 else M.at(x, y); M.face(-.3, .3, 2.2, 2.8, -.05, col("BLUE"), SIGN); M.quad([(-.22, -.055, 2.29), (.22, -.055, 2.29), (0, -.055, 2.71)], col("WHITE"), SIGN); M.box(-.03, .03, -.062, -.056, 2.38, 2.5, col("INK"), "b", SIGN)
-        M.at()
     for k in range(3): bike(M, -14.95 + k * .55, 22.2, .12, .993, ["TEAL", "RED", "INK"][k])
     M.box(-15.2, -13.4, 22.45, 22.49, .55, .59, ALU); [M.box(x, x + .04, 22.45, 22.49, 0, .55, ALU, "d") for x in (-15.2, -13.44)]
     L = math.hypot(6, 10); c, s = 6 / L, 10 / L; M.at(11.0, 23.7, c, s)  # 골목 왼쪽 벽
@@ -415,6 +413,26 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     for q, z in ((9.6, 2.3), (7.9, 2.3)): aircon(M, q, z)
     for q, h in ((10.2, 2), (9.65, 1)): [M.paint(q, q + .5, -.45, -.05, k * .3, k * .3 + .27, ["YEL", "BLUE"][k % 2], "d") for k in range(h)]
     planter(M, 8.3, -.5, 1.1); bike(M, 21.4 - 7.7 * c + .5 * -s, 33.7 - 7.7 * s + .5 * c, c, s, "BLUE"); return M.build("SM_Env_StreetFill", mats, scene)
+
+def signal(mats, scene):  # 횡단보도 신호등. 기둥 밑이 원점이다. 차 신호는 -X, 보행자 신호는 +Y를 본다. 켜진 불은 따로 만들어 유니티에서 켜고 끈다
+    M = Mesh(); out = []; ring = lambda x, z, r, n=14: [(x + r * math.cos(k * 2 * math.pi / n), z + r * math.sin(k * 2 * math.pi / n)) for k in range(n)]
+    def disc(M, x, z, r, y, uv, mat): M.quad([(a, y, b) for a, b in ring(x, z, r)], (uv * 4)[:14], mat)
+    M.tube(0, 0, 0, .3, .15, .13, 10, swatch(FRAME)); M.tube(0, 0, .3, 5.5, .075, .06, 10, swatch(STONE)); M.box(-.04, .04, 0, 2.0, 5.16, 5.24, STONE, "f"); M.box(-.025, .025, 0, 1.2, 5.42, 5.46, STONE, "f")
+    M.at(-.13, 2.25, 0, -1); M.box(-.62, .62, 0, .24, 4.98, 5.42, FAN); W = [(-.38, "RED"), (0, "YEL"), (.38, "GREEN")]  # 운전자가 볼 때 왼쪽부터 빨강, 노랑, 초록
+    for x, _ in W:
+        disc(M, x, 5.2, .155, -.006, swatch(DARKC), ATLAS)
+        for k in range(6): a, b = math.pi * k / 6, math.pi * (k + 1) / 6; p, q = ((x + .18 * math.cos(t), 5.2 + .18 * math.sin(t)) for t in (a, b)); M.quad([(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], -.17, q[1]), (p[0], -.17, p[1])], swatch(FAN)); M.quad([(p[0], -.17, p[1]), (q[0], -.17, q[1]), (q[0], 0, q[1]), (p[0], 0, p[1])], swatch(FAN))
+    M.at(0, .3, -1, 0); M.box(-.2, .2, 0, .2, 2.3, 3.14, FAN); M.box(-.03, .03, .2, .3, 2.4, 2.46, STONE); M.box(-.03, .03, .2, .3, 2.98, 3.04, STONE)
+    for z in (2.52, 2.92): M.face(-.16, .16, z - .17, z + .17, -.006, swatch(DARKC)); M.box(-.19, .19, -.12, 0, z + .18, z + .195, FAN)
+    for s in (1, -1): M.at(-.09 * s, 0, 0, -s); M.face(-.3, .3, 3.5, 4.1, 0, col("BLUE"), SIGN); M.quad([(-.22, -.008, 3.59), (.22, -.008, 3.59), (0, -.008, 4.01)], col("WHITE"), SIGN)  # 횡단보도 표지판
+    M.at(); out.append(M.build("SM_Env_Signal", mats, scene))
+    for (x, c), n in zip(W, ("CarRed", "CarYellow", "CarGreen")): L = Mesh(); L.at(-.13, 2.25, 0, -1); disc(L, x, 5.2, .15, -.014, col(c, True), SIGN); out.append(L.build("SM_Env_Signal" + n, mats, scene))
+    for n, c, z, legs in (("WalkRed", "RED", 2.92, ((-.045, -.03), (.045, .03))), ("WalkGreen", "GREEN", 2.52, ((-.1, -.02), (.09, .02)))):
+        L = Mesh(); L.at(0, .3, -1, 0); y = -.014; u = col(c, True); disc(L, 0, z + .115, .035, y, u, SIGN); L.quad([(-.045, y, z - .02), (.045, y, z - .02), (.055, y, z + .07), (-.055, y, z + .07)], u, SIGN)
+        for foot, hip in legs: L.quad([(foot - .02, y, z - .15), (foot + .02, y, z - .15), (hip + .022, y, z - .02), (hip - .022, y, z - .02)], u, SIGN)
+        for q in (-1, 1): h = .075 if n == "WalkRed" else .11; L.quad([(a, y, b) for a, b in (((q * h - .012), z - .03), ((q * h + .012), z - .03), (q * .05 + .012, z + .065), (q * .05 - .012, z + .065))], u, SIGN)
+        out.append(L.build("SM_Env_Signal" + n, mats, scene))
+    return out
 
 L0, R0 = -45.0, 23.0
 def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
@@ -433,7 +451,7 @@ def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블�
     X0, X1 = 2.2, 5.6  # 가게 앞 횡단보도
     for a, b in ((L, X0 - 1.4), (X1 + 1.4, R)): line(max(a, L + 3), min(b, R - 3), 16.63, 16.77, YEL); line(max(a, L + .7), min(b, R - .7), 13.5, 13.6, YEL); line(max(a, L + .7), min(b, R - .7), 19.8, 19.9, YEL)
     for k in range(8): line(X0, X1, 13.75 + k * .78, 14.15 + k * .78, WHITE)
-    line(X0 - 1.2, X0 - .9, 13.6, 16.5, WHITE); line(X1 + .9, X1 + 1.2, 16.9, 19.8, WHITE)
+    line(X0 - 2.45, X0 - 2.05, 13.6, 16.63, WHITE); line(X1 + 2.05, X1 + 2.45, 16.77, 19.8, WHITE)  # 정지선
     for s, e in ((-1, L), (1, R)):
         X = lambda a, b: (min(e + s * a, e + s * b), max(e + s * a, e + s * b)); flat(*X(3, 10), -20, 72, RD, 0); flat(*X(10.2, 13.55), -20, 72, OP, 2, 2); flat(*X(0, 2.8), -20, 8.1, OW, 2, 2); flat(*X(0, 2.8), 23.75, 72, OP + .004, 2, 2)
         M.box(*X(10, 10.2), -20, 72, RD, OP, CURB, "d"); M.box(*X(2.8, 3), -20, 13.0, RD, OW, CURB, "db"); M.box(*X(2.8, 3), 20.4, 72, RD, OP, CURB, "df"); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
@@ -455,7 +473,8 @@ def main():
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     W = {k: material("M_Env_Wall_" + k, "T_Env_%s_BC.png" % v, "T_Env_%s_N.png" % v) for k, v in dict(brickW="Brick", brickB="Brick", brickC="Brick", tile="Tile", panel="Panel", stucco="Stucco", stuccoY="Stucco", corr="Corrugated").items()}
     com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png")]; out = []; mt = lambda w: [W[w]] + com
+    STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
-    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc)] + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
+    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
     out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), backgate(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
     return sc, out
