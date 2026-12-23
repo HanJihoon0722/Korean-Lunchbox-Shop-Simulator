@@ -81,7 +81,7 @@ namespace Dosirak.Street
             for (var i = cars.Count - 1; i >= 0; i--)
             {
                 var car = cars[i];
-                car.speed = Mathf.Min(Mathf.MoveTowards(car.speed, speed, acceleration * Time.deltaTime), SafeSpeed(car, i));
+                car.speed = Mathf.Min(Mathf.MoveTowards(car.speed, speed, acceleration * Time.deltaTime), SafeSpeed(car));
                 if (Advance(car, car.speed * Time.deltaTime)) continue;
                 Destroy(cars[i].body.gameObject);
                 cars.RemoveAt(i);
@@ -89,19 +89,19 @@ namespace Dosirak.Street
         }
 
         // 정지선이나 앞차 뒤에 멈출 수 있는 가장 빠른 빠르기.
-        private float SafeSpeed(Car car, int index)
+        private float SafeSpeed(Car car)
         {
             var room = float.MaxValue;
             var toLine = car.stopAt - car.distance;
             // 초록불이 꺼지는 순간 이미 멈출 수 없는 거리였으면 그대로 지나간다.
             if (signal.CarsMayGo) car.passing = toLine < car.speed * car.speed / (2f * braking);
             else if (!car.passing) room = toLine;
-            // 목록은 나온 순서라, 같은 차로에서 바로 앞에 나온 차가 앞차다.
-            for (var i = index - 1; i >= 0; i--)
+            // 길마다 정지선까지의 길이가 달라, 앞차와의 간격은 정지선까지 남은 거리로 잰다.
+            foreach (var other in cars)
             {
-                if (cars[i].lane != car.lane) continue;
-                room = Mathf.Min(room, cars[i].distance - car.distance - carGap);
-                break;
+                if (other == car || other.lane != car.lane) continue;
+                var gap = toLine - (other.stopAt - other.distance);
+                if (gap > 0f) room = Mathf.Min(room, gap - carGap);
             }
             return Mathf.Sqrt(2f * braking * Mathf.Max(0f, room));
         }
