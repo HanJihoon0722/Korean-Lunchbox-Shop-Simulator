@@ -23,6 +23,7 @@ namespace Dosirak.Shop
         // 걸어 둔 가게 이름. 아직 적지 않았으면 빈 글자.
         public string ShopName { get; private set; } = "";
         public bool Named => ShopName.Length > 0;
+        public bool Editing => editor.IsOpen;
 
         public string UseLabel => Loc.Get("hint.editSign");
 

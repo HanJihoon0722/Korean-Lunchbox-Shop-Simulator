@@ -41,6 +41,8 @@ namespace Dosirak.Tutorial
         public float MarkHeight { get; private set; }
         public GameObject Fetch { get; private set; }
         public ShopItemData ToBuy { get; private set; }
+        // 외곽선을 굵어졌다 가늘어지게 해 눈에 띄게 할지.
+        public virtual bool PulseFetch => false;
 
         // 개수와 상관없이 했는지만 보는 할 일 줄.
         protected static Goal One(string key, bool done) => new Goal { Label = Loc.Get(key), Have = done ? 1 : 0, Count = 1 };

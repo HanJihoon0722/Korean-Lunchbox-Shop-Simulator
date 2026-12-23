@@ -15,9 +15,14 @@ namespace Dosirak.Tutorial
         [SerializeField] private Material shellMaterial;
         [Tooltip("외곽선 두께(픽셀, 1080p 기준). 화면 높이에 비례해 바뀐다.")]
         [SerializeField] private float width = 4f;
+        [Tooltip("눈에 띄어야 하는 대상의 외곽선이 width에서 이 두께까지 커졌다 작아진다(픽셀, 1080p 기준).")]
+        [SerializeField] private float pulseWidth = 14f;
+        [Tooltip("커졌다 작아지는 빠르기(초당 횟수).")]
+        [SerializeField] private float pulseSpeed = 1f;
 
         private static readonly int OffsetId = Shader.PropertyToID("_Offset");
         private readonly Dictionary<GameObject, List<MeshFilter>> targets = new Dictionary<GameObject, List<MeshFilter>>();
+        private bool pulsing;
         private readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[8];
 
         private void Awake()
@@ -26,8 +31,9 @@ namespace Dosirak.Tutorial
         }
 
         // 물건 자신의 메시만 모은다. 안에 담긴 물건(Item)은 뺀다.
-        public void Add(GameObject target)
+        public void Add(GameObject target, bool pulse = false)
         {
+            pulsing = pulse;
             var filters = new List<MeshFilter>(target.GetComponentsInChildren<MeshFilter>());
             var own = target.GetComponent<Item>();
             filters.RemoveAll(f => f.GetComponentInParent<Item>(true) != own);
@@ -41,7 +47,8 @@ namespace Dosirak.Tutorial
         private void LateUpdate()
         {
             if (targets.Count == 0) return;
-            var px = width * Screen.height / 1080f;
+            var wave = pulsing ? 0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * pulseSpeed * Mathf.PI * 2f) : 0f;
+            var px = Mathf.Lerp(width, pulseWidth, wave) * Screen.height / 1080f;
             for (var i = 0; i < blocks.Length; i++)
             {
                 var angle = i * Mathf.PI / 4f;

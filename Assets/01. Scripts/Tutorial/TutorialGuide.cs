@@ -552,7 +552,7 @@ namespace Dosirak.Tutorial
             {
                 outline.Clear();
                 taskFetch = task.Fetch;
-                if (taskFetch != null) outline.Add(taskFetch);
+                if (taskFetch != null) outline.Add(taskFetch, task.PulseFetch);
             }
             var state = task.ToBuy != null ? task.ToBuy.GetHashCode() : 1;
             foreach (var goal in task.Goals) state = System.HashCode.Combine(state, goal.Have);
