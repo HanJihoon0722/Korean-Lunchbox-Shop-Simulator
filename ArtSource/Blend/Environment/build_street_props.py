@@ -97,6 +97,9 @@ def wheel(M, x, y, r, w):
     for k in range(5):  # 휠 살 사이 어두운 틈
         a = k * 2 * math.pi / 5; q = [(o + s * .009, y + r * d * math.cos(a + e), r + r * d * math.sin(a + e)) for d, e in ((.28, -.12), (.57, -.3), (.57, .3), (.28, .12))]; M.quad(q if s > 0 else q[::-1], swatch(FRAME))
 
+def wheel_model(mats, sc):  # 바퀴 하나. 축이 원점이고 바깥 면이 +X다. 유니티에서 차마다 크기를 맞춰 단다
+    F, M = Loft(), Mesh(); M.at(z=-.32); wheel(M, 1e-6, 0, .32, .2); F.join(single(M)); return F.build("SM_Veh_Wheel", mats, sc)
+
 def interp(tab, y):
     for (a, p), (b, q) in zip(tab, tab[1:]):
         if a <= y <= b: return p + (q - p) * (y - a) / (b - a)
@@ -135,7 +138,6 @@ def car(name, L, W, top, cabin, pillars, wy, mats, sc, extra=None, r=.32, low=.2
             T, b, q = interp(top, y), bottom(y), wide(y); P = [(q * .978 + .003, T - .1), (q + .003, (T + b) / 2 + .06), (q * .985 + .003, b + .04)]
             for (xa, za), (xb, zb) in zip(P, P[1:]): v = [(s * xa, y, za), (s * xa, y + .014, za), (s * xb, y + .014, zb), (s * xb, y, zb)]; M.quad(v if s < 0 else v[::-1], swatch(FAN))
         for y in (pillars[0] - .2, a2[0] - .12): T = interp(top, y); M.box(*f(w * .97, w * 1.012), y - .09, y + .06, T - .19, T - .16, ALU)
-        for c in wy: wheel(M, s * (w * .985), c, r, .2)
     M.box(-k * .45, k * .45, -L / 2 - .012, -L / 2 + .1, zf - .2, zf - .1, FAN, "b"); M.box(-k * .75, k * .75, -L / 2 - .01, -L / 2 + .1, .3, .42, FAN, "b"); M.box(-k * .75, k * .75, L / 2 - .1, L / 2 + .01, .3, .4, FAN, "f")
     M.box(-.26, .26, -L / 2 - .022, -L / 2, .45, .56, WHITE, "b"); M.box(-.26, .26, L / 2, L / 2 + .022, .52, .63, WHITE, "f")
     M.box(-w * .8, w * .8, -L / 2 + .3, L / 2 - .3, low + .02, .55, FAN, "")
@@ -152,7 +154,7 @@ def truck(mats, sc):
     for s in (-1, 1):
         f = lambda a, b: (min(s * a, s * b), max(s * a, s * b))
         M.box(*f(.45, .76), -2.52, -2.4, .72, .87, ACW, "b"); x0, x1 = f(.48, .73); M.quad([(x0, -2.525, .74), (x1, -2.525, .74), (x1, -2.525, .85), (x0, -2.525, .85)], LAMP)
-        M.box(*f(w, w + .17), -2.2, -2.1, 1.25, 1.55, FRAME); M.box(*f(w * .98, w + .012), -1.3, -1.17, .98, 1.01, ALU); wheel(M, s * .86, -1.75, .31, .2); wheel(M, s * .82, 1.35, .31, .3)
+        M.box(*f(w, w + .17), -2.2, -2.1, 1.25, 1.55, FRAME); M.box(*f(w * .98, w + .012), -1.3, -1.17, .98, 1.01, ALU)
         M.box(*f(.8, .84), -.9, 2.45, .88, 1.22, ACW); M.box(*f(.62, .82), 2.4, 2.47, .62, .74, AW2); x0, x1 = f(.64, .8); M.quad([(x1, 2.474, .64), (x0, 2.474, .64), (x0, 2.474, .72), (x1, 2.474, .72)], TAIL)
         for y in (-.1, .75, 1.6): M.box(*f(.84, .855), y, y + .05, .86, 1.22, ALU)
         ay = -1.75; v = [(s * (w + .004), ay + .4 * math.cos(q * math.pi / 8), .33 + .38 * math.sin(q * math.pi / 8)) for q in range(9)]; M.quad(v if s > 0 else v[::-1], swatch(FAN) * 3)
@@ -174,7 +176,7 @@ def main():
     st, sc1 = [(-2.35, .7), (-2.2, .78), (-1.05, .93), (1.35, .98), (2.1, .96), (2.35, .86)], [(-1.15, .93), (-.35, 1.44), (.75, 1.45), (1.65, .99)]
     out = [tree("SM_Env_Tree01", 1, at, lf, sc), tree("SM_Env_Tree02", 8, at, lf, sc), pole(at, sc), wires(at, sc), lamp(at, sc),
            car("SM_Veh_Sedan", 4.7, 1.82, st, sc1, [.12, .2], (-1.42, 1.4), [pt, at], sc), car("SM_Veh_Taxi", 4.7, 1.82, st, sc1, [.12, .2], (-1.42, 1.4), [pt, at], sc, cap),
-           car("SM_Veh_Suv", 4.5, 1.86, [(-2.25, .82), (-2.1, .92), (-1.0, 1.06), (1.6, 1.12), (2.1, 1.1), (2.25, 1.0)], [(-1.2, 1.05), (-.55, 1.64), (1.75, 1.66), (2.12, 1.1)], [.1, .19, 1.0, 1.1], (-1.38, 1.36), [pt, at], sc, r=.35, low=.26), truck([pt, at], sc)]
+           car("SM_Veh_Suv", 4.5, 1.86, [(-2.25, .82), (-2.1, .92), (-1.0, 1.06), (1.6, 1.12), (2.1, 1.1), (2.25, 1.0)], [(-1.2, 1.05), (-.55, 1.64), (1.75, 1.66), (2.12, 1.1)], [.1, .19, 1.0, 1.1], (-1.38, 1.36), [pt, at], sc, r=.35, low=.26), truck([pt, at], sc), wheel_model([at], sc)]
     x = 0
     for o in out: o.location = (x, 0, 0); x += 3.2
     return sc, out

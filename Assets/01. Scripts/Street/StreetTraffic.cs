@@ -25,14 +25,15 @@ namespace Dosirak.Street
 
         private class Car
         {
-            public Transform body;
+            public StreetCar body;
             public List<Vector3> path;
-            public int next;
+            public float length;
+            public float distance;
         }
 
         [SerializeField] private Lane[] lanes;
         [Tooltip("지나갈 차들. 앞(+z)이 가는 쪽이다.")]
-        [SerializeField] private GameObject[] carPrefabs;
+        [SerializeField] private StreetCar[] carPrefabs;
         [Tooltip("차 빠르기(m/s).")]
         [SerializeField] private float speed = 8f;
         [Tooltip("한 차로에 다음 차가 나올 때까지의 시간(초). 최소와 최대 사이에서 뽑는다.")]
@@ -40,7 +41,8 @@ namespace Dosirak.Street
         [Tooltip("길이 꺾이는 곳을 둥글게 도는 거리(m).")]
         [SerializeField] private float cornerDistance = 4.5f;
 
-        private const int CornerSteps = 10;
+        private const int CornerSteps = 24;
+        private const float SteerLook = 0.8f;
         private readonly List<Car> cars = new List<Car>();
 
         // 시작할 때 거리가 비어 보이지 않게 차로마다 한 대를 길 중간에 둔다.
@@ -49,7 +51,7 @@ namespace Dosirak.Street
             foreach (var lane in lanes)
             {
                 var car = Spawn(lane);
-                Advance(car, Length(car.path) * Random.Range(0.2f, 0.6f));
+                Advance(car, car.length * Random.Range(0.2f, 0.6f));
             }
         }
 
@@ -72,31 +74,36 @@ namespace Dosirak.Street
         {
             lane.wait = Random.Range(interval.x, interval.y);
             var path = Rounded(lane.routes[Random.Range(0, lane.routes.Length)].points);
-            var body = Instantiate(carPrefabs[Random.Range(0, carPrefabs.Length)], transform).transform;
-            body.localPosition = path[0];
-            body.localRotation = Quaternion.LookRotation(path[1] - path[0]);
-            var car = new Car { body = body, path = path, next = 1 };
+            var body = Instantiate(carPrefabs[Random.Range(0, carPrefabs.Length)], transform);
+            var car = new Car { body = body, path = path, length = Length(path) };
+            Advance(car, 0f);
             cars.Add(car);
             return car;
         }
 
-        // 길을 따라 distance만큼 나아간다. 끝에 닿으면 false다.
+        // 길을 따라 distance만큼 나아간다. 앞뒤 바퀴를 따로 길 위에 놓아 모퉁이를 매끄럽게 돈다. 끝에 닿으면 false다.
         private static bool Advance(Car car, float distance)
         {
-            while (car.next < car.path.Count)
+            car.distance += distance;
+            var front = PointAt(car.path, car.distance + car.body.FrontAxle);
+            var rear = PointAt(car.path, car.distance - car.body.RearAxle);
+            var ahead = PointAt(car.path, car.distance + car.body.FrontAxle + SteerLook);
+            var behind = PointAt(car.path, car.distance + car.body.FrontAxle - SteerLook);
+            car.body.Place(front, rear, ahead - behind, car.distance);
+            return car.distance < car.length;
+        }
+
+        // 길 시작에서 distance만큼 간 점. 길 밖이면 첫 구간이나 끝 구간을 곧게 늘린다.
+        private static Vector3 PointAt(List<Vector3> path, float distance)
+        {
+            var i = 1;
+            for (; i < path.Count - 1; i++)
             {
-                var step = car.path[car.next] - car.body.localPosition;
-                var length = step.magnitude;
-                if (length > 0.001f) car.body.localRotation = Quaternion.LookRotation(step);
-                if (length > distance)
-                {
-                    car.body.localPosition += step / length * distance;
-                    return true;
-                }
-                car.body.localPosition = car.path[car.next++];
-                distance -= length;
+                var step = Vector3.Distance(path[i - 1], path[i]);
+                if (distance <= step) break;
+                distance -= step;
             }
-            return false;
+            return path[i - 1] + (path[i] - path[i - 1]).normalized * distance;
         }
 
         // 꺾이는 점마다 앞뒤 cornerDistance를 곡선으로 바꾼다.
