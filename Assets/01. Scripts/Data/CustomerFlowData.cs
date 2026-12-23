@@ -88,8 +88,6 @@ namespace Dosirak.Data
         [Tooltip("벨이 울리는 시간(초)과, 받지 못했을 때 다시 울리기까지의 게임 분.")]
         [SerializeField] private float groupRingSeconds = 20f;
         [SerializeField] private float groupRetryMinutes = 60f;
-        [Tooltip("받은 뒤 수락이나 거절을 고를 수 있는 시간(초). 넘기면 끊긴다.")]
-        [SerializeField] private float groupTalkSeconds = 30f;
         [Tooltip("시키는 메뉴와 개수(최소, 최대).")]
         [SerializeField] private MenuData groupMenu;
         [SerializeField] private Vector2Int groupCount = new Vector2Int(5, 8);
@@ -161,7 +159,6 @@ namespace Dosirak.Data
         public float GroupLastCallMinutes => groupCallHours.y * 60f;
         public float GroupRingSeconds => groupRingSeconds;
         public float GroupRetryMinutes => groupRetryMinutes;
-        public float GroupTalkSeconds => groupTalkSeconds;
         public MenuData GroupMenu => groupMenu;
         // 단체 손님이 걸어 나와 서기까지 걷는 시간(초). 약속한 시각에 맞춰 서게 하려고 이만큼 먼저 나타난다.
         public float ArriveWalkSeconds => riderWalkSeconds;

@@ -180,10 +180,10 @@ namespace Dosirak.Orders
             return rider;
         }
 
-        // 전화로 받은 단체 주문. 손님은 숨어 있다가 pickupMinutes(게임 분)에 배달 칸 옆에 선다.
-        public OrderCustomer SpawnGroup(MenuData menu, int menuCount, float pickupMinutes)
+        // 전화로 받은 단체 주문. 손님(body 모습)은 숨어 있다가 pickupMinutes(게임 분)에 배달 칸 옆에 선다.
+        public OrderCustomer SpawnGroup(GameObject body, MenuData menu, int menuCount, float pickupMinutes)
         {
-            var guest = Create(flow.CustomerPrefabs, "단체 손님");
+            var guest = Create(new[] { body }, "단체 손님");
             if (guest == null) return null;
             var order = new List<MenuData>();
             for (var i = 0; i < menuCount; i++) order.Add(menu);

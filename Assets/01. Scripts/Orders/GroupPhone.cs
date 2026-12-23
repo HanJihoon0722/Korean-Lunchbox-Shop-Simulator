@@ -1,4 +1,4 @@
-// 카운터 끝 유선 전화기. 그날 단체 전화가 오면 띠릉띠릉 울리며 떠서 떨리고, 받으면 주문을 말해 주고 수락과 거절을 고르게 하며, 수락한 예약을 메모지에 적고 찾으러 오는 손님을 부른다
+// 카운터 끝 유선 전화기. 그날 단체 전화가 오면 띠릉띠릉 울리며 떠서 떨리고, 받으면 통화 화면(CallScreen)에서 주문을 듣고 수락과 거절을 고르게 하며, 수락한 예약을 메모지에 적고 찾으러 오는 손님을 부른다
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
@@ -14,6 +14,13 @@ namespace Dosirak.Orders
     public class GroupPhone : MonoBehaviour, IInteractable, IInfoSource
     {
         private enum State { Idle, Ringing, Talking }
+
+        [System.Serializable]
+        private struct Caller
+        {
+            public GameObject body;
+            public Texture2D silhouette;
+        }
 
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.phone");
         [SerializeField] private CustomerFlowData flow;
@@ -48,24 +55,19 @@ namespace Dosirak.Orders
         [SerializeField] private Transform cordBase;
         [SerializeField] private Transform cordPlug;
 
-        [Header("통화 창")]
-        [SerializeField] private GameObject popup;
-        [SerializeField] private TMP_Text titleText;
-        [SerializeField] private TMP_Text speechText;
-        [Tooltip("남은 통화 시간 막대. 오른쪽 앵커를 비율로 옮긴다.")]
-        [SerializeField] private Image timeBar;
-        [SerializeField] private TMP_Text acceptText;
-        [SerializeField] private TMP_Text rejectText;
+        [Header("통화")]
+        [SerializeField] private CallScreen screen;
+        [Tooltip("전화하는 손님. 받을 때마다 하나를 골라 통화 화면에는 검은 모습을 보이고, 찾으러 올 때는 그 손님이 온다.")]
+        [SerializeField] private Caller[] callers;
+        [Tooltip("주문하는 말의 문자열 키. 받을 때마다 하나를 고른다. {0}은 메뉴 이름, {1}은 개수다.")]
+        [SerializeField] private string[] orderKeys = { "phone.order1", "phone.order2", "phone.order3" };
 
         [Header("예약 메모지")]
         [SerializeField] private GameObject memo;
-        [SerializeField] private TMP_Text memoAddress;
         [SerializeField] private TMP_Text memoNumber;
         [SerializeField] private RawImage memoIcon;
         [SerializeField] private TMP_Text memoOrder;
         [SerializeField] private TMP_Text memoTime;
-        [Tooltip("메모지에 적을 주소의 문자열 키. 받을 때마다 하나를 고른다. 분위기용이라 배달과는 상관없다.")]
-        [SerializeField] private string[] addressKeys = { "phone.address1", "phone.address2", "phone.address3", "phone.address4", "phone.address5", "phone.address6" };
 
         private State state;
         // 지금 단체 전화 확률. 안 온 날마다 오르고, 오면 처음 값으로 돌아간다.
@@ -94,7 +96,6 @@ namespace Dosirak.Orders
             restPosition = handset.localPosition;
             restRotation = handset.localRotation;
             tautCord.gameObject.SetActive(false);
-            popup.SetActive(false);
             memo.SetActive(false);
         }
 
@@ -157,48 +158,53 @@ namespace Dosirak.Orders
             return true;
         }
 
+        // 전화를 받는다. 통화하는 동안 게임이 멈추므로 찾으러 올 시각은 받은 때를 기준으로 정한다.
         public void Use()
         {
             if (state != State.Ringing) return;
             state = State.Talking;
             ringer.Stop();
-            timeLeft = flow.GroupTalkSeconds;
             pickupMinutes = flow.RollGroupPickupMinutes(day.Minutes, day.MinutesPerSecond);
-            titleText.text = Loc.Get("phone.title");
-            speechText.text = Loc.Get("phone.speech", menu.DisplayName, count, BusinessDay.Clock(pickupMinutes));
-            acceptText.text = Loc.Get("pos.accept");
-            rejectText.text = Loc.Get("pos.reject");
-            popup.SetActive(true);
+            var clock = BusinessDay.Clock(pickupMinutes);
+            var caller = callers[Random.Range(0, callers.Length)];
+            var talk = new[]
+            {
+                Guest("phone.hello"),
+                Owner("phone.helloReply"),
+                Guest(orderKeys[Random.Range(0, orderKeys.Length)], menu.DisplayName, count),
+                Guest("phone.pickup", clock),
+            };
+            var accepted = new[] { Owner("phone.accept", clock), Guest("phone.acceptReply") };
+            var rejected = new[] { Owner("phone.reject"), Guest("phone.rejectReply") };
+            screen.Open(caller.silhouette, talk, accepted, rejected, accept => Answer(accept, caller.body));
         }
 
-        public void Accept()
+        private static CallScreen.Line Guest(string key, params object[] args) => new CallScreen.Line(true, Loc.Get(key, args));
+        private static CallScreen.Line Owner(string key, params object[] args) => new CallScreen.Line(false, Loc.Get(key, args));
+
+        // 거절해도 아무 일도 없다. 돈을 더 벌지 못할 뿐이다.
+        private void Answer(bool accept, GameObject body)
         {
-            if (state != State.Talking) return;
-            guest = spawner.SpawnGroup(menu, count, pickupMinutes);
             HangUp();
-            memoAddress.text = Loc.Get("phone.memoAddress", Loc.Get(addressKeys[Random.Range(0, addressKeys.Length)]));
+            if (!accept) return;
+            guest = spawner.SpawnGroup(body, menu, count, pickupMinutes);
             // 010 다음이 0이나 1로 시작하는 번호는 실제로 쓰이지 않는다.
             memoNumber.text = Loc.Get("phone.memoNumber", $"010-{Random.Range(200, 2000):0000}-{Random.Range(0, 10000):0000}");
             memoIcon.texture = menu.Icon;
         }
 
-        // 거절하거나 대답하지 않고 끊겨도 아무 일도 없다. 돈을 더 벌지 못할 뿐이다.
-        public void Reject() => HangUp();
-
         private void HangUp()
         {
             state = State.Idle;
-            popup.SetActive(false);
             ringer.Stop();
         }
 
         private void Update()
         {
-            if (state != State.Idle)
+            if (state == State.Ringing)
             {
                 timeLeft -= Time.deltaTime;
                 if (timeLeft <= 0f) HangUp();
-                else if (state == State.Talking) timeBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(timeLeft / flow.GroupTalkSeconds), 1f);
             }
             MoveBody();
             MoveHandset();
@@ -219,16 +225,16 @@ namespace Dosirak.Orders
                 }
                 sounding = ringTime < ringer.clip.length;
             }
-            hop = Mathf.Lerp(hop, sounding ? 1f : 0f, 1f - Mathf.Exp(-hopSpeed * Time.deltaTime));
+            hop = Mathf.Lerp(hop, sounding ? 1f : 0f, 1f - Mathf.Exp(-hopSpeed * Time.unscaledDeltaTime));
             var shake = Mathf.Sin(Time.time * shakeRate * 2f * Mathf.PI) * shakeAngle * hop;
             body.localPosition = Vector3.up * (hopHeight * hop);
             body.localRotation = Quaternion.Euler(0f, shake, shake * 0.6f);
         }
 
-        // 받으면 수화기를 들어 올리고 줄을 두 끝에 맞춰 당긴다.
+        // 받으면 수화기를 들어 올리고 줄을 두 끝에 맞춰 당긴다. 통화 중에는 게임이 멈춰 있어 멈추지 않는 시간으로 잰다.
         private void MoveHandset()
         {
-            lift = Mathf.Lerp(lift, state == State.Talking ? 1f : 0f, 1f - Mathf.Exp(-liftSpeed * Time.deltaTime));
+            lift = Mathf.Lerp(lift, state == State.Talking ? 1f : 0f, 1f - Mathf.Exp(-liftSpeed * Time.unscaledDeltaTime));
             if (state != State.Talking && lift < 0.02f) lift = 0f;
             handset.localPosition = Vector3.Lerp(restPosition, handsetUp.localPosition, lift);
             handset.localRotation = Quaternion.Slerp(restRotation, handsetUp.localRotation, lift);
