@@ -126,3 +126,37 @@ for r in range(20):
         x = c * 51.2 + (25.6 if r % 2 else 0); v = random.uniform(0.88, 1.06); base = (160, 148, 138) if (r // 2 + c) % 5 else (150, 124, 112); col = tuple(int(q * v) for q in base)
         for o in (0, -512, 512): d.rectangle((x + 1 + o, r * 25.6 + 1, x + 49.5 + o, r * 25.6 + 24), fill=col)
 shade(p, soft(512, 6, 226, 255)).save(OUT + "T_Env_Paver_BC.png")
+
+# 간판 세트 B, C, D. 칸 배치와 가게 종류는 A와 같고 이름, 색, 진열한 물건만 다르다. 건물마다 재질을 바꿔 끼워 같은 이름이 반복되지 않게 한다
+KIND = {0: 2, 1: 7, 2: 6, 3: 5, 4: 5, 6: 3, 7: 2, 8: 1, 9: 4, 10: 0, 12: 6, 15: 3, 16: 2, 17: 7, 18: 7, 19: 0, 21: 5, 22: 0}
+SETS = {
+ "B": (["새싹약국|처방 조제", "엄마손김밥|김밥 만두", "단발머리방", "느린서점|헌책 삽니다", "몽당연필|문구 팬시", "", "구름커피|직접 볶는 집", "또렷안경|시력 검사", "발편한구두", "호밀식빵집|아침 7시", "봄날옷방", "", "곱슬헤어|남녀 파마", "", "", "오후찻집|대추차 쌍화차", "콩콩건어물|멸치 김 다시마", "할매순대국", "불맛닭갈비|볶음밥", "청바지창고", "", "만화세상|신간 입고", "누비한복|맞춤 대여", ""],
+       ["서점", "구두", "김밥", "이발", "요가", "탁구", "미술", "영어", "꽃집", "떡집", "시계", "카페", "공방", "네일", "수선", "국밥"], ["영어학원", "정형외과", "미술", "바둑교실", "탁구장", "요가"]),
+ "C": (["온가족약국", "칼칼분식|라볶이 튀김", "가위소리|미용실", "책갈피|동네 책방", "알록문방구", "", "모퉁이커피|테이크아웃", "알뜰화장품|기초 색조", "걸음걸이신발", "구운도넛|찹쌀 꽈배기", "멋쟁이양복|맞춤 정장", "", "윤슬미용실", "", "", "달보드레찻집", "한아름생활용품", "얼큰해장국|24시", "바삭튀김집|왕새우", "아장아장|아기 옷", "", "바늘소리레코드", "솜이불커튼|맞춤 제작", ""],
+       ["발레", "검도", "피부과", "독서실", "만화방", "도넛", "양복", "음반", "이불", "횟집", "칼국수", "문구", "전자", "가구", "두부", "찻집"], ["컴퓨터학원", "피부과", "발레", "독서실", "만화방", "검도"]),
+ "D": (["동백약국|한약 양약", "국수한그릇|잔치 비빔", "삼색등이발관", "글숲서점", "종이비행기|문구 완구", "", "기지개커피", "초롱안경|돋보기", "폴짝운동화|수선 가능", "앙금팥빵|단팥 크림", "옷걸이|보세 옷", "", "손톱달네일", "", "", "노을다과점|약과 한과", "뚝딱철물|공구 자재", "시골밥상|백반", "꼬들라면|김밥", "단추양장점", "", "보물장난감|중고 매입", "빨래끝세탁소", ""],
+       ["국수", "라면", "이용원", "기타", "볼링", "내과", "합기도", "빵집", "철물", "완구", "액자", "주단", "정육", "과일", "인삼", "약과"], ["보습학원", "내과의원", "기타교실", "볼링장", "침술원", "합기도"])}
+PAIRS = [(CREAM, GREEN), (WINE, CREAM), (SAGE, INK), (CHAR, MUST), (MUST, INK), (CREAM, WINE), (BROWN, CREAM), (NAVY, CREAM), (GREEN, CREAM), (CREAM, BROWN), (ROSE, CREAM), (CREAM, NAVY), (CHAR, CREAM), (MUST, BROWN), (GREEN, MUST), (ROSE, INK), (CREAM, INK), (BROWN, MUST)]
+base = (bc.copy(), em.copy(), sm.copy())
+for seed, (key, (names, blades, texts)) in enumerate(SETS.items(), 21):
+    random.seed(seed); bc, em, sm = (q.copy() for q in base); pairs = PAIRS[:]; random.shuffle(pairs)
+    for n, i in enumerate(KIND):
+        name, _, sub = names[i].partition("|"); bg, fg = pairs[n]; im = Image.new("RGB", (512, 128), bg); d = ImageDraw.Draw(im); st = (n + seed) % 5; x0 = 24
+        if st == 0: d.rectangle((0, 0, 511, 9), fill=fg); d.rectangle((0, 118, 511, 127), fill=fg)
+        elif st == 1: d.rectangle((6, 6, 505, 121), outline=fg, width=3)
+        elif st == 2: d.rectangle((0, 100, 511, 127), fill=fg)
+        elif st == 3: d.ellipse((18, 30, 86, 98), fill=fg); center(d, (30, 40, 74, 88), name[0], 50, bg); x0 = 98
+        else: d.polygon([(0, 0), (58, 0), (22, 127), (0, 127)], fill=fg); d.polygon([(511, 0), (489, 0), (453, 127), (511, 127)], fill=fg); x0 = 66
+        lo = 94 if st == 2 else 112; hi = 440 if st == 4 else 490
+        if sub: center(d, (x0, 16, 336, lo), name, 84, fg); center(d, (350, 30, hi, lo - 8), sub, 34, fg)
+        else: center(d, (x0, 14, hi, lo), name, 92, fg)
+        put(im, i % 4 * 512, i // 4 * 128, 0.55, 90)
+    random.shuffle(pairs)
+    for i, name in enumerate(blades):
+        bg, fg = pairs[i]; im = Image.new("RGB", (128, 256), bg); d = ImageDraw.Draw(im); d.rectangle((4, 4, 123, 251), outline=fg, width=3); h = 226 / len(name)
+        for k, ch in enumerate(name): center(d, (18, 15 + k * h + 4, 110, 15 + (k + 1) * h - 4), ch, 96, fg)
+        put(im, i * 128, 768, 0.55, 90)
+    for k in range(8): put(store(k), k % 4 * 512, 1024 + k // 4 * 341, 0.5, 200)
+    for n, (k, t) in enumerate(zip((4, 5, 6, 9, 11, 13), texts)):
+        x, y = k % 7 * 256, 1706 + k // 7 * 171; im = bc.crop((x, y, x + 256, y + 171)); d = ImageDraw.Draw(im); c = random.choice([GREEN, NAVY, WINE, BROWN, CHAR]); d.rectangle((0, 48, 255, 126), fill=c); center(d, (16, 54, 240, 120), t, 70, CREAM); put(im, x, y, 0.4 if k in (4, 5, 9) else 0.0, 205)
+    im = bc.copy(); im.putalpha(sm); im.save(OUT + f"T_Env_StreetAtlas{key}_BC.png"); em.resize((1024, 1024), Image.LANCZOS).save(OUT + f"T_Env_StreetAtlas{key}_E.png")

@@ -30342,6 +30342,35 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  streetLamps:
+  - {fileID: 3515140964653763663}
+  - {fileID: 3515140964653763662}
+  - {fileID: 3515140964653763661}
+  - {fileID: 3515140964653763660}
+  lampIntensity:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 18.5
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 19.5
+      value: 130
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   gradientFromHour: 9
   gradientToHour: 21
 --- !u!1001 &1519149077
@@ -43592,7 +43621,7 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 907737489254698620}
   m_Mesh: {fileID: -5478191873668243253, guid: a71bdc6f6aa99084192a1dab63669493, type: 3}
---- !u!1001 &6832758748431624856
+--- !u!1001 &3515140964653763659
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -43649,6 +43678,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+--- !u!108 &3515140964653763660 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6106639369876612203, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+  m_PrefabInstance: {fileID: 3515140964653763659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &3515140964653763661 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 9038367800742359235, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+  m_PrefabInstance: {fileID: 3515140964653763659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &3515140964653763662 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 4701193121294718716, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+  m_PrefabInstance: {fileID: 3515140964653763659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &3515140964653763663 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 3294383690424887723, guid: 0c35d870459075f458a0a8eaa22ea225, type: 3}
+  m_PrefabInstance: {fileID: 3515140964653763659}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -43728,4 +43777,4 @@ SceneRoots:
   - {fileID: 488662508}
   - {fileID: 2133087574}
   - {fileID: 876728943}
-  - {fileID: 6832758748431624856}
+  - {fileID: 3515140964653763659}

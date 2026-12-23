@@ -52,6 +52,13 @@ namespace Dosirak.Orders
         [SerializeField] private AnimationCurve reflection = new AnimationCurve(
             new Keyframe(9f, 1f), new Keyframe(18f, 0.9f), new Keyframe(20.3f, 0.35f));
 
+        [Header("가로등")]
+        [Tooltip("밤에 켜지는 가로등 조명들. 비워 두면 아무것도 하지 않는다.")]
+        [SerializeField] private Light[] streetLamps = new Light[0];
+        [Tooltip("시각마다 가로등 세기. 0이면 끈다.")]
+        [SerializeField] private AnimationCurve lampIntensity = new AnimationCurve(
+            new Keyframe(18.5f, 0f), new Keyframe(19.5f, 130f));
+
         [Header("색 그라디언트 범위")]
         [Tooltip("그라디언트 왼쪽 끝 시각(시).")]
         [SerializeField] private float gradientFromHour = 9f;
@@ -86,6 +93,12 @@ namespace Dosirak.Orders
                 // 해가 져도 끄지 않고 세기만 0으로 둔다. 주광이 꺼지면 투명한 재질이 하늘색으로 깨져 보인다.
                 sun.intensity = Mathf.Max(0f, sunIntensity.Evaluate(hour));
                 sun.color = sunColor.Evaluate(t);
+            }
+            var lamp = lampIntensity.Evaluate(hour);
+            foreach (var light in streetLamps)
+            {
+                light.enabled = lamp > 0f;
+                light.intensity = lamp;
             }
             RenderSettings.ambientSkyColor = ambientSky.Evaluate(t);
             RenderSettings.ambientEquatorColor = ambientEquator.Evaluate(t);
