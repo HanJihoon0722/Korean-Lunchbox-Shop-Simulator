@@ -95,24 +95,26 @@ def lamppost(mats, sc):  # 콘크리트 전봇대등. 등은 -Y로 뻗는다
     M.box(-.11, .11, -.22, -.13, 2.3, 2.8, STEEL, "b"); M.box(-.085, .085, -.226, -.22, 2.5, 2.74, DARK, "b"); M.box(-.02, .02, -.17, -.13, 2.8, 4.72, DARK, "bd")  # 계량기함과 전선관
     return smooth(M.build("SM_Env_AlleyLamp", mats, sc))
 def floor(mats, sc):  # 0 바닥 그림, 1 소품 그림(벽 밑 잡초), 2 이음매에 번진 시멘트와 흙
-    M = Mesh(); g = random.Random(4); a = (-4.5, -1.26, -8.75, 8.1); M.flat(*a, -.012, [(0, 0), (1, 0), (1, 1), (0, 1)], 0)
+    M = Mesh(); g = random.Random(9); fu = lambda x, z: ((x + 4.5) / 3.42, (z + 8.75) / 16.85)
+    # 바닥 한 장이 벽 밑까지 이어진다. 뒷마당 앞에서만 1.2cm 단차를 따라 완만하게 올라가 초록 바닥 끝을 덮는다
+    zs = [-8.75, -8.6] + [-8.5 + 5.45 * i / 60 for i in range(61)] + [-2.8, -2.5, 8.1]; up = {-1.6: 0, -1.45: .15, -1.3: .55, -1.17: .92, -1.1: 1}; xs = [-4.5] + list(up); wob = 0; rows = []
+    for z in zs:
+        t = max(0, min(1, (z + 8.75) / .25, (-2.5 - z) / .55)); wob = max(-.045, min(.045, wob * .7 + g.uniform(-.025, .025))); rows.append([(x + (wob if x == -1.1 else 0), z, -.012 + .0145 * up.get(x, 0) * t) for x in xs])
+    for a, b in zip(rows, rows[1:]):
+        for j in range(len(xs) - 1): q = [a[j], a[j + 1], b[j + 1], b[j]]; M.quad(q, [fu(*c[:2]) for c in q], 0)
+    g = random.Random(4)  # 유니티의 재질 칸은 면이 처음 나온 순서를 따른다. 바닥, 잡초, 번진 자국 순서로 만든다
     for x, y in ((-4.44, 7.2), (-4.4, 5.1), (-4.43, 1.2), (-4.4, -.9), (-1.32, 6.4), (-1.3, 3.3), (-1.33, .6), (-1.3, -2.2), (-4.42, -7.6), (-3.95, .4), (-4.42, -1.9), (-4.3, -8.6)):
-        for _ in range(g.randint(9, 15)):
-            t, l, h, X, Y = g.uniform(0, 6.28), g.uniform(.03, .1), g.uniform(.07, .2), x + g.uniform(-.04, .06), y + g.uniform(-.13, .13); c, s = math.cos(t), math.sin(t); w = .007; u = g.choice((GRASS1, GRASS2)); q = [(X - s * w, Y + c * w, -.012), (X + s * w, Y - c * w, -.012), (X + c * l * .4 + s * w * .7, Y + s * l * .4 - c * w * .7, h * .6), (X + c * l, Y + s * l, h), (X + c * l * .4 - s * w * .7, Y + s * l * .4 + c * w * .7, h * .6)]
+        for _ in range(g.randint(13, 20)):
+            t, l, h, X, Y = g.uniform(0, 6.28), g.uniform(.03, .1), g.uniform(.1, .2), x + g.uniform(-.02, .03), y + g.uniform(-.035, .035); c, s = math.cos(t), math.sin(t); w = .007; u = g.choice((GRASS1, GRASS2)); q = [(X - s * w, Y + c * w, -.012), (X + s * w, Y - c * w, -.012), (X + c * l * .4 + s * w * .7, Y + s * l * .4 - c * w * .7, h * .6), (X + c * l, Y + s * l, h), (X + c * l * .4 - s * w * .7, Y + s * l * .4 + c * w * .7, h * .6)]
             M.quad(q, (u * 2)[:5], 1); M.quad(q[::-1], (u * 2)[:5], 1)
-    g = random.Random(9); fu = lambda x, z: ((x + 4.5) / 3.24, (z + 8.75) / 16.85)  # 시멘트 마감은 바닥 그림의 매끈한 메운 자국(x -2.6~-1.3, z -3.1~-.3)을 접어 가며 쓴다
-    def strip(z0, z1, prof, wob, uv, mat):  # z를 따라 이어지는 띠. prof는 (x, 높이)이고 가장자리만 구불거린다
-        n = max(2, round((z1 - z0) / .27)); rows = []
-        for i in range(n + 1): z = z0 + (z1 - z0) * i / n; rows.append([(x + (g.uniform(-wob, wob) if j in (0, len(prof) - 1) else 0), z, h) for j, (x, h) in enumerate(prof)])
-        for i, (a, b) in enumerate(zip(rows, rows[1:])):
-            for j in range(len(prof) - 1): M.quad([a[j], a[j + 1], b[j + 1], b[j]], [uv(i, j), uv(i, j + 1), uv(i + 1, j + 1), uv(i + 1, j)], mat)
-    fold = lambda i: -.35 - .27 * (i % 20 if i % 20 <= 10 else 20 - i % 20)
-    P1 = [(-1.52, -.0095), (-1.32, -.0045), (-1.2, .0005), (-1.11, .0025)]; strip(-8.5, -3.05, P1, .035, lambda i, j: fu(P1[j][0] - .75, fold(i)), 0)  # 뒷마당과 골목의 단차
-    P2 = [(-1.31, -.0095), (-1.155, .028)]; strip(-3.05, 8.1, P2, .0, lambda i, j: fu(P2[j][0] - .7, fold(i)), 0)  # 가게 벽 밑
-    P3 = [(-1.78, -.0085, 0), (-1.52, -.0065, .24), (-1.32, -.0015, .4), (-1.2, .0035, .5), (-1.11, .0055, .6), (-.8, .0045, 1)]; strip(-8.5, -3.05, [q[:2] for q in P3], 0, lambda i, j: (i / 20, P3[j][2]), 2)
+    P3 = [(-1.75, .0025, .1), (-1.6, .0025, .21), (-1.45, .0028, .33), (-1.3, .003, .44), (-1.17, .003, .54), (-1.0, .0035, .67), (-.6, .0035, .98)]  # 번진 자국. 그림 비율(3.34 x 1.3m)을 그대로 쓴다
+    H = [-.012 + .0145 * up.get(x, 1 if x > -1.1 else 0) + e for x, e, v in P3]
+    for i in range(20):
+        z0, z1 = -8.5 + 5.45 * i / 20, -8.5 + 5.45 * (i + 1) / 20
+        for (x0, _, v0), (x1, _, v1), h0, h1 in zip(P3, P3[1:], H, H[1:]): M.quad([(x0, z0, h0), (x1, z0, h1), (x1, z1, h1), (x0, z1, h0)], [((z + 6.22) / 3.34, v) for z, v in ((z0, v0), (z0, v1), (z1, v1), (z1, v0))], 2)
     x = -4.5
     while x < -1.17:  # 보행로와 만나는 경계석
-        w = min(g.uniform(.5, .62), -1.16 - x); w = -1.16 - x if -1.16 - x - w < .2 else w; a, b, c, d, t = x + .004, x + w - .004, 8.045 + g.uniform(-.006, .006), 8.2, -.006 + g.uniform(-.002, .002); u0, v0 = g.uniform(-2.55, -2.0), g.uniform(-2.9, -.7); q = lambda *p: [fu(u0 + (X - x), v0 + (Y - 8.0)) for X, Y, Z in p]
+        w = min(g.uniform(.5, .62), -1.16 - x); w = -1.16 - x if -1.16 - x - w < .2 else w; a, b, c, d, t = x + .004, x + w - .004, 8.045 + g.uniform(-.006, .006), 8.2, -.006 + g.uniform(-.002, .002); u0, v0 = x, 8.0; q = lambda *p: [fu(u0 + (X - x), v0 + (Y - 8.0)) for X, Y, Z in p]
         O, I = [(a, c, -.02), (b, c, -.02), (b, d, -.02), (a, d, -.02)], [(a + .009, c + .009, t), (b - .009, c + .009, t), (b - .009, d - .009, t), (a + .009, d - .009, t)]
         M.quad(I, q(*I), 0); [M.quad([O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]], q(O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]), 0) for k in range(4)]; x += w
     M.flat(-4.5, -1.16, 7.62, 8.92, -.0025, [(0, 0), (1, 0), (1, 1), (0, 1)], 2)

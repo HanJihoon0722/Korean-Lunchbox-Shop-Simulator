@@ -1,9 +1,9 @@
 # 가게 옆 골목의 낡은 콘크리트 바닥(T_Env_AlleyFloor, 1024x4096)과 골목 소품(T_Env_AlleyProps, 1024), 이음매에 번진 시멘트와 흙(T_Env_AlleyEdge, 2048x512) 그림을 그리는 스크립트. 알파는 매끈함이다
-# 바닥 그림은 골목 전체(x -4.5~-1.26, z -8.75~8.1)에 한 장을 편다. 위가 큰길 쪽이고 왼쪽이 옆 건물 쪽이다
+# 바닥 그림은 골목 전체(x -4.5~-1.08, z -8.75~8.1)에 한 장을 편다. 위가 큰길 쪽이고 왼쪽이 옆 건물 쪽이다
 import os, random, math
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 random.seed(23); OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../Assets/05. Art/Models/Environment/")
-W, H = 1024, 4096; PX, PY = W / 3.24, H / 16.85  # 1m당 픽셀. 가로세로가 달라 원은 E()로 그린다
+W, H = 1024, 4096; PX, PY = W / 3.42, H / 16.85  # 1m당 픽셀. 가로세로가 달라 원은 E()로 그린다
 def cloud(size, cell, lo, hi, amp=110):  # 한 칸이 cell(m)인 얼룩
     w, h, mx, my = size; n = Image.effect_noise((max(2, int(w / mx / cell)), max(2, int(h / my / cell))), amp).resize((w, h), Image.BICUBIC); return n.point(lambda v: int(lo + (hi - lo) * max(0, min(1, (v - 50) / 156))))
 def mul(im, *ms):
@@ -21,13 +21,18 @@ joints = [6.1, 3.6, .9, -1.5, -4.1, -6.6]
 zs = [8.1] + joints + [-8.75]
 for a, b in zip(zs, zs[1:]):  # 판마다 색이 조금 다르다
     v = random.randint(-14, 14); d.rectangle((0, P(0, a)[1], W, P(0, b)[1]), fill=(255, 250, 235, v * 2) if v > 0 else (40, 38, 34, -v * 2))
-for x0, x1, z1, z0, c in ((-4.5, -3.5, 5.2, 2.6, (112, 110, 106, 120)), (-2.6, -1.26, -.2, -3.2, (176, 170, 156, 110)), (-3.7, -2.7, -5.0, -6.3, (104, 103, 100, 130))):  # 다시 메운 네모 자국
+for x0, x1, z1, z0, c in ((-4.5, -3.5, 5.2, 2.6, (112, 110, 106, 120)), (-2.6, -.9, -.2, -3.2, (176, 170, 156, 110)), (-3.7, -2.7, -5.0, -6.3, (104, 103, 100, 130))):  # 다시 메운 네모 자국
     q = (*P(x0, z1), *P(x1, z0)); d.rectangle(q, fill=c); d.rectangle(q, outline=(58, 55, 50, 190), width=4); g.rectangle(q, outline=80, width=5)
-peb = step(cloud(S, .022, 0, 255), 176, 190); rough = step(C(.9, 0, 255), 110, 200); peb = ImageChops.multiply(peb, rough)  # 닳아서 자갈이 드러난 곳
-im = over(im, (188, 182, 168), peb.point(lambda v: int(v * .42))); dk = ImageChops.multiply(step(cloud(S, .02, 0, 255), 182, 196), rough); im = over(im, (92, 88, 80), dk.point(lambda v: int(v * .4))); h = ImageChops.add(h, peb.point(lambda v: v // 6)); h = ImageChops.subtract(h, dk.point(lambda v: v // 6))
+rough = step(C(.9, 0, 255), 110, 200); rl = rough.load()  # 닳아서 잔자갈이 드러난 곳
+for _ in range(150000):
+    x, y = random.randrange(W), random.randrange(H)
+    if random.random() * 255 > rl[x, y] * .8: continue
+    r = random.choice((1.2, 1.5, 1.8, 2.2, 2.8, 3.4)); f = r * random.uniform(.6, 1) * PY / PX; k = random.choice((0, 14, 26, 38, -22, -34)); w = random.randint(-7, 7); q = (x - r, y - f, x + r, y + f)
+    d.ellipse(q, fill=(146 + k + w, 141 + k, 130 + k - w, 175)); g.ellipse(q, fill=150 + random.randint(-14, 22))
+gr = Image.effect_noise((W, H), 46); im = mul(im, gr.point(lambda v: max(0, min(255, 214 + (v - 128) // 2)))); h = ImageChops.add(h, gr.point(lambda v: v // 8), 1, -16)
 ln = Image.new("L", (W, H)); q = ImageDraw.Draw(ln)
 for z in joints:  # 판 이음매. 곧지만 가장자리가 조금 뜯겼다
-    y = P(0, z)[1]; pts = [(x, y + random.uniform(-3, 3)) for x in range(0, W + 1, 24)]; q.line(pts, fill=235, width=7)
+    y = P(0, z)[1]; pts = [(x, y + random.uniform(-3, 3)) for x in range(0, W + 25, 24)]; q.line(pts, fill=235, width=7)
     for _ in range(16): x = random.randint(0, W); r = random.randint(5, 17); q.ellipse((x - r, y - r * .6, x + r, y + r * .6), fill=random.randint(130, 220))
 def crack(x, z, ang, n, w=4):
     a, b = P(x, z)
@@ -42,8 +47,8 @@ im = over(im, (86, 82, 74), ImageChops.multiply(trk.filter(ImageFilter.GaussianB
 st = Image.new("L", (W, H)); t = ImageDraw.Draw(st)
 for _ in range(15): x, z, r = random.uniform(-4.3, -1.5), random.uniform(-8.4, 7.8), random.uniform(.08, .3); a, b = P(x, z); t.ellipse((a - r * PX, b - r * PY, a + r * PX, b + r * PY), fill=random.randint(60, 150))
 im = over(im, (60, 56, 48), ImageChops.multiply(st.filter(ImageFilter.GaussianBlur(16)), C(.12, 90, 255)))
-ed = Image.new("L", (W, H), 255); ImageDraw.Draw(ed).rectangle((70, 0, W - 60, H), fill=0); ed = ImageChops.multiply(ed.filter(ImageFilter.GaussianBlur(28)), C(.25, 60, 255))
-im = over(im, (66, 62, 50), ed.point(lambda v: int(v * .7))); ms = ImageChops.multiply(step(ed, 90, 170), step(C(.5, 0, 255), 120, 170)); ms = ImageChops.lighter(ms, ImageChops.multiply(ln, step(C(.6, 0, 255), 165, 200)).filter(ImageFilter.GaussianBlur(5))); im = over(im, (82, 98, 52), ms.point(lambda v: int(v * .6)))  # 벽 밑과 틈의 이끼
+ed = Image.new("L", (W, H), 255); ImageDraw.Draw(ed).rectangle((70, 0, W - 84, H), fill=0); ed = ImageChops.multiply(ed.filter(ImageFilter.GaussianBlur(28)), C(.25, 60, 255))
+im = over(im, (66, 62, 50), ed.point(lambda v: int(v * .7))); ms = ImageChops.multiply(step(ed, 90, 170), step(C(.5, 0, 255), 120, 170)); ms = ImageChops.lighter(ms, ImageChops.multiply(ln, step(C(.6, 0, 255), 165, 200)).filter(ImageFilter.GaussianBlur(5))); im = over(im, (82, 98, 52), ms.point(lambda v: int(v * .45)))  # 벽 밑과 틈의 이끼
 gl = Image.new("L", (W, H), 0); a, b = P(-2.75, 2.2); rx, ry = .33 * PX, .33 * PY; d, g = ImageDraw.Draw(im), ImageDraw.Draw(h); t = ImageDraw.Draw(gl)  # 맨홀
 d.ellipse((a - rx * 1.16, b - ry * 1.16, a + rx * 1.16, b + ry * 1.16), fill=(112, 108, 100)); d.ellipse((a - rx, b - ry, a + rx, b + ry), fill=(70, 69, 67), outline=(38, 37, 35), width=5); t.ellipse((a - rx, b - ry, a + rx, b + ry), fill=60)
 for i in range(-5, 6):
@@ -85,8 +90,8 @@ def band(pts):  # 아래에서 잰 높이(0~1)마다의 세기
         for (a, u), (b, v) in zip(pts, pts[1:]):
             if a <= t <= b: o.putpixel((0, y), int(u + (v - u) * (t - a) / (b - a)))
     return o.resize((W2, H2))
-nz = lambda *l: ImageChops.add(C(l[0], 0, 150), C(l[1], 0, 105))
-cem = step(ImageChops.add(nz(.32, .07), band([(0, 0), (.42, 0), (.47, 150), (.58, 60), (.8, 0), (1, 0)])), 185, 225); cem = ImageChops.multiply(cem, band([(0, 0), (.44, 0), (.47, 235), (.62, 205), (.85, 0), (1, 0)]))
-dirt = ImageChops.multiply(step(nz(.4, .05), 70, 190), band([(0, 0), (.12, 20), (.4, 150), (.47, 215), (.62, 130), (.92, 0), (1, 0)]))
-im = mul(Image.new("RGB", (W2, H2), (66, 61, 50)), C(.1, 210, 255)); im = Image.composite(mul(Image.new("RGB", (W2, H2), (138, 133, 122)), C(.2, 215, 255), C(.03, 222, 255)), im, step(cem, 20, 120))
+gr = Image.effect_noise((W2, H2), 60).point(lambda v: max(0, min(255, 222 + (v - 128) // 2))); nz = lambda *l: ImageChops.add(C(l[0], 0, 150), C(l[1], 0, 105))
+cem = step(ImageChops.add(nz(.3, .012), band([(0, 0), (.2, 0), (.42, 105), (.5, 130), (.6, 60), (.8, 0), (1, 0)])), 172, 262); cem = ImageChops.multiply(cem, band([(0, 0), (.16, 0), (.4, 215), (.62, 205), (.85, 0), (1, 0)]))
+dirt = ImageChops.multiply(step(nz(.4, .025), 70, 190), band([(0, 0), (.12, 20), (.4, 150), (.47, 215), (.62, 130), (.92, 0), (1, 0)]))
+im = mul(Image.new("RGB", (W2, H2), (66, 61, 50)), C(.1, 210, 255)); im = Image.composite(mul(Image.new("RGB", (W2, H2), (138, 133, 122)), C(.2, 215, 255), C(.03, 222, 255), gr), im, step(cem, 0, 90))
 a = ImageChops.lighter(cem, dirt); im.putalpha(a.filter(ImageFilter.GaussianBlur(.8))); im.save(OUT + "T_Env_AlleyEdge_BC.png")

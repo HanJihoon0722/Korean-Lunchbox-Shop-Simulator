@@ -22,7 +22,7 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Buy, Carry, Fry, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
+        private enum Stage { Sign, Buy, Carry, Fry, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
@@ -53,6 +53,9 @@ namespace Dosirak.Tutorial
         [SerializeField] private Color pendingCountColor = new Color(0.78f, 0.25f, 0.2f);
         [Tooltip("할 일 줄의 개수(1/1) 색. 다 했을 때.")]
         [SerializeField] private Color doneCountColor = new Color(0.25f, 0.6f, 0.3f);
+
+        [Header("0단계. 내 가게 간판 걸기")]
+        [SerializeField] private TutorialSign sign;
 
         [Header("1단계. 재료 구매")]
         [SerializeField] private List<PurchaseGoal> buyGoals = new List<PurchaseGoal>();
@@ -161,7 +164,7 @@ namespace Dosirak.Tutorial
             day.OpenLocked = true;
             day.LeaveLocked = true;
             ShowSkipGauge(0f);
-            Begin(Stage.Buy);
+            Begin(Stage.Sign);
         }
 
         private void Update()
@@ -241,6 +244,10 @@ namespace Dosirak.Tutorial
             task = null;
             switch (stage)
             {
+                case Stage.Sign:
+                    SetText(Loc.Get("tutorial.sign.title"), Loc.Get("tutorial.sign.desc"));
+                    BeginTask(sign);
+                    break;
                 case Stage.Buy:
                     SetText(Loc.Get("tutorial.buy.title"), Loc.Get("tutorial.buy.desc"));
                     marker.Show(pcTarget, Loc.Get("tutorial.buy.marker"));
@@ -287,6 +294,7 @@ namespace Dosirak.Tutorial
                 // 퇴근해 다음 날이 되면 끝난다. 건너뛴 것과 똑같이 패널을 없애고 평소 영업으로 돌린다.
                 case Stage.Done:
                 case Stage.Skipped:
+                    sign.NameIfEmpty();
                     if (openBegun)
                     {
                         open.End(stage == Stage.Skipped);
@@ -308,9 +316,10 @@ namespace Dosirak.Tutorial
             ShowRows();
         }
 
-        // 지금 단계 번호(1부터). 끝났거나 건너뛰었으면 0.
-        public int CurrentStep => stage < Stage.Done ? (int)stage + 1 : 0;
-        public const int StepCount = (int)Stage.Done;
+        public bool Running => stage < Stage.Done;
+        // 지금 단계 번호(0부터).
+        public int CurrentStep => (int)stage;
+        public const int LastStep = (int)Stage.Done - 1;
 
         // 지금 단계부터 step단계까지 차례로 끝낸 상태로 만든다(개발자 패널).
         public void SkipThrough(int step)
@@ -321,7 +330,7 @@ namespace Dosirak.Tutorial
         private System.Collections.IEnumerator SkipSteps(int step)
         {
             skipping = true;
-            while (CurrentStep > 0 && CurrentStep <= step)
+            while (Running && CurrentStep <= step)
             {
                 var before = stage;
                 CompleteStage();
@@ -341,6 +350,9 @@ namespace Dosirak.Tutorial
         {
             switch (stage)
             {
+                case Stage.Sign:
+                    sign.Complete();
+                    break;
                 case Stage.Buy:
                     // 마지막 상품을 사는 순간 2단계로 넘어간다.
                     foreach (var goal in buyGoals)

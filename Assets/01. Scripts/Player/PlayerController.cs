@@ -34,6 +34,9 @@ namespace Dosirak.Player
         private float verticalSpeed;
         private float height;
 
+        [Tooltip("시작할 때 위아래 시선(도). 음수면 위를 본다.")]
+        [SerializeField] private float startPitch;
+
         public bool IsActive => Cursor.lockState == CursorLockMode.Locked && !Frozen;
         // 켜져 있는 동안 커서는 잠긴 채로 두되 시선, 이동, 손 조작을 멈춘다. PC에서 나와 시선이 돌아오는 동안 쓴다.
         public bool Frozen { get; set; }
@@ -65,6 +68,7 @@ namespace Dosirak.Player
             jump = map.FindAction("Jump", true);
             crouch = map.FindAction("Crouch", true);
             height = standHeight;
+            pitch = startPitch;
         }
 
         private void OnEnable()
