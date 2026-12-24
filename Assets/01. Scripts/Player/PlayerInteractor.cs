@@ -26,6 +26,8 @@ namespace Dosirak.Player
         [SerializeField] private int maxPieces = 3;
         [Tooltip("쌀 포대 위에 포대를 올릴 때, 아래 포대 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
         [SerializeField] private float stackMargin = 0.002f;
+        [Tooltip("뚜껑을 들고 음식이 담긴 보울이나 도시락에서 이만큼(m) 안을 가리키면 내려놓기 실루엣을 띄우지 않는다. 덮으려다 옆에 내려놓지 않게 한다.")]
+        [SerializeField] private float lidClearance = 0.08f;
         [SerializeField] private float pieceSpacing = 0.08f;
         [Tooltip("든 낱개 사이 틈(m). 옆으로 놓을 때는 폭에 이 틈을 더한 만큼(pieceSpacing보다 좁지는 않게) 벌린다.")]
         [SerializeField] private float pieceGap = 0.004f;
@@ -66,6 +68,7 @@ namespace Dosirak.Player
         private bool aimingSurface;
         private bool blockedPlace;
         private readonly RaycastHit[] behindHits = new RaycastHit[16];
+        private readonly Collider[] nearLid = new Collider[16];
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
         private readonly List<ActionHint> hints = new List<ActionHint>();
@@ -273,7 +276,7 @@ namespace Dosirak.Player
             };
             // 놓을 물건은 든 물건 하나, 아니면 마지막에 든 낱개다.
             var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
-            if (toPlace != null)
+            if (toPlace != null && !SkipLid(toPlace, hit))
             {
                 // 집기 전 놓여 있던 월드 방향 그대로 놓는다(통째로 든 물건은 R로 돌린 각도를 더한다). 면마다 면 방향을 빼서 면 기준 각도로 바꾼다.
                 var worldYaw = toPlace.PickedYaw + (toPlace == HeldWhole ? itemYaw : 0f);
@@ -281,7 +284,7 @@ namespace Dosirak.Player
                 // 통째로 든 물건으로 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var placeBox = toPlace.LocalBox;
-                if (toPlace.TryGetComponent<StackTop>(out var stackHeld) && stackHeld.Free) placeBox = stackHeld.WithRiders(placeBox);
+                if (toPlace.TryGetComponent<StackTop>(out var stackHeld) && (stackHeld.Free || stackHeld.IsPack)) placeBox = stackHeld.WithRiders(placeBox);
                 // 사각 도시락을 들고 놓인 사각 도시락의 윗면을 보면 작업대 윗면처럼 겨눈 자리에 놓는다.
                 if (toPlace == HeldWhole && FreeTopBelow(hit, toPlace) is StackTop freeTop)
                 {
@@ -289,10 +292,10 @@ namespace Dosirak.Player
                     push = look.OnTop = true;
                 }
                 var blockedAt = push ? (Vector3?)null : hit.point;
-                // 쌀 포대를 들고 놓인 포대의 윗면을 보면 아래 포대 가운데에 방향까지 맞춰 올린다.
+                // 쌀 포대나 재료 팩을 들고 놓인 같은 묶음의 윗면을 보면 아래 것 가운데에 방향까지 맞춰 올린다.
                 if (!FixtureCarrier.StackSnapOff && toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
                 {
-                    look.CanPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, toPlace.LocalBox, stackMargin, out look.PlacePose);
+                    look.CanPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, placeBox, stackMargin, out look.PlacePose);
                     surface = null;
                 }
                 else
@@ -710,12 +713,31 @@ namespace Dosirak.Player
             return null;
         }
 
-        // 든 쌀 포대(StackTop)로 놓인 쌀 포대의 윗면을 보고 있으면 그 아래 포대.
+        // 내려놓을 자리를 찾지 않을지. 든 것이 뚜껑이면 놓는 면을 정확히 가리키고 근처에 음식이 담긴 보울이나 도시락이 없을 때만 내려놓을 자리를 찾는다.
+        private bool SkipLid(Item held, RaycastHit hit)
+        {
+            if (!held.TryGetComponent<TrayNest>(out var nest)) return false;
+            // 음식이 담긴 용기를 들고 뚜껑 더미를 보면 덮으려는 것이므로 그 옆에 놓을 자리를 찾지 않는다.
+            if (!nest.IsLid) return !nest.IsEmpty && hit.collider.GetComponentInParent<TrayNest>() is TrayNest lids && lids.IsLid;
+            if (!hit.collider.TryGetComponent<PlaceSurface>(out var surface) || surface.Kind == SurfaceKind.Wall) return true;
+            var count = Physics.OverlapSphereNonAlloc(hit.point, lidClearance, nearLid, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (nearLid[i].GetComponentInParent<RiceBowl>() is RiceBowl bowl && !bowl.IsEmpty) return true;
+                if (nearLid[i].GetComponentInParent<SquareLunchbox>() is SquareLunchbox lunchbox && !lunchbox.IsEmpty) return true;
+            }
+            return false;
+        }
+
+        // 팩을 여러 개 쌓은 채 들었는지. 이때는 꺼내거나 넣거나 버리지 않고 내려놓기만 한다.
+        private static bool HoldsPile(Item held) => held.TryGetComponent<StackTop>(out var stack) && stack.IsPack && stack.HasRiders;
+
+        // 든 쌀 포대나 재료 팩(StackTop)으로 놓인 같은 묶음의 윗면을 보고 있으면 그 아래 것.
         private static Item StackBelow(RaycastHit hit, Item held)
         {
             if (!held.TryGetComponent<StackTop>(out var stack) || stack.Free) return null;
             var below = hit.collider.GetComponentInParent<Item>();
-            if (below == null || below == held || !below.TryGetComponent<StackTop>(out var under) || under.Free) return null;
+            if (below == null || below == held || !below.TryGetComponent<StackTop>(out var under) || !under.CanStack(stack, hit.point)) return null;
             return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? below : null;
         }
 
@@ -819,7 +841,7 @@ namespace Dosirak.Player
                 };
             }
             var held = HeldWhole;
-            if (held == null) return null;
+            if (held == null || HoldsPile(held)) return null;
             if (held.TryGetComponent<PieceContainer>(out var container) && container.Last != null && bin.CanReceive(container.Last))
             {
                 label = Loc.Get("hint.dumpAll");
@@ -866,6 +888,13 @@ namespace Dosirak.Player
                 label = Loc.Get("hint.takeOut");
                 var pack = carton.NextPack;
                 return () => HoldWhole(pack);
+            }
+            // 빈 택배 상자는 꺼낼 것이 없으므로 왼쪽 클릭으로도 든다.
+            if (look.Movable != null && look.Movable.IsPack && look.Movable.TryGetComponent<CardboardBox>(out var emptyCarton) && emptyCarton.IsEmpty)
+            {
+                label = Loc.Get("hint.pickUpWhole");
+                var movable = look.Movable;
+                return () => PickUp(movable);
             }
             // 빈 공용 트레이는 왼쪽 클릭으로도 든다. 겹친 더미는 맨 위 하나만 든다.
             if (look.Item != null && look.Item.TryGetComponent<TrayNest>(out var tray) && tray.IsEmpty)
@@ -926,10 +955,10 @@ namespace Dosirak.Player
                     lunchbox.Receive(last);
                 };
             }
-            // 놓인 비닐봉투에는 수저 세트를 왼쪽 클릭으로 담고, 음식이 든 봉투에는 배달 영수증을 붙인다.
+            // 음식이 든 봉투에는 배달 영수증을 왼쪽 클릭으로 붙인다.
             if (look.Receiver is TakeoutBag bag && bag.CanReceive(last))
             {
-                label = last.TryGetComponent<DeliveryReceipt>(out _) ? Loc.Get("hint.attachReceipt") : Loc.Get("hint.fillKind", last.Data.DisplayName);
+                label = Loc.Get("hint.attachReceipt");
                 return () =>
                 {
                     RemoveLastPiece();
@@ -964,6 +993,7 @@ namespace Dosirak.Player
             var held = HeldWhole;
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
+            if (HoldsPile(held)) return PlanPlaceStack(look, held, out label);
 
             // 뚜껑, 보울, 사각 도시락 용기를 들고 같은 종류 더미를 보면 맨 위 하나를 더 꺼내 손의 더미에 겹친다(손에 3개까지). 돌려놓기는 오른쪽 클릭이다.
             if (held.TryGetComponent<TrayNest>(out var handNest) && handNest.StacksInHand && look.Nest != null && look.Nest.GetComponent<Item>().Data == held.Data)
@@ -979,6 +1009,13 @@ namespace Dosirak.Player
             }
             if (IsTrayStack(held)) return PlanStackOne(look, held, out label);
             if (PlanNest(look, held, out label) is Action nest) return nest;
+            // 담긴 것이 메뉴와 맞는 보울이나 사각 도시락을 들고 뚜껑(더미)을 보면 맨 위 뚜껑 하나로 바로 덮는다.
+            if (heldReceiver != null && look.Nest != null && look.Nest.IsLid && heldReceiver.CanReceive(look.Nest.TopItem))
+            {
+                label = Loc.Get("hint.closeLid");
+                var lid = look.Nest.TopItem;
+                return () => heldReceiver.Receive(lid);
+            }
             // 뚜껑 하나를 들고 담긴 것이 메뉴와 맞는 보울을 보면 덮는다. 메뉴가 아니면 덮지 않는다.
             if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(held))
             {
@@ -1029,7 +1066,7 @@ namespace Dosirak.Player
                 var receiver = look.Receiver;
                 return () => receiver.Receive(heldContainer.TakeOne(held));
             }
-            // 대상에서 1개 꺼내 든 것에 담는다 (밥솥에서 주걱으로, 수저 통에서 봉투로).
+            // 대상에서 1개 꺼내 든 것에 담는다 (밥솥에서 주걱으로).
             if (heldReceiver != null && look.Source != null && !ReferenceEquals(look.Source, heldReceiver)
                 && look.Source.CanTake(held) && HolderAccepts(heldReceiver, look.Source))
             {
@@ -1146,6 +1183,7 @@ namespace Dosirak.Player
             }
 
             var held = HeldWhole;
+            if (HoldsPile(held)) return PlanPlaceStack(look, held, out label);
             // 밥이 든 주걱으로 내솥이나 뚜껑이 열린 밥솥을 보면 밥을 되돌린다.
             if (held.TryGetComponent<RicePaddle>(out var paddle) && paddle.HasRice)
             {
@@ -1330,7 +1368,6 @@ namespace Dosirak.Player
             {
                 PieceContainer c => c.AcceptsKind(kind),
                 BagContainer bag => bag.AcceptsKind(kind),
-                TakeoutBag takeout => takeout.AcceptsKind(kind),
                 BowlContainer bowl => bowl.AcceptsKind(kind),
                 _ => false,
             };

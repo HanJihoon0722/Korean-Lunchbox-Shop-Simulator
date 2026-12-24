@@ -32,6 +32,9 @@ namespace Dosirak.Orders
         public int Count => queue.Count;
         public Transform DropZone => dropZone;
         public bool HasRoom => queue.Count < spots.Length;
+        public Transform FrontSpot => spots[0];
+        // 다음 손님이 설 자리. 다 찼으면 맨 뒤 자리다.
+        public Transform NextSpot => spots[Mathf.Min(queue.Count, spots.Length - 1)];
 
         // 손님을 맨 뒤 빈자리에 세운다.
         public void Join(OrderCustomer customer)

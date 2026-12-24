@@ -6,7 +6,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = ROOT + "/Assets/05. Art/Models/Environment/"
 FD = ROOT + "/ArtSource/Fonts/"
 FONTS = {"jua": ROOT + "/Assets/08. Fonts/BMJUA_ttf.ttf", "black": FD + "BlackHanSans-Regular.ttf", "do": FD + "DoHyeon-Regular.ttf",
-         "brush": FD + "NanumBrushScript-Regular.ttf", "myeong": FD + "NanumMyeongjo-ExtraBold.ttf"}
+         "brush": FD + "NanumBrushScript-Regular.ttf", "myeong": FD + "NanumMyeongjo-ExtraBold.ttf",
+         "gugi": FD + "Gugi-Regular.ttf", "yeon": FD + "YeonSung-Regular.ttf", "dokdo": FD + "Dokdo-Regular.ttf", "song": FD + "SongMyung-Regular.ttf",
+         "cute": FD + "CuteFont-Regular.ttf", "gaegu": FD + "Gaegu-Bold.ttf"}
 S = 4096
 atlas = Image.new("RGBA", (S, S), (255, 255, 255, 255))
 rects = {}
@@ -58,17 +60,17 @@ for i, (k, c) in enumerate(PAL.items()):
 
 # 천장에 매달린 간판: 이름, 큰 글자, 작은 글자, 바탕, 글자색, 글꼴
 SIGNS = [
-    ("101", "또박또박 문구", "문구 완구 실내화", "yellow", "navy", "jua"), ("102", "엄마손 분식", "떡볶이 김밥 라면", "red", "white", "black"),
-    ("103", "번개 열쇠 도장", "3분 완성", "white", "blue", "do"), ("104", "꼬마 사진관", "증명사진 가족사진", "navy", "white", "do"),
-    ("105", "우리동네 이발관", "커트 염색 면도", "white", "red", "black"), ("106", "달님 네일", "손톱이 반달이 된다", "pink", "purple", "jua"),
-    ("107", "뽀송 세탁소", "수선 드라이", "blue", "white", "do"), ("108", "두부 컴퓨터수리", "모니터 안 켜짐 전문", "green", "white", "do"),
-    ("109", "직업소개소", "사람 구함 사람 있음", "red", "yellow", "black"), ("110", "왕발 구두수선", "굽 밑창 지퍼", "dwood", "cream", "do"),
-    ("111", "용한 철학관", "사주 궁합 작명", "purple", "yellow", "myeong"), ("201", "왓츠업 영어학원", "하와유 파인땡큐", "blue", "yellow", "black"),
-    ("202", "반짝 발레", "유아 초등 성인", "pink", "white", "jua"), ("203", "코딩꾸러기", "초등 코딩 교실", "navy", "mint", "do"),
+    ("101", "또박또박 문구", "문구 완구 실내화", "yellow", "navy", "jua"), ("102", "엄마손 분식", "떡볶이 김밥 라면", "red", "white", "yeon"),
+    ("103", "번개 열쇠 도장", "3분 완성", "white", "blue", "gugi"), ("104", "꼬마 사진관", "증명사진 가족사진", "navy", "white", "song"),
+    ("105", "우리동네 이발관", "커트 염색 면도", "white", "red", "black"), ("106", "달님 네일", "손톱이 반달이 된다", "pink", "purple", "cute"),
+    ("107", "뽀송 세탁소", "수선 드라이", "blue", "white", "do"), ("108", "두부 컴퓨터수리", "모니터 안 켜짐 전문", "green", "white", "gugi"),
+    ("109", "직업소개소", "사람 구함 사람 있음", "red", "yellow", "black"), ("110", "왕발 구두수선", "굽 밑창 지퍼", "dwood", "cream", "dokdo"),
+    ("111", "용한 철학관", "사주 궁합 작명", "purple", "yellow", "brush"), ("201", "왓츠업 영어학원", "하와유 파인땡큐", "blue", "yellow", "gugi"),
+    ("202", "반짝 발레", "유아 초등 성인", "pink", "white", "cute"), ("203", "코딩꾸러기", "초등 코딩 교실", "navy", "mint", "do"),
     ("204", "구구단 수학", "몰라도 외우면 된다", "white", "green", "black"), ("205", "바둑이 바둑교실", "장기는 안 가르침", "cream", "black", "myeong"),
-    ("206", "불호랑이 태권도", "예의 인내 격파", "red", "white", "black"), ("207", "도레미 피아노", "체르니까지 책임", "white", "purple", "jua"),
-    ("208", "몽당연필 미술", "그리기 만들기", "mint", "dwood", "jua"), ("209", "하늘천 한자서당", "급수 시험 대비", "dwood", "yellow", "myeong"),
-    ("210", "주판알 주산암산", "계산기보다 빠르게", "orange", "white", "black"), ("211", "술술 논술", "말도 술술 글도 술술", "green", "yellow", "do")]
+    ("206", "불호랑이 태권도", "예의 인내 격파", "red", "white", "black"), ("207", "도레미 피아노", "체르니까지 책임", "white", "purple", "yeon"),
+    ("208", "몽당연필 미술", "그리기 만들기", "mint", "dwood", "gaegu"), ("209", "하늘천 한자서당", "급수 시험 대비", "dwood", "yellow", "song"),
+    ("210", "주판알 주산암산", "계산기보다 빠르게", "orange", "white", "jua"), ("211", "술술 논술", "말도 술술 글도 술술", "green", "yellow", "dokdo")]
 for no, big, sub, bg, fg, f in SIGNS:
     im = Image.new("RGBA", (640, 176), PAL[bg] + (255,)); d = ImageDraw.Draw(im)
     d.rectangle((5, 5, 634, 170), outline=PAL[fg] + (255,), width=4)
@@ -87,10 +89,14 @@ WIN = {"101": ("실내화 있음\n리코더 있음", "준비물 없으면 여기
 sg = {s[0]: s for s in SIGNS}
 for no, (a, b) in WIN.items():
     c = PAL[sg[no][3]]; c = PAL[sg[no][4]] if sum(c) > 660 else c
-    im = Image.new("RGBA", (576, 384)); d = ImageDraw.Draw(im)
-    for y in range(384):
-        k = 1 - y / 384 * .16; d.line((0, y, 576, y), fill=(int(222 * k), int(234 * k), int(238 * k), 255))
-    d.rectangle((0, 296, 576, 384), fill=c + (255,)); text(d, (40, 24, 536, 276), a, sg[no][5], c + (255,)); text(d, (30, 306, 546, 374), b, "do", (255, 255, 255, 255) if sum(c) < 560 else (30, 30, 40, 255))
+    # 유리 너머로 흐릿하게 비치는 가게 안: 형광등, 선반, 물건. 그 위에 비스듬한 반사를 얹는다
+    im = Image.new("RGBA", (576, 384), (150, 156, 150, 255)); d = ImageDraw.Draw(im); q = random.Random(int(no)); d.rectangle((0, 250, 576, 384), fill=(120, 108, 92, 255)); [d.rectangle((x, 18, x + 130, 34), fill=(255, 252, 236, 255)) for x in (60, 360)]
+    for y in (110, 180, 250):
+        d.rectangle((20, y, 556, y + 8), fill=(110, 90, 70, 255)); x = 26
+        while x < 520: w = q.randint(16, 46); h = q.randint(20, 54); d.rectangle((x, y - h, x + w, y), fill=tuple(int(v * .5 + 70) for v in q.choice(list(PAL.values()))) + (255,)); x += w + q.randint(2, 18)
+    im = im.filter(ImageFilter.GaussianBlur(9)); gl = Image.new("RGBA", im.size, (232, 240, 242, 0)); g = ImageDraw.Draw(gl); g.rectangle((0, 0, 576, 384), fill=(232, 240, 242, 96)); [g.polygon([(x, 0), (x + w, 0), (x + w - 190, 384), (x - 190, 384)], fill=(244, 250, 252, 168)) for x, w in ((250, 90), (380, 26), (640, 70))]
+    im = Image.alpha_composite(im, gl.filter(ImageFilter.GaussianBlur(2))); d = ImageDraw.Draw(im)
+    d.rectangle((0, 296, 576, 384), fill=c + (255,)); text(d, (40, 24, 536, 276), a, sg[no][5], c + (255,), (248, 247, 240, 255), 7); text(d, (30, 306, 546, 374), b, "do", (255, 255, 255, 255) if sum(c) < 560 else (30, 30, 40, 255))
     add("win" + no, im)
 
 POST = [("태권도 아닙니다", "자꾸 들어오지 마세요\n피아노 학원 원장", "white", "red"), ("복도에서\n뛰지 마시오", "관리사무소", "yellow", "black"), ("관원 모집", "흰 띠 무료\n불호랑이 태권도 206호", "red", "white"),
@@ -111,8 +117,13 @@ for col, fl in enumerate(("1", "2")):
 add("board", im)
 for k, t in (("f1", "1층"), ("f2", "2층")):
     im = Image.new("RGBA", (256, 256), PAL["yellow"] + (255,)); d = ImageDraw.Draw(im); text(d, (30, 40, 226, 216), t, "black", PAL["navy"] + (255,)); add(k, im)
-for k, t, c in (("wc", "화장실", "blue"), ("office", "관리사무소", "grey"), ("exit", "비상구", "green"), ("stair", "계단", "green")):
+for k, t, c in (("wc", "화장실", "blue"), ("office", "관리사무소", "grey"), ("exit", "비상구", "green")):
     im = Image.new("RGBA", (320, 112), PAL[c] + (255,)); d = ImageDraw.Draw(im); text(d, (24, 16, 296, 96), t, "do", (255, 255, 255, 255)); add(k, im)
+# 1.5층 층계참의 층 안내: 왼쪽 계단은 1층으로 내려가고 오른쪽 계단은 2층으로 올라간다
+im = Image.new("RGBA", (640, 256), PAL["navy"] + (255,)); d = ImageDraw.Draw(im); d.rectangle((320, 0, 640, 256), fill=PAL["yellow"] + (255,))
+for x, t, c, up in ((0, "1F", (255, 255, 255, 255), 0), (320, "2F", PAL["navy"] + (255,), 1)):
+    text(d, (x + 24, 40, x + 200, 216), t, "black", c); a, b = (176, 80) if up else (80, 176); d.polygon([(x + 218, a), (x + 298, a), (x + 258, b)], fill=c)
+add("floors", im)
 
 # 도장 안
 def flag(w):
@@ -161,10 +172,34 @@ sticker("glassPull", 200, 80, "미세요", "do", (30, 60, 140), 3)
 sticker("glassFood", 700, 160, "엄마손 분식", "black", (210, 60, 30), 6)
 sticker("glassEng", 700, 160, "왓츠업 영어", "black", (36, 80, 176), 6)
 sticker("glassPiano", 700, 160, "도레미 피아노", "jua", (120, 70, 160), 6)
-os.makedirs(OUT, exist_ok=True)
-pack()
-atlas.save(OUT + "T_Env_Arcade_BC.png"); json.dump(rects, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_arcade_atlas.json"), "w"))
-print("쓴 높이", cur[1] + cur[2])
+if __name__ == "__main__": exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_arcade_textures_b.py"), encoding="utf-8").read())
+os.makedirs(OUT, exist_ok=True); HERE_ = os.path.dirname(os.path.abspath(__file__))
+
+
+# 간판과 그림 전체에 옅은 손때, 빗물 자국, 가장자리 때를 입혀 단색으로 보이지 않게 한다
+def aged(im, seed):
+    from PIL import ImageChops
+    w, h = im.size; g = Image.new("L", (w, h), 0); d = ImageDraw.Draw(g); q = random.Random(seed); d.rectangle((0, 0, w - 1, h - 1), outline=150, width=max(3, min(w, h) // 26)); [d.line((x, 0, x + q.randint(-2, 2), q.randint(h // 5, h)), fill=q.randint(30, 80), width=q.randint(1, 4)) for x in (q.randint(0, w) for _ in range(max(3, w // 60)))]; g = g.filter(ImageFilter.GaussianBlur(max(2, min(w, h) / 50))).point(lambda v: 128 - v // 4)
+    n = Image.effect_noise((w, h), 18); a = im.getchannel("A"); o = im.convert("RGB")
+    for m in (g, cloud(w, h, 70, 13, seed, 2), n.point(lambda v: 128 + (v - 128) // 3)): o = ImageChops.add(o, Image.merge("RGB", (m,) * 3), 1, -128)
+    o = o.convert("RGBA"); o.putalpha(a); return o
+
+
+queue[:] = [(n, aged(im, i) if not n.startswith("glass") else im) for i, (n, im) in enumerate(queue)]
+# 두 장에 나눠 담는다. 자리 끝의 숫자가 몇 번째 장인지다
+result = {}
+for page, items in enumerate((queue[:first], queue[first:])):
+    k = 1.0; blank = atlas
+    while True:  # 다 안 들어가면 그림을 조금씩 줄인다
+        queue, cur[:] = [(n, im if k == 1 else im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)) for n, im in items], [8, 72, 0]
+        atlas = blank.copy()
+        try: pack(); break
+        except AssertionError: k -= .04
+    print("크기", round(k, 2))
+    atlas.save(OUT + ("T_Env_Arcade_BC.png", "T_Env_ArcadeB_BC.png")[page]); print(page, "쓴 높이", cur[1] + cur[2])
+    for name, uv in rects.items(): result.setdefault(name, uv + [page])
+    atlas = Image.new("RGBA", (S, S), (255, 255, 255, 255))
+json.dump(result, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_arcade_atlas.json"), "w"))
 
 
 # 돌 알갱이가 박힌 인조 대리석. 이어 붙여도 이음매가 없다
@@ -181,3 +216,4 @@ def terrazzo(name, base, chips, n, seed):
 
 terrazzo("T_Env_Terrazzo_BC.png", (206, 200, 188), [(168, 160, 148), (232, 228, 220), (140, 130, 120), (190, 172, 150), (222, 214, 200), (120, 116, 112)], 9000, 1)
 terrazzo("T_Env_TerrazzoDark_BC.png", (84, 84, 86), [(150, 148, 144), (54, 54, 58), (200, 196, 190), (110, 104, 100), (36, 36, 40)], 9000, 2)
+exec(open(HERE_ + "/_arcade_textures_c.py", encoding="utf-8").read())

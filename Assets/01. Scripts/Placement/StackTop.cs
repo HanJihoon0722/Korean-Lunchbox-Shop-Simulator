@@ -1,4 +1,4 @@
-// 위에 물건을 올릴 수 있는 물건(누운 쌀 포대, 사각 도시락). 들면 위에 쌓인 것을 함께 들고, 내려놓으면 함께 내려놓는다
+// 위에 물건을 올릴 수 있는 물건(누운 쌀 포대, 사각 도시락, 재료 팩). 들면 위에 쌓인 것을 함께 들고, 내려놓으면 함께 내려놓는다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using UnityEngine;
@@ -19,6 +19,11 @@ namespace Dosirak.Placement
         [Tooltip("있으면 아래 것 가운데에 맞추지 않고 윗면의 겨눈 자리에 자유롭게 올린다(사각 도시락). 꺼 둔 충돌 상자를 가진 자식이다.")]
         [SerializeField] private PlaceSurface surface;
 
+        [Tooltip("서로 쌓을 수 있는 묶음. 같은 묶음끼리만 가운데에 맞춰 쌓는다. 0은 쌀 포대, 1은 작은 팩, 2는 큰 팩이다.")]
+        [SerializeField] private int group;
+        [Tooltip("윗면 가운데에서 이 비율 안을 가리켜야 가운데에 맞춰 쌓인다. 1이면 윗면 어디든 된다.")]
+        [Range(0f, 1f)] [SerializeField] private float snapShare = 1f;
+
         private BoxCollider box;
         // 함께 든 것까지 더한 꼭대기 높이(루트 기준 m).
         private float liftedTop;
@@ -36,6 +41,17 @@ namespace Dosirak.Placement
         public bool HasRiders => riders.Count > 0;
 
         public Vector3 HoldOffset => holdOffset;
+
+        // 재료 팩인지. 쌓은 채 들면 꺼내거나 넣지 않고 내려놓기만 한다.
+        public bool IsPack => group > 0;
+
+        // held를 이 물건 윗면의 point를 가리켜 가운데에 맞춰 쌓을 수 있는지.
+        public bool CanStack(StackTop held, Vector3 point)
+        {
+            if (Free || held.Free || held.group != group) return false;
+            var local = Quaternion.Inverse(transform.rotation) * (point - transform.position) - box.center;
+            return Mathf.Abs(local.x) <= box.size.x * 0.5f * snapShare && Mathf.Abs(local.z) <= box.size.z * 0.5f * snapShare;
+        }
 
         // 겨눈 자리에 자유롭게 올리는 물건인지. 아니면 가운데에 맞춰 올린다.
         public bool Free => surface != null;

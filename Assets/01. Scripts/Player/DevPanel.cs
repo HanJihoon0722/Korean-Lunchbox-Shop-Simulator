@@ -27,9 +27,8 @@ namespace Dosirak.Player
         [Header("스토리 배달 스킵 (비우면 버튼이 없다)")]
         [SerializeField] private StoryGroup story;
         [SerializeField] private ShopVan van;
-        [Tooltip("건물에 들고 갈 봉투와, 봉투가 부풀어 보이게 안에 하나 넣는 물건(수저 세트).")]
+        [Tooltip("건물에 들고 갈 봉투.")]
         [SerializeField] private TakeoutBag bagPrefab;
-        [SerializeField] private Item bagFiller;
         [Header("튜토리얼")]
         [Tooltip("단계 스킵 버튼이 넘길 튜토리얼. 비우면(메인 씬) 버튼이 없다.")]
         [SerializeField] private TutorialGuide tutorial;
@@ -132,7 +131,7 @@ namespace Dosirak.Player
             {
                 SetOpen(false);
                 var bag = Instantiate(bagPrefab);
-                bag.Receive(Instantiate(bagFiller));
+                bag.Puff();
                 story.SkipToVenue(van, bag.GetComponent<Item>());
             }
             GUI.enabled = true;

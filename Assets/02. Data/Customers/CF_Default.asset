@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: CF_Default
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CustomerFlowData
   dailyOrders: {x: 10, y: 12}
-  secondDayOrders: 11
+  secondDayOrders: 8
+  secondDayFoods: 20
   menuCountWeights:
   - 66
   - 24
@@ -52,7 +53,15 @@ MonoBehaviour:
   riderWalkSeconds: 6
   lateRiderSpread: 0.25
   minDispatchShare: 0.5
-  riderPrefabs: []
+  riderPrefabs:
+  - {fileID: 6919037667249832272, guid: 47f5b3c9e67b0a74891c527e5fadf182, type: 3}
+  - {fileID: 5578966211207233129, guid: 7f1c126d5b163254691df00df14ee15e, type: 3}
+  - {fileID: 2481756544029866958, guid: 050b8dcd86f0b04489be72cffc7fccdc, type: 3}
+  - {fileID: 8594377219200439917, guid: 6ab06ef53f25a6c44a5868d499d44d61, type: 3}
+  - {fileID: 6599936231523910389, guid: 01bb9cb1e46cc794c9648d2d2a637390, type: 3}
+  - {fileID: 8732915302355829335, guid: 86b2a9a27e27afb47bc974a064e1495b, type: 3}
+  - {fileID: 173897781174144998, guid: e868171de8073d04eb2f2f9a59977a52, type: 3}
+  - {fileID: 309736278101322119, guid: 66c9464c977301548b1628af291709ee, type: 3}
   groupChance: 0.3
   groupChanceStep: 0.05
   groupFirstDay: 2

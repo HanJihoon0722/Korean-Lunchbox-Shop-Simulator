@@ -31,8 +31,10 @@ namespace Dosirak.Data
         [Header("하루 주문")]
         [Tooltip("하루 주문 건수(방문 손님과 배달 합쳐, 최소, 최대). 영업을 시작할 때 뽑는다.")]
         [SerializeField] private Vector2Int dailyOrders = new Vector2Int(10, 12);
-        [Tooltip("2일차 주문 건수. 무작위로 뽑지 않고 늘 이만큼 온다. 세 번쯤 실수해도 2일차에 레벨 2가 되게 맞춘 수다. 0이면 다른 날처럼 뽑는다.")]
-        [SerializeField] private int secondDayOrders = 11;
+        [Tooltip("2일차 주문 건수. 무작위로 뽑지 않고 늘 이만큼 온다. 단체 전화까지 받으면 두 번쯤 실수해도 2일차에 레벨 2가 된다. 0이면 다른 날처럼 뽑는다.")]
+        [SerializeField] private int secondDayOrders = 8;
+        [Tooltip("2일차에 만들 음식 수의 상한(단체 전화 포함). 단체가 가장 많이 시켜도(groupCount 최대) 넘지 않게 주문의 메뉴 개수를 줄인다.")]
+        [SerializeField] private int secondDayFoods = 20;
         [Tooltip("주문 한 건의 메뉴 개수 확률 가중치. [0]이 1개, [1]이 2개, [2]가 3개다. 건마다 따로 뽑는다. 난이도별로 바꿀 수 있다.")]
         [SerializeField] private float[] menuCountWeights = { 66f, 24f, 10f };
         [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
@@ -180,6 +182,9 @@ namespace Dosirak.Data
         public const int MaxMenusPerOrder = 3;
 
         // 개발자 패널용 한 건. 메뉴 개수는 menuCountWeights로 뽑는다. level까지 열린 메뉴만 나온다.
+        // 손님이 시키는 메뉴 전체(정산 화면의 해금 알림).
+        public IEnumerable<MenuData> Menus => menus.ConvertAll(m => m.Menu);
+
         public List<MenuData> RollOrder(int level) => RollMenus(RollMenuCount(), level);
 
         // 메뉴 개수 확률로 1~MaxMenusPerOrder개 중 하나를 뽑는다.
@@ -214,6 +219,7 @@ namespace Dosirak.Data
                 var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(order.Menus.Count) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
                 if (i > 0 && order.Minutes <= latest) canDeliver.Add(order);
             }
+            if (day == 2 && secondDayOrders > 0) TrimFoods(plan, secondDayFoods - groupCount.y);
             for (var left = Mathf.RoundToInt(orderCount * deliveryShare); left > 0 && canDeliver.Count > 0; left--)
             {
                 var pick = UnityEngine.Random.Range(0, canDeliver.Count);
@@ -221,6 +227,23 @@ namespace Dosirak.Data
                 canDeliver.RemoveAt(pick);
             }
             return plan;
+        }
+
+        // 음식 수 합이 limit를 넘지 않을 때까지 메뉴가 가장 많은 건에서 하나씩 뺀다. 건마다 하나는 남긴다.
+        private static void TrimFoods(List<PlannedOrder> plan, int limit)
+        {
+            while (true)
+            {
+                var total = 0;
+                PlannedOrder biggest = null;
+                foreach (var order in plan)
+                {
+                    total += order.Menus.Count;
+                    if (biggest == null || order.Menus.Count > biggest.Menus.Count) biggest = order;
+                }
+                if (total <= limit || biggest == null || biggest.Menus.Count <= 1) return;
+                biggest.Menus.RemoveAt(biggest.Menus.Count - 1);
+            }
         }
 
         // 칸 안의 자리(0~1). 바닥을 높인 정규분포라 가운데가 가장 잦고, 양 끝은 그 1/slotPeak쯤이다.

@@ -1,4 +1,4 @@
-// 재료, 용기, 수저 같은 물건 한 종류의 이름, 모양, 온도 규칙을 정의하는 데이터
+// 재료, 용기 같은 물건 한 종류의 이름, 모양, 온도 규칙을 정의하는 데이터
 using Dosirak.Texts;
 using UnityEngine.Localization;
 using UnityEngine;

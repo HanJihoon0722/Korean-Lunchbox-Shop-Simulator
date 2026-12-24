@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7581041903226152425}
   - component: {fileID: 8460723671915575288}
   - component: {fileID: 871989329132375019}
+  - component: {fileID: 4337846500095738897}
   m_Layer: 0
   m_Name: P_Pack_HamburgBag
   m_TagString: Untagged
@@ -117,6 +118,9 @@ MonoBehaviour:
   layerHeight: 0.012
   spreadArea: {x: 0.19, y: 0.165}
   edgeBias: 0.5
+  pourCandidates: 16
+  pourTilt: 22
+  pourNest: 0.4
   scatter: 0.012
   scatterHeight: 0.003
   randomYaw: 1
@@ -128,6 +132,24 @@ MonoBehaviour:
   startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 7116936772832554884, guid: 7265535b14544b84e9aea6c8c71f8dd8, type: 3}
+--- !u!114 &4337846500095738897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665083857142339999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bae41be25dc2d944da83a52f1389df54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
+  riderHeight: 1.5
+  riderTolerance: 0.01
+  holdOffset: {x: 0, y: -0.08, z: 0.05}
+  surface: {fileID: 0}
+  group: 2
+  snapShare: 0.7
 --- !u!1 &7182349416332379335
 GameObject:
   m_ObjectHideFlags: 0

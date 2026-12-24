@@ -1,4 +1,4 @@
-// 등장 점에서 카운터 줄 자리까지 걸어와 주문하고, 줄을 따라 앞으로 나오며, 봉투를 받거나 시간이 다 되면 걸어 나가는 손님
+// 거리에서(배달 기사는 세운 스쿠터에서) 카운터 줄 자리까지 걸어와 주문하고, 줄을 따라 앞으로 나오며, 봉투를 받거나 시간이 다 되면 걸어 나가는 손님
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -27,7 +27,7 @@ namespace Dosirak.Orders
         private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
 
         // 순서가 뜻을 가진다. Waiting까지는 줄에 서 있거나 자리로 걸어가는 중이다.
-        private enum Phase { Arriving, Turning, Waiting, Lingering, TurningAway, Leaving }
+        private enum Phase { Arriving, Turning, Waiting, Lingering, TurningAway, Leaving, Riding }
 
         private CustomerFlowData flow;
         private Animator animator;
@@ -44,6 +44,10 @@ namespace Dosirak.Orders
         private bool quickTurn;
         // 다 받은 뒤 돌아서기까지 남은 시간.
         private float lingerLeft;
+        // 배달 기사의 스쿠터 길. 스쿠터가 없는 씬의 기사와 손님은 비어 있다.
+        private RiderTrip trip;
+        // 스쿠터에서 내려 걷기 시작했는지.
+        private bool walkedIn;
         // 처음 줄 자리에 선 뒤부터 참. 그때부터 남은 시간이 흐른다.
         private bool counting;
         private readonly List<MenuData> order = new List<MenuData>();
@@ -66,6 +70,8 @@ namespace Dosirak.Orders
         public Transform Spot { get; private set; }
         public event Action OrderChanged;
         public event Action<OrderCustomer> Left;
+        // 다 걸어 나갔을 때 사라지는 대신 부를 일. 행인이었던 손님은 가던 길로 돌아간다.
+        public Action<OrderCustomer> WalkOn { get; set; }
         // 떠나기 시작하는 순간. 줄에서 빠진다.
         public event Action<OrderCustomer> Departing;
         // 주문을 다 받아 값을 낼 때 주문한 메뉴마다.
@@ -152,6 +158,17 @@ namespace Dosirak.Orders
             phase = Phase.Arriving;
         }
 
+        // 걸어 나갈 자리를 정한다.
+        public void SetExit(Vector3 position) => exitPosition = position;
+
+        // 자리를 옮겨 그곳에서부터 줄 자리로 걷게 한다.
+        public void StartFrom(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+            StartPath(position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, counterPosition);
+            SetMoving(true);
+        }
+
         // 배달 기사로 시작한다. dispatch초 동안 숨어 있다가 나타나 배달 칸 자리로 걸어간다. 기다리는 시간은 기사 기준이다.
         public void BeginDelivery(CustomerFlowData data, List<MenuData> menus, Transform exit, float dispatch)
         {
@@ -160,6 +177,7 @@ namespace Dosirak.Orders
             WaitSeconds = flow.RiderWaitSeconds(order.Count);
             TimeLeft = WaitSeconds;
             DispatchLeft = dispatch;
+            trip = GetComponent<RiderTrip>();
             if (dispatch > 0f) SetShown(false);
         }
 
@@ -196,6 +214,13 @@ namespace Dosirak.Orders
         public void ArriveNow()
         {
             if (phase != Phase.Arriving || Spot == null) return;
+            if (trip != null)
+            {
+                DispatchLeft = 0f;
+                SetShown(true);
+                trip.ArriveNow();
+                walkedIn = true;
+            }
             transform.SetPositionAndRotation(counterPosition, counterFacing);
             phase = Phase.Turning;
         }
@@ -206,10 +231,22 @@ namespace Dosirak.Orders
             if (DispatchLeft > 0f)
             {
                 if (HoldDispatch) return;
+                // 기사는 배차가 끝날 때 가게 앞에 닿도록 스쿠터로 달리는 시간만큼 먼저 나타난다.
+                if (trip != null && !trip.Started && DispatchLeft <= trip.RideSeconds)
+                {
+                    SetShown(true);
+                    trip.Begin();
+                }
                 DispatchLeft = Mathf.Max(0f, DispatchLeft - Time.deltaTime);
                 if (DispatchLeft > 0f) return;
-                SetShown(true);
+                if (trip == null) SetShown(true);
                 OrderChanged?.Invoke();
+            }
+            if (trip != null && !walkedIn)
+            {
+                if (!trip.AtShop) return;
+                walkedIn = true;
+                StartFrom(transform.position, transform.rotation);
             }
             if (IsWaiting && !Patient)
             {
@@ -254,11 +291,21 @@ namespace Dosirak.Orders
                     }
                     break;
                 case Phase.Leaving:
-                    if (WalkPath())
+                    if (!WalkPath()) break;
+                    if (trip != null)
                     {
-                        Left?.Invoke(this);
-                        Destroy(gameObject);
+                        phase = Phase.Riding;
+                        trip.Leave();
+                        break;
                     }
+                    Left?.Invoke(this);
+                    if (WalkOn != null) WalkOn(this);
+                    else Destroy(gameObject);
+                    break;
+                case Phase.Riding:
+                    if (!trip.Gone) break;
+                    Left?.Invoke(this);
+                    Destroy(gameObject);
                     break;
             }
         }
@@ -297,7 +344,8 @@ namespace Dosirak.Orders
                 transform.position = pathEnd;
                 return true;
             }
-            var slow = flow.SlowDownDistance > 0f ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
+            // 가던 길로 이어 걷는 손님은 끝에서 걸음을 늦추지 않는다.
+            var slow = flow.SlowDownDistance > 0f && !(phase == Phase.Leaving && WalkOn != null) ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
             speed = flow.WalkSpeed * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
             // 걷기 재생 빠르기를 실제 걸음에 맞춰 발이 바닥에서 미끄러지지 않게 한다.
             if (animator != null && animator.runtimeAnimatorController != null && flow.WalkClipSpeed > 0f) animator.SetFloat(WalkRateParam, speed / flow.WalkClipSpeed);
@@ -324,6 +372,7 @@ namespace Dosirak.Orders
         {
             phase = Phase.TurningAway;
             quickTurn = false;
+            if (trip != null) exitPosition = trip.ReturnSpot;
             // 카운터에서 뒤로 물러나듯 바깥쪽으로 휘어 나간다. 뒷사람을 뚫지 않도록 나가는 쪽으로 비켜 휜다.
             var side = counterFacing * Vector3.right;
             if (Vector3.Dot(exitPosition - transform.position, side) < 0f) side = -side;
@@ -363,6 +412,7 @@ namespace Dosirak.Orders
                 matched.Add(bowls[index]);
                 bowls.RemoveAt(index);
             }
+            if (trip != null) trip.TakeBag(bag);
             Destroy(item.gameObject);
             if (matched.Count < order.Count) Finish(ServeResult.Wrong);
             else

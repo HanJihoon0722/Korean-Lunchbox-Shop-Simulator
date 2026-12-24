@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Dosirak.Interaction;
+using Dosirak.Orders;
 using Dosirak.Placement;
 using Dosirak.Texts;
 using TMPro;
@@ -17,6 +18,8 @@ namespace Dosirak.Player
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private PlayerController controller;
         [SerializeField] private GameObject panel;
+        [Tooltip("스토리 배달. 배달할 건물에 가 있는 동안에는 손에 든 것의 설명을 띄우지 않는다. 비우면 늘 띄운다.")]
+        [SerializeField] private StoryTrip trip;
         [Header("조작 안내 칩")]
         [SerializeField] private GameObject hintRow;
         [Tooltip("칩 본. 자식 \"입력\"(가로 묶음)과 \"문구\"(TMP)를 가진다. 꺼 둔 채로 두고 복제해 쓴다.")]
@@ -71,6 +74,10 @@ namespace Dosirak.Player
 
         private readonly InfoSheet sheet = new InfoSheet();
         private readonly List<GameObject> rows = new List<GameObject>();
+        [Tooltip("길게 누르기 고리를 두른 그림 둘이 나란히 있을 때 둘 사이 간격.")]
+        [SerializeField] private float holdSpacing = 20f;
+        [Tooltip("길게 누르기 고리가 문구에 닿지 않게 그림과 문구 사이를 더 벌리는 거리.")]
+        [SerializeField] private float holdLabelGap = 6f;
         private readonly List<GameObject> chips = new List<GameObject>();
         private readonly List<IInfoSource> found = new List<IInfoSource>();
         private readonly StringBuilder hintKey = new StringBuilder();
@@ -107,7 +114,8 @@ namespace Dosirak.Player
             sheet.Clear();
             FindSource(interactor.Target)?.Describe(sheet);
             var hints = interactor.Hints;
-            if (sheet.IsEmpty && (hints.Count == 0 || interactor.ShowingPlacement)) Held()?.Describe(sheet);
+            var away = trip != null && trip.Away;
+            if (!away && sheet.IsEmpty && (hints.Count == 0 || interactor.ShowingPlacement)) Held()?.Describe(sheet);
 
             ShowHints(hints);
             var hasSheet = !sheet.IsEmpty;
@@ -164,6 +172,9 @@ namespace Dosirak.Player
             var inputs = chip.transform.Find("입력");
             AddGlyph(inputs, h.Action, h.Hold);
             if (h.Alt != null) AddGlyph(inputs, h.Alt, h.Hold);
+            // 길게 누르기 고리는 그림 밖으로 나오므로 두 그림을 더 벌린다.
+            if (h.Hold && h.Alt != null) inputs.GetComponent<HorizontalLayoutGroup>().spacing = holdSpacing;
+            if (h.Hold) chip.GetComponent<HorizontalLayoutGroup>().spacing += holdLabelGap;
             chip.transform.Find("문구").GetComponent<TMP_Text>().text = h.Label;
             return chip;
         }

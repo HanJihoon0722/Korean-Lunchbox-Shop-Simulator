@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7581041903226152425}
   - component: {fileID: 8460723671915575288}
   - component: {fileID: 871989329132375019}
+  - component: {fileID: 2541139212947810560}
   m_Layer: 0
   m_Name: P_Pack_DriedRadishBag
   m_TagString: Untagged
@@ -104,6 +105,8 @@ MonoBehaviour:
   goodOnly: 0
   cookableOnly: 0
   rejectFrozen: 0
+  onlyKinds: []
+  refuseKinds: []
   hidePieces: 1
   showCapacity: 0
   takeByHand: 1
@@ -114,16 +117,39 @@ MonoBehaviour:
   perLayer: 20
   layerHeight: 0.009
   spreadArea: {x: 0.185, y: 0.145}
+  edgeBias: 0
+  pourCandidates: 16
+  pourTilt: 22
+  pourNest: 0.4
   scatter: 0.012
   scatterHeight: 0.003
   randomYaw: 1
   yawJitter: 0
+  alignOnTake: 0
   tilt: 8
   pieceScale: 0.85
   startPieces: []
   startCookSeconds: 0
   fillPiece: {fileID: 0}
   emptyResult: {fileID: 7116936772832554884, guid: a5d70bf3e8c8b784bb1cfbae9762179e, type: 3}
+--- !u!114 &2541139212947810560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665083857142339999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bae41be25dc2d944da83a52f1389df54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
+  riderHeight: 1.5
+  riderTolerance: 0.01
+  holdOffset: {x: 0, y: -0.08, z: 0.05}
+  surface: {fileID: 0}
+  group: 1
+  snapShare: 0.7
 --- !u!1 &7182349416332379335
 GameObject:
   m_ObjectHideFlags: 0

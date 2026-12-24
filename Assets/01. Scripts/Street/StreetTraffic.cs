@@ -88,6 +88,20 @@ namespace Dosirak.Street
             }
         }
 
+        // point에서 heading 쪽으로 같은 방향으로 가는 차가 뒤로 behind, 앞으로 ahead 안에 없는지.
+        public bool Clear(Vector3 point, Vector3 heading, float behind, float ahead)
+        {
+            heading.Normalize();
+            foreach (var car in cars)
+            {
+                var offset = car.body.transform.position - point;
+                var along = Vector3.Dot(offset, heading);
+                if (along < -behind || along > ahead || (offset - heading * along).magnitude > 2.5f) continue;
+                if (Vector3.Dot(car.body.transform.forward, heading) > 0f) return false;
+            }
+            return true;
+        }
+
         // 정지선이나 앞차 뒤에 멈출 수 있는 가장 빠른 빠르기.
         private float SafeSpeed(Car car)
         {

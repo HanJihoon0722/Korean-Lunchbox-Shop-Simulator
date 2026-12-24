@@ -26,6 +26,8 @@ namespace Dosirak.Cooking
 
         // 트레이는 담긴 낱개로, 보울과 사각 도시락 용기는 밥과 얹은 것으로 빈지 본다.
         public bool IsEmpty => contents != null ? contents.Last == null : lunchbox != null ? lunchbox.IsEmpty : bowl == null || bowl.IsEmpty;
+        // 담는 것이 없는 뚜껑인지.
+        public bool IsLid => contents == null && lunchbox == null && bowl == null;
         // 이 트레이 안에 다른 트레이가 겹쳐 있는지(이 트레이가 더미의 맨 위가 아닌지).
         public bool HasUpper => upper != null && upper.transform.parent == transform;
         // 2개 이상 겹친 더미에 속해 있는지.

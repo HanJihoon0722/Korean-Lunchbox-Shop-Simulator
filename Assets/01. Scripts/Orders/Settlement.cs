@@ -43,6 +43,8 @@ namespace Dosirak.Orders
         [SerializeField] private Color lossColor = new Color(0.85f, 0.3f, 0.3f);
         [SerializeField] private Button nextButton;
         [SerializeField] private TMP_Text nextLabel;
+        [Tooltip("영수증 연출(흐린 배경, 뽑혀 나오는 종이, 도장, 해금 알림). 비우면 창만 뜬다.")]
+        [SerializeField] private ReceiptShow receipt;
 
         [Header("다음 날 연출")]
         [Tooltip("화면 전체를 덮는 검은 판.")]
@@ -53,7 +55,6 @@ namespace Dosirak.Orders
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
         private System.Action confirmed;
-        private Vector2 confirmHome;
 
         // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
         public bool Busy { get; private set; }
@@ -63,7 +64,6 @@ namespace Dosirak.Orders
         private void Awake()
         {
             warningConfirm.onClick.AddListener(Confirm);
-            confirmHome = ((RectTransform)warningConfirm.transform).anchoredPosition;
             warningCancel.onClick.AddListener(Cancel);
             nextButton.onClick.AddListener(() => StartCoroutine(NextDay()));
             rowTemplate.SetActive(false);
@@ -73,12 +73,20 @@ namespace Dosirak.Orders
             fade.blocksRaycasts = false;
         }
 
-        // now면 21:00 전이어도 묻지 않고 바로 정산한다(스토리 단체 배달을 마친 날).
-        public void Begin(ShopVan from, bool now = false)
+        // 스토리 단체 배달을 마친 날. 21:00 전이어도 묻지 않고 바로 정산하고, 영수증에 배달 결과를 함께 적는다. missing은 모자란 개수다.
+        public void BeginStory(ShopVan from, StoryOrderData story, int missing)
         {
             if (Busy) return;
             van = from;
-            if (now || day.Over || SkipWarning)
+            Hold();
+            ShowSummary(story, missing);
+        }
+
+        public void Begin(ShopVan from)
+        {
+            if (Busy) return;
+            van = from;
+            if (day.Over || SkipWarning)
             {
                 Hold();
                 ShowSummary();
@@ -92,12 +100,7 @@ namespace Dosirak.Orders
         }
 
         // 확인 창으로 묻는다. 확인을 누르면 창을 닫고 게임을 되돌린 뒤 onConfirm을 부른다. 취소하면 아무 일도 없다.
-        public void Ask(string text, string confirm, System.Action onConfirm) => Open(text, confirm, onConfirm, true);
-
-        // 확인만 있는 창으로 알린다.
-        public void Tell(string text, string confirm, System.Action onConfirm) => Open(text, confirm, onConfirm, false);
-
-        private void Open(string text, string confirm, System.Action onConfirm, bool canCancel)
+        public void Ask(string text, string confirm, System.Action onConfirm)
         {
             if (Busy) return;
             Hold();
@@ -105,8 +108,6 @@ namespace Dosirak.Orders
             warningText.text = text;
             warningConfirmLabel.text = confirm;
             warningCancelLabel.text = Loc.Get("settle.cancel");
-            warningCancel.gameObject.SetActive(canCancel);
-            ((RectTransform)warningConfirm.transform).anchoredPosition = canCancel ? confirmHome : new Vector2(0f, confirmHome.y);
             warningPanel.SetActive(true);
         }
 
@@ -132,7 +133,7 @@ namespace Dosirak.Orders
             Busy = false;
         }
 
-        private void ShowSummary()
+        private void ShowSummary(StoryOrderData story = null, int missing = 0)
         {
             summaryTitle.text = Loc.Get("settle.title", day.Day);
             foreach (var row in rows) Destroy(row);
@@ -161,15 +162,17 @@ namespace Dosirak.Orders
             profitText.color = profit < 0 ? lossColor : profitColor;
             nextLabel.text = Loc.Get("settle.next");
             summaryPanel.SetActive(true);
+            if (receipt != null) receipt.Play(profit, story, missing);
         }
 
         private IEnumerator NextDay()
         {
-            summaryPanel.SetActive(false);
             controller.MenuOpen = false;
             controller.Frozen = true;
             fade.blocksRaycasts = true;
             yield return Fade(0f, 1f);
+            summaryPanel.SetActive(false);
+            if (receipt != null) receipt.Hide();
             Advance();
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;

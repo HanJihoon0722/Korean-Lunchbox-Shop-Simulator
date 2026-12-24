@@ -57,6 +57,9 @@ namespace Dosirak.Data
         [SerializeField] private float failPenalty = 0.5f;
         [Tooltip("성공하면 받는 장식 피규어. 다음 날 뒷마당 택배 존에 상자 없이 놓여 있다.")]
         [SerializeField] private Movable reward;
+        [Tooltip("정산 화면에 보이는 보상 장식의 이름(문자열 표 UI의 키)과 아이콘.")]
+        [SerializeField] private string rewardNameKey;
+        [SerializeField] private Texture2D rewardIcon;
 
         public int CallDay => callDay;
         public int CallLevel => callLevel;
@@ -71,5 +74,7 @@ namespace Dosirak.Data
         public int Exp => exp;
         public float FailPenalty => failPenalty;
         public Movable Reward => reward;
+        public string RewardNameKey => rewardNameKey;
+        public Texture2D RewardIcon => rewardIcon;
     }
 }

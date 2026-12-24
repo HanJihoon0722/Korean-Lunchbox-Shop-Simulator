@@ -1,4 +1,4 @@
-// 포장 비닐봉투. 수저 세트와 완성 음식(보울, 사각 도시락)을 담고 무엇이든 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 꺼낼 때는 음식이 먼저 나오고 수저는 마지막이다. 음식이 든 봉투에는 배달 영수증을 플레이어 쪽 면 위쪽에 붙이고 다시 뗄 수 있다. 들거나 내려놓을 때마다 플레이어 쪽 면으로 옮긴다
+// 포장 비닐봉투. 완성 음식(보울, 사각 도시락)을 담고 음식이 들면 부푼 모델로, 비면 바닥에 깔린 모델로 바뀐다. 음식이 든 봉투에는 배달 영수증을 플레이어 쪽 면 위쪽에 붙이고 다시 뗄 수 있다. 들거나 내려놓을 때마다 플레이어 쪽 면으로 옮긴다
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -9,11 +9,9 @@ namespace Dosirak.Cooking
     [RequireComponent(typeof(Item))]
     public class TakeoutBag : MonoBehaviour, IItemReceiver, IPieceSource
     {
-        [Tooltip("음식 말고 담는 낱개 종류(수저 세트). 개수 제한 없이 담고 부피에 넣지 않는다.")]
-        [SerializeField] private List<ItemData> extras = new List<ItemData>();
         [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
         [SerializeField] private int volumeCapacity = 3;
-        [Tooltip("비었을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 무엇이든 하나라도 들면 데이터 모델(부푼 봉투)로 바꾼다.")]
+        [Tooltip("비었을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 음식이 들면 데이터 모델(부푼 봉투)로 바꾼다.")]
         [SerializeField] private Mesh emptyMesh;
         [Tooltip("충돌 상자의 가장 작은 높이(m). 바닥에 깔린 빈 봉투는 아주 얇아서 이만큼은 두어야 조준된다.")]
         [SerializeField] private float minBoxHeight = 0.02f;
@@ -25,7 +23,6 @@ namespace Dosirak.Cooking
         [SerializeField] private float receiptGap = 0.002f;
 
         private readonly List<Item> foods = new List<Item>();
-        private readonly List<Item> others = new List<Item>();
         // 담을 때 켜져 있던 렌더러. 꺼낼 때 이것만 다시 켜서 보울 안에 숨긴 낱개는 숨긴 채 둔다.
         private readonly Dictionary<Item, List<Renderer>> shown = new Dictionary<Item, List<Renderer>>();
 
@@ -36,7 +33,7 @@ namespace Dosirak.Cooking
         // 음식이 든 봉투 모델. Item이 입힌 데이터 모델이다.
         private Mesh fullMesh;
 
-        public bool IsEmpty => foods.Count == 0 && others.Count == 0;
+        public bool IsEmpty => foods.Count == 0;
         // 붙인 배달 영수증. 맨손으로 영수증을 보고 왼쪽 클릭하면 뗀다.
         public DeliveryReceipt Receipt { get; private set; }
         // 켜져 있으면 담긴 음식이 식지 않는다. 배달 칸 상판에 올라가 있는 동안 켜서 그때 온도를 그대로 둔다.
@@ -51,8 +48,7 @@ namespace Dosirak.Cooking
         }
         private bool keepFoodsWarm;
         public IReadOnlyList<Item> Foods => foods;
-        public IReadOnlyList<Item> Others => others;
-        private Item Next => foods.Count > 0 ? foods[foods.Count - 1] : others.Count > 0 ? others[others.Count - 1] : null;
+        private Item Next => foods.Count > 0 ? foods[foods.Count - 1] : null;
         public ItemData NextKind => Next != null ? Next.Data : null;
 
         // 내려놓으면 보일 봉투 모델. 빈 봉투는 바닥에 깔린 모양으로 미리 보인다.
@@ -72,12 +68,16 @@ namespace Dosirak.Cooking
         // Item.Awake가 데이터 모델을 입힌 뒤에 빈 봉투 모델로 바꾸고 충돌 상자를 맞춘다.
         private void Start() => RefreshShape();
 
-        public bool AcceptsKind(ItemData kind) => kind != null && extras.Contains(kind);
+        // 비어 있어도 음식이 든 것처럼 부푼 모델로 둔다(개발자 패널의 스토리 배달 스킵).
+        public void Puff()
+        {
+            emptyMesh = null;
+            RefreshShape();
+        }
 
         public bool CanReceive(Item item)
         {
             if (item.TryGetComponent<DeliveryReceipt>(out _)) return Receipt == null && foods.Count > 0;
-            if (item.IsPiece) return AcceptsKind(item.Data);
             return foods.Count < volumeCapacity && TryGetMenu(item, out _, out _, out _)
                 && !(item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper)
                 && !(item.TryGetComponent<SquareLunchbox>(out var lunchbox) && lunchbox.Loaded);
@@ -149,7 +149,7 @@ namespace Dosirak.Cooking
                 list.Add(r);
             }
             shown[item] = list;
-            (item.IsPiece ? others : foods).Add(item);
+            foods.Add(item);
             RefreshShape();
         }
 
@@ -159,7 +159,7 @@ namespace Dosirak.Cooking
         {
             var item = Next;
             if (item == null) return null;
-            (foods.Count > 0 ? foods : others).RemoveAt((foods.Count > 0 ? foods : others).Count - 1);
+            foods.RemoveAt(foods.Count - 1);
             if (keepFoodsWarm) item.KeepWarm = false;
             foreach (var r in shown[item]) r.enabled = true;
             shown.Remove(item);
@@ -177,18 +177,17 @@ namespace Dosirak.Cooking
             var counts = new Dictionary<string, int>();
             var icons = new Dictionary<string, Texture2D>();
             var order = new List<string>();
-            foreach (var list in new[] { foods, others })
-                foreach (var item in list)
+            foreach (var item in foods)
+            {
+                TryGetMenu(item, out var menu, out _, out _);
+                var name = menu != null ? menu.DisplayName : item.Data.DisplayName;
+                if (!counts.ContainsKey(name))
                 {
-                    TryGetMenu(item, out var menu, out _, out _);
-                    var name = menu != null ? menu.DisplayName : item.Data.DisplayName;
-                    if (!counts.ContainsKey(name))
-                    {
-                        order.Add(name);
-                        icons[name] = menu != null && menu.Icon != null ? menu.Icon : item.Data.Icon;
-                    }
-                    counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
+                    order.Add(name);
+                    icons[name] = menu != null && menu.Icon != null ? menu.Icon : item.Data.Icon;
                 }
+                counts[name] = counts.TryGetValue(name, out var n) ? n + 1 : 1;
+            }
             // 체온계는 담긴 음식 중 가장 식은 것의 온도다.
             var coldest = float.MaxValue;
             foreach (var food in foods)
@@ -241,7 +240,7 @@ namespace Dosirak.Cooking
             return best;
         }
 
-        // 무엇이든(음식, 수저 세트) 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
+        // 음식이 들어 있으면 부푼 모델, 비었으면 바닥에 깔린 모델을 그리고 충돌 상자를 그 모델에 맞춘다.
         private void RefreshShape()
         {
             if (filter.sharedMesh != emptyMesh) fullMesh = filter.sharedMesh;

@@ -268,6 +268,9 @@ namespace Dosirak.Shop
             Destroy(go);
         }
 
+        // 파는 상품 전체(정산 화면의 해금 알림).
+        public IReadOnlyList<ShopItemData> Items => items;
+
         private bool IsLocked(ShopItemData item) => reputation != null && item.UnlockLevel > reputation.Level;
 
         private int Picked(ShopItemData item) => picked.TryGetValue(item, out var n) ? n : 1;

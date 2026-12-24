@@ -113,10 +113,7 @@ namespace Dosirak.Orders
                 if (missing == 0) reward = story.Reward;
                 cargo.Clear();
                 Active = null;
-                var result = missing == 0
-                    ? Loc.Get("story.success", story.Menu.DisplayName, story.Count, story.Exp)
-                    : Loc.Get("story.failure", story.Menu.DisplayName, story.Count, delivered, missing, story.FailPenalty.ToString("0.0"));
-                settlement.Tell(result, Loc.Get("story.confirm"), () => settlement.Begin(van, true));
+                settlement.BeginStory(van, story, missing);
             });
         }
 

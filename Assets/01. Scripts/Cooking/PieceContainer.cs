@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using Dosirak.Texts;
 using UnityEngine;
 
@@ -58,7 +59,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float scatterHeight;
         [Tooltip("켜져 있으면 낱개마다 방향을 무작위로 돌린다.")]
         [SerializeField] private bool randomYaw;
-        [Tooltip("randomYaw가 꺼져 있을 때 낱개마다 방향을 이 각도(도) 안에서만 조금씩 돌린다. 긴 낱개(수저 세트)가 봉지 밖으로 나가지 않게 한다.")]
+        [Tooltip("randomYaw가 꺼져 있을 때 낱개마다 방향을 이 각도(도) 안에서만 조금씩 돌린다. 긴 낱개가 봉지 밖으로 나가지 않게 한다.")]
         [SerializeField] private float yawJitter;
         [Tooltip("꺼낸 낱개를 용기에 흩어진 방향이 아니라 용기와 같은 방향으로 바로 세워 준다(소스 봉지). 내려놓는 방향도 이 방향이 된다.")]
         [SerializeField] private bool alignOnTake;
@@ -193,8 +194,8 @@ namespace Dosirak.Cooking
             Layout();
         }
 
-        // 맨손이나 다른 물건을 들고 하나씩 꺼낼 수 있는 용기만 꺼내 준다. 주걱은 꺼내지 않고 담아 옮긴다.
-        public bool CanTake(Item tool) => takeByHand && pieces.Count > 0;
+        // 맨손이나 다른 물건을 들고 하나씩 꺼낼 수 있는 용기만 꺼내 준다. 주걱은 꺼내지 않고 담아 옮긴다. 위에 다른 팩이 쌓인 팩에서는 꺼내지 않는다(다 비어 없어지면 위 팩이 공중에 남는다).
+        public bool CanTake(Item tool) => takeByHand && pieces.Count > 0 && !(TryGetComponent<StackTop>(out var stack) && stack.Loaded);
 
         // 꺼냈던 낱개를 같은 종류 용기에 다시 넣는다. 봉지처럼 평소에 받지 않는 용기도 되돌리기는 받는다.
         public bool CanReturn(Item item) =>

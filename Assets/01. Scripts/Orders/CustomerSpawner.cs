@@ -1,7 +1,8 @@
-// 영업을 시작할 때 그날 주문 계획(건수, 메뉴, 시각)을 세우고, 방문 손님 건은 그 시각에 등장 점에 만들어 빈자리가 있는 가장 짧은 포장 줄에 세우며, 배달 건은 포스기에 넘기고, 포스기에서 수락한 배달 주문의 기사를 배달 칸 줄에 세우는 스포너
+// 영업을 시작할 때 그날 주문 계획(건수, 메뉴, 시각)을 세우고, 방문 손님 건은 그 시각에 가게로 걸어오던 행인 한 명을 골라 빈자리가 있는 가장 짧은 포장 줄에 세우며, 배달 건은 포스기에 넘기고, 포스기에서 수락한 배달 주문의 기사를 배달 칸 줄에 세우는 스포너
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
+using Dosirak.Street;
 using UnityEngine;
 
 namespace Dosirak.Orders
@@ -11,6 +12,18 @@ namespace Dosirak.Orders
         [SerializeField] private CustomerFlowData flow;
         [Tooltip("영업 상태. 영업을 시작해야 첫 손님이 오고, 손님을 받는 동안에만 다음 손님이 온다.")]
         [SerializeField] private BusinessDay day;
+        [Tooltip("인도를 걷는 행인. 방문 손님을 이 중에서 고른다. 비우면 등장 자리에 새로 만든다.")]
+        [SerializeField] private StreetWalkers walkers;
+        [Tooltip("행인을 손님으로 고르기 시작하는 때가 계획한 시각보다 이만큼(초) 이르다. 걸어오는 시간만큼 당긴다. 이때는 이 시간 안에 걸어올 수 있는 사람만 고른다.")]
+        [SerializeField] private float pickLead = 9f;
+        [Tooltip("행인이었던 손님이 볼일을 보고 가던 길에 다시 붙는 자리까지의 거리(m).")]
+        [SerializeField] private float rejoinAhead = 5f;
+        [Tooltip("단체 손님이 가게 앞까지 이만큼(m) 남았을 때부터 줄 자리로 걸어온다.")]
+        [SerializeField] private float groupTurnIn = 5f;
+        [Tooltip("배달 기사 스쿠터가 오가는 길. 비우면 기사가 등장 자리에서 걸어온다.")]
+        [SerializeField] private RiderRoad riderRoad;
+        [Tooltip("손발 자리를 맞출 수 있게(IK) 만든 배달 기사 애니메이터.")]
+        [SerializeField] private RuntimeAnimatorController riderAnimator;
         [Tooltip("손님이 나타나는 자리. 앞 방향으로 처음 서 있다.")]
         [SerializeField] private Transform spawnPoint;
         [Tooltip("포장 손님이 서는 카운터 줄.")]
@@ -51,6 +64,8 @@ namespace Dosirak.Orders
 
         // 튜토리얼 손님의 메뉴와 영업 시작부터 오기까지의 게임 분. 메뉴가 없으면 평소처럼 하루 계획을 세운다.
         private MenuData onlyMenu;
+        // 바로 앞에 온 기사 모습. 같은 기사가 잇달아 오지 않게 한다.
+        private GameObject lastRider;
         private float onlyMinutes;
 
         // 배달 칸에 기사가 더 설 자리가 있는지. 배차 중인 기사도 자리를 차지한다.
@@ -124,7 +139,7 @@ namespace Dosirak.Orders
             var lane = ShortestLane();
             if (lane == null || onlyMenu == null) return;
             plan.Clear();
-            Spawn(lane, new List<MenuData> { onlyMenu });
+            Spawn(lane, new List<MenuData> { onlyMenu }, PickWalker(lane, float.MaxValue));
         }
 
         // 시각이 된 배달 건을 하나 꺼낸다. 포스기가 주문을 띄울 수 있을 때 부른다. 너무 밀려 문 닫기 전에 만들 수 없는 건은 버린다.
@@ -142,38 +157,71 @@ namespace Dosirak.Orders
         }
 
         // 시각이 된 건 중 가장 이른 방문 손님(delivery가 거짓) 또는 배달 건. 없으면 -1이다.
-        private int NextDue(bool delivery)
+        // lead(게임 분)만큼 이른 건까지 시각이 된 것으로 본다.
+        private int NextDue(bool delivery, float lead = 0f)
         {
             for (var i = 0; i < plan.Count; i++)
             {
-                if (plan[i].Minutes > day.Minutes) return -1;
+                if (plan[i].Minutes > day.Minutes + lead) return -1;
                 if (plan[i].Delivery == delivery) return i;
             }
             return -1;
         }
 
-        private void Spawn(CounterLane lane, List<MenuData> menus)
+        // lane 쪽으로 걸어오던 행인 중 distance(m) 안의 가장 가까운 사람. 없으면 null이다.
+        private GameObject PickWalker(CounterLane lane, float distance) => walkers != null ? walkers.TakeNearest(lane.NextSpot.position, distance) : null;
+
+        // walker가 있으면 그 행인이 손님이 되고, 없으면 등장 자리에 새로 만든다.
+        private void Spawn(CounterLane lane, List<MenuData> menus, GameObject walker)
         {
-            var customer = Create(flow.CustomerPrefabs, "손님");
+            var customer = walker != null ? Dress(walker, "손님", animatorController) : Create(flow.CustomerPrefabs, "손님", animatorController);
             if (customer == null) return;
             customer.Number = ++count;
             customer.Begin(flow, menus, exitPoint);
+            if (walker != null) SendBack(customer, lane.NextSpot.position);
             Enter(customer, lane);
+        }
+
+        // 볼일을 본 뒤 가던 방향의 길로 돌아가 다시 행인이 되게 한다.
+        private void SendBack(OrderCustomer customer, Vector3 spot)
+        {
+            var heading = customer.transform.forward;
+            customer.SetExit(walkers.WayOut(spot, heading, rejoinAhead));
+            customer.WalkOn = guest =>
+            {
+                var body = guest.gameObject;
+                foreach (var panel in body.GetComponentsInChildren<OrderPanel>(true)) Destroy(panel.gameObject);
+                Destroy(body.GetComponent<CapsuleCollider>());
+                Destroy(guest);
+                walkers.Resume(body, heading);
+            };
         }
 
         // 개발자 패널. 손님을 받지 않는 중이어도 빈 포장 줄이 있으면 바로 한 명 들인다.
         public void SpawnNow()
         {
             var lane = ShortestLane();
-            if (lane != null) Spawn(lane, flow.RollOrder(MenuLevel));
+            if (lane != null) Spawn(lane, flow.RollOrder(MenuLevel), PickWalker(lane, float.MaxValue));
         }
 
         // 포스기에서 수락한 배달 주문. 영수증 번호를 붙인 기사를 만들어 배달 칸 줄에 세운다. 기사는 dispatch초 뒤에 나타난다.
-        public OrderCustomer SpawnRider(List<MenuData> menus, float dispatch)
+        // app은 주문을 받은 앱의 순서 번호다. 그 앱에서 일하는 기사 모습 중 하나를 고른다.
+        public OrderCustomer SpawnRider(List<MenuData> menus, float dispatch, int app)
         {
             if (!RiderRoom) return null;
-            var rider = Create(flow.RiderPrefabs, "배달 기사");
+            var riding = riderRoad != null;
+            var looks = new List<GameObject>();
+            foreach (var look in flow.RiderPrefabs)
+                if (look != lastRider && (!look.TryGetComponent<RiderTrip>(out var trip) || trip.WorksFor(app))) looks.Add(look);
+            if (looks.Count == 0) looks.AddRange(flow.RiderPrefabs);
+            lastRider = looks[Random.Range(0, looks.Count)];
+            var rider = Create(new[] { lastRider }, "배달 기사", riding ? riderAnimator : animatorController);
             if (rider == null) return null;
+            if (rider.TryGetComponent<RiderTrip>(out var ride))
+            {
+                if (riding) ride.Plan(riderRoad);
+                else DestroyImmediate(ride);
+            }
             rider.Number = ++deliveryCount;
             rider.BeginDelivery(flow, menus, exitPoint, dispatch);
             Enter(rider, deliveryLane);
@@ -183,33 +231,51 @@ namespace Dosirak.Orders
         // 전화로 받은 단체 주문. 손님(body 모습)은 숨어 있다가 pickupMinutes(게임 분)에 배달 칸 옆에 선다.
         public OrderCustomer SpawnGroup(GameObject body, MenuData menu, int menuCount, float pickupMinutes)
         {
-            var guest = Create(new[] { body }, "단체 손님");
+            var guest = Create(new[] { body }, "단체 손님", animatorController);
             if (guest == null) return null;
             var order = new List<MenuData>();
             for (var i = 0; i < menuCount; i++) order.Add(menu);
             guest.BeginGroup(flow, order, exitPoint, pickupMinutes);
             Enter(guest, groupLane);
-            StartCoroutine(SendGroup(guest));
+            StartCoroutine(SendGroup(guest, body));
             return guest;
         }
 
         // 약속한 시각에 카운터 앞에 서도록 걷는 시간만큼 먼저 내보낸다.
-        private IEnumerator SendGroup(OrderCustomer guest)
+        // 행인이 있는 거리에서는 같은 모습의 사람이 길 끝에서 걸어오다가 가게 앞에서 손님으로 바뀐다.
+        private IEnumerator SendGroup(OrderCustomer guest, GameObject body)
         {
-            var minutes = guest.PickupMinutes - flow.ArriveWalkSeconds * day.MinutesPerSecond;
+            var spot = groupLane.FrontSpot.position;
+            var seconds = flow.ArriveWalkSeconds + (walkers != null ? walkers.WalkInSeconds(spot, groupTurnIn) : 0f);
+            var minutes = guest.PickupMinutes - seconds * day.MinutesPerSecond;
             while (day.Minutes < minutes) yield return null;
+            if (walkers != null)
+                yield return walkers.WalkIn(body, spot, groupTurnIn, walker =>
+                {
+                    guest.StartFrom(walker.transform.position, walker.transform.rotation);
+                    SendBack(guest, spot);
+                    var from = walker.GetComponentInChildren<Animator>().GetCurrentAnimatorStateInfo(0);
+                    guest.GetComponentInChildren<Animator>().Play(from.fullPathHash, 0, from.normalizedTime);
+                    Destroy(walker);
+                });
             guest.DispatchNow();
         }
 
-        private OrderCustomer Create(IReadOnlyList<GameObject> prefabs, string bodyName)
+        private OrderCustomer Create(IReadOnlyList<GameObject> prefabs, string bodyName, RuntimeAnimatorController controller)
         {
             if (prefabs.Count == 0) return null;
-            var body = Instantiate(prefabs[Random.Range(0, prefabs.Count)], spawnPoint.position, spawnPoint.rotation);
+            return Dress(Instantiate(prefabs[Random.Range(0, prefabs.Count)], spawnPoint.position, spawnPoint.rotation), bodyName, controller);
+        }
+
+        // 몸에 걷기 애니메이션과 조준 캡슐, 손님 컴포넌트를 단다.
+        private OrderCustomer Dress(GameObject body, string bodyName, RuntimeAnimatorController controller)
+        {
             body.name = bodyName;
             var animator = body.GetComponentInChildren<Animator>();
             if (animator != null)
             {
-                animator.runtimeAnimatorController = animatorController;
+                // 걷던 행인은 걸음이 끊기지 않게 그대로 둔다.
+                if (animator.runtimeAnimatorController != controller) animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
             }
             // 봉투를 건넬 때 조준되도록 몸에 충돌 캡슐을 둔다.
@@ -247,11 +313,15 @@ namespace Dosirak.Orders
                 CounterLane lane;
                 int index;
                 // 시각이 된 손님이 여럿이어도 앞 손님과 walkInGap 넘게 떨어져야 들어온다.
-                while ((index = NextDue(false)) < 0 || !day.Accepting || day.Minutes < lastWalkIn + walkInGap || (lane = ShortestLane()) == null) yield return null;
+                // 행인은 걸어오는 시간만큼 먼저 고르기 시작한다. 가까이 걸어오는 사람이 없으면 기다리다가, 계획한 시각이 되면 멀어도 고른다.
+                var lead = walkers != null ? pickLead * day.MinutesPerSecond : 0f;
+                GameObject walker = null;
+                while ((index = NextDue(false, lead)) < 0 || !day.Accepting || day.Minutes < lastWalkIn + walkInGap || (lane = ShortestLane()) == null
+                    || (walkers != null && (walker = PickWalker(lane, plan[index].Minutes > day.Minutes ? pickLead * flow.WalkSpeed : float.MaxValue)) == null)) yield return null;
                 var menus = plan[index].Menus;
                 plan.RemoveAt(index);
                 lastWalkIn = day.Minutes;
-                Spawn(lane, menus);
+                Spawn(lane, menus, walker);
             }
         }
 
