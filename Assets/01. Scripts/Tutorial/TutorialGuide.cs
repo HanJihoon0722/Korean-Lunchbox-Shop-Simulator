@@ -256,6 +256,8 @@ namespace Dosirak.Tutorial
             stage = next;
             task = null;
             carrier.Spot = null;
+            // 할 일 없이 시작하는 단계(구매, 택배)에도 앞 단계의 외곽선이 남지 않게 한다.
+            outline.Clear();
             switch (stage)
             {
                 case Stage.Sign:
@@ -320,7 +322,6 @@ namespace Dosirak.Tutorial
                     keyDim.gameObject.SetActive(false);
                     if (keyFrame != null) keyFrame.SetActive(false);
                     marker.Hide();
-                    outline.Clear();
                     hudPanel.SetShown(false);
                     desktopPanel.SetShown(false, true);
                     day.OpenLocked = false;
@@ -582,7 +583,6 @@ namespace Dosirak.Tutorial
             taskFetch = null;
             taskState = 0;
             marker.Hide();
-            outline.Clear();
             task.Check();
         }
 
