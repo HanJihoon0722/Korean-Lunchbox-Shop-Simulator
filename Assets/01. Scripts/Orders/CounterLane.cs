@@ -33,6 +33,8 @@ namespace Dosirak.Orders
         public Transform DropZone => dropZone;
         public bool HasRoom => queue.Count < spots.Length;
         public Transform FrontSpot => spots[0];
+        // 줄 맨 앞 사람. 없으면 null이다.
+        public OrderCustomer Front => queue.Count > 0 ? queue[0] : null;
         // 다음 손님이 설 자리. 다 찼으면 맨 뒤 자리다.
         public Transform NextSpot => spots[Mathf.Min(queue.Count, spots.Length - 1)];
 
@@ -92,13 +94,13 @@ namespace Dosirak.Orders
                 if (item == null || item.InHand || item.transform.parent != null || !item.TryGetComponent<TakeoutBag>(out var bag)) continue;
                 if (!matchReceipt)
                 {
-                    front.Receive(item);
+                    front.TakeFrom(item, this);
                     return;
                 }
                 if (bag.Receipt == null) continue;
                 var rider = queue.Find(c => c.IsStanding && c.Number == bag.Receipt.Number);
                 if (rider == null) continue;
-                rider.Receive(item);
+                rider.TakeFrom(item, this);
                 return;
             }
         }

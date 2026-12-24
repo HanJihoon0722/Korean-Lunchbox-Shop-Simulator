@@ -1074,6 +1074,18 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => heldReceiver.Receive(source.TakeOne(held));
             }
+            // 완성 음식을 들고 비닐봉투 더미를 보면 한 장 꺼내 담고 그 봉투를 든다.
+            if (look.Source is BagStack bags && TakeoutBag.TryGetMenu(held, out var bagged, out _, out _) && bags.CanBag(held))
+            {
+                label = Loc.Get("hint.fillKind", bagged.DisplayName);
+                return () =>
+                {
+                    HeldWhole = null;
+                    var filled = bags.TakeOne(null);
+                    filled.GetComponent<TakeoutBag>().Receive(held);
+                    HoldWhole(filled);
+                };
+            }
             // 놓여 있는 것을 든 것에 담는다 (완성 보울을 봉투에). 음식이 든 봉투로 배달 영수증을 누르면 봉투에 붙는다.
             if (heldReceiver != null && look.Item != null && look.Item != held && heldReceiver.CanReceive(look.Item))
             {

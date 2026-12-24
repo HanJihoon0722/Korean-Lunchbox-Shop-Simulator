@@ -44,6 +44,9 @@ namespace Dosirak.Orders
         private bool quickTurn;
         // 다 받은 뒤 돌아서기까지 남은 시간.
         private float lingerLeft;
+        // 카운터의 봉투를 집는 중이면 그 봉투가 있는 줄과, 봉투를 든 손.
+        private CounterLane takingFrom;
+        private BagHand hand;
         // 배달 기사의 스쿠터 길. 스쿠터가 없는 씬의 기사와 손님은 비어 있다.
         private RiderTrip trip;
         // 스쿠터에서 내려 걷기 시작했는지.
@@ -274,7 +277,7 @@ namespace Dosirak.Orders
                     break;
                 case Phase.Lingering:
                     lingerLeft -= Time.deltaTime;
-                    if (lingerLeft <= 0f) Leave();
+                    if (lingerLeft <= 0f && (hand == null || !hand.Busy)) Leave();
                     break;
                 case Phase.TurningAway:
                     // 선 채로 나갈 곡선 쪽으로 재빨리 돌다가, 정해 둔 비율만큼 돌면 돌면서 걷기 시작한다.
@@ -412,7 +415,7 @@ namespace Dosirak.Orders
                 matched.Add(bowls[index]);
                 bowls.RemoveAt(index);
             }
-            if (trip != null) trip.TakeBag(bag);
+            PickUp(bag);
             Destroy(item.gameObject);
             if (matched.Count < order.Count) Finish(ServeResult.Wrong);
             else
@@ -425,6 +428,28 @@ namespace Dosirak.Orders
             phase = Phase.Lingering;
             lingerLeft = flow.LeaveDelay;
             OrderChanged?.Invoke();
+        }
+
+        // 줄(lane)의 상판에 놓인 봉투를 손을 뻗어 집어 받는다.
+        public void TakeFrom(Item item, CounterLane lane)
+        {
+            takingFrom = lane;
+            Receive(item);
+            takingFrom = null;
+        }
+
+        // 봉투 겉모습을 손에 넘긴다. 상판에서 받으면 다가가 집고, 바로 받으면(단계 스킵) 이미 든 채다.
+        private void PickUp(TakeoutBag bag)
+        {
+            hand = animator.gameObject.AddComponent<BagHand>();
+            if (trip != null) trip.TakeBag(hand);
+            if (takingFrom == null)
+            {
+                hand.HoldNow(bag, flow.BagGrab);
+                return;
+            }
+            var front = takingFrom.Front;
+            hand.Take(bag, flow.BagGrab, transform, takingFrom.FrontSpot, front != null && front != this ? front.transform : null);
         }
 
         // 봉투 안 완성 음식 하나(보울이나 사각 도시락)의 메뉴와 받은 순간 온도.
