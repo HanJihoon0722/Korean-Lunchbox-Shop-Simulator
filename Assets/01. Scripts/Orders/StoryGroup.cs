@@ -84,19 +84,29 @@ namespace Dosirak.Orders
             if (!IsDeliveryDay || settlement.Busy || trip.Away || Loaded == 0 || !HandsFree) return;
             if (Missing == 0)
             {
-                Arrive(van);
+                Arrive(van, Loaded, cargo.TakeLast());
                 return;
             }
             settlement.Ask(Loc.Get("story.shortWarning", Active.Menu.DisplayName, Active.Count, Loaded, Missing, Active.FailPenalty.ToString("0.0")),
-                Loc.Get("story.departAnyway"), () => Arrive(van));
+                Loc.Get("story.departAnyway"), () => Arrive(van, Loaded, cargo.TakeLast()));
         }
 
-        private void Arrive(ShopVan van)
+        // 개발자 패널용. 다 실은 것으로 치고 bag을 들려 바로 건물로 보낸다. 받은 주문이 없으면 다음 스토리를, 다 끝났으면 마지막 스토리를 다시 받는다.
+        public bool CanSkip => !settlement.Busy && !trip.Away && HandsFree;
+
+        public void SkipToVenue(ShopVan van, Item bag)
+        {
+            if (Active == null) Accept(Next != null ? Next : stories[stories.Length - 1]);
+            deliveryDay = day.Day;
+            Arrive(van, Active.Count, bag);
+        }
+
+        private void Arrive(ShopVan van, int loaded, Item bag)
         {
             var story = Active;
-            var missing = Missing;
-            var delivered = Mathf.Min(Loaded, story.Count);
-            trip.Go(story, cargo.TakeLast(), () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
+            var missing = Mathf.Max(0, story.Count - loaded);
+            var delivered = Mathf.Min(loaded, story.Count);
+            trip.Go(story, bag, () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
             {
                 for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
                 reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);

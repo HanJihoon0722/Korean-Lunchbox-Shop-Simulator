@@ -1,4 +1,5 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문, 단체 전화를 바로 들이고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문, 단체 전화를 바로 들이고, 스토리 단체를 다 싣고 배달할 건물로 바로 보내고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
+using Dosirak.Cooking;
 using Dosirak.Orders;
 using Dosirak.Tutorial;
 using UnityEngine;
@@ -23,6 +24,13 @@ namespace Dosirak.Player
         [SerializeField] private PosTerminal pos;
         [Tooltip("단체 전화 버튼이 울릴 전화기. 비우면(메인 씬) 버튼이 없다.")]
         [SerializeField] private GroupPhone phone;
+        [Header("스토리 배달 스킵 (비우면 버튼이 없다)")]
+        [SerializeField] private StoryGroup story;
+        [SerializeField] private ShopVan van;
+        [Tooltip("건물에 들고 갈 봉투와, 봉투가 부풀어 보이게 안에 하나 넣는 물건(수저 세트).")]
+        [SerializeField] private TakeoutBag bagPrefab;
+        [SerializeField] private Item bagFiller;
+        [Header("튜토리얼")]
         [Tooltip("단계 스킵 버튼이 넘길 튜토리얼. 비우면(메인 씬) 버튼이 없다.")]
         [SerializeField] private TutorialGuide tutorial;
         [SerializeField] private PlayerInteractor interactor;
@@ -101,6 +109,7 @@ namespace Dosirak.Player
             if (GUILayout.Button(pos != null && pos.Ringing ? "배달 손님 입장 (주문이 떠 있음)" : "배달 손님 입장", buttonStyle) && pos != null) pos.Ring();
             if (phone != null && GUILayout.Button(phone.Busy ? "단체 전화 울리기 (통화 중)" : "단체 전화 울리기", buttonStyle)) phone.Ring();
             if (phone != null && GUILayout.Button(phone.Busy ? "스토리 단체 전화 (통화 중)" : "스토리 단체 전화", buttonStyle)) phone.RingStory();
+            if (story != null) DrawStorySkip();
             GUILayout.Space(8f);
             GUILayout.Label("배속", labelStyle);
             GUILayout.BeginHorizontal();
@@ -112,6 +121,21 @@ namespace Dosirak.Player
             GUILayout.EndHorizontal();
             if (tutorial != null && tutorial.Running) DrawTutorial();
             GUILayout.EndArea();
+        }
+
+        // 40개를 만들어 싣지 않고 도착 장면부터 본다. 전화 중이거나 손에 든 것이 있으면 막는다.
+        private void DrawStorySkip()
+        {
+            var ready = story.CanSkip && !phone.Busy;
+            GUI.enabled = ready;
+            if (GUILayout.Button(ready ? "스토리 배달 스킵 (다 싣고 출발)" : "스토리 배달 스킵 (지금은 안 됨)", buttonStyle))
+            {
+                SetOpen(false);
+                var bag = Instantiate(bagPrefab);
+                bag.Receive(Instantiate(bagFiller));
+                story.SkipToVenue(van, bag.GetComponent<Item>());
+            }
+            GUI.enabled = true;
         }
 
         // 누른 단계까지 끝낸 상태로 만든다. 손에 든 것이 있으면 그 물건을 옮기다 꼬이므로 막는다.

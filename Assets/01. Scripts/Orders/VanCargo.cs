@@ -23,8 +23,8 @@ namespace Dosirak.Orders
         [SerializeField] private Vector3 spacing = new Vector3(0.34f, 0.4f, 0.35f);
 
         private TakeoutBag[] bags;
-
-        private void Awake() => bags = new TakeoutBag[slots.x * slots.y * slots.z];
+        // 짐칸은 배달날에만 켜져 그 전에는 Awake가 불리지 않으므로 처음 쓸 때 만든다.
+        private TakeoutBag[] Bags => bags ?? (bags = new TakeoutBag[slots.x * slots.y * slots.z]);
 
         private void Update() => entrance.enabled = interactor.HeldWhole != null && CanReceive(interactor.HeldWhole);
 
@@ -32,8 +32,8 @@ namespace Dosirak.Orders
         public int CountOf(MenuData menu)
         {
             var count = 0;
-            for (var i = 0; i < bags.Length; i++)
-                if (IsLoaded(i)) count += CountIn(bags[i], menu);
+            for (var i = 0; i < Bags.Length; i++)
+                if (IsLoaded(i)) count += CountIn(Bags[i], menu);
             return count;
         }
 
@@ -44,7 +44,7 @@ namespace Dosirak.Orders
         public void Receive(Item item)
         {
             var slot = FreeSlot();
-            bags[slot] = item.GetComponent<TakeoutBag>();
+            Bags[slot] = item.GetComponent<TakeoutBag>();
             item.PutInto(firstSlot, LocalPosition(slot), true);
         }
 
@@ -62,23 +62,23 @@ namespace Dosirak.Orders
         // 배달할 곳에 들고 들어갈 봉투 하나. 마지막에 실은 것을 꺼낸다.
         public Item TakeLast()
         {
-            for (var i = bags.Length - 1; i >= 0; i--)
-                if (IsLoaded(i)) return bags[i].GetComponent<Item>();
+            for (var i = Bags.Length - 1; i >= 0; i--)
+                if (IsLoaded(i)) return Bags[i].GetComponent<Item>();
             return null;
         }
 
         // 배달을 마치면 실었던 봉투를 모두 없앤다.
         public void Clear()
         {
-            for (var i = 0; i < bags.Length; i++)
-                if (IsLoaded(i)) Destroy(bags[i].gameObject);
+            for (var i = 0; i < Bags.Length; i++)
+                if (IsLoaded(i)) Destroy(Bags[i].gameObject);
         }
 
-        private bool IsLoaded(int slot) => bags[slot] != null && bags[slot].transform.parent == firstSlot;
+        private bool IsLoaded(int slot) => Bags[slot] != null && Bags[slot].transform.parent == firstSlot;
 
         private int FreeSlot()
         {
-            for (var i = 0; i < bags.Length; i++)
+            for (var i = 0; i < Bags.Length; i++)
                 if (!IsLoaded(i)) return i;
             return -1;
         }
