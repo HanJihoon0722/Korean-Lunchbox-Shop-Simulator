@@ -1,4 +1,4 @@
-// 위에 물건을 올릴 수 있는 물건(누운 쌀 포대). 들면 위에 쌓인 것을 함께 들고, 내려놓으면 함께 내려놓는다
+// 위에 물건을 올릴 수 있는 물건(누운 쌀 포대, 사각 도시락). 들면 위에 쌓인 것을 함께 들고, 내려놓으면 함께 내려놓는다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using UnityEngine;
@@ -16,7 +16,12 @@ namespace Dosirak.Placement
         [Tooltip("위에 쌓인 것까지 함께 들 때 손 위치에서 더 옮기는 거리(m). 하나만 들 때는 Item의 값을 쓴다.")]
         [SerializeField] private Vector3 holdOffset;
 
+        [Tooltip("있으면 아래 것 가운데에 맞추지 않고 윗면의 겨눈 자리에 자유롭게 올린다(사각 도시락). 꺼 둔 충돌 상자를 가진 자식이다.")]
+        [SerializeField] private PlaceSurface surface;
+
         private BoxCollider box;
+        // 함께 든 것까지 더한 꼭대기 높이(루트 기준 m).
+        private float liftedTop;
         private readonly Collider[] found = new Collider[64];
         private readonly List<Transform> riders = new List<Transform>();
         private readonly List<Transform> riderParents = new List<Transform>();
@@ -31,6 +36,42 @@ namespace Dosirak.Placement
         public bool HasRiders => riders.Count > 0;
 
         public Vector3 HoldOffset => holdOffset;
+
+        // 겨눈 자리에 자유롭게 올리는 물건인지. 아니면 가운데에 맞춰 올린다.
+        public bool Free => surface != null;
+
+        // 자유롭게 올릴 윗면. 담긴 것에 따라 바뀌는 충돌 상자에 맞춘다.
+        public PlaceSurface Surface
+        {
+            get
+            {
+                var top = surface.GetComponent<BoxCollider>();
+                top.center = box.center;
+                top.size = box.size;
+                return surface;
+            }
+        }
+
+        // 위에 얹힌 것이 있는지. 들고 있으면 함께 든 것, 놓여 있으면 윗면에 닿은 것을 본다.
+        public bool Loaded
+        {
+            get
+            {
+                if (HasRiders) return true;
+                if (!box.enabled) return false;
+                Gather();
+                var loaded = HasRiders;
+                riders.Clear();
+                return loaded;
+            }
+        }
+
+        // 놓을 자리를 잴 상자. 함께 든 것이 있으면 그 꼭대기까지 늘인다.
+        public Bounds WithRiders(Bounds own)
+        {
+            if (HasRiders) own.max = new Vector3(own.max.x, Mathf.Max(own.max.y, liftedTop), own.max.z);
+            return own;
+        }
 
         private void Awake() => box = GetComponent<BoxCollider>();
 
@@ -56,8 +97,11 @@ namespace Dosirak.Placement
         // 함께 든 것을 원래 부모로 돌려놓고 충돌체를 되살린다. 내려놓은 뒤에 부른다.
         public void Drop()
         {
-            for (var i = 0; i < riders.Count; i++) riders[i].SetParent(riderParents[i], true);
-            for (var i = 0; i < colliders.Count; i++) colliders[i].enabled = colliderStates[i];
+            // 들고 있는 동안 다음 날 폐기로 사라진 것은 건너뛴다.
+            for (var i = 0; i < riders.Count; i++)
+                if (riders[i] != null) riders[i].SetParent(riderParents[i], true);
+            for (var i = 0; i < colliders.Count; i++)
+                if (colliders[i] != null) colliders[i].enabled = colliderStates[i];
             riders.Clear();
             riderParents.Clear();
             colliders.Clear();
@@ -114,6 +158,7 @@ namespace Dosirak.Placement
                     added = true;
                 }
             }
+            liftedTop = Mathf.Max(supports.ToArray()) - t.position.y;
             candidates.Clear();
             candidateRoots.Clear();
             supports.Clear();

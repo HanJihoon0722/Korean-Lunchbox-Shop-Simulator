@@ -643,6 +643,7 @@ GameObject:
   - component: {fileID: 8809204782186580732}
   - component: {fileID: 2294871020921852377}
   - component: {fileID: 1254282985309035286}
+  - component: {fileID: 1845106366199855001}
   m_Layer: 0
   m_Name: P_Pack_Lunchbox
   m_TagString: Untagged
@@ -670,6 +671,7 @@ Transform:
   - {fileID: 7496604319819015124}
   - {fileID: 5435823995305479478}
   - {fileID: 3729026220562514380}
+  - {fileID: 1728033091559166505}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &6199580326698951934
@@ -766,18 +768,109 @@ MonoBehaviour:
     position: {x: -0.048, y: 0.0222, z: -0.013}
     rotation: {x: -0.0000034150946, y: 90, z: 60.000004}
     scale: 0.78
+    top: 0.0471
   - kind: {fileID: 11400000, guid: 642502e6414442d47b0cf86e41bd9d4f, type: 2}
     position: {x: -0.06, y: 0.0206, z: 0.02}
     rotation: {x: 0, y: 307, z: 318}
     scale: 0.732
+    top: 0.0487
   - kind: {fileID: 11400000, guid: fddbb349a1076684b8e9390d9c24189d, type: 2}
     position: {x: -0.04, y: 0.0032, z: 0.046}
     rotation: {x: 0, y: -20, z: 0}
     scale: 0.55
+    top: 0.024
   menus:
   - {fileID: 11400000, guid: 53251235f19641c4f804e149a3226943, type: 2}
   lidKind: {fileID: 11400000, guid: 38e262f69005d3e4da95c0869c3bf468, type: 2}
   lidPosition: {x: 0, y: 0.0288, z: 0}
   saucePosition: {x: 0, y: 0.0496, z: 0}
   sauceYaw: 4
+  sauceTop: 0.0542
   sauceTape: {fileID: 2331653678391452986}
+--- !u!114 &1845106366199855001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7238054488297705795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bae41be25dc2d944da83a52f1389df54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
+  riderHeight: 1.5
+  riderTolerance: 0.03
+  holdOffset: {x: -0.05, y: -0.012, z: -0.1}
+  surface: {fileID: 4033194993359689206}
+--- !u!1 &7626024351761114354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1728033091559166505}
+  - component: {fileID: 4012875095871204883}
+  - component: {fileID: 4033194993359689206}
+  m_Layer: 0
+  m_Name: "\uC717\uBA74"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1728033091559166505
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7626024351761114354}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5002599150503319225}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4012875095871204883
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7626024351761114354}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 0.19998862, y: 0.03599089, z: 0.15998861}
+  m_Center: {x: -0.000000007450581, y: 0.017999994, z: 0}
+--- !u!114 &4033194993359689206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7626024351761114354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
+  pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
+  kind: 0

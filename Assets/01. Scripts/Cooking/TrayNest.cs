@@ -49,6 +49,9 @@ namespace Dosirak.Cooking
         // 이 트레이가 속한 더미의 맨 위 트레이.
         public TrayNest TopNest => Bottom().Top(out _);
 
+        // 위에 다른 도시락이 얹힌 용기는 겹치지 않는다. 얹힌 것이 공중에 남기 때문이다.
+        private bool Loaded => lunchbox != null && lunchbox.Loaded;
+
         private TrayNest Lower => transform.parent != null && transform.parent.TryGetComponent<TrayNest>(out var below) && below.upper == this ? below : null;
 
         private void Awake()
@@ -84,7 +87,7 @@ namespace Dosirak.Cooking
             if (bottom.transform.parent != null || bottom == held) return false;
             var top = bottom.Top(out var count);
             var heldTop = held.Top(out var heldCount);
-            return top.IsEmpty && heldTop.IsEmpty && held.IsEmpty && count + heldCount <= maxCount;
+            return top.IsEmpty && heldTop.IsEmpty && held.IsEmpty && count + heldCount <= maxCount && !top.Loaded && !held.Loaded;
         }
 
         // 든 더미의 맨 위 하나(top)만 떼어 이 더미 맨 위에 겹칠 수 있는지. 든 더미 자기 자신에는 겹치지 않는다.
@@ -94,7 +97,7 @@ namespace Dosirak.Cooking
             var bottom = Bottom();
             if (bottom.transform.parent != null || bottom == top.Bottom()) return false;
             var mine = bottom.Top(out var count);
-            return mine.IsEmpty && top.IsEmpty && count < maxCount;
+            return mine.IsEmpty && top.IsEmpty && count < maxCount && !mine.Loaded;
         }
 
         // 손에 든 더미(이것)에 놓인 더미(placed)의 맨 위 하나를 떼어 겹칠 수 있는지. 같은 종류이고 손에 maxInHand개가 안 될 때만이다.
@@ -105,7 +108,8 @@ namespace Dosirak.Cooking
             var theirs = placed.Bottom();
             if (mine == theirs || theirs.transform.parent != null) return false;
             var top = mine.Top(out var count);
-            return count < maxInHand && top.IsEmpty && theirs.Top(out _).IsEmpty;
+            var theirTop = theirs.Top(out _);
+            return count < maxInHand && top.IsEmpty && theirTop.IsEmpty && !mine.Loaded && !theirTop.Loaded;
         }
 
         // 하나씩 꺼내 손에 겹쳐 드는 종류인지.

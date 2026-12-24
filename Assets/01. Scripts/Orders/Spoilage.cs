@@ -9,7 +9,8 @@ namespace Dosirak.Orders
 {
     // 규칙(GDD 3절 "보관과 폐기").
     // 냉장 재료(익히기 전의 재료와 썬 치킨)는 냉장고 안에 있어야 남는다. 그 밖의 튀기거나 데운 음식은 어디 있든 사라진다.
-    // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 도시락과 봉투는 통째로 사라진다.
+    // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 봉투는 통째로 사라진다.
+    // 음식이 든 사각 도시락은 냉장고 안이면 담긴 것까지 통째로 남고, 밖이면 통째로 사라진다.
     // 지은 밥은 냉장고에 넣어도 사라진다.
     public class Spoilage : MonoBehaviour
     {
@@ -29,7 +30,7 @@ namespace Dosirak.Orders
             foreach (var bowl in FindObjectsByType<RiceBowl>(FindObjectsSortMode.None))
                 if (!bowl.IsEmpty && !Gone(bowl.transform)) doomed.Add(bowl.gameObject);
             foreach (var box in FindObjectsByType<SquareLunchbox>(FindObjectsSortMode.None))
-                if (!box.IsEmpty && !Gone(box.transform)) doomed.Add(box.gameObject);
+                if (!box.IsEmpty && !Gone(box.transform) && !InFridge(box.transform.position)) doomed.Add(box.gameObject);
             foreach (var box in FindObjectsByType<CardboardBox>(FindObjectsSortMode.None))
                 if (box.HoldsChilled && !InFridge(box.transform.position)) doomed.Add(box.gameObject);
 
@@ -54,12 +55,15 @@ namespace Dosirak.Orders
                 if (!item.IsPiece || Gone(item.transform)) continue;
                 var parent = item.transform.parent;
                 if (parent != null && parent.GetComponentInParent<PieceContainer>() != null) continue;
+                if (parent != null && parent.GetComponentInParent<SquareLunchbox>() != null) continue;
                 if (Spoils(item, InFridge(item.transform.position))) doomed.Add(item.gameObject);
             }
 
             interactor.Forget(doomed);
             foreach (var go in doomed)
             {
+                // 사라지는 도시락 위에 얹힌 것은 그 높이만큼 내려앉는다.
+                if (go.TryGetComponent<SquareLunchbox>(out var lunchbox)) lunchbox.LowerRiders();
                 if (carrier.Carried != null && carrier.Carried.gameObject == go) carrier.Discard();
                 else Destroy(go);
             }

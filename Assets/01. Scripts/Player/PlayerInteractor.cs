@@ -144,6 +144,8 @@ namespace Dosirak.Player
             public Item Item;
             // 물건이 아닌 옮길 수 있는 기구.
             public Movable Movable;
+            // 든 사각 도시락으로 놓인 사각 도시락의 윗면을 보고 있는지.
+            public bool OnTop;
             public bool CanPlace;
             public Pose PlacePose;
         }
@@ -278,6 +280,14 @@ namespace Dosirak.Player
                 float YawOn(PlaceSurface s) => worldYaw - Quaternion.LookRotation(s.transform.forward, s.transform.up).eulerAngles.y;
                 // 통째로 든 물건으로 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
+                var placeBox = toPlace.LocalBox;
+                if (toPlace.TryGetComponent<StackTop>(out var stackHeld) && stackHeld.Free) placeBox = stackHeld.WithRiders(placeBox);
+                // 사각 도시락을 들고 놓인 사각 도시락의 윗면을 보면 작업대 윗면처럼 겨눈 자리에 놓는다.
+                if (toPlace == HeldWhole && FreeTopBelow(hit, toPlace) is StackTop freeTop)
+                {
+                    surface = freeTop.Surface;
+                    push = look.OnTop = true;
+                }
                 var blockedAt = push ? (Vector3?)null : hit.point;
                 // 쌀 포대를 들고 놓인 포대의 윗면을 보면 아래 포대 가운데에 방향까지 맞춰 올린다.
                 if (!FixtureCarrier.StackSnapOff && toPlace == HeldWhole && StackBelow(hit, toPlace) is Item below)
@@ -288,13 +298,13 @@ namespace Dosirak.Player
                 else
                 {
                     if (!push && toPlace == HeldWhole) surface = PlaceSurface.FindBehind(ray, reach, behindHits);
-                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, YawOn(surface), blockedAt, hit.normal);
+                    if (surface != null) look.CanPlace = surface.TryGetPose(ray, reach, placeBox, out look.PlacePose, YawOn(surface), blockedAt, hit.normal);
                     // 뒤의 면에 자리를 못 구하면(냉장고 맨 위 칸의 뒷벽이나 천장, 냉장고 바깥 옆면이나 문) 그 점 바로 아래 면에 벽에 붙여 놓는다.
                     if (!push && toPlace == HeldWhole && !PlaceSurface.HasPose(look.PlacePose)
-                        && PlaceSurface.FindBelow(hit, reach, behindHits, toPlace.LocalBox, out var start) is PlaceSurface under)
+                        && PlaceSurface.FindBelow(hit, reach, behindHits, placeBox, out var start) is PlaceSurface under)
                     {
                         surface = under;
-                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, toPlace.LocalBox, out look.PlacePose, YawOn(under), null, hit.normal);
+                        look.CanPlace = under.TryGetPose(new Ray(start, Vector3.down), reach, placeBox, out look.PlacePose, YawOn(under), null, hit.normal);
                     }
                 }
                 aimingSurface = surface != null;
@@ -703,10 +713,20 @@ namespace Dosirak.Player
         // 든 쌀 포대(StackTop)로 놓인 쌀 포대의 윗면을 보고 있으면 그 아래 포대.
         private static Item StackBelow(RaycastHit hit, Item held)
         {
-            if (!held.TryGetComponent<StackTop>(out _)) return null;
+            if (!held.TryGetComponent<StackTop>(out var stack) || stack.Free) return null;
             var below = hit.collider.GetComponentInParent<Item>();
-            if (below == null || below == held || !below.TryGetComponent<StackTop>(out _)) return null;
+            if (below == null || below == held || !below.TryGetComponent<StackTop>(out var under) || under.Free) return null;
             return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? below : null;
+        }
+
+        // 든 사각 도시락으로 놓인 사각 도시락의 윗면을 보고 있으면 그 윗면. 빈 용기가 겹친 더미 위에는 올리지 않는다.
+        private static StackTop FreeTopBelow(RaycastHit hit, Item held)
+        {
+            if (!held.TryGetComponent<StackTop>(out var mine) || !mine.Free) return null;
+            var below = hit.collider.GetComponentInParent<Item>();
+            if (below == null || below == held || below.Data != held.Data || !below.TryGetComponent<StackTop>(out var top)) return null;
+            if (below.TryGetComponent<TrayNest>(out var nest) && nest.InStack) return null;
+            return Vector3.Dot(hit.normal, below.transform.up) > 0.7f ? top : null;
         }
 
         // 왼쪽 클릭. 개수대의 물 받기는 E와 왼쪽 클릭 둘 다 된다.
@@ -948,10 +968,14 @@ namespace Dosirak.Player
             // 뚜껑, 보울, 사각 도시락 용기를 들고 같은 종류 더미를 보면 맨 위 하나를 더 꺼내 손의 더미에 겹친다(손에 3개까지). 돌려놓기는 오른쪽 클릭이다.
             if (held.TryGetComponent<TrayNest>(out var handNest) && handNest.StacksInHand && look.Nest != null && look.Nest.GetComponent<Item>().Data == held.Data)
             {
-                if (!handNest.CanTakeOne(look.Nest)) return null;
-                label = Loc.Get("hint.takeOut");
-                var pile = look.Nest;
-                return () => handNest.Nest(pile.TopNest);
+                if (handNest.CanTakeOne(look.Nest))
+                {
+                    label = Loc.Get("hint.takeOut");
+                    var pile = look.Nest;
+                    return () => handNest.Nest(pile.TopNest);
+                }
+                // 더 꺼낼 수 없으면 사각 도시락은 그 위에 올린다.
+                if (!look.OnTop) return null;
             }
             if (IsTrayStack(held)) return PlanStackOne(look, held, out label);
             if (PlanNest(look, held, out label) is Action nest) return nest;

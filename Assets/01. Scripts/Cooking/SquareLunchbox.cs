@@ -2,6 +2,7 @@
 using System;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using Dosirak.Texts;
 using UnityEngine;
 
@@ -41,6 +42,8 @@ namespace Dosirak.Cooking
             public Vector3 rotation;
             [Tooltip("메인 칸에 담긴 튀김의 크기 배율. 칸보다 커서 줄여 보인다.")]
             public float scale = 1f;
+            [Tooltip("놓인 튀김의 꼭대기 높이(용기 기준 m). 용기 테두리보다 높으면 위에 올린 도시락이 이 높이에 얹힌다.")]
+            public float top;
             [NonSerialized] public Item item;
         }
 
@@ -57,6 +60,8 @@ namespace Dosirak.Cooking
         [Tooltip("소스 원점(아래 가운데)의 자리(용기 로컬 m)와 돌리는 각도(도).")]
         [SerializeField] private Vector3 saucePosition;
         [SerializeField] private float sauceYaw;
+        [Tooltip("소스와 테이프의 꼭대기 높이(용기 기준 m).")]
+        [SerializeField] private float sauceTop;
         [Tooltip("소스를 얹으면 켜지는 투명 테이프. 원점이 용기 바닥이고, 용기 앞뒤 옆면 중간 높이에서 올라와 소스 긴 쪽을 따라 가로지른다. 돌리지 않는다.")]
         [SerializeField] private GameObject sauceTape;
         private Item lid;
@@ -69,6 +74,8 @@ namespace Dosirak.Cooking
         private float menuTimer;
 
         private TrayNest nest;
+        private StackTop stackTop;
+        private BoxCollider box;
         // 담긴 밥(쌀 기준 g). 밥 무게는 두 배다.
         private int riceGrams;
 
@@ -79,18 +86,38 @@ namespace Dosirak.Cooking
         // 완성 메뉴의 온도(0~1). 온도가 있는 재료가 없는 메뉴이거나 아직 뚜껑을 덮지 않았으면 0이다.
         public float MenuTemperature { get; private set; }
         public bool HasMenuTemperature => menuHot;
-        // 다른 용기가 위에 겹친 용기에는 담지 않는다.
-        private bool Covered => nest != null && nest.HasUpper;
+        // 위에 다른 도시락이 얹혀 있는지.
+        public bool Loaded => stackTop.Loaded;
+        // 다른 용기가 위에 겹치거나 얹힌 용기에는 담지 않는다.
+        private bool Covered => (nest != null && nest.HasUpper) || Loaded;
         public bool CanAddRice => riceGrams <= 0 && !Covered && lid == null;
 
         private void Awake()
         {
             nest = GetComponent<TrayNest>();
+            stackTop = GetComponent<StackTop>();
+            box = GetComponent<BoxCollider>();
             lunchboxItem = GetComponent<Item>();
             rice.SetActive(false);
             if (sauceTape != null) sauceTape.SetActive(false);
             foreach (var side in sides)
                 if (side.shape != null) side.shape.SetActive(false);
+        }
+
+        // 충돌 상자를 튀어나온 튀김, 뚜껑, 소스의 꼭대기까지 늘린다. 위에 올린 도시락이 파고들지 않고 그 위에 얹힌다.
+        private void FitTop(float top)
+        {
+            var bounds = lunchboxItem.LocalBox;
+            if (top <= bounds.max.y) return;
+            bounds.max = new Vector3(bounds.max.x, top, bounds.max.z);
+            box.center = bounds.center;
+            box.size = bounds.size;
+        }
+
+        // 이 도시락이 사라지기 직전에, 위에 얹힌 것을 이 높이만큼 내린다.
+        public void LowerRiders()
+        {
+            if (box.enabled) stackTop.LowerRiders(lunchboxItem.LocalBox.max.y);
         }
 
         public void AddRice(int grams)
@@ -120,6 +147,7 @@ namespace Dosirak.Cooking
                 item.PutInto(transform, saucePosition);
                 item.transform.localRotation = Quaternion.Euler(0f, sauceYaw, 0f);
                 sauceTape.SetActive(true);
+                FitTop(sauceTop);
                 return;
             }
             if (item.Data == lidKind)
@@ -128,6 +156,7 @@ namespace Dosirak.Cooking
                 Menu = FindMenu();
                 StartMenuTemperature();
                 item.PutInto(transform, lidPosition);
+                FitTop(lidPosition.y + item.LocalBox.max.y);
                 return;
             }
             var main = EmptyMainFor(item);
@@ -137,6 +166,7 @@ namespace Dosirak.Cooking
                 item.PutInto(transform, main.position);
                 item.transform.localRotation = Quaternion.Euler(main.rotation);
                 item.transform.localScale = Vector3.one * main.scale;
+                FitTop(main.top);
                 return;
             }
             var side = EmptySlotFor(item);

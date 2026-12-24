@@ -177,6 +177,8 @@
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
 - 복제한 메시마다 깊이만 쓰는 사본(`depthMaterial`, `Dosirak/DepthOnly` 셰이더, 큐 Transparent-1)을 먼저 그린다. 그래서 반투명 미리보기는 맨 앞 면만 보이고, 앞면에 가려진 안쪽(내솥 속 쌀, 뒤쪽 벽)이 비쳐 보이지 않는다. 원래 투명한 면(봉지 필름, 워머 유리)만 깊이를 쓰지 않아(`_ZWrite` 0) 그 너머가 보인다. 한 모델에 섞여 있으면 면(서브메시)마다 따로 정한다. 그래서 워머는 앞의 유리로는 쇠망이 보이고 뒤판으로는 보이지 않는다.
 - `StackTop`(`Dosirak.Placement`, 쌀 포대 루트)은 위에 쌓인 것을 함께 든다. `Item.Hold`가 충돌체를 끄기 전에 `Lift`를 불러, 윗면 위 기둥(`riderHeight`)에서 바닥이 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`과 `Movable`을 모두 자식으로 붙이고 충돌체를 끈다. 기둥에 걸려도 그 `Movable`의 바닥(`LocalBox.min.y`)이 윗면보다 아래면 얹힌 것이 아니다(냉장고 안에서 들 때 위 선반이 걸려 냉장고가 딸려 오지 않게). 기둥 안 후보 중 바닥이 윗면에 닿은 것(`riderTolerance` 안)부터 잡고, 이미 잡은 것의 충돌체 윗면에 바닥이 닿은 것을 이어서 잡는다. 그래서 그 위에 쌓인 것은 함께 잡히지만, 냉장고 위 칸 선반에 놓인 것처럼 떨어져 있는 것은 잡히지 않는다. `Item.PlaceAt`이 `Drop`으로 원래 부모와 충돌체 상태를 되돌린다. 찾기 전에 `Physics.SyncTransforms`로 같은 프레임에 놓은 것도 잡는다.
+  - 사각 도시락(`P_Pack_Lunchbox`)도 `StackTop`을 쓴다. `surface`(꺼 둔 충돌 상자를 가진 자식 `윗면`의 `PlaceSurface`)가 있으면 가운데에 맞추지 않고(`Free`), 든 도시락으로 놓인 도시락 윗면을 볼 때 `PlayerInteractor.FreeTopBelow`가 이 면을 돌려줘 작업대 윗면처럼 `TryGetPose`로 겨눈 자리에 놓는다. 충돌 상자가 꺼져 있어 시선과 다른 물건의 놓기에는 걸리지 않는다. `Loaded`는 위에 얹힌 것이 있는지이고, 참이면 `SquareLunchbox`(담기, 뚜껑), `TrayNest`(겹치기), `TakeoutBag`(봉투에 담기)이 받지 않는다. 함께 든 것이 있으면 `WithRiders`로 높이를 늘린 상자로 자리를 잰다.
+  - `SquareLunchbox.FitTop`은 튀김(`mains.top`), 뚜껑, 소스(`sauceTop`)의 꼭대기까지 충돌 상자를 위로 늘린다. 위에 올린 것이 파고들지 않는다.
   - 위에 쌓인 것을 든 포대(`HasRiders`)는 `PlayerInteractor.PlanRice`가 붓기를 막는다. 놓인 포대가 되박에 다 떠져 빈 포대로 바뀔 때는 `RiceStock`이 `LowerRiders`로 위에 쌓인 것을 두 충돌 상자 윗면 높이 차이만큼 내린다.
 - 바닥과 벽도 `PlaceSurface`다. 면 종류(`SurfaceKind`)는 `Top`(기구 윗면), `Floor`(바닥), `Wall`(벽) 세 가지다. 가구, 바닥 장식, 깔개는 `Floor`에만, 벽 장식은 `Wall`에만 놓는다. 물건과 조리 기구는 `Wall`에 놓지 않는다.
   - 예전 `isFloor`(bool)는 `FormerlySerializedAs`로 `kind`에 이어 읽는다. 0은 `Top`, 1은 `Floor`가 된다.
@@ -417,7 +419,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `Spoilage`(`영업` 오브젝트, 다음 날 폐기). GDD 3절 "보관과 폐기"의 규칙을 한 번에 적용한다. 새 인터페이스와 SO 종류는 없다.
   - 냉장고는 `FridgeDoor`가 달린 `Movable`이다. 문과 안에 놓인 물건을 뺀 충돌체를 그 기구 기준 상자 하나로 묶고, 물건 위치를 기구 기준으로 바꿔 그 상자 안인지 본다. 기구를 돌려 놓아도 맞는다.
   - 낱개가 사라지는 조건(`Spoils`). `Item.KeepsInFridge`(익히기 전의 냉장 재료와 썬 치킨)면 냉장고 밖일 때 사라진다. 냉장 재료가 아닌데 조리 프로필이 있고 익히기 전이면(캔 햄) 사라지지 않는다. 아니면 `UsesTemperature`이거나 익힌 적이 있으면 늘 사라진다.
-  - 통째로 없애는 것. 비지 않은 `TakeoutBag`, `RiceBowl`, `SquareLunchbox`, 냉장고 밖의 `CardboardBox.HoldsChilled`(냉장 재료 팩이 남은 상자), 사라질 낱개가 든 팩(`PieceContainer.IsBag`, 다 비면 빈 팩으로 바뀌는 용기). 그 밖의 용기(트레이, 바구니)는 `PieceContainer.RemoveWhere`로 낱개만 없앤다.
+  - 통째로 없애는 것. 비지 않은 `TakeoutBag`과 `RiceBowl`, 냉장고 밖의 비지 않은 `SquareLunchbox`(위에 얹힌 것은 `LowerRiders`로 내린다. 냉장고 안이면 담긴 낱개도 건드리지 않는다), 냉장고 밖의 `CardboardBox.HoldsChilled`(냉장 재료 팩이 남은 상자), 사라질 낱개가 든 팩(`PieceContainer.IsBag`, 다 비면 빈 팩으로 바뀌는 용기). 그 밖의 용기(트레이, 바구니)는 `PieceContainer.RemoveWhere`로 낱개만 없앤다.
   - `ChickenSlicer.DiscardLoaded`, `RicePaddle.Spoil`, `RicePot.Spoil`(냉장고 안이어도)로 기계와 주걱과 내솥의 음식을 비운다.
   - 없앨 물건은 먼저 모은 뒤 `PlayerInteractor.Forget`으로 손에서 놓고, 들고 나르던 상자면 `FixtureCarrier.Discard`, 아니면 `Destroy`한다.
 

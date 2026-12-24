@@ -79,7 +79,8 @@ namespace Dosirak.Cooking
             if (item.TryGetComponent<DeliveryReceipt>(out _)) return Receipt == null && foods.Count > 0;
             if (item.IsPiece) return AcceptsKind(item.Data);
             return foods.Count < volumeCapacity && TryGetMenu(item, out _, out _, out _)
-                && !(item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper);
+                && !(item.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper)
+                && !(item.TryGetComponent<SquareLunchbox>(out var lunchbox) && lunchbox.Loaded);
         }
 
         // 뚜껑을 덮어 메뉴가 정해진 완성 음식(보울, 사각 도시락)의 메뉴와 온도. hot이 거짓이면 식는 메뉴가 아니다.
