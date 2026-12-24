@@ -26,7 +26,7 @@ def rect(d, x0, x1, z0, z1, fill, back=False):
     a, b = P(x0, z0, back), P(x1, z1, back)
     d.rectangle([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], fill=fill)
 
-def cloth(name, base, sleeve=None, shoulder=None, hem=BLACK, collar=None, stripe=None, four=False, logo=None, logo_color=WHITE, vest=False, quilt=False):
+def cloth(name, base, sleeve=None, shoulder=None, hem=BLACK, collar=None, stripe=None, four=False, logo=None, logo_color=WHITE, vest=False, quilt=False, narrow=False):
     im = Image.new("RGB", (1024, 1024), base); d = ImageDraw.Draw(im)
     hi = Image.new("L", (1024, 1024), 128); h = ImageDraw.Draw(hi)
     dark = tuple(int(c * 0.62) for c in base)
@@ -61,7 +61,11 @@ def cloth(name, base, sleeve=None, shoulder=None, hem=BLACK, collar=None, stripe
         a, b = P(s * 0.075, 1.09), P(s * 0.155, 1.035)
         d.line([a, b], fill=dark, width=6); h.line([a, b], fill=40, width=8)
     if logo:
-        text(d, P(0.115, 1.325), logo, 21, logo_color)
+        # 여성 몸(narrow)은 가슴 바깥쪽이 옆으로 꺾여 글자가 늘어난다. 지퍼 가까운 평평한 자리에 짧게 쓴다
+        if narrow:
+            chest = logo.split(" ")
+            for i, r in enumerate(chest): text(d, P(0.066, 1.325 + ((len(chest) - 1) / 2 - i) * 0.03), r, 21 if len(chest) > 1 else 19, logo_color)
+        else: text(d, P(0.115, 1.325), logo, 21, logo_color)
         rows = logo.split(" ") if len(logo) > 5 else [logo]
         for i, r in enumerate(rows): text(d, P(0, (1.43 if vest else 1.27 if four else 1.33) - i * 0.075, True), r, 62, logo_color)
     c = collar or hem
@@ -138,9 +142,9 @@ def screen():
 if __name__ == "__main__":
     hi, fold = cloth("JacketMint", MINT, sleeve=(40, 160, 150), stripe=(28, 60, 58), logo="배달의 가족", hem=(28, 60, 58))
     normal(hi, fold, os.path.join(CH, "T_Char_RiderCloth_N.png"))
-    cloth("JacketWhite", (228, 231, 228), sleeve=MINT, shoulder=MINT, stripe=(120, 126, 126), logo="배달의 가족", logo_color=(30, 140, 130), hem=(70, 76, 78))
+    cloth("JacketWhite", (228, 231, 228), sleeve=MINT, shoulder=MINT, stripe=(120, 126, 126), logo="배달의 가족", logo_color=(30, 140, 130), hem=(70, 76, 78), narrow=True)
     cloth("JacketNavy", NAVY, sleeve=(24, 34, 60), four=True, stripe=(18, 24, 42), logo="루팡이츠", hem=(18, 22, 34))
-    cloth("JacketGray", (118, 122, 128), sleeve=(92, 96, 102), shoulder=RED, stripe=(60, 62, 66), logo="루팡이츠", hem=(52, 54, 58))
+    cloth("JacketGray", (118, 122, 128), sleeve=(92, 96, 102), shoulder=RED, stripe=(60, 62, 66), logo="루팡이츠", hem=(52, 54, 58), narrow=True)
     cloth("JacketOlive", (92, 98, 66), sleeve=(82, 88, 60), quilt=True, hem=(46, 48, 38))
     cloth("JacketBeige", (196, 172, 134), sleeve=(112, 80, 58), shoulder=(112, 80, 58), hem=(74, 56, 44))
     cloth("VestMint", MINT, stripe=(226, 226, 70), logo="배달의 가족", hem=(28, 60, 58), vest=True)
