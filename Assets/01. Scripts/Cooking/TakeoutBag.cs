@@ -12,7 +12,7 @@ namespace Dosirak.Cooking
         [Tooltip("음식 말고 담는 낱개 종류(수저 세트). 개수 제한 없이 담고 부피에 넣지 않는다.")]
         [SerializeField] private List<ItemData> extras = new List<ItemData>();
         [Tooltip("담을 수 있는 음식 부피. 메뉴가 정해진 보울 하나가 1이다.")]
-        [SerializeField] private int volumeCapacity = 4;
+        [SerializeField] private int volumeCapacity = 3;
         [Tooltip("비었을 때 보이는 모델. 바닥에 납작하게 깔린 봉투다. 무엇이든 하나라도 들면 데이터 모델(부푼 봉투)로 바꾼다.")]
         [SerializeField] private Mesh emptyMesh;
         [Tooltip("충돌 상자의 가장 작은 높이(m). 바닥에 깔린 빈 봉투는 아주 얇아서 이만큼은 두어야 조준된다.")]

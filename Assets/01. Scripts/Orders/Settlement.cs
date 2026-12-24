@@ -194,7 +194,8 @@ namespace Dosirak.Orders
             controller.Teleport(point.position, point.eulerAngles.y);
         }
 
-        private IEnumerator Fade(float from, float to)
+        // 검은 판을 from에서 to까지 바꾼다. 배달을 나설 때도 쓴다.
+        public IEnumerator Fade(float from, float to)
         {
             var seconds = Mathf.Max(0.01f, data.FadeSeconds);
             for (var t = 0f; t < 1f; t += Time.deltaTime / seconds)

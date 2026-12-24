@@ -1001,7 +1001,7 @@ namespace Dosirak.Player
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(held))
             {
-                label = Loc.Get("hint.put");
+                label = ReceiveLabel(machine);
                 if (machine.TryGetPreviewPose(held, out var slot)) PreviewAtSlot(held, slot);
                 return () =>
                 {
@@ -1316,7 +1316,7 @@ namespace Dosirak.Player
 
         // 대상에 넣는 동작의 안내 문구. 손님에게는 건네고 차에는 싣는다.
         private static string ReceiveLabel(IItemReceiver receiver) =>
-            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : Loc.Get(receiver is ShopVan ? "hint.load" : "hint.put");
+            receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : Loc.Get(receiver is ShopVan || receiver is VanCargo ? "hint.load" : "hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;
@@ -1334,6 +1334,21 @@ namespace Dosirak.Player
                 BowlContainer bowl => bowl.AcceptsKind(kind),
                 _ => false,
             };
+        }
+
+        // 빈손에 물건을 통째로 들린다(배달할 건물에 들고 들어가는 봉투).
+        public void Take(Item item)
+        {
+            if (item != null) HoldWhole(item);
+        }
+
+        // 통째로 든 물건을 그 자리에 내려놓는다. 든 것이 없으면 아무 일도 없다.
+        public void PutDown(Pose pose)
+        {
+            if (HeldWhole == null) return;
+            var item = HeldWhole;
+            HeldWhole = null;
+            item.PlaceAt(pose);
         }
 
         private void HoldWhole(Item item)

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Placement;
+using Dosirak.Player;
 using Dosirak.Shop;
 using Dosirak.Texts;
 using UnityEngine;
@@ -14,8 +16,13 @@ namespace Dosirak.Orders
         [SerializeField] private DayLedger ledger;
         [SerializeField] private ShopReputation reputation;
         [SerializeField] private Settlement settlement;
-        [Tooltip("도착해서 대표와 나누는 대화를 보일 화면.")]
-        [SerializeField] private CallScreen screen;
+        [SerializeField] private PlayerInteractor interactor;
+        [Tooltip("배달할 건물에 다녀오는 연출.")]
+        [SerializeField] private StoryTrip trip;
+        [Tooltip("봉투를 싣는 봉고 짐칸.")]
+        [SerializeField] private VanCargo cargo;
+        [Tooltip("보상 장식이 놓이는 자리(뒷마당 택배 존).")]
+        [SerializeField] private Transform rewardPoint;
         [Tooltip("차례대로 하나씩 온다. 앞의 것을 배달해야 다음 것의 전화가 온다.")]
         [SerializeField] private StoryOrderData[] stories;
         [Tooltip("도착하는 시각(시). 출발하면 시계가 이 시각으로 넘어간다.")]
@@ -23,10 +30,15 @@ namespace Dosirak.Orders
 
         private int next;
         private int deliveryDay;
+        // 다음 날 놓아 둘 보상 장식.
+        private Movable reward;
 
         // 받은 주문. 배달을 마치면 null이다.
         public StoryOrderData Active { get; private set; }
-        public int Loaded { get; private set; }
+        // 짐칸에 실린 주문한 메뉴의 개수.
+        public int Loaded => Active != null ? cargo.CountOf(Active.Menu) : 0;
+        // 배달을 나서려면 손이 비어 있어야 한다. 짐칸의 봉투 하나를 들고 들어가기 때문이다.
+        public bool HandsFree => interactor.HandsEmpty;
         public bool IsDeliveryDay => Active != null && day.Day >= deliveryDay;
         public int Missing => Active != null ? Mathf.Max(0, Active.Count - Loaded) : 0;
         public string ArriveClock => BusinessDay.Clock(arriveHour * 60f);
@@ -48,41 +60,28 @@ namespace Dosirak.Orders
         private void OnEnable() => day.DayStarted += OnDayStarted;
         private void OnDisable() => day.DayStarted -= OnDayStarted;
 
-        private void OnDayStarted() => day.GroupOnly = IsDeliveryDay;
+        private void OnDayStarted()
+        {
+            day.GroupOnly = IsDeliveryDay;
+            trip.Close();
+            if (reward == null) return;
+            var prize = Instantiate(reward, rewardPoint.position, rewardPoint.rotation);
+            prize.name = reward.name;
+            reward = null;
+        }
 
         public void Accept(StoryOrderData story)
         {
             Active = story;
-            Loaded = 0;
             deliveryDay = day.Day + 1;
             next++;
         }
 
-        // 뚜껑을 덮은 보울이나 그것이 든 봉투를 싣는다. 주문한 메뉴가 하나도 없으면 싣지 않는다.
-        public bool CanLoad(Item item) => IsDeliveryDay && !settlement.Busy && CountIn(item) > 0;
-
-        public void Load(Item item)
-        {
-            Loaded += CountIn(item);
-            Destroy(item.gameObject);
-        }
-
-        private int CountIn(Item item)
-        {
-            if (item == null || Active == null) return 0;
-            if (!item.TryGetComponent<TakeoutBag>(out var bag)) return IsOrdered(item) ? 1 : 0;
-            var count = 0;
-            foreach (var food in bag.Foods)
-                if (IsOrdered(food)) count++;
-            return count;
-        }
-
-        private bool IsOrdered(Item food) => TakeoutBag.TryGetMenu(food, out var menu, out _, out _) && menu == Active.Menu;
-
         // 배달을 나간다. 모자라면 몇 개가 모자라고 어떻게 되는지 먼저 알린다.
         public void Depart(ShopVan van)
         {
-            if (!IsDeliveryDay || settlement.Busy) return;
+            // 하나도 싣지 않았거나 손에 든 것이 있으면 나가지 않는다.
+            if (!IsDeliveryDay || settlement.Busy || trip.Away || Loaded == 0 || !HandsFree) return;
             if (Missing == 0)
             {
                 Arrive(van);
@@ -97,26 +96,28 @@ namespace Dosirak.Orders
             var story = Active;
             var missing = Missing;
             var delivered = Mathf.Min(Loaded, story.Count);
-            day.JumpTo(arriveHour * 60f);
-            screen.Open(story.Portrait, Lines(missing == 0 ? story.Success : story.Failure), null, null, _ =>
+            trip.Go(story, cargo.TakeLast(), () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
             {
                 for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
                 reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);
+                if (missing == 0) reward = story.Reward;
+                cargo.Clear();
                 Active = null;
                 var result = missing == 0
                     ? Loc.Get("story.success", story.Menu.DisplayName, story.Count, story.Exp)
                     : Loc.Get("story.failure", story.Menu.DisplayName, story.Count, delivered, missing, story.FailPenalty.ToString("0.0"));
                 settlement.Tell(result, Loc.Get("story.confirm"), () => settlement.Begin(van, true));
-            }, story.SpeakerKey);
+            });
         }
 
+        // 배달을 나설 때 봉투 하나를 짐칸에서 꺼내 들므로, 모자란 개수는 나서기 전에 센 값을 받는다.
         // 통화 화면에 보일 줄. {0}은 메뉴 이름, {1}은 개수, {2}는 모두의 값, {3}은 모자란 개수다.
-        public CallScreen.Line[] Lines(IReadOnlyList<StoryLine> lines)
+        public CallScreen.Line[] Lines(IReadOnlyList<StoryLine> lines, int missing = 0)
         {
             var story = Active != null ? Active : Next;
             var result = new CallScreen.Line[lines.Count];
             for (var i = 0; i < result.Length; i++)
-                result[i] = new CallScreen.Line(lines[i].Guest, Loc.Get(lines[i].Key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), Missing));
+                result[i] = new CallScreen.Line(lines[i].Guest, Loc.Get(lines[i].Key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), missing));
             return result;
         }
     }

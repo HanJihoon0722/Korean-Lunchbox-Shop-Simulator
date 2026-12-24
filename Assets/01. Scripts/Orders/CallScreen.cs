@@ -100,6 +100,9 @@ namespace Dosirak.Orders
         private bool open;
         private string guestName;
         private bool photo;
+        // 사람을 화면에 세우지 않고 3D 장면 위에 대화 창만 띄우는지(도착 연출).
+        private bool staged;
+        private Action<int> lineStarted;
         // 손님의 밝기. 1이면 말하는 중, 0이면 듣는 중이다.
         private float guestLight;
 
@@ -124,13 +127,18 @@ namespace Dosirak.Orders
 
         // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나 화면이 닫히면 answered(수락 여부)를 부른다.
         // accepted가 null이면 고르지 않고 talk만 보인 뒤 닫는다(스토리 단체).
+        // onLine을 주면 3D 장면에서 나누는 대화다. 화면을 어둡게 하지도 사람 그림을 세우지도 않고, talk의 줄이 시작될 때마다 그 번호로 부른다.
         // guestNameKey는 대화 창에 적는 이름의 키다. 주면 portrait가 검은 모습이 아니라 사진인 스토리 인물이다.
-        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, string guestNameKey = null)
+        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, string guestNameKey = null, Action<int> onLine = null)
         {
             if (open) return;
             open = true;
             photo = guestNameKey != null;
             guestName = photo ? guestNameKey : "phone.guestName";
+            staged = onLine != null;
+            lineStarted = onLine;
+            guest.gameObject.SetActive(!staged);
+            dim.gameObject.SetActive(!staged);
             guestImage.texture = portrait;
             owner.gameObject.SetActive(false);
             timeScale = Time.timeScale;
@@ -176,7 +184,11 @@ namespace Dosirak.Orders
             }
             Slide(1f, 1f, 1f);
 
-            foreach (var line in talk) yield return Say(line);
+            for (var i = 0; i < talk.Count; i++)
+            {
+                lineStarted?.Invoke(i);
+                yield return Say(talk[i]);
+            }
             var accept = false;
             if (accepted != null)
             {

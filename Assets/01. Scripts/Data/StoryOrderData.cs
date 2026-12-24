@@ -1,6 +1,7 @@
 // 스토리 단체 주문 하나. 전화가 오는 날이나 레벨, 메뉴와 개수, 통화와 도착 대사, 보상과 실패 벌점을 정의하는 데이터
 using System;
 using System.Collections.Generic;
+using Dosirak.Placement;
 using UnityEngine;
 
 namespace Dosirak.Data
@@ -12,9 +13,15 @@ namespace Dosirak.Data
         [Tooltip("켜져 있으면 손님(대표)의 말, 꺼져 있으면 사장의 말이다.")]
         [SerializeField] private bool guest;
         [SerializeField] private string key;
+        [Tooltip("도착 연출에서 이 줄이 시작될 때 대표가 하는 동작(애니메이터 상태 이름). 비우면 하던 동작을 이어 간다. 통화에서는 쓰지 않는다.")]
+        [SerializeField] private string act;
+        [Tooltip("도착 연출에서 이 줄을 비출 카메라 자리 번호(StoryVenue.shots).")]
+        [SerializeField] private int shot;
 
         public bool Guest => guest;
         public string Key => key;
+        public string Act => act;
+        public int Shot => shot;
     }
 
     [CreateAssetMenu(menuName = "Dosirak/Story Order")]
@@ -48,6 +55,8 @@ namespace Dosirak.Data
         [SerializeField] private int exp = 10;
         [Tooltip("개수가 모자랐을 때 깎이는 별점. 돈은 실은 만큼 받는다.")]
         [SerializeField] private float failPenalty = 0.5f;
+        [Tooltip("성공하면 받는 장식 피규어. 다음 날 뒷마당 택배 존에 상자 없이 놓여 있다.")]
+        [SerializeField] private Movable reward;
 
         public int CallDay => callDay;
         public int CallLevel => callLevel;
@@ -61,5 +70,6 @@ namespace Dosirak.Data
         public IReadOnlyList<StoryLine> Failure => failure;
         public int Exp => exp;
         public float FailPenalty => failPenalty;
+        public Movable Reward => reward;
     }
 }

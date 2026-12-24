@@ -189,8 +189,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.TakeoutBag
   extras:
   - {fileID: 11400000, guid: 6d3d4872ba642ed4e96c1006c21a0acb, type: 2}
-  volumeCapacity: 4
+  volumeCapacity: 3
   emptyMesh: {fileID: -8959743778706991491, guid: f9f53898e8633f94d8a015875d3e5021, type: 3}
   minBoxHeight: 0.02
-  receiptPosition: {x: 0, y: 0.15, z: -0.166}
-  receiptRotation: {x: 90, y: 180, z: 0}
+  receiptHeight: 0.195
+  receiptTilt: 15
+  receiptGap: 0.002
