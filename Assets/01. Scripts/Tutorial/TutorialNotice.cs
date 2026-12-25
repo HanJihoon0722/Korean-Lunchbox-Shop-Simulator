@@ -17,13 +17,15 @@ namespace Dosirak.Tutorial
 
         private CanvasGroup group;
         private float left;
+        // 지금 알림이 사라진 뒤 같은 자리에 이어서 띄울 글. 없으면 null이다.
+        private string nextText;
         private Transform target;
         private float height;
         private RectTransform rect;
         private RectTransform canvasRect;
 
-        // 알림을 띄우고 있는지.
-        public bool IsShowing => left > 0f;
+        // 알림을 띄우고 있는지. 이어서 띄울 글이 남아 있어도 참이다.
+        public bool IsShowing => left > 0f || nextText != null;
 
         private void Awake()
         {
@@ -36,21 +38,28 @@ namespace Dosirak.Tutorial
         }
 
         // aboveHeight는 대상 원점에서 패널 밑까지의 높이(m).
-        public void Show(Transform newTarget, string text, float aboveHeight)
+        // then을 주면 이 알림이 사라진 뒤 같은 자리에 그 글을 이어서 띄운다.
+        public void Show(Transform newTarget, string text, float aboveHeight, string then = null)
         {
             target = newTarget;
             height = aboveHeight;
             label.text = text;
+            nextText = then;
             left = showSeconds + fadeSeconds;
         }
 
-        public void Hide() => left = 0f;
+        public void Hide()
+        {
+            left = 0f;
+            nextText = null;
+        }
 
         private void LateUpdate()
         {
-            if (target == null) left = 0f;
+            if (target == null) Hide();
             left = Mathf.Max(0f, left - Time.unscaledDeltaTime);
-            group.alpha = Mathf.MoveTowards(group.alpha, IsShowing ? 1f : 0f, fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f);
+            if (left <= 0f && group.alpha <= 0f && nextText != null) Show(target, nextText, height);
+            group.alpha = Mathf.MoveTowards(group.alpha, left > 0f ? 1f : 0f, fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f);
             if (target == null || group.alpha <= 0f) return;
             // 피벗이 아래 가운데라, 패널이 화면 밖으로 나가지 않게 위로는 높이만큼, 옆으로는 폭의 절반만큼 안쪽에 둔다.
             var half = canvasRect.rect.size * 0.5f - new Vector2(rect.rect.width * 0.5f + edgeMargin, rect.rect.height + edgeMargin);

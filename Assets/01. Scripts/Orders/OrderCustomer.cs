@@ -54,6 +54,7 @@ namespace Dosirak.Orders
         private float earlyLeft = -1f;
         // 배달 기사의 스쿠터 길. 스쿠터가 없는 씬의 기사와 손님은 비어 있다.
         private RiderTrip trip;
+        private Camera hiddenFrom;
         // 스쿠터에서 내려 걷기 시작했는지.
         private bool walkedIn;
         // 처음 줄 자리에 선 뒤부터 참. 그때부터 남은 시간이 흐른다.
@@ -207,9 +208,10 @@ namespace Dosirak.Orders
             if (dispatch > 0f) SetShown(false);
         }
 
-        // 배차 시간을 기다리지 않고 바로 나타나게 한다(튜토리얼).
-        public void DispatchNow()
+        // 배차 시간을 기다리지 않고 바로 나타나게 한다(튜토리얼). eye를 주면 길 끝이 아니라 그 카메라에 보이지 않는 가장 가까운 곳에서 나타난다.
+        public void DispatchNow(Camera eye = null)
         {
+            hiddenFrom = eye;
             HoldDispatch = false;
             DispatchLeft = Mathf.Min(DispatchLeft, Mathf.Epsilon);
         }
@@ -263,7 +265,7 @@ namespace Dosirak.Orders
                 if (trip != null && !trip.Started && DispatchLeft <= trip.RideSeconds)
                 {
                     SetShown(true);
-                    trip.Begin();
+                    trip.Begin(hiddenFrom);
                 }
                 DispatchLeft = Mathf.Max(0f, DispatchLeft - Time.deltaTime);
                 if (DispatchLeft > 0f) return;

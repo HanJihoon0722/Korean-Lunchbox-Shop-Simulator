@@ -46,6 +46,11 @@ namespace Dosirak.Street
         [Tooltip("차가 끊이지 않아도 이만큼(초) 기다리면 출발한다.")]
         [SerializeField] private float maxWait = 25f;
 
+        [Tooltip("가까운 곳에서 나타날 때 세울 자리까지 적어도 남길 거리(m).")]
+        [SerializeField] private float nearestStart = 4f;
+        [Tooltip("나타날 때 화면 가장자리에서 더 떨어뜨릴 정도(화면 비율).")]
+        [SerializeField] private float hiddenMargin = 0.1f;
+
         private bool[] taken;
 
         public float Speed => speed;
@@ -100,6 +105,42 @@ namespace Dosirak.Street
             if (!(Sidewalk(index) is SidewalkSpot walk)) return speed;
             var left = Mathf.Max(0f, path.DistanceTo(walk.up[1]) - distance);
             return Mathf.Min(speed, Mathf.Sqrt(sidewalkSpeed * sidewalkSpeed + 2f * acceleration * left));
+        }
+
+        // 들어오는 길에서 스쿠터와 기사가 eye에 보이지 않는, 세울 자리와 가장 가까운 곳까지의 거리. 다 보이면 길 처음이다.
+        public float HiddenStart(int index, StreetPath path, Camera eye)
+        {
+            const float step = 0.5f;
+            var last = path.Length - nearestStart;
+            // 턱을 오르는 도중에는 나타나지 않는다.
+            if (Sidewalk(index) is SidewalkSpot walk) last = Mathf.Min(last, path.DistanceTo(walk.up[0]) - step);
+            for (var distance = last; distance > 0f; distance -= step)
+                if (!Seen(path, distance, eye)) return distance;
+            return 0f;
+        }
+
+        // 스쿠터와 기사가 차지하는 곳(길이 2m, 폭 0.8m, 높이 1.8m)의 점 하나라도 보이는지.
+        private bool Seen(StreetPath path, float distance, Camera eye)
+        {
+            for (var along = -1f; along <= 1f; along += 0.5f)
+            {
+                var center = path.PointAt(distance + along);
+                var side = Vector3.Cross(Vector3.up, path.PointAt(distance + along + 0.1f) - center).normalized * 0.4f;
+                for (var height = 0.2f; height <= 1.85f; height += 0.8f)
+                    if (Seen(center + side + Vector3.up * height, eye) || Seen(center - side + Vector3.up * height, eye)) return true;
+            }
+            return false;
+        }
+
+        // 화면 안이고, 사이를 가리는 불투명한 벽이나 물건이 없는지. 유리와 보이지 않는 충돌체는 가리지 않는 것으로 본다.
+        private bool Seen(Vector3 point, Camera eye)
+        {
+            var view = eye.WorldToViewportPoint(point);
+            if (view.z <= 0f || view.x < -hiddenMargin || view.x > 1f + hiddenMargin || view.y < -hiddenMargin || view.y > 1f + hiddenMargin) return false;
+            var from = eye.transform.position;
+            foreach (var hit in Physics.RaycastAll(from, point - from, Vector3.Distance(from, point), ~0, QueryTriggerInteraction.Ignore))
+                if (hit.collider.TryGetComponent<MeshRenderer>(out var r) && r.enabled && System.Array.TrueForAll(r.sharedMaterials, m => m != null && m.renderQueue < (int)UnityEngine.Rendering.RenderQueue.AlphaTest)) return false;
+            return true;
         }
 
         // 나가는 길에서 인도를 다 내려갈 때까지의 거리. 도로변에서 떠나면 0이다.

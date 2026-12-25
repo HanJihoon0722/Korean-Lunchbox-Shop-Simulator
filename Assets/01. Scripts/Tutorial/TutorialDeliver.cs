@@ -16,6 +16,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 칸 줄. 봉투를 올릴 픽업대다.")]
         [SerializeField] private CounterLane pickup;
+        [Tooltip("기사가 이 카메라에 보이지 않는 가장 가까운 길에서 나타난다.")]
+        [SerializeField] private Camera eye;
         [Tooltip("앞 손님을 보낸 뒤, 또는 주문을 거절한 뒤 배달 주문이 들어올 때까지(초).")]
         [SerializeField] private float orderSeconds = 6f;
         [Tooltip("포스기와 픽업대에서 화살표 기준 높이까지(m).")]
@@ -95,7 +97,7 @@ namespace Dosirak.Tutorial
             if (delivered) return;
             if (OnPickup)
             {
-                rider.DispatchNow();
+                rider.DispatchNow(eye);
                 return;
             }
             if (rider == null)

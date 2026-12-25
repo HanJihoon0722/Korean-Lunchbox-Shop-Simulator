@@ -48,11 +48,8 @@ namespace Dosirak.Orders
 
         [Header("그다음")]
         [SerializeField] private UnlockBoard unlocks;
-        [Tooltip("\"다음 날\" 버튼으로 쓰는 영수증 조각. 영수증이 다 나온 뒤 그 바로 밑에 나타난다.")]
+        [Tooltip("영수증 맨 아래에 인쇄된 \"다음 날로\" 버튼. 영수증과 함께 뽑혀 나오고, 도장까지 찍힌 뒤에 눌린다.")]
         [SerializeField] private CanvasGroup next;
-        [Tooltip("영수증 아래 끝에서 조각까지의 틈과, 화면 아래 끝에서 조각까지 남길 최소 거리(캔버스 단위).")]
-        [SerializeField] private float stubGap = 8f;
-        [SerializeField] private float stubMargin = 14f;
 
         // 정산 창이 켜진 다음에 부른다. story는 그날 배달한 스토리 단체이고 없으면 null이다.
         public void Play(int profit, StoryOrderData story, int missing)
@@ -97,10 +94,13 @@ namespace Dosirak.Orders
         {
             dim.alpha = 0f;
             stamp.alpha = 0f;
-            next.alpha = 0f;
             next.interactable = false;
             LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
-            var height = paper.rect.height;
+            // 영수증이 길면 맨 아래 버튼까지 보이게 줄인다.
+            var room = ((RectTransform)paper.parent).rect.height;
+            var scale = Mathf.Min(1f, room / paper.rect.height);
+            paper.localScale = Vector3.one * scale;
+            var height = paper.rect.height * scale;
             paper.anchoredPosition = new Vector2(0f, height);
             for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime / dimSeconds)
             {
@@ -125,11 +125,6 @@ namespace Dosirak.Orders
                 stamp.alpha = 1f;
                 stamp.transform.localScale = Vector3.one;
             }
-            var stub = (RectTransform)next.transform;
-            stub.position = paper.TransformPoint(new Vector3(0f, paper.rect.yMin - stubGap, 0f));
-            // 영수증이 길어도 조각은 화면 안에 남긴다.
-            stub.anchoredPosition = new Vector2(0f, Mathf.Max(stubMargin + stub.rect.height, stub.anchoredPosition.y));
-            next.alpha = 1f;
             next.interactable = true;
             yield return unlocks.Reveal();
         }

@@ -144,7 +144,7 @@ namespace Dosirak.Tutorial
         private bool skipping;
         // 튀김이 식는다는 알림을 띄웠는지. 3단계에서 치킨을 트레이에 다 담으면 한 번만 띄운다.
         private bool coolNoticed;
-        // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림을 띄웠는지. 한 번만 띄운다.
+        // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림과 식지 않는다는 알림을 띄웠는지. 한 번만 띄운다.
         private bool pickupNoticed;
         // 건설 모드 키 안내 칩에 두른 테두리와, 어둠이 좁혀진 시간(초).
         private GameObject keyFrame;
@@ -603,7 +603,7 @@ namespace Dosirak.Tutorial
             if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
             {
                 pickupNoticed = true;
-                ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight);
+                ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight, "tutorial.deliver.warmNotice");
             }
             if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
             {
@@ -626,9 +626,9 @@ namespace Dosirak.Tutorial
         }
 
         // 단계 도중의 알림. 떠 있는 동안 화살표와 외곽선을 지운다.
-        private void ShowNotice(Transform target, string key, float height)
+        private void ShowNotice(Transform target, string key, float height, string thenKey = null)
         {
-            notice.Show(target, Loc.Get(key), height);
+            notice.Show(target, Loc.Get(key), height, thenKey != null ? Loc.Get(thenKey) : null);
             marker.Hide();
             outline.Clear();
             taskMark = null;

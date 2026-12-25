@@ -75,11 +75,11 @@ namespace Dosirak.Orders
             RideSeconds = road.SecondsFor(road.PathIn(0));
         }
 
-        // 길 끝에서 나타나 달려온다.
-        public void Begin()
+        // 길 끝에서 나타나 달려온다. eye를 주면 그 카메라에 보이지 않는 가장 가까운 곳에서 나타난다.
+        public void Begin(Camera eye = null)
         {
             Prepare();
-            StartCoroutine(Arrive());
+            StartCoroutine(Arrive(eye != null ? road.HiddenStart(spot, path, eye) : 0f));
         }
 
         // 달리는 과정 없이 세워 둔 상태로 만든다(튜토리얼 단계 스킵).
@@ -108,12 +108,12 @@ namespace Dosirak.Orders
             if (spot >= 0 && road != null) road.ReleaseSpot(spot);
         }
 
-        private IEnumerator Arrive()
+        private IEnumerator Arrive(float from)
         {
             sit = 1f;
             lean = rideLean;
             var speed = road.Speed;
-            for (var distance = 0f; distance < path.Length - 0.01f;)
+            for (var distance = from; distance < path.Length - 0.01f;)
             {
                 speed = Mathf.Clamp(Mathf.Sqrt(2f * road.Acceleration * (path.Length - distance)), 0.25f, road.SpeedIn(spot, path, distance));
                 distance = Mathf.Min(path.Length, distance + speed * Time.deltaTime);

@@ -181,7 +181,7 @@ namespace Dosirak.Tutorial
                 // 붓는 동안은 통이 튀김기에 붙어 있다.
                 var pouring = fryer.Level > 0f || (can != null && can.InHand);
                 if (can == null && !pouring) MarkBuy(oilItem);
-                else Mark(fryer.transform, Loc.Get(pouring ? "tutorial.fry.pour" : "tutorial.fry.fetchOil"), fryerHeight);
+                else Mark(fryer.transform, Loc.Get("tutorial.fry.fetchOil"), fryerHeight);
                 if (can != null && !pouring) SetFetch(Place(can));
                 return;
             }

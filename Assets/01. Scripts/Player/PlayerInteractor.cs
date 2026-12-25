@@ -896,8 +896,8 @@ namespace Dosirak.Player
                     else HoldWhole(item);
                 };
             }
-            // 택배 상자 자체를 보면 열지 않아도 안의 팩이나 더미 하나를 통째로 꺼낸다. 냉장고 맨 위 칸에서는 상자 속이 보이지 않기 때문이다.
-            if (look.Item == null && look.Interactable is CardboardBox carton && carton.NextPack != null)
+            // 열린 택배 상자는 상자 자체를 봐도 안의 팩이나 더미 하나를 통째로 꺼낸다. 냉장고 맨 위 칸에서는 상자 속이 보이지 않기 때문이다.
+            if (look.Item == null && look.Interactable is CardboardBox carton && carton.IsOpen && carton.NextPack != null)
             {
                 label = Loc.Get("hint.takeOut");
                 var pack = carton.NextPack;
