@@ -145,7 +145,7 @@ namespace Dosirak.Orders
             var story = Active != null ? Active : Next;
             var result = new CallScreen.Line[lines.Count];
             for (var i = 0; i < result.Length; i++)
-                result[i] = new CallScreen.Line(lines[i].Guest, Loc.Get(lines[i].Key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), missing));
+                result[i] = lines[i].SilentSeconds > 0f ? new CallScreen.Line(lines[i].SilentSeconds) : new CallScreen.Line(lines[i].Guest, Loc.Get(lines[i].Key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), missing));
             return result;
         }
     }

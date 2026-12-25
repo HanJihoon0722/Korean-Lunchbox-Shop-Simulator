@@ -19,12 +19,15 @@ namespace Dosirak.Data
         [SerializeField] private int shot;
         [Tooltip("도착 연출에서 이 줄이 시작될 때 한 번 내는 소리. 비우면 없다.")]
         [SerializeField] private AudioClip sound;
+        [Tooltip("도착 연출에서 말 없이 동작만 보이는 시간(초). 0보다 크면 대화 창을 내리고 이만큼 기다린 뒤 다음 줄로 넘어간다. key는 비운다.")]
+        [SerializeField] private float silentSeconds;
 
         public bool Guest => guest;
         public string Key => key;
         public string Act => act;
         public int Shot => shot;
         public AudioClip Sound => sound;
+        public float SilentSeconds => silentSeconds;
     }
 
     [CreateAssetMenu(menuName = "Dosirak/Story Order")]

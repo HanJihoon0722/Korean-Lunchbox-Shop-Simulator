@@ -18,11 +18,21 @@ namespace Dosirak.Orders
         {
             public readonly bool Guest;
             public readonly string Text;
+            // 0보다 크면 말이 아니라, 대화 창을 내리고 동작만 보이는 시간(초)이다.
+            public readonly float SilentSeconds;
 
             public Line(bool guest, string text)
             {
                 Guest = guest;
                 Text = text;
+                SilentSeconds = 0f;
+            }
+
+            public Line(float silentSeconds)
+            {
+                Guest = true;
+                Text = "";
+                SilentSeconds = silentSeconds;
             }
         }
 
@@ -187,7 +197,8 @@ namespace Dosirak.Orders
             for (var i = 0; i < talk.Count; i++)
             {
                 lineStarted?.Invoke(i);
-                yield return Say(talk[i]);
+                if (talk[i].SilentSeconds > 0f) yield return Silent(talk[i].SilentSeconds);
+                else yield return Say(talk[i]);
             }
             var accept = false;
             if (accepted != null)
@@ -211,11 +222,32 @@ namespace Dosirak.Orders
         {
             dim.alpha = Mathf.Clamp01(dark);
             owner.alpha = dim.alpha;
-            box.anchoredPosition = boxHome + Vector2.down * ((1f - Ease(panel)) * (box.rect.height + boxHome.y + 80f));
+            PlaceBox(panel);
             guest.anchoredPosition = guestHome + Vector2.right * ((1f - Ease(person)) * guest.rect.width * 1.1f);
         }
 
         private static float Ease(float t) => 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f);
+
+        // 대화 창을 내리고 동작만 보인 뒤 빈 창을 다시 올린다.
+        private IEnumerator Silent(float seconds)
+        {
+            yield return SlideBox(1f, 0f);
+            speech.text = "";
+            yield return new WaitForSecondsRealtime(seconds - boxSeconds);
+            yield return SlideBox(0f, 1f);
+        }
+
+        private IEnumerator SlideBox(float from, float to)
+        {
+            for (var t = 0f; t < boxSeconds; t += Time.unscaledDeltaTime)
+            {
+                PlaceBox(Mathf.Lerp(from, to, t / boxSeconds));
+                yield return null;
+            }
+            PlaceBox(to);
+        }
+
+        private void PlaceBox(float panel) => box.anchoredPosition = boxHome + Vector2.down * ((1f - Ease(panel)) * (box.rect.height + boxHome.y + 80f));
 
         // 한 줄을 한 글자씩 찍는다. 찍는 중에 누르면 다 보이고, 다 보인 뒤에 누르면 다음으로 넘어간다.
         private IEnumerator Say(Line line)

@@ -30,10 +30,7 @@ namespace Dosirak.Orders
         [Tooltip("연출 카메라가 다음 자리로 옮겨 가는 시간(초).")]
         [SerializeField] private float shotSeconds = 0.9f;
 
-        [Tooltip("방에 들어서면 봉투 자리 앞 standOff(m)까지 이 빠르기(m/초)로 걸어간다.")]
-        [SerializeField] private float walkSpeed = 2f;
-        [SerializeField] private float standOff = 0.75f;
-        [Tooltip("고개를 숙이며 봉투를 바닥까지 내려놓는 시간(초).")]
+        [Tooltip("봉투가 손에서 바닥까지 미끄러지듯 내려가는 시간(초).")]
         [SerializeField] private float lowerSeconds = 0.9f;
         [Tooltip("대사에 딸린 소리(발차기)를 낸다.")]
         [SerializeField] private AudioSource voice;
@@ -75,7 +72,6 @@ namespace Dosirak.Orders
 
             while (!venue.IsInRoom(controller.transform.position + Vector3.up)) yield return null;
             controller.Frozen = true;
-            yield return WalkToBagPoint();
             camHome = cam.transform.localPosition;
             camHomeRotation = cam.transform.localRotation;
             yield return LowerBag();
@@ -83,38 +79,16 @@ namespace Dosirak.Orders
             screen.Open(null, speak(script), null, null, _ => finished(), story.SpeakerKey, index => Act(script[index]));
         }
 
-        // 봉투 자리 앞까지 걸어가며 그쪽으로 몸을 돌린다.
-        private IEnumerator WalkToBagPoint()
-        {
-            var t = controller.transform;
-            var from = t.position;
-            var fromYaw = t.eulerAngles.y;
-            var away = Vector3.ProjectOnPlane(from - venue.BagPoint.position, Vector3.up);
-            var to = venue.BagPoint.position + away.normalized * standOff;
-            var yaw = Quaternion.LookRotation(-away).eulerAngles.y;
-            var seconds = Mathf.Max(0.3f, Vector3.Distance(from, to) / walkSpeed);
-            for (var time = 0f; time < 1f; time += Time.deltaTime / seconds)
-            {
-                var s = Mathf.SmoothStep(0f, 1f, time);
-                controller.Teleport(Vector3.Lerp(from, to, s), Mathf.LerpAngle(fromYaw, yaw, s));
-                yield return null;
-            }
-            controller.Teleport(to, yaw);
-        }
-
-        // 봉투를 손 자리에서 바닥까지 부드럽게 내린다. 눈은 봉투를 따라간다.
+        // 봉투를 손 자리에서 바닥까지 부드럽게 옮긴다. 플레이어와 시선은 움직이지 않는다.
         private IEnumerator LowerBag()
         {
             var t = bag.transform;
             var from = new Pose(t.position, t.rotation);
             interactor.PutDown(from);
-            var eye = cam.transform;
-            var look = eye.rotation;
             for (var time = 0f; time < 1f; time += Time.deltaTime / lowerSeconds)
             {
                 var s = Mathf.SmoothStep(0f, 1f, time);
                 t.SetPositionAndRotation(Vector3.Lerp(from.position, venue.BagPoint.position, s), Quaternion.Slerp(from.rotation, venue.BagPoint.rotation, s));
-                eye.rotation = Quaternion.Slerp(look, Quaternion.LookRotation(t.position - eye.position), s);
                 yield return null;
             }
             t.SetPositionAndRotation(venue.BagPoint.position, venue.BagPoint.rotation);
