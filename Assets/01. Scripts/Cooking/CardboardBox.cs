@@ -51,9 +51,28 @@ namespace Dosirak.Cooking
         public bool IsOpen { get; private set; }
         // 안에 든 것이 없는지. 빈 상자는 쓰레기통에 버린다.
         // 냉장 재료 봉지가 아직 들어 있는 상자. 냉장고 밖에서 다음 날이 되면 상자째 사라진다.
-        public bool HoldsChilled => fillKind != null && fillKind.NeedsFridge && !IsEmpty;
+        public bool HoldsChilled => Chilled && !IsEmpty;
+        // 냉장 재료 상자인지. 상하지 않는 용기(햄 캔)에 담겨 오면 아니다.
+        private bool Chilled => fillKind != null && fillKind.NeedsFridge && !(bagPrefab != null && bagPrefab.TryGetComponent<PieceContainer>(out var pack) && pack.KeepsFresh);
         public bool IsEmpty => slots == null || System.Array.TrueForAll(slots, bag => bag == null);
-        public string UseLabel => IsOpen ? Loc.Get("box.close") : Loc.Get("box.open");
+        // 위에 다른 상자가 쌓인 상자는 열지 못한다. 열린 채로 쌓인 상자가 생기지 않게 한다.
+        public string UseLabel => IsOpen ? Loc.Get("box.close") : HasBoxAbove ? "" : Loc.Get("box.open");
+
+        private static readonly Collider[] above = new Collider[16];
+
+        // 닫힌 상자 윗면 바로 위에 다른 택배 상자가 얹혀 있는지. 상자는 속이 비어 있어 위 상자의 얇은 바닥판 높이에서 찾는다.
+        private bool HasBoxAbove
+        {
+            get
+            {
+                if (!TryGetComponent<BoxModel>(out var model)) return false;
+                var size = model.Size;
+                var count = Physics.OverlapBoxNonAlloc(transform.position + transform.up * (size.y + 0.004f), new Vector3(size.x * 0.4f, 0.003f, size.z * 0.4f), above, transform.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                for (var i = 0; i < count; i++)
+                    if (above[i].GetComponentInParent<CardboardBox>() is CardboardBox other && other != this) return true;
+                return false;
+            }
+        }
 
         public void Describe(InfoSheet sheet)
         {
@@ -74,7 +93,7 @@ namespace Dosirak.Cooking
             // 상품 이름이 담긴 용기 이름과 같으면(햄 캔) 이미 용기 이름이므로 "팩"을 붙이지 않는다.
             var isPack = fillKind != null && !isBox && name != bagKind.DisplayName;
             sheet.AddRow(contentsIcon, isPack ? Loc.Get("box.bags", name) : name, $"x{count}");
-            sheet.Cold = fillKind != null && fillKind.NeedsFridge;
+            sheet.Cold = Chilled;
         }
 
         // 골판지 모양을 코드로 만드는 상자는 그 날개를 쓴다. PoC 씬 상자는 인스펙터에 연결한 날개를 쓴다.
@@ -166,6 +185,7 @@ namespace Dosirak.Cooking
 
         public void Use()
         {
+            if (UseLabel.Length == 0) return;
             IsOpen = !IsOpen;
             longTimer = Reverse(longTimer);
             shortTimer = Reverse(shortTimer);

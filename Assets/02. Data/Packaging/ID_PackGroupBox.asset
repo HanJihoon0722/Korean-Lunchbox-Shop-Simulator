@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_PackGroupBox
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 6869967335129088
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  mesh: {fileID: -8247460851532374259, guid: 10ad8afe7e736d24cb21d7aede769fee, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 46f233fc9a7d2c64eb3c06672e17b4e3, type: 2}
+  - {fileID: 2100000, guid: f5804db412d50a14ba92506c221e5670, type: 2}
+  icon: {fileID: 2800000, guid: 02385e4b69ef91e4b819e02ef2258976, type: 3}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 1
+  finish: {fileID: 0}
+  trash: 0
+  needsFridge: 0
+  references:
+    version: 2
+    RefIds: []

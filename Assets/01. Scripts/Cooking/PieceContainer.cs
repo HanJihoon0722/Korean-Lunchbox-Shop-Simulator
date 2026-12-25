@@ -25,6 +25,8 @@ namespace Dosirak.Cooking
         [SerializeField] private List<ItemData> onlyKinds = new List<ItemData>();
         [Tooltip("이 종류는 받지 않는다 (공용 트레이에 기본 반찬. 반찬은 반찬 트레이에만 담는다).")]
         [SerializeField] private List<ItemData> refuseKinds = new List<ItemData>();
+        [Tooltip("켜져 있으면 안에 든 재료는 냉장고 밖에서도 상하지 않는다 (햄 캔). 꺼내면 냉장 보관해야 한다.")]
+        [SerializeField] private bool keepsFresh;
         [SerializeField] private bool hidePieces;
         [Tooltip("켜져 있으면 내용물 줄에 개수를 \"7/10\"처럼 그 종류의 최대량과 함께 보인다 (트레이, 튀김 바구니). 꺼져 있으면 \"x10\"이다 (봉지).")]
         [SerializeField] private bool showCapacity;
@@ -95,6 +97,7 @@ namespace Dosirak.Cooking
 
         public IReadOnlyList<Item> Pieces => pieces;
         public bool TakeByHand => takeByHand;
+        public bool KeepsFresh => keepsFresh;
         public int Count => pieces.Count;
         public Item Last => pieces.Count > 0 ? pieces[pieces.Count - 1] : null;
         // 고정 종류가 없으면 처음 들어온 낱개의 종류를 따른다.
@@ -191,7 +194,20 @@ namespace Dosirak.Cooking
             // 봉지 안에서는 숨기고, 다른 용기로 옮겨지면 다시 보이게 한다.
             if (hidePieces) item.HideAll();
             else item.ShowAll();
+            ShareHeat();
             Layout();
+        }
+
+        // 조각 더미로 보이는 것(썬 치킨)은 한 트레이 안에서 온도가 모두 같다. 가장 따뜻한 것에 맞춘다. 이미 얼어붙은 것은 되살아나지 않는다.
+        private void ShareHeat()
+        {
+            if (pile == null || !pile.Handles(Kind)) return;
+            Item hottest = null;
+            foreach (var p in pieces)
+                if (!p.Frozen && (hottest == null || p.HotterThan(hottest))) hottest = p;
+            if (hottest == null) return;
+            foreach (var p in pieces)
+                if (!p.Frozen) p.MatchHeat(hottest);
         }
 
         // 맨손이나 다른 물건을 들고 하나씩 꺼낼 수 있는 용기만 꺼내 준다. 주걱은 꺼내지 않고 담아 옮긴다. 위에 다른 팩이 쌓인 팩에서는 꺼내지 않는다(다 비어 없어지면 위 팩이 공중에 남는다).

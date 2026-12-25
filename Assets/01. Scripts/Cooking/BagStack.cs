@@ -23,6 +23,7 @@ namespace Dosirak.Cooking
         private Vector3 fullScale;
 
         public int Count { get; private set; }
+        public int MaxCount => startCount;
         public ItemData NextKind => Count > 0 ? bagKind : null;
 
         private void Awake() => Count = startCount;

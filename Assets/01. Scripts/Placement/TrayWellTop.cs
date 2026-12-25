@@ -1,6 +1,7 @@
 // 작업대 상판. 인테리어 모드에서 공용 트레이를 꽂는 홈을 아무 자리에 파고 다시 메운다. 홈이 있으면 구멍 뚫린 상판 메시를 새로 만든다
 using System.Collections.Generic;
 using Dosirak.Cooking;
+using Dosirak.Data;
 using UnityEngine;
 
 namespace Dosirak.Placement
@@ -39,6 +40,8 @@ namespace Dosirak.Placement
             public string cutHint;
             [Tooltip("앞 종류에서 E로 이 홈으로 바꿀 때 띄우는 안내(UI 키).")]
             public string switchHint;
+            [Tooltip("이 상품(그 홈에 꽂는 트레이)을 살 수 있는 레벨부터 판다. 비우면 처음부터 판다.")]
+            public ShopItemData unlockItem;
         }
 
         [Tooltip("상판 메시. 홈이 없으면 원래 메시를, 있으면 구멍 뚫린 메시를 쓴다. 홈도 이 오브젝트 아래에 붙는다.")]
@@ -97,6 +100,14 @@ namespace Dosirak.Placement
         private float topY;
 
         public int KindCount => 1 + otherKinds.Length;
+
+        // level에서 팔 수 있는 홈 종류 수. 잠긴 종류부터는 고르지 못한다.
+        public int OpenKinds(int level)
+        {
+            var count = 1;
+            while (count < KindCount && (otherKinds[count - 1].unlockItem == null || otherKinds[count - 1].unlockItem.UnlockLevel <= level)) count++;
+            return count;
+        }
 
         private WellKind KindAt(int kind) => kind <= 0 || kind > otherKinds.Length
             ? new WellKind { holeSize = holeSize, cornerRadius = cornerRadius, wellPrefab = wellPrefab, holeGhost = holeGhost, patchGhost = patchGhost, cutHint = "hint.cutWell" }
@@ -229,7 +240,7 @@ namespace Dosirak.Placement
             for (var i = 0; i < holes.Count; i++)
             {
                 if (!Overlap(Corners(holes[i].Center, holes[i].Yaw, Size(holes[i].Kind) * 0.5f), new[] { point, point, point, point })) continue;
-                aim = new Aim { Hole = i, Center = holes[i].Center, Yaw = holes[i].Yaw, Kind = holes[i].Kind, Pose = HolePose(holes[i].Center, holes[i].Yaw), Valid = !holes[i].Slot.HasTray };
+                aim = new Aim { Hole = i, Center = holes[i].Center, Yaw = holes[i].Yaw, Kind = holes[i].Kind, Pose = HolePose(holes[i].Center, holes[i].Yaw), Valid = true };
                 return true;
             }
             var center = Snap(point, yaw, kind);
@@ -256,7 +267,15 @@ namespace Dosirak.Placement
 
         private void Fill(int index)
         {
-            Destroy(holes[index].Slot.gameObject);
+            // 꽂혀 있던 트레이는 메운 상판 위 같은 자리에 그대로 놓인다.
+            var slot = holes[index].Slot;
+            if (slot.HasTray)
+            {
+                var tray = slot.Tray;
+                var pose = HolePose(holes[index].Center, holes[index].Yaw);
+                tray.PlaceAt(new Pose(pose.position - pose.rotation * Vector3.up * tray.LocalBox.min.y, tray.transform.rotation));
+            }
+            Destroy(slot.gameObject);
             holes.RemoveAt(index);
             Rebuild();
         }

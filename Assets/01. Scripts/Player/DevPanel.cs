@@ -122,7 +122,7 @@ namespace Dosirak.Player
             GUILayout.EndArea();
         }
 
-        // 40개를 만들어 싣지 않고 도착 장면부터 본다. 전화 중이거나 손에 든 것이 있으면 막는다.
+        // 도시락을 만들어 싣지 않고 도착 장면부터 본다. 전화 중이거나 손에 든 것이 있으면 막는다.
         private void DrawStorySkip()
         {
             var ready = story.CanSkip && !phone.Busy;

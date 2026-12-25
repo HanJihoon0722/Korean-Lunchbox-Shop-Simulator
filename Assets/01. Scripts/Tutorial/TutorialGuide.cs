@@ -105,6 +105,10 @@ namespace Dosirak.Tutorial
         [Tooltip("화면 전체에서 키 안내 칩까지 어둠이 좁혀지는 시간(초).")]
         [SerializeField] private float keyDimSeconds = 0.8f;
 
+        [Tooltip("작업대 원점에서 홈을 파는 이유를 알리는 패널 밑까지의 높이(m)와 띄워 두는 시간(초).")]
+        [SerializeField] private float wellNoticeHeight = 0.75f;
+        [SerializeField] private float wellNoticeSeconds = 5f;
+
         [Header("8단계. 배달 주문")]
         [SerializeField] private TutorialDeliver deliver;
         [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
@@ -148,6 +152,8 @@ namespace Dosirak.Tutorial
         private bool coolNoticed;
         // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림과 식지 않는다는 알림을 띄웠는지. 한 번만 띄운다.
         private bool pickupNoticed;
+        // 작업대에 홈을 왜 파는지 알렸는지. 한 번만 띄운다.
+        private bool wellNoticed;
         // 건설 모드 키 안내 칩에 두른 테두리와, 어둠이 좁혀진 시간(초).
         private GameObject keyFrame;
         private float keyDimTime;
@@ -204,7 +210,7 @@ namespace Dosirak.Tutorial
         private void ShowBuildKey()
         {
             var chip = keyGuide.BuildChip;
-            var show = stage == Stage.Bowl && bowl.NeedsBuildKey && chip != null && chip.gameObject.activeInHierarchy;
+            var show = stage == Stage.Bowl && bowl.NeedsBuildKey && !notice.IsShowing && chip != null && chip.gameObject.activeInHierarchy;
             if (keyDim.gameObject.activeSelf != show) keyDim.gameObject.SetActive(show);
             if (keyFrame != null && keyFrame.activeSelf != show) keyFrame.SetActive(show);
             if (!show)
@@ -602,6 +608,11 @@ namespace Dosirak.Tutorial
                 coolNoticed = true;
                 ShowNotice(fry.FilledTray, "tutorial.warm.notice", trayNoticeHeight);
             }
+            if (stage == Stage.Bowl && bowl.NeedsWell && !wellNoticed)
+            {
+                wellNoticed = true;
+                ShowNotice(bowl.Table, "tutorial.bowl.wellNotice", wellNoticeHeight, null, wellNoticeSeconds);
+            }
             if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
             {
                 pickupNoticed = true;
@@ -641,7 +652,7 @@ namespace Dosirak.Tutorial
 
         // 할 일 줄 하나. 개수가 차면 체크하고 개수 색을 바꾼다.
         // showCount가 꺼져 있으면 0/1 없이 할 일만 적는다. 워머 놓기, 기름 붓기처럼 개수와 상관없는 일이다.
-        private TutorialPanelView.Row GoalRow(string label, int have, int count, bool showCount = true, bool key = false)
+        public TutorialPanelView.Row GoalRow(string label, int have, int count, bool showCount = true, bool key = false)
         {
             var done = have >= count;
             if (!showCount) return new TutorialPanelView.Row { Text = label, Done = done, Key = key };

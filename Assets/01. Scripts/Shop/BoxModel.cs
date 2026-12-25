@@ -175,7 +175,8 @@ namespace Dosirak.Shop
             if (fit <= 0f) return;
             var mw = markSize.x * fit;
             var mh = markSize.y * fit;
-            var y0 = markMargin;
+            // 손에 들면 상자 아래쪽이 화면 밖으로 나가므로 위쪽에 찍는다.
+            var y0 = h - markMargin - mh;
             // 오른쪽 면(+x)을 보면 오른쪽이 +z, 왼쪽 면(-x)을 보면 오른쪽이 -z다.
             var zRight = l / 2 - markMargin;
             body.Quad(2, new Vector3(w / 2 + Skin, y0, zRight - mw), new Vector3(0f, 0f, mw), new Vector3(0f, mh, 0f), false);

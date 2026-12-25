@@ -43,6 +43,8 @@ namespace Dosirak.Cooking
         }
         // 이 트레이가 속한 더미 전체의 트레이 수(맨 아래부터 맨 위까지).
         public int StackCount => Bottom().Count;
+        // 한 더미에 겹칠 수 있는 최대 개수.
+        public int MaxCount => maxCount;
         // 더미 맨 아래 트레이. 더미를 통째로 들 때 이것을 든다.
         public Item BottomItem => Bottom().item;
         // 더미 맨 위 트레이. 하나만 들 때 이것을 든다.
@@ -90,6 +92,20 @@ namespace Dosirak.Cooking
             var top = bottom.Top(out var count);
             var heldTop = held.Top(out var heldCount);
             return top.IsEmpty && heldTop.IsEmpty && held.IsEmpty && count + heldCount <= maxCount && !top.Loaded && !held.Loaded;
+        }
+
+        // 든 더미(held)에서 이 더미로 옮길 수 있는 개수. 다 들어가지 않으면 남은 자리만큼이다. 겹칠 수 없으면 0이다.
+        public int RoomFor(TrayNest held)
+        {
+            if (held == null || !CanNestOne(held.TopNest)) return 0;
+            return Mathf.Min(held.Bottom().Count, maxCount - StackCount);
+        }
+
+        // 든 더미의 맨 위부터 count개를 하나씩 옮겨 겹친다.
+        public void NestFrom(TrayNest held, int count)
+        {
+            var bottom = held.Bottom();
+            for (var i = 0; i < count; i++) Nest(bottom.TopNest);
         }
 
         // 든 더미의 맨 위 하나(top)만 떼어 이 더미 맨 위에 겹칠 수 있는지. 든 더미 자기 자신에는 겹치지 않는다.

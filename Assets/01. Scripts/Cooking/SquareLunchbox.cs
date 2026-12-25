@@ -242,7 +242,7 @@ namespace Dosirak.Cooking
                         if (main.item != null && main.item.Data.UsesTemperature) main.item.Freeze();
                 return;
             }
-            if (!menuHot || MenuTemperature <= 0f) return;
+            if (!menuHot || MenuTemperature <= 0f || Item.CoolingPaused) return;
             if (lunchboxItem.KeepWarm)
             {
                 menuTimer = 0f;

@@ -102,7 +102,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.TrayNest
   nestHeight: 0.009
-  maxCount: 30
+  maxCount: 40
   startNested: []
   maxInHand: 3
 --- !u!114 &3954717227619255676
@@ -121,6 +121,9 @@ MonoBehaviour:
   riceIcon: {fileID: 2800000, guid: fb5d7200f7d6c084b8c1aec9355a4278, type: 3}
   chickenKind: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   hamKind: {fileID: 11400000, guid: e927d21b9f1fb47418491703b3a4d66a, type: 2}
+  hamBaseY: 0.043
+  hamTilt: 6
+  hamScale: 1
   jidanKind: {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
   chickenPosition: {x: 0, y: 0, z: 0}
   chickenPieceMeshes:

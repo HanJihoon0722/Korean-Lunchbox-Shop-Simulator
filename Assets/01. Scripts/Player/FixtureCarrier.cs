@@ -190,7 +190,7 @@ namespace Dosirak.Player
                 // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다. 아래 상자보다 넓으면 빨간 미리보기로만 보인다.
                 if (!StackSnapOff && StackBelow(hit) is Movable below)
                 {
-                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose) && FitsOn(below);
+                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose) && FitsOn(below) && BothClosed(below);
                     surface = null;
                 }
                 else
@@ -245,6 +245,9 @@ namespace Dosirak.Player
             if (!carried.TryGetComponent<BoxModel>(out var top) || !below.TryGetComponent<BoxModel>(out var bottom)) return true;
             return top.Size.x * top.Size.z <= bottom.Size.x * bottom.Size.z + 0.0001f;
         }
+
+        // 택배 상자는 위아래가 모두 닫혀 있어야 쌓는다.
+        private bool BothClosed(Movable below) => !carried.GetComponent<CardboardBox>().IsOpen && !below.GetComponent<CardboardBox>().IsOpen;
 
         // 놓을 면이 없을 때 빨간 미리보기를 보일 자리. 시선이 발밑 높이 평면에 닿으면(reach 안) 그곳, 아니면 시선 끝 아래 발밑 높이에 둔다.
         // 벽 장식은 시선 끝에 띄워 플레이어 쪽을 보게 한다.
@@ -340,15 +343,21 @@ namespace Dosirak.Player
         // 원래 자리로 되돌린다.
         public void Cancel() => Drop(carriedPose);
 
-        // 위에 얹혀 함께 든 것이 없을 때만 버릴 수 있다.
-        public bool CanDiscard => carried != null && riders.Count == 0;
+        // 든 것과 위에 얹혀 함께 든 것이 모두 빈 택배 상자일 때만 쓰레기통에 버린다. 쌓은 채로 한꺼번에 버려진다.
+        public bool HoldsEmptyBoxes => carried != null && IsEmptyBox(carried.transform) && riders.TrueForAll(IsEmptyBox);
+        // 한꺼번에 든 상자 수.
+        public int CarriedCount => riders.Count + 1;
+
+        private static bool IsEmptyBox(Transform t) => t.TryGetComponent<CardboardBox>(out var box) && box.IsEmpty;
 
         // 든 것을 내려놓지 않고 없앤다 (빈 택배 상자를 쓰레기통에).
         public void Discard()
         {
-            var go = carried.gameObject;
+            var gone = new List<GameObject> { carried.gameObject };
+            if (HoldsEmptyBoxes)
+                foreach (var rider in riders) gone.Add(rider.gameObject);
             Drop(carriedPose);
-            Destroy(go);
+            foreach (var go in gone) Destroy(go);
         }
 
         private void Drop(Pose pose)

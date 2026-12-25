@@ -21,6 +21,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float receiptTilt = 15f;
         [Tooltip("겉면에서 영수증을 띄우는 거리(m).")]
         [SerializeField] private float receiptGap = 0.002f;
+        [Tooltip("봉투가 비어 떨어진 영수증을 봉투 옆면에서 띄우는 거리(m).")]
+        [SerializeField] private float receiptDropGap = 0.03f;
 
         private readonly List<Item> foods = new List<Item>();
         // 담을 때 켜져 있던 렌더러. 꺼낼 때 이것만 다시 켜서 보울 안에 숨긴 낱개는 숨긴 채 둔다.
@@ -163,8 +165,31 @@ namespace Dosirak.Cooking
             if (keepFoodsWarm) item.KeepWarm = false;
             foreach (var r in shown[item]) r.enabled = true;
             shown.Remove(item);
+            var width = box.size;
             RefreshShape();
+            if (IsEmpty) DropReceipt(Mathf.Max(width.x, width.z) * 0.5f);
             return item;
+        }
+
+        // 봉투가 비어 납작해지면 붙어 있던 영수증이 플레이어가 볼 때 오른쪽 바닥에 떨어진다. 오른쪽에 면이 없으면 왼쪽, 앞, 뒤 순으로 찾는다.
+        private void DropReceipt(float half)
+        {
+            if (Receipt == null) return;
+            var cam = Camera.main;
+            var right = cam != null ? Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized : transform.right;
+            var forward = Vector3.Cross(right, Vector3.up);
+            var receiptItem = DetachReceipt();
+            var size = receiptItem.LocalBox;
+            var spot = transform.position;
+            var rotation = Quaternion.LookRotation(-forward, Vector3.up);
+            foreach (var side in new[] { right, -right, -forward, forward })
+            {
+                var from = transform.position + side * (half + receiptDropGap + Mathf.Max(size.extents.x, size.extents.z)) + Vector3.up * 0.05f;
+                if (!Physics.Raycast(from, Vector3.down, out var hit, 0.1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider.GetComponentInParent<Item>() != null) continue;
+                spot = hit.point;
+                break;
+            }
+            receiptItem.PlaceAt(new Pose(spot - rotation * new Vector3(size.center.x, size.min.y, size.center.z), rotation));
         }
 
         public bool CanReturn(Item item) => CanReceive(item);

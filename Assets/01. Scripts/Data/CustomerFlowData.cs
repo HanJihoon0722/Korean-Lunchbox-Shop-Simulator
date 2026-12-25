@@ -195,14 +195,16 @@ namespace Dosirak.Data
         // 메뉴 개수 확률로 1~MaxMenusPerOrder개 중 하나를 뽑는다.
         public int RollMenuCount() => Mathf.Clamp(Pick(Mathf.Min(menuCountWeights.Length, MaxMenusPerOrder), i => menuCountWeights[i]) + 1, 1, MaxMenusPerOrder);
 
-        // level까지 열린 메뉴 중에서 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있다.
+        // level까지 열린 메뉴 중에서 가중치로 count개를 하나씩 뽑는다. 같은 메뉴가 겹칠 수 있고, 겹친 것은 나란히 붙인다.
         private List<MenuData> RollMenus(int count, int level)
         {
             var order = new List<MenuData>();
             for (var n = 0; n < count; n++)
             {
                 var index = Pick(menus.Count, i => menus[i].Menu != null && menus[i].Menu.UnlockLevel <= level ? menus[i].Weight : 0f);
-                if (index >= 0 && menus[index].Menu != null) order.Add(menus[index].Menu);
+                if (index < 0 || menus[index].Menu == null) continue;
+                var same = order.LastIndexOf(menus[index].Menu);
+                order.Insert(same >= 0 ? same + 1 : order.Count, menus[index].Menu);
             }
             return order;
         }

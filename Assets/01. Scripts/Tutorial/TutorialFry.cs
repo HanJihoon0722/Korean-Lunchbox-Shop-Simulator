@@ -93,7 +93,7 @@ namespace Dosirak.Tutorial
             Guide(can, emptyCan, raw, carried, basketRaw);
         }
 
-        // 기름을 붓고 빈 통을 칸에 두고 전원을 켠 뒤, 가진 치킨을 잘 튀겨 트레이에 담는다. 모자라는 것은 새로 만든다.
+        // 기름을 붓고 빈 통을 칸에 둔 뒤, 가진 치킨을 잘 튀겨 트레이에 담는다. 모자라는 것은 새로 만든다.
         public override void Complete()
         {
             if (!fryer.HasOil)
@@ -107,7 +107,6 @@ namespace Dosirak.Tutorial
                 if (!fryer.DrainSlot.HasCan) fryer.DrainSlot.Receive(can.Item);
                 else PutDown(can.Item, skipTrayArea);
             }
-            if (!fryer.PowerOn) fryer.Use();
             foreach (var slot in slots)
                 if (slot.IsLowered) slot.Use();
 

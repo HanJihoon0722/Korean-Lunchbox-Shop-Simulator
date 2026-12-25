@@ -35,6 +35,8 @@ namespace Dosirak.Orders
 
         // 받은 주문. 배달을 마치면 null이다.
         public StoryOrderData Active { get; private set; }
+        // 스토리 단체 주문을 한 번이라도 받았는지(단체 도시락 박스 해금).
+        public bool Taken => next > 0;
         // 짐칸에 실린 주문한 메뉴의 개수.
         public int Loaded => Active != null ? cargo.CountOf(Active.Menu) : 0;
         // 배달을 나서려면 손이 비어 있어야 한다. 짐칸의 봉투 하나를 들고 들어가기 때문이다.
@@ -58,11 +60,17 @@ namespace Dosirak.Orders
         public StoryOrderData Next => Active == null && next < stories.Length ? stories[next] : null;
 
         private void OnEnable() => day.DayStarted += OnDayStarted;
-        private void OnDisable() => day.DayStarted -= OnDayStarted;
+        private void OnDisable()
+        {
+            day.DayStarted -= OnDayStarted;
+            Item.CoolingPaused = false;
+        }
 
         private void OnDayStarted()
         {
             day.GroupOnly = IsDeliveryDay;
+            // 많은 양을 천천히 만들 수 있게 배달하는 날에는 음식이 식지 않는다.
+            Item.CoolingPaused = IsDeliveryDay;
             trip.Close();
             if (reward == null) return;
             var prize = Instantiate(reward, rewardPoint.position, rewardPoint.rotation);

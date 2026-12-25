@@ -65,6 +65,9 @@ namespace Dosirak.Cooking
         [SerializeField] private Color heaterHotGlow = new Color(0.22f, 0.022f, 0.005f);
         [Tooltip("다 달궈지거나 다 식는 데 걸리는 시간(초).")]
         [SerializeField] private float heatSeconds = 3f;
+        [Header("불")]
+        [Tooltip("켜 둔 채 퇴근하면 다음 날 기름 위에 나는 불. 비워 두면 나지 않는다.")]
+        [SerializeField] private FryerFire firePrefab;
         [Header("기름 표면")]
         [Tooltip("기름 표면 잔물결(노멀 맵)이 흘러가는 속도(UV/초). 아주 작게 두어 살짝만 움직이게 한다.")]
         [SerializeField] private Vector2 flowSpeed = new Vector2(0.012f, 0.005f);
@@ -73,6 +76,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float swaySeconds = 6f;
 
         private OilCan pouring;
+        private FryerFire fire;
         private MaterialPropertyBlock block;
         // 밸브가 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
         private float valveTimer;
@@ -100,17 +104,39 @@ namespace Dosirak.Cooking
         // 켜져 있어야 내린 바구니가 튀겨진다. E나 왼쪽 클릭으로 켜고 끈다.
         public bool PowerOn { get; private set; }
 
-        public string UseLabel => Loc.Get(PowerOn ? "fryer.powerOff" : "fryer.powerOn");
+        // 불타는 동안은 전원, 바구니, 기름을 모두 쓸 수 없다. 끄면 그대로 다시 쓴다.
+        public bool Burning => fire != null && fire.Burning;
+
+        public string UseLabel => Burning ? "" : Loc.Get(PowerOn ? "fryer.powerOff" : "fryer.powerOn");
 
         public void Use()
         {
+            if (Burning) return;
             PowerOn = !PowerOn;
             RefreshLamp();
+        }
+
+        // 켜 둔 채 퇴근했으면 불이 난다. 전원은 이때 끊긴다.
+        public void BurnIfLeftOn()
+        {
+            if (!PowerOn || firePrefab == null) return;
+            PowerOn = false;
+            RefreshLamp();
+            fire = Instantiate(firePrefab, transform);
+            var place = transform.position;
+            place.y = Level > 0f ? SurfaceY : oil.position.y;
+            fire.transform.position = place;
         }
 
         public void Describe(InfoSheet sheet)
         {
             sheet.Title = Loc.Get(nameText);
+            if (Burning)
+            {
+                sheet.Disabled = true;
+                sheet.Note = Loc.Get("fryer.burning");
+                return;
+            }
             var state = PowerOn ? Loc.Get("fryer.on") : Loc.Get("fryer.off");
             sheet.Note = Loc.Get("fryer.power", $"<color=#{ColorUtility.ToHtmlStringRGB(PowerOn ? onColor : offColor)}>{state}</color>");
             if (ValveOpen || !HasOil) sheet.AddRow(null, Loc.Get("oil.row"), ValveOpen ? Loc.Get("oil.draining") : Loc.Get("oil.none"));
@@ -131,11 +157,11 @@ namespace Dosirak.Cooking
         public float CleanUntil => cleanUntil;
         // 가득 차 있으면 튀긴다. 바구니를 새로 내리려면 기름이 덜 더러워야 한다.
         public bool HasOil => Level >= 1f;
-        public bool CanLower => HasOil && Dirt < 1f;
+        public bool CanLower => !Burning && HasOil && Dirt < 1f;
         // 비어 있고 밸브가 닫혀 있어야 새 기름을 붓는다.
-        public bool CanPour => Level <= 0f && !ValveOpen;
+        public bool CanPour => !Burning && Level <= 0f && !ValveOpen;
         // 기름이 있고 아래 칸에 빈 통이 있을 때만 연다. 열린 동안은 다 빠질 때까지 닫지 않는다.
-        public bool CanOpenValve => !ValveOpen && HasOil && pouring == null && drainSlot != null && drainSlot.HasEmptyCan;
+        public bool CanOpenValve => !Burning && !ValveOpen && HasOil && pouring == null && drainSlot != null && drainSlot.HasEmptyCan;
         public string ValveLabel => CanOpenValve ? Loc.Get("oil.openValve") : "";
 
         private void Awake()

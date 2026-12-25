@@ -1,6 +1,7 @@
 // 퇴근 화면과 확인 창. 21:00 전이면 경고를 띄우고, 하루 정산 창을 보인 뒤 화면을 어둡게 했다 밝히며 다음 날 차 옆에서 시작하게 한다
 using System.Collections;
 using System.Collections.Generic;
+using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Player;
 using Dosirak.Shop;
@@ -192,6 +193,8 @@ namespace Dosirak.Orders
         private void Advance()
         {
             spoilage.Run();
+            // 켜 둔 채 퇴근한 튀김기는 다음 날 아침 불타고 있다.
+            foreach (var fryer in FindObjectsByType<FryerOil>(FindObjectsInactive.Exclude)) fryer.BurnIfLeftOn();
             day.StartNextDay();
             var point = van.ArrivePoint;
             controller.Teleport(point.position, point.eulerAngles.y);

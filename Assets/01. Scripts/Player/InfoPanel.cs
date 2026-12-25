@@ -22,6 +22,10 @@ namespace Dosirak.Player
         [SerializeField] private StoryTrip trip;
         [Header("조작 안내 칩")]
         [SerializeField] private GameObject hintRow;
+        [Tooltip("칩을 옆으로 늘어놓는 최대 폭(캔버스 단위). 넘으면 다음 줄로 내린다. 오른쪽 위 튜토리얼 패널에 가리지 않는 폭이다.")]
+        [SerializeField] private float hintRowWidth = 440f;
+        [Tooltip("한 줄 안에서 칩 사이 간격.")]
+        [SerializeField] private float hintSpacing = 8f;
         [Tooltip("칩 본. 자식 \"입력\"(가로 묶음)과 \"문구\"(TMP)를 가진다. 꺼 둔 채로 두고 복제해 쓴다.")]
         [SerializeField] private GameObject hintTemplate;
         [Tooltip("마우스 버튼 그림 본(Image). 누를 버튼에 맞춰 그림을 바꾼다. 마우스와 키 본은 길게 누를 때 켜는 자식 \"고리\"를 가진다.")]
@@ -161,7 +165,35 @@ namespace Dosirak.Player
             shownHints = key;
             foreach (var chip in chips) Destroy(chip);
             chips.Clear();
-            foreach (var h in hints) chips.Add(MakeChip(hintTemplate.transform.parent, h));
+            Transform line = null;
+            var used = 0f;
+            foreach (var h in hints)
+            {
+                if (line == null) line = AddHintLine();
+                var chip = MakeChip(line, h);
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)chip.transform);
+                var width = LayoutUtility.GetPreferredWidth((RectTransform)chip.transform);
+                if (used > 0f && used + hintSpacing + width > hintRowWidth)
+                {
+                    line = AddHintLine();
+                    chip.transform.SetParent(line, false);
+                    used = 0f;
+                }
+                used += (used > 0f ? hintSpacing : 0f) + width;
+            }
+        }
+
+        // 칩을 옆으로 늘어놓을 줄 하나. chips에 넣어 두어 안내가 바뀌면 칩째 지운다.
+        private Transform AddHintLine()
+        {
+            var line = new GameObject("안내 줄", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            line.transform.SetParent(hintTemplate.transform.parent, false);
+            var group = line.GetComponent<HorizontalLayoutGroup>();
+            group.spacing = hintSpacing;
+            group.childAlignment = TextAnchor.MiddleLeft;
+            group.childForceExpandWidth = group.childForceExpandHeight = false;
+            chips.Add(line);
+            return line.transform;
         }
 
         // 조작 안내 칩 하나를 parent 아래에 만든다. 인테리어 모드 띠도 같은 칩을 쓴다.

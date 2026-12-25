@@ -62,7 +62,9 @@ namespace Dosirak.Cooking
         public float OilScore { get; private set; } = 1f;
         public bool IsCookable => profile != null;
         // 냉장고 안에 두어야 다음 날 남는 상태인지. 튀기는 재료는 익히기 전만, 썬 치킨처럼 익는 재료가 아닌 것은 늘 그렇다.
-        public bool KeepsInFridge => data != null && data.NeedsFridge && (CookSeconds <= 0f || data.CookProfile == null);
+        public bool KeepsInFridge => data != null && data.NeedsFridge && (CookSeconds <= 0f || data.CookProfile == null) && !Sealed;
+        // 상하지 않는 용기(햄 캔)에 든 채인지. 꺼내면 냉장 보관해야 한다.
+        private bool Sealed => transform.parent != null && transform.parent.GetComponentInParent<PieceContainer>() is PieceContainer holder && holder.KeepsFresh;
         public Doneness Doneness => profile != null ? profile.Evaluate(CookSeconds) : Doneness.Good;
         // 보온 기구 안에 있는 동안 켜진다. 켜져 있으면 온도가 떨어지지 않는다.
         public bool KeepWarm { get; set; }
@@ -115,6 +117,19 @@ namespace Dosirak.Cooking
             Temperature = 1f;
             hotTimer = 0f;
         }
+
+        // 같은 트레이에 담긴 다른 것과 온도와 식기까지 남은 시간을 똑같이 맞춘다(썬 치킨).
+        public void MatchHeat(Item other)
+        {
+            Temperature = other.Temperature;
+            hotTimer = other.hotTimer;
+        }
+
+        // 온도가 더 높거나, 같으면 식기 시작할 때까지 더 오래 남았는지.
+        public bool HotterThan(Item other) => Temperature > other.Temperature || (Temperature == other.Temperature && hotTimer < other.hotTimer);
+
+        // 켜져 있는 동안 모든 음식이 식지 않는다. 스토리 단체를 배달하는 날에 켠다(StoryGroup).
+        public static bool CoolingPaused { get; set; }
 
         public void MarkOil(float factor) => OilScore = Mathf.Min(OilScore, factor);
 
@@ -191,10 +206,11 @@ namespace Dosirak.Cooking
             if (KeepsInFridge) sheet.Cold = true;
             // 겹친 더미(보울, 뚜껑, 트레이)는 이름 오른쪽에 모두 몇 개인지 보인다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.InStack)
-                sheet.Title = Loc.Get("stack.title", data.DisplayName, nest.StackCount);
+                sheet.Title = Loc.Get("stack.titleMax", data.DisplayName, nest.StackCount, nest.MaxCount);
             // 비닐봉투 더미는 남은 장수를, 비닐봉투는 담긴 것을 보인다.
-            if (TryGetComponent<BagStack>(out var bags)) sheet.Title = Loc.Get("stack.title", data.DisplayName, bags.Count);
+            if (TryGetComponent<BagStack>(out var bags)) sheet.Title = Loc.Get("stack.titleMax", data.DisplayName, bags.Count, bags.MaxCount);
             if (TryGetComponent<TakeoutBag>(out var takeout)) takeout.Describe(sheet);
+            if (TryGetComponent<GroupBox>(out var group)) group.Describe(sheet);
             // 배달 영수증은 번호와 주문 메뉴를 보인다.
             if (TryGetComponent<DeliveryReceipt>(out var receipt)) receipt.Describe(sheet);
             if (TryGetComponent<PieceContainer>(out var contents))
@@ -242,7 +258,7 @@ namespace Dosirak.Cooking
                 blend = profile.BlendSeconds > 0f ? Mathf.Min(1f, blend + Time.deltaTime / profile.BlendSeconds) : 1f;
                 RefreshLook();
             }
-            if (data == null || !data.UsesTemperature || Temperature <= 0f) return;
+            if (data == null || !data.UsesTemperature || Temperature <= 0f || CoolingPaused) return;
             if (KeepWarm)
             {
                 hotTimer = 0f;

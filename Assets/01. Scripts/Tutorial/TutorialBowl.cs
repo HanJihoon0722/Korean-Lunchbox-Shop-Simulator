@@ -46,10 +46,12 @@ namespace Dosirak.Tutorial
         private TraySlot slot;
         private PieceContainer jidanTray;
         private bool sliced;
+        // 홈에 꽂은 트레이에 지단 말고 다른 재료(썬 치킨, 튀긴 치킨)를 담았는지. 홈에 재료를 담아 쓰는 법을 이미 아는 것이라 그 부분은 끝난 것으로 본다.
+        private bool wellUsed;
 
         private ItemData SlicedKind => chickenItem.FillKind.SlicedResult;
         // 지단을 트레이에 옮겨 담았는지. 이미 보울에 얹었으면 옮긴 것으로 본다.
-        private bool JidanMoved => (bowl != null && bowl.HasJidan) || (jidanTray != null && jidanTray.Count > 0);
+        private bool JidanMoved => wellUsed || (bowl != null && bowl.HasJidan) || (jidanTray != null && jidanTray.Count > 0);
         private bool Covered => bowl != null && bowl.Menu != null;
 
         // 소스까지 얹은 보울. 없으면 null이다.
@@ -117,7 +119,11 @@ namespace Dosirak.Tutorial
             {
                 if (s.TrayKind != trayItem.BagKind) continue;
                 var c = s.GetComponentInChildren<PieceContainer>();
-                if (c != null && !ForJidan(c)) continue;
+                if (c != null && !ForJidan(c))
+                {
+                    wellUsed = true;
+                    continue;
+                }
                 if (slot != null && (c == null || (jidanTray != null && c.Count <= jidanTray.Count))) continue;
                 slot = s;
                 jidanTray = c;
@@ -126,8 +132,12 @@ namespace Dosirak.Tutorial
 
         private bool ForJidan(PieceContainer c) => c.Count == 0 || c.Kind == jidanItem.FillKind;
 
+        // 이제 홈을 파야 하는지. 왜 파는지 작업대 위에 한 번 알린다.
+        public bool NeedsWell => sliced && !JidanMoved && slot == null;
+        public Transform Table => table.transform;
+
         // 지금 건설 모드 키를 눌러야 하는지. 손에 든 것이 있으면 들어가지 못하므로 빈손일 때만이다.
-        public bool NeedsBuildKey => sliced && !JidanMoved && slot == null && !interactor.InteriorMode && interactor.HandsEmpty;
+        public bool NeedsBuildKey => NeedsWell && !interactor.InteriorMode && interactor.HandsEmpty;
 
         // 작업대에 홈을 파고, 공용 트레이를 꽂고, 지단 팩을 전부 옮겨 담게 한다.
         private void GuideJidanTray()

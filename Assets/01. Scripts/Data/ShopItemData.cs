@@ -26,6 +26,8 @@ namespace Dosirak.Data
         [SerializeField] private int price;
         [Tooltip("가게가 이 레벨이 되면 살 수 있다. 0과 1은 처음부터 열려 있다.")]
         [SerializeField] private int unlockLevel;
+        [Tooltip("켜면 스토리 단체 주문을 한 번 받은 뒤부터 살 수 있다(단체 도시락 박스).")]
+        [SerializeField] private bool needsStory;
         [SerializeField] private ShopCategory category;
 
         [Header("기구와 장식. 채우면 상자를 풀 때 이 프리팹이 나온다")]
@@ -47,6 +49,7 @@ namespace Dosirak.Data
         public Texture2D Icon => icon;
         public int Price => price;
         public int UnlockLevel => unlockLevel;
+        public bool NeedsStory => needsStory;
         public ShopCategory Category => category;
         public Movable FixturePrefab => fixturePrefab;
         public bool IsFixture => fixturePrefab != null;

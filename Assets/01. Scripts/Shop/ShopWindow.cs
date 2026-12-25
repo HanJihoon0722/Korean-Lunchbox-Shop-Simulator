@@ -16,6 +16,8 @@ namespace Dosirak.Shop
         [SerializeField] private DeliveryZone delivery;
         [Tooltip("가게 레벨. 해금 레벨이 더 높은 상품은 잠근다. 비우면 잠그지 않는다.")]
         [SerializeField] private ShopReputation reputation;
+        [Tooltip("스토리 단체 주문. 받기 전에는 단체용 상품이 잠긴다. 비우면(메인 씬) 잠그지 않는다.")]
+        [SerializeField] private StoryGroup story;
         [SerializeField] private List<ShopItemData> items = new List<ShopItemData>();
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleText;
@@ -255,7 +257,7 @@ namespace Dosirak.Shop
                 t.Find("아이콘").GetComponent<RawImage>().color = lockedIconColor;
                 t.Find("수량").gameObject.SetActive(false);
                 add.gameObject.SetActive(false);
-                if (cover != null) cover.Find("글").GetComponent<TMP_Text>().text = Loc.Get("shop.locked", item.UnlockLevel);
+                if (cover != null) cover.Find("글").GetComponent<TMP_Text>().text = WaitsStory(item) ? Loc.Get("shop.lockedStory") : Loc.Get("shop.locked", item.UnlockLevel);
             }
             cardTemplate.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 1f;
             ShowFrames();
@@ -271,7 +273,9 @@ namespace Dosirak.Shop
         // 파는 상품 전체(정산 화면의 해금 알림).
         public IReadOnlyList<ShopItemData> Items => items;
 
-        private bool IsLocked(ShopItemData item) => reputation != null && item.UnlockLevel > reputation.Level;
+        private bool IsLocked(ShopItemData item) => (reputation != null && item.UnlockLevel > reputation.Level) || WaitsStory(item);
+
+        private bool WaitsStory(ShopItemData item) => item.NeedsStory && story != null && !story.Taken;
 
         private int Picked(ShopItemData item) => picked.TryGetValue(item, out var n) ? n : 1;
 

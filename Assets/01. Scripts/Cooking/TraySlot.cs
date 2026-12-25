@@ -19,8 +19,8 @@ namespace Dosirak.Cooking
 
         private Item tray;
 
-        // 트레이가 꽂혀 있는지. 꽂힌 홈은 메우지 못한다.
         public bool HasTray => tray != null && tray.transform.parent == socket;
+        public Item Tray => HasTray ? tray : null;
 
         // 이 홈이 받는 용기 종류.
         public ItemData TrayKind => trayKind;

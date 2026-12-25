@@ -212,7 +212,7 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
-            if (!menuHot || MenuTemperature <= 0f) return;
+            if (!menuHot || MenuTemperature <= 0f || Item.CoolingPaused) return;
             if (bowlItem.KeepWarm)
             {
                 menuTimer = 0f;

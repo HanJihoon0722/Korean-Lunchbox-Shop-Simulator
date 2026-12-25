@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class FryerSlot : MonoBehaviour, IItemReceiver, IInteractable, IInfoSource
+    public class FryerSlot : MonoBehaviour, IMachineInput, IInteractable, IInfoSource
     {
         [SerializeField] private ItemData basketKind;
         [SerializeField] private Transform socket;
@@ -29,6 +29,7 @@ namespace Dosirak.Cooking
         private Vector3 raisedPosition;
         // 0이면 다 올라갔고 1이면 다 내려갔다.
         private float lowered;
+        private bool wasBurning;
         private ParticleSystem[] fryFx;
         private float[] fryRates;
 
@@ -37,13 +38,18 @@ namespace Dosirak.Cooking
         // 걸려 있는 바구니. 없으면 null.
         public Item Basket => basket;
         // 기름이 없거나 너무 더러우면 내릴 수 없다. 얼어붙은 튀김이 들어 있어도 다시 튀길 수 없다.
-        public string UseLabel => basket == null ? "" : IsLowered ? Loc.Get("fryer.raise") : !CanLower ? "" : Loc.Get("fryer.lower");
+        public string UseLabel => basket == null || Burning ? "" : IsLowered ? Loc.Get("fryer.raise") : !CanLower ? "" : Loc.Get("fryer.lower");
         // 걸린 바구니를 조준해도 칸이 설명한다.
         public bool CoversHeldItems => true;
 
         // 게이지는 담긴 것의 평균 익힌 시간을 조리 프로필의 gaugeSeconds로 나눈 값이다. 두 선 사이에서 건지면 잘 익는다.
         public void Describe(InfoSheet sheet)
         {
+            if (Burning)
+            {
+                oil.Describe(sheet);
+                return;
+            }
             sheet.Title = Loc.Get(nameText);
             if (basket == null)
             {
@@ -60,6 +66,7 @@ namespace Dosirak.Cooking
             sheet.SetGauge(Loc.Get("fryer.gauge"), progress, marks, $"{Mathf.RoundToInt(progress * 100f)}%");
         }
 
+        private bool Burning => oil != null && oil.Burning;
         private bool CanLower => (oil == null || oil.CanLower) && !contents.HasFrozen;
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
@@ -72,6 +79,12 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (basket != null && basket.transform.parent != socket) Release();
+            // 불타는 동안은 걸린 바구니도 집을 수 없다.
+            if (Burning != wasBurning)
+            {
+                wasBurning = Burning;
+                if (basket != null) basket.SetHittable(!wasBurning && !IsLowered);
+            }
             // 내린 정도를 일정한 빠르기로 옮기고 제곱으로 깊이를 정한다. 내릴 때는 천천히 출발하고, 올릴 때는 빠르게 출발해 위에서 멈춘다.
             var goal = IsLowered ? 1f : 0f;
             if (lowered != goal)
@@ -117,7 +130,7 @@ namespace Dosirak.Cooking
         }
 
         // 방금 꺼낸 자기 바구니는 Update 전이라도 다시 받는다.
-        public bool CanReceive(Item item) => (basket == null || (basket == item && item.transform.parent != socket)) && item.Data == basketKind;
+        public bool CanReceive(Item item) => !Burning && (basket == null || (basket == item && item.transform.parent != socket)) && item.Data == basketKind;
 
         public void Receive(Item item)
         {
@@ -128,9 +141,21 @@ namespace Dosirak.Cooking
             item.PutInto(socket, Vector3.zero, true);
         }
 
+        // 바구니가 걸릴 자리에 반투명 미리보기를 띄운다.
+        public bool TryGetPreviewPose(Item item, out Pose pose)
+        {
+            pose = new Pose(socket.position, socket.rotation);
+            return true;
+        }
+
+        // 걸린 바구니는 직접 집으므로 따로 꺼내지 않는다.
+        public bool CanUnload => false;
+
+        public Item Unload() => null;
+
         public void Use()
         {
-            if (basket == null || (!IsLowered && !CanLower)) return;
+            if (basket == null || Burning || (!IsLowered && !CanLower)) return;
             IsLowered = !IsLowered;
             // 넣은 튀김 개수만큼 기름이 더러워진다.
             if (IsLowered && oil != null) oil.AddDirt(contents.Count);
