@@ -109,6 +109,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialDeliver deliver;
         [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float pickupNoticeHeight = 0.45f;
+        [Tooltip("픽업대 위 알림 하나를 띄워 두는 시간(초). 두 개가 이어서 떠서 다른 알림보다 짧다.")]
+        [SerializeField] private float pickupNoticeSeconds = 2f;
 
         [Header("9단계. 마감과 퇴근")]
         [SerializeField] private TutorialClose close;
@@ -603,7 +605,7 @@ namespace Dosirak.Tutorial
             if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
             {
                 pickupNoticed = true;
-                ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight, "tutorial.deliver.warmNotice");
+                ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight, "tutorial.deliver.warmNotice", pickupNoticeSeconds);
             }
             if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
             {
@@ -626,9 +628,9 @@ namespace Dosirak.Tutorial
         }
 
         // 단계 도중의 알림. 떠 있는 동안 화살표와 외곽선을 지운다.
-        private void ShowNotice(Transform target, string key, float height, string thenKey = null)
+        private void ShowNotice(Transform target, string key, float height, string thenKey = null, float seconds = 0f)
         {
-            notice.Show(target, Loc.Get(key), height, thenKey != null ? Loc.Get(thenKey) : null);
+            notice.Show(target, Loc.Get(key), height, thenKey != null ? Loc.Get(thenKey) : null, seconds);
             marker.Hide();
             outline.Clear();
             taskMark = null;
