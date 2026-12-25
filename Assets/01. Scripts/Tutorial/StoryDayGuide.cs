@@ -19,8 +19,8 @@ namespace Dosirak.Tutorial
         [Tooltip("이 스토리를 배달하는 날에만 안내한다.")]
         [SerializeField] private StoryOrderData order;
         [SerializeField] private PlayerInteractor interactor;
-        [Tooltip("조작을 알려 주는 안내(밥 담기, 재료 얹기, 박스에 담기)는 이만큼 해 보면 그만 띄운다.")]
-        [SerializeField] private int practiceCount = 3;
+        [Tooltip("조작을 알려 주는 안내(밥 담기, 재료 얹기, 박스에 담기)는 이만큼 해 보면 그만 띄운다. 계란지단과 치킨은 따로 센다.")]
+        [SerializeField] private int practiceCount = 2;
 
         [Header("화면")]
         [SerializeField] private TutorialPanelView hudPanel;
@@ -55,11 +55,14 @@ namespace Dosirak.Tutorial
         private int boxesHad;
         private int riced;
         private int topped;
+        private int jidaned;
+        private int chickened;
         private int finished;
         private int packed;
-        // 아직 담지 않은 완성 보울, 재료를 더 얹을 보울, 빈 보울.
+        // 아직 담지 않은 완성 보울, 계란지단이나 치킨을 얹을 보울, 빈 보울.
         private RiceBowl loose;
-        private RiceBowl plain;
+        private RiceBowl noJidan;
+        private RiceBowl noChicken;
         private RiceBowl empty;
         private Transform shownMark;
         private string shownText;
@@ -160,8 +163,10 @@ namespace Dosirak.Tutorial
             else if (boxesHad < BoxesNeeded && packed + story.Loaded < order.Count) MarkBuy(boxItem);
             else if (ReadyBox() is GroupBox full) GuideLoad(full);
             else if (riced < Mathf.Min(practiceCount, order.Count)) GuideRice();
-            else if (topped < Mathf.Min(practiceCount, order.Count)) GuideTopping();
-            else if (loose != null && packed < practiceCount) GuidePack();
+            else if (jidaned < practiceCount) GuideTopping(noJidan, jidanItem.FillKind);
+            else if (chickened < practiceCount) GuideTopping(noChicken, SlicedKind);
+            // 담는 법은 다 만든 뒤에 알려 준다.
+            else if (loose != null && finished >= order.Count && packed < practiceCount) GuidePack();
         }
 
         private void CountAll()
@@ -169,8 +174,8 @@ namespace Dosirak.Tutorial
             boxes.Clear();
             boxes.AddRange(FindObjectsByType<GroupBox>(FindObjectsInactive.Exclude));
             boxesHad = Mathf.Max(boxesHad, boxes.Count);
-            riced = topped = finished = packed = 0;
-            loose = plain = empty = null;
+            riced = topped = jidaned = chickened = finished = packed = 0;
+            loose = noJidan = noChicken = empty = null;
             foreach (var b in FindObjectsByType<RiceBowl>(FindObjectsInactive.Exclude))
             {
                 if (!b.HasRice)
@@ -180,9 +185,12 @@ namespace Dosirak.Tutorial
                     continue;
                 }
                 riced++;
-                var full = b.HasJidan && b.HasChicken;
-                if (full) topped++;
-                else if (b.Menu == null && !Held(b) && plain == null) plain = b;
+                if (b.HasJidan && b.HasChicken) topped++;
+                var open = b.Menu == null && !Held(b);
+                if (b.HasJidan) jidaned++;
+                else if (open && noJidan == null) noJidan = b;
+                if (b.HasChicken) chickened++;
+                else if (open && noChicken == null) noChicken = b;
                 if (b.Menu != order.Menu || !b.HasSauce) continue;
                 finished++;
                 if (b.GetComponentInParent<GroupBox>() != null || b.GetComponentInParent<TakeoutBag>() != null) packed++;
@@ -233,19 +241,19 @@ namespace Dosirak.Tutorial
         }
 
         // 재료가 든 트레이나 봉지를 통째로 들고 보울을 누르면 하나씩 얹는다.
-        private void GuideTopping()
+        private void GuideTopping(RiceBowl bowl, ItemData kind)
         {
-            if (plain == null) return;
-            var item = Find(plain.HasJidan ? SlicedKind : jidanItem.FillKind);
+            if (bowl == null) return;
+            var item = Find(kind);
             if (item == null)
             {
-                if (!plain.HasJidan) MarkBuy(jidanItem);
+                if (kind == jidanItem.FillKind) MarkBuy(jidanItem);
                 return;
             }
             if (Held(item))
             {
-                Mark(plain.transform, Loc.Get("story.guide.putTopping"), itemHeight);
-                SetFetch(plain.gameObject);
+                Mark(bowl.transform, Loc.Get("story.guide.putTopping"), itemHeight);
+                SetFetch(bowl.gameObject);
                 return;
             }
             var place = Place(item);
@@ -253,15 +261,21 @@ namespace Dosirak.Tutorial
             SetFetch(place);
         }
 
+        // 박스를 통째로 든 채 완성한 도시락을 왼쪽 클릭하면 하나씩 담긴다.
         private void GuidePack()
         {
             var box = boxes.Find(b => !b.IsFull && !b.transform.IsChildOf(van));
             if (box == null) return;
             if (Held(loose)) Mark(box.transform, Loc.Get("story.guide.putBox"), boxHeight);
+            else if (boxes.Exists(b => Held(b)))
+            {
+                Mark(loose.transform, Loc.Get("story.guide.fillBox"), itemHeight);
+                SetFetch(loose.gameObject);
+            }
             else
             {
-                Mark(loose.transform, Loc.Get("story.guide.takeBowl"), itemHeight);
-                SetFetch(loose.gameObject);
+                Mark(box.transform, Loc.Get("story.guide.takeBox"), boxHeight);
+                SetFetch(box.gameObject);
             }
         }
 

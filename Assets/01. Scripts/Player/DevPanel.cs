@@ -1,4 +1,4 @@
-// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문, 단체 전화를 바로 들이고, 스토리 단체를 다 싣고 배달할 건물로 바로 보내고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
+// 에디터와 개발 빌드에서 ~로 여닫는 개발자 패널. 게임 언어를 바꾸고, 포장 손님과 배달 주문, 단체 전화를 바로 들이고, 스토리 단체를 다 싣고 배달할 건물로 바로 보내고, 하루를 모두 성공한 것으로 치고 넘기고, 튜토리얼 단계를 스킵하고, 게임 전체 속도(배속)를 바꾼다
 using Dosirak.Cooking;
 using Dosirak.Orders;
 using Dosirak.Tutorial;
@@ -17,7 +17,7 @@ namespace Dosirak.Player
         [SerializeField] private int fontSize = 20;
         [Tooltip("이 화면 높이(1080p) 기준 크기로 그리고, 화면 높이에 맞춰 늘리거나 줄인다.")]
         [SerializeField] private float referenceHeight = 1080f;
-        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 590f);
+        [SerializeField] private Rect area = new Rect(20f, 20f, 320f, 630f);
         [Tooltip("일반 손님 입장 버튼이 손님을 만드는 스포너.")]
         [SerializeField] private CustomerSpawner spawner;
         [Tooltip("배달 손님 입장 버튼이 주문을 띄우는 포스기.")]
@@ -29,6 +29,8 @@ namespace Dosirak.Player
         [SerializeField] private ShopVan van;
         [Tooltip("건물에 들고 갈 봉투.")]
         [SerializeField] private TakeoutBag bagPrefab;
+        [Header("하루 스킵 (비우면 버튼이 없다)")]
+        [SerializeField] private DaySkip daySkip;
         [Header("튜토리얼")]
         [Tooltip("단계 스킵 버튼이 넘길 튜토리얼. 비우면(메인 씬) 버튼이 없다.")]
         [SerializeField] private TutorialGuide tutorial;
@@ -109,6 +111,7 @@ namespace Dosirak.Player
             if (phone != null && GUILayout.Button(phone.Busy ? "단체 전화 울리기 (통화 중)" : "단체 전화 울리기", buttonStyle)) phone.Ring();
             if (phone != null && GUILayout.Button(phone.Busy ? "스토리 단체 전화 (통화 중)" : "스토리 단체 전화", buttonStyle)) phone.RingStory();
             if (story != null) DrawStorySkip();
+            if (daySkip != null) DrawDaySkip();
             GUILayout.Space(8f);
             GUILayout.Label("배속", labelStyle);
             GUILayout.BeginHorizontal();
@@ -133,6 +136,20 @@ namespace Dosirak.Player
                 var bag = Instantiate(bagPrefab);
                 bag.Puff();
                 story.SkipToVenue(van, bag.GetComponent<Item>());
+            }
+            GUI.enabled = true;
+        }
+
+        // 그날 주문을 모두 해낸 것으로 치고 다음 날로 넘어간다. 첫날은 튜토리얼을 끝까지 넘긴다.
+        private void DrawDaySkip()
+        {
+            var ready = daySkip.Ready && !carrier.IsCarrying;
+            GUI.enabled = ready;
+            if (GUILayout.Button(ready ? $"{daySkip.Day}일차 스킵 (주문 모두 성공)" : "하루 스킵 (지금은 안 됨)", buttonStyle))
+            {
+                SetOpen(false);
+                if (tutorial != null && tutorial.Running) tutorial.SkipThrough(TutorialGuide.LastStep);
+                else daySkip.Skip();
             }
             GUI.enabled = true;
         }

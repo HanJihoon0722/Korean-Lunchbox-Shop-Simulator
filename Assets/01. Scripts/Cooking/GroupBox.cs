@@ -63,7 +63,7 @@ namespace Dosirak.Cooking
 
         public void Describe(InfoSheet sheet)
         {
-            sheet.Title = Loc.Get("stack.titleMax", sheet.Title, Foods.Count, Capacity);
+            sheet.Count = Loc.Get("stack.count", Foods.Count, Capacity);
             var counts = new Dictionary<MenuData, int>();
             foreach (var food in foods)
                 if (TakeoutBag.TryGetMenu(food, out var menu, out _, out _)) counts[menu] = (counts.TryGetValue(menu, out var n) ? n : 0) + 1;

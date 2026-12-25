@@ -17,11 +17,14 @@ namespace Dosirak.Data
         [SerializeField] private string act;
         [Tooltip("도착 연출에서 이 줄을 비출 카메라 자리 번호(StoryVenue.shots).")]
         [SerializeField] private int shot;
+        [Tooltip("도착 연출에서 이 줄이 시작될 때 한 번 내는 소리. 비우면 없다.")]
+        [SerializeField] private AudioClip sound;
 
         public bool Guest => guest;
         public string Key => key;
         public string Act => act;
         public int Shot => shot;
+        public AudioClip Sound => sound;
     }
 
     [CreateAssetMenu(menuName = "Dosirak/Story Order")]

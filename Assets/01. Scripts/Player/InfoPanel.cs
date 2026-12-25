@@ -39,6 +39,8 @@ namespace Dosirak.Player
         [Header("전표")]
         [SerializeField] private GameObject paper;
         [SerializeField] private TMP_Text title;
+        [Tooltip("이름 줄 오른쪽 끝의 개수. 이름보다 작은 글씨다.")]
+        [SerializeField] private TMP_Text count;
         [SerializeField] private GameObject coldMark;
         [Tooltip("내용물 줄 본. 자식 \"아이콘\"(RawImage), \"이름\", \"값\"(TMP)을 가진다.")]
         [SerializeField] private GameObject rowTemplate;
@@ -246,6 +248,8 @@ namespace Dosirak.Player
         private void ShowSheet()
         {
             title.text = sheet.Title;
+            count.gameObject.SetActive(sheet.Count.Length > 0);
+            count.text = sheet.Count;
             coldMark.SetActive(sheet.Cold);
 
             var list = sheet.Rows;

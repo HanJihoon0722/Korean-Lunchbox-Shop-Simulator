@@ -204,11 +204,11 @@ namespace Dosirak.Cooking
             if (data == null) return;
             sheet.Title = data.DisplayName;
             if (KeepsInFridge) sheet.Cold = true;
-            // 겹친 더미(보울, 뚜껑, 트레이)는 이름 오른쪽에 모두 몇 개인지 보인다.
+            // 겹친 더미(보울, 뚜껑, 트레이)는 이름 줄 오른쪽 끝에 모두 몇 개인지 보인다.
             if (TryGetComponent<TrayNest>(out var nest) && nest.InStack)
-                sheet.Title = Loc.Get("stack.titleMax", data.DisplayName, nest.StackCount, nest.MaxCount);
+                sheet.Count = Loc.Get("stack.count", nest.StackCount, nest.MaxCount);
             // 비닐봉투 더미는 남은 장수를, 비닐봉투는 담긴 것을 보인다.
-            if (TryGetComponent<BagStack>(out var bags)) sheet.Title = Loc.Get("stack.titleMax", data.DisplayName, bags.Count, bags.MaxCount);
+            if (TryGetComponent<BagStack>(out var bags)) sheet.Count = Loc.Get("stack.countSheet", bags.Count, bags.MaxCount);
             if (TryGetComponent<TakeoutBag>(out var takeout)) takeout.Describe(sheet);
             if (TryGetComponent<GroupBox>(out var group)) group.Describe(sheet);
             // 배달 영수증은 번호와 주문 메뉴를 보인다.

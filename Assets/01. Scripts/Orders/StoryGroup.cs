@@ -109,6 +109,23 @@ namespace Dosirak.Orders
             Arrive(van, Active.Count, bag);
         }
 
+        // 개발자 패널의 하루 스킵. 배달하는 날이면 건물에 가지 않고 다 배달한 것으로 친다.
+        public void SkipDelivery()
+        {
+            if (!IsDeliveryDay) return;
+            Finish(Active, Active.Count, 0);
+        }
+
+        // 배달 결과(돈, 별점, 경험치, 보상)를 낸다.
+        private void Finish(StoryOrderData story, int delivered, int missing)
+        {
+            for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
+            reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);
+            if (missing == 0) reward = story.Reward;
+            cargo.Clear();
+            Active = null;
+        }
+
         private void Arrive(ShopVan van, int loaded, Item bag)
         {
             var story = Active;
@@ -116,11 +133,7 @@ namespace Dosirak.Orders
             var delivered = Mathf.Min(loaded, story.Count);
             trip.Go(story, bag, () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
             {
-                for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
-                reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);
-                if (missing == 0) reward = story.Reward;
-                cargo.Clear();
-                Active = null;
+                Finish(story, delivered, missing);
                 settlement.BeginStory(van, story, missing);
             });
         }

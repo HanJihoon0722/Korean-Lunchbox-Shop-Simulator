@@ -56,6 +56,16 @@ namespace Dosirak.Orders
             Changed?.Invoke();
         }
 
+        // 개발자 패널의 하루 스킵. 손님 한 명의 주문을 다 해낸 것으로 친다.
+        public void RecordSuccess(bool group)
+        {
+            var before = Rating;
+            Rating = Mathf.Clamp(Rating + successGain, 0f, maxRating);
+            LastChange = Rating - before;
+            AddExp(group ? groupExp : 1);
+            Changed?.Invoke();
+        }
+
         // 스토리 단체를 배달했다. 개수를 다 채웠으면 주문 하나만큼 별점과 경험치(exp)가 오르고, 모자랐으면 별점만 penalty만큼 깎인다.
         public void RecordStory(bool success, int exp, float penalty)
         {

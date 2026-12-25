@@ -86,6 +86,8 @@ namespace Dosirak.Orders
         // 지금 단체 전화 확률. 안 온 날마다 오르고, 오면 처음 값으로 돌아간다.
         private float chance;
         private bool everCalled;
+        // 그날 일반 단체 전화를 이미 받았는지(수락과 거절 모두).
+        private bool calledToday;
         private float timeLeft;
         private float hop;
         private float lift;
@@ -152,11 +154,29 @@ namespace Dosirak.Orders
             loop = StartCoroutine(CallLoop(flow.RollGroupCallMinutes()));
         }
 
+        // 개발자 패널의 하루 스킵. 그날 올 전화를 받은 것으로 친다. 스토리 전화면 수락만 하고, 일반 단체면 그 주문의 메뉴와 개수를 돌려준다. 없으면 개수가 0이다.
+        public (MenuData menu, int count) SkipCall()
+        {
+            if (story != null && story.Due != null)
+            {
+                story.Accept(story.Due);
+                return default;
+            }
+            // 이미 받은 예약은 손님으로 기다리고 있다. 영업을 시작한 뒤에는 그날 전화가 올지가 정해져 있다.
+            if (guest != null || calledToday || day.Day < flow.GroupFirstDay || (story != null && story.Active != null)) return default;
+            if (!day.Started) OnOpened();
+            if (loop == null) return default;
+            everCalled = true;
+            chance = flow.GroupChance;
+            return (flow.GroupMenu, flow.RollGroupCount());
+        }
+
         private void OnDayStarted()
         {
             if (loop != null) StopCoroutine(loop);
             loop = null;
             guest = null;
+            calledToday = false;
             HangUp();
         }
 
@@ -226,6 +246,7 @@ namespace Dosirak.Orders
                 screen.Open(calling.Portrait, story.Lines(calling.Talk), null, null, _ => AnswerStory(), calling.SpeakerKey);
                 return;
             }
+            calledToday = true;
             pickupMinutes = flow.RollGroupPickupMinutes(day.Minutes, day.MinutesPerSecond);
             var hour = Mathf.FloorToInt(pickupMinutes / 60f);
             var minute = Mathf.RoundToInt(pickupMinutes % 60f);

@@ -145,6 +145,9 @@ namespace Dosirak.Player
 
         private static bool IsTransparent(Material m) => m != null && m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f;
 
+        // 그림 모양대로 오려 그리는 재질(택배 상자의 취급주의 인쇄). 깊이를 쓰면 오려 낸 자리까지 뒤의 종이를 가린다.
+        private static bool IsCutout(Material m) => m != null && m.HasProperty("_AlphaClip") && m.GetFloat("_AlphaClip") > 0.5f;
+
         // 같은 메시를 깊이만 먼저 그려, 반투명 면은 맨 앞 면만 보이게 한다.
         // 원래 투명한 면(봉지 필름, 워머 유리)은 깊이를 쓰지 않는다. 쓰면 안에 든 것이 가려진다. 한 모델에 섞여 있으면 그 면만 뺀다.
         private void AddDepthPrime(Transform ghost, Mesh mesh, Material[] sourceMaterials)
@@ -162,7 +165,7 @@ namespace Dosirak.Player
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
             var depth = new Material[sourceMaterials.Length];
-            for (var i = 0; i < depth.Length; i++) depth[i] = IsTransparent(sourceMaterials[i]) ? noDepthMaterial : depthMaterial;
+            for (var i = 0; i < depth.Length; i++) depth[i] = IsTransparent(sourceMaterials[i]) || IsCutout(sourceMaterials[i]) ? noDepthMaterial : depthMaterial;
             r.sharedMaterials = depth;
         }
 
@@ -186,6 +189,10 @@ namespace Dosirak.Player
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            // 오려 그리는 재질은 알파를 낮추면 통째로 오려져 사라지므로, 오리지 않고 텍스처의 투명도대로 섞는다.
+            m.SetFloat("_AlphaClip", 0f);
+            m.SetFloat("_AlphaToMask", 0f);
+            m.DisableKeyword("_ALPHATEST_ON");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent;
             m.SetShaderPassEnabled("DepthOnly", false);

@@ -282,6 +282,17 @@ namespace Dosirak.Player
                 Item = hit.collider.GetComponent<Item>() is Item aimed && !(aimed.TryGetComponent<RicePot>(out var filling) && filling.Filling) ? aimed : null,
                 Movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null,
             };
+            // 소화기를 든 동안은 뿌리기와 내려놓기만 된다. 불을 끄다가 문이나 튀김기를 건드려 분사가 끊기지 않게 한다.
+            if (canSpray)
+            {
+                look.Receiver = null;
+                look.Source = null;
+                look.Interactable = null;
+                look.Container = null;
+                look.Nest = null;
+                look.Item = null;
+                look.Movable = null;
+            }
             // 놓을 물건은 든 물건 하나, 아니면 마지막에 든 낱개다.
             var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
             if (toPlace != null && !SkipLid(toPlace, hit))

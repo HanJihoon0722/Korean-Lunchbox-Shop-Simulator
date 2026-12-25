@@ -151,10 +151,11 @@ namespace Dosirak.Placement
         // 아래 것(below 루트, belowBox는 그 루트 위치와 방향 기준 상자) 윗면 가운데에 방향까지 맞춰 올리는 자리.
         // 택배 상자 위의 상자, 쌀 포대 위의 포대에 쓴다. 올린 자리가 다른 것(위 선반, 천장)과 겹치면 그 자리를 pose에 넣고 false다.
         // margin은 아래 것 윗면에 딱 붙은 것을 겹침으로 보지 않도록 줄이는 여유다.
-        public static bool TryGetStackPose(Transform below, Bounds belowBox, Bounds itemBox, float margin, out Pose pose)
+        // turn은 아래 것에서 더 돌려 올릴 각도(도)다.
+        public static bool TryGetStackPose(Transform below, Bounds belowBox, Bounds itemBox, float margin, out Pose pose, float turn = 0f)
         {
-            var rotation = below.rotation;
-            var top = below.position + rotation * new Vector3(belowBox.center.x, belowBox.max.y, belowBox.center.z);
+            var rotation = below.rotation * Quaternion.Euler(0f, turn, 0f);
+            var top = below.position + below.rotation * new Vector3(belowBox.center.x, belowBox.max.y, belowBox.center.z);
             var position = top - rotation * new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z);
             pose = new Pose(position, rotation);
             var center = position + rotation * (itemBox.center + Vector3.up * margin);

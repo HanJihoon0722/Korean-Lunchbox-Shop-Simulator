@@ -115,6 +115,7 @@ namespace Dosirak.Tutorial
         {
             slot = null;
             jidanTray = null;
+            FilledWell = null;
             foreach (var s in FindObjectsByType<TraySlot>(FindObjectsInactive.Exclude))
             {
                 if (s.TrayKind != trayItem.BagKind) continue;
@@ -122,19 +123,32 @@ namespace Dosirak.Tutorial
                 if (c != null && !ForJidan(c))
                 {
                     wellUsed = true;
+                    FilledWell = c.transform;
                     continue;
                 }
                 if (slot != null && (c == null || (jidanTray != null && c.Count <= jidanTray.Count))) continue;
                 slot = s;
                 jidanTray = c;
             }
+            if (jidanTray == null || jidanTray.Count == 0) return;
+            if (jidanTray.Count >= jidanTray.Capacity || (bowl != null && bowl.HasJidan) || !JidanLeftOut()) FilledWell = jidanTray.transform;
         }
 
         private bool ForJidan(PieceContainer c) => c.Count == 0 || c.Kind == jidanItem.FillKind;
 
-        // 이제 홈을 파야 하는지. 왜 파는지 작업대 위에 한 번 알린다.
-        public bool NeedsWell => sliced && !JidanMoved && slot == null;
-        public Transform Table => table.transform;
+        // 이제 홈을 파야 하는지.
+        private bool NeedsWell => sliced && !JidanMoved && slot == null;
+
+        // 재료를 다 옮겨 담은 홈 트레이. 홈을 왜 팠는지 그 위에 한 번 알린다. 아직이면 null이다.
+        public Transform FilledWell { get; private set; }
+
+        // 밖에 꺼내 둔 팩에 지단이 남아 있는지. 상자에 든 새 팩과 보울, 홈에 담긴 것은 세지 않는다.
+        private bool JidanLeftOut()
+        {
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
+                if (item.Data == jidanItem.FillKind && item.GetComponentInParent<TraySlot>() == null && item.GetComponentInParent<RiceBowl>() == null && item.GetComponentInParent<CardboardBox>() == null) return true;
+            return false;
+        }
 
         // 지금 건설 모드 키를 눌러야 하는지. 손에 든 것이 있으면 들어가지 못하므로 빈손일 때만이다.
         public bool NeedsBuildKey => NeedsWell && !interactor.InteriorMode && interactor.HandsEmpty;
@@ -191,7 +205,8 @@ namespace Dosirak.Tutorial
         {
             // 가는 동안은 안내하지 않는다.
             if (slicer.Running) return;
-            if (slicer.CanUnload) Mark(slicer.transform, Loc.Get("tutorial.bowl.turnOn"), slicerHeight);
+            if (!slicer.PanReady) GuideTray();
+            else if (slicer.CanUnload) Mark(slicer.transform, Loc.Get("tutorial.bowl.turnOn"), slicerHeight);
             else
             {
                 var fried = Find(chickenItem.FillKind);

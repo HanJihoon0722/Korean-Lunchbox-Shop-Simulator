@@ -105,8 +105,7 @@ namespace Dosirak.Tutorial
         [Tooltip("화면 전체에서 키 안내 칩까지 어둠이 좁혀지는 시간(초).")]
         [SerializeField] private float keyDimSeconds = 0.8f;
 
-        [Tooltip("작업대 원점에서 홈을 파는 이유를 알리는 패널 밑까지의 높이(m)와 띄워 두는 시간(초).")]
-        [SerializeField] private float wellNoticeHeight = 0.75f;
+        [Tooltip("홈에 꽂은 트레이에 재료를 다 옮긴 뒤, 홈을 파는 이유를 트레이 위에 띄워 두는 시간(초).")]
         [SerializeField] private float wellNoticeSeconds = 5f;
 
         [Header("8단계. 배달 주문")]
@@ -118,6 +117,13 @@ namespace Dosirak.Tutorial
 
         [Header("9단계. 마감과 퇴근")]
         [SerializeField] private TutorialClose close;
+
+        [Header("쓰레기 버리기")]
+        [SerializeField] private PlayerInteractor interactor;
+        [Tooltip("쓰레기(다 쓴 봉지)를 들고 있는 동안 화살표가 가리킬 쓰레기통. 처음 버릴 때까지만 가리킨다.")]
+        [SerializeField] private Transform trashBin;
+        [Tooltip("쓰레기통 원점에서 화살표 기준 높이까지(m).")]
+        [SerializeField] private float trashHeight = 0.85f;
 
         [Header("시험용 단계 스킵 (개발자 패널)")]
         [Tooltip("2단계를 스킵할 때 상자를 늘어놓을 주방 바닥(월드 좌표).")]
@@ -152,8 +158,11 @@ namespace Dosirak.Tutorial
         private bool coolNoticed;
         // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림과 식지 않는다는 알림을 띄웠는지. 한 번만 띄운다.
         private bool pickupNoticed;
-        // 작업대에 홈을 왜 파는지 알렸는지. 한 번만 띄운다.
+        // 홈 트레이에 재료를 다 옮겼을 때 홈을 왜 파는지 알렸는지. 한 번만 띄운다.
         private bool wellNoticed;
+        // 지금 손에 든 쓰레기와, 한 번이라도 버렸는지.
+        private Item heldTrash;
+        private bool trashDone;
         // 건설 모드 키 안내 칩에 두른 테두리와, 어둠이 좁혀진 시간(초).
         private GameObject keyFrame;
         private float keyDimTime;
@@ -608,27 +617,34 @@ namespace Dosirak.Tutorial
                 coolNoticed = true;
                 ShowNotice(fry.FilledTray, "tutorial.warm.notice", trayNoticeHeight);
             }
-            if (stage == Stage.Bowl && bowl.NeedsWell && !wellNoticed)
+            if (stage == Stage.Bowl && bowl.FilledWell != null && !wellNoticed)
             {
                 wellNoticed = true;
-                ShowNotice(bowl.Table, "tutorial.bowl.wellNotice", wellNoticeHeight, null, wellNoticeSeconds);
+                ShowNotice(bowl.FilledWell, "tutorial.bowl.wellNotice", trayNoticeHeight, null, wellNoticeSeconds);
             }
             if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
             {
                 pickupNoticed = true;
                 ShowNotice(deliver.Pickup, "tutorial.deliver.notice", pickupNoticeHeight, "tutorial.deliver.warmNotice", pickupNoticeSeconds);
             }
-            if (!notice.IsShowing && (task.MarkTarget != taskMark || task.MarkText != taskText))
+            // 쓰레기를 들고 있는 동안은 다음 할 일 대신 쓰레기통을 가리킨다. 들고 있던 것이 사라졌으면 버린 것이라 더 가리키지 않는다.
+            if (!ReferenceEquals(heldTrash, null) && heldTrash == null) trashDone = true;
+            heldTrash = !trashDone && interactor.HeldWhole is Item held && held.Data != null && held.Data.IsTrash ? held : null;
+            var trash = heldTrash != null;
+            var mark = trash ? trashBin : task.MarkTarget;
+            var text = trash ? Loc.Get("tutorial.trash") : task.MarkText;
+            var fetch = trash ? null : task.Fetch;
+            if (!notice.IsShowing && (mark != taskMark || text != taskText))
             {
-                taskMark = task.MarkTarget;
-                taskText = task.MarkText;
-                if (taskMark != null) marker.Show(taskMark, taskText, task.MarkHeight);
+                taskMark = mark;
+                taskText = text;
+                if (taskMark != null) marker.Show(taskMark, taskText, trash ? trashHeight : task.MarkHeight);
                 else marker.Hide();
             }
-            if (!notice.IsShowing && task.Fetch != taskFetch)
+            if (!notice.IsShowing && fetch != taskFetch)
             {
                 outline.Clear();
-                taskFetch = task.Fetch;
+                taskFetch = fetch;
                 if (taskFetch != null) outline.Add(taskFetch, task.PulseFetch);
             }
             var state = task.ToBuy != null ? task.ToBuy.GetHashCode() : 1;

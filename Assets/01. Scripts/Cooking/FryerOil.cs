@@ -75,6 +75,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float swayAmount = 0.02f;
         [SerializeField] private float swaySeconds = 6f;
 
+        [Tooltip("전원을 켜고 끄라고 안내할 때 화살표가 가리킬 자리(앞판의 표시등).")]
+        [SerializeField] private Transform powerSpot;
+
         private OilCan pouring;
         private FryerFire fire;
         private MaterialPropertyBlock block;
@@ -101,6 +104,7 @@ namespace Dosirak.Cooking
         // 기름 표면 높이(월드).
         public float SurfaceY => oilRenderer.bounds.max.y;
         public OilCanSlot DrainSlot => drainSlot;
+        public Transform PowerSpot => powerSpot != null ? powerSpot : transform;
         // 켜져 있어야 내린 바구니가 튀겨진다. E나 왼쪽 클릭으로 켜고 끈다.
         public bool PowerOn { get; private set; }
 
@@ -133,7 +137,6 @@ namespace Dosirak.Cooking
             sheet.Title = Loc.Get(nameText);
             if (Burning)
             {
-                sheet.Disabled = true;
                 sheet.Note = Loc.Get("fryer.burning");
                 return;
             }

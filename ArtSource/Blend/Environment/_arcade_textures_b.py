@@ -108,6 +108,12 @@ for r_ in range(3):
     for c in range(6): x, y = 46 + c * 73, 112 + r_ * 160; col = rb.choice(((210, 50, 44), (240, 180, 40), (60, 150, 90), (50, 100, 190), (236, 130, 50), (240, 240, 240), (130, 80, 160))); d.rounded_rectangle((x, y, x + 50, y + 104), 10, fill=col + (255,)); d.rectangle((x, y + 34, x + 50, y + 66), fill=tuple(min(255, v + 60) for v in col) + (255,)); d.rectangle((x + 6, y + 116, x + 44, y + 130), fill=(40, 40, 40, 255))
 d.rectangle((60, 760, 330, 900), fill=(24, 28, 36, 255)); d.rectangle((370, 640, 480, 760), fill=(200, 204, 206, 255)); text(d, (60, 640, 340, 730), "잔돈 없음", "dokdo", W255); add("vend", im)
 
+# 사진관 사진과 미술 학원 그림은 모델을 찍어 만든 그림(ArtSource/Textures/Arcade)을 쓴다. 없으면 여기서 그린 것을 쓴다
+def made(name, im):
+    p = ROOT + "/ArtSource/Textures/Arcade/" + name + ".png"
+    return Image.open(p).convert("RGBA").resize(im.size, Image.LANCZOS) if os.path.exists(p) else im
+
+
 # --- 진열품 ---
 for k, n in (("books0", 1), ("books1", 2)):
     im = Image.new("RGBA", (512, 144), (60, 48, 40, 255)); d = ImageDraw.Draw(im); x = 2
@@ -123,9 +129,9 @@ for i in range(6):
     if i % 3 == 0: d.rectangle((50, 80, 120, 140), fill=(230, 130, 90, 255)); d.polygon([(40, 80), (85, 44), (130, 80)], fill=(180, 60, 50, 255))
     elif i % 3 == 1: d.ellipse((60, 60, 120, 120), fill=(250, 220, 190, 255)); d.rectangle((84, 120, 96, 170), fill=(60, 60, 160, 255)); d.arc((76, 80, 104, 106), 20, 160, fill=(120, 40, 40, 255), width=4)
     else: [d.polygon([(x, 150), (x + 30, 70 + x % 40), (x + 60, 150)], fill=(50, 120, 80, 255)) for x in (24, 74, 120)]
-    add("paint%d" % i, im)
+    im = made("paint%d" % i, im); add("paint%d" % i, im)
 for i, (bg, fc) in enumerate((((120, 150, 180), (246, 214, 184)), ((190, 160, 140), (238, 200, 168)), ((150, 170, 150), (248, 220, 194)))):
-    im = Image.new("RGBA", (192, 256), bg + (255,)); d = ImageDraw.Draw(im); d.ellipse((24, 176, 168, 340), fill=(40 + i * 40, 50, 80, 255)); d.ellipse((56, 60, 136, 168), fill=fc + (255,)); d.pieslice((50, 44, 142, 140), 180, 360, fill=(40, 32, 30, 255)); d.arc((78, 118, 114, 146), 20, 160, fill=(150, 60, 60, 255), width=4); [d.ellipse((x, 104, x + 8, 112), fill=(30, 30, 30, 255)) for x in (78, 106)]; add("face%d" % i, im)
+    im = Image.new("RGBA", (192, 256), bg + (255,)); d = ImageDraw.Draw(im); d.ellipse((24, 176, 168, 340), fill=(40 + i * 40, 50, 80, 255)); d.ellipse((56, 60, 136, 168), fill=fc + (255,)); d.pieslice((50, 44, 142, 140), 180, 360, fill=(40, 32, 30, 255)); d.arc((78, 118, 114, 146), 20, 160, fill=(150, 60, 60, 255), width=4); [d.ellipse((x, 104, x + 8, 112), fill=(30, 30, 30, 255)) for x in (78, 106)]; im = made("face%d" % i, im); add("face%d" % i, im)
 im = Image.new("RGBA", (576, 400), (176, 130, 84, 255)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 575, 399), outline=(120, 84, 54, 255), width=14)
 for i, t in enumerate(("분실물\n리코더", "월세\n밀리지 마", "회식\n취소", "물 끊김\n15일", "관리비", "강아지\n분양", "과외", "청소 당번\n205호")): x, y = 36 + i % 4 * 134, 36 + i // 4 * 172; im2 = Image.new("RGBA", (112, 146), rb.choice(((250, 248, 236), (255, 240, 160), (200, 230, 250), (250, 210, 214))) + (255,)); text(ImageDraw.Draw(im2), (10, 20, 102, 120), t, rb.choice(("gaegu", "do", "brush", "dokdo")), (40, 40, 50, 255)); im2 = im2.rotate(rb.uniform(-6, 6), expand=True); im.paste(im2, (x, y), im2); d.ellipse((x + 52, y + 4, x + 64, y + 16), fill=(210, 50, 44, 255))
 add("bulletin", im)

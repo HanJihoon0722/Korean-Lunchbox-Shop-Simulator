@@ -85,6 +85,8 @@ namespace Dosirak.Orders
         private Coroutine ringLoop;
 
         public bool Ringing => ringing;
+        // 화면에 뜬 주문의 메뉴.
+        public IReadOnlyList<MenuData> Menus => menus;
         // 켜져 있으면 수락 시간이 흐르지 않는다. 튜토리얼 주문은 처음 받는 사람을 끝까지 기다린다.
         public bool Patient { get; set; }
 

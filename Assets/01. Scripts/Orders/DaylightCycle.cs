@@ -85,6 +85,9 @@ namespace Dosirak.Orders
         [Tooltip("그라디언트 오른쪽 끝 시각(시).")]
         [SerializeField] private float gradientToHour = 21f;
 
+        [Tooltip("가장 가까운 가로등 하나만 그림자(차, 사람)를 만든다. 가까운지 재는 기준은 이 카메라다. 비우면 그림자가 없다.")]
+        [SerializeField] private Transform lampEye;
+
         private Material sky;
 
         private void Awake()
@@ -121,10 +124,12 @@ namespace Dosirak.Orders
                 sun.color = moon ? moonColor : sunColor.Evaluate(t);
             }
             var lamp = lampIntensity.Evaluate(hour);
+            var nearest = lamp > 0f ? NearestLamp() : null;
             foreach (var light in streetLamps)
             {
                 light.enabled = lamp > 0f;
                 light.intensity = lamp;
+                light.shadows = light == nearest ? LightShadows.Soft : LightShadows.None;
             }
             RenderSettings.ambientSkyColor = ambientSky.Evaluate(t);
             RenderSettings.ambientEquatorColor = ambientEquator.Evaluate(t);
@@ -142,6 +147,21 @@ namespace Dosirak.Orders
                     sky.SetColor("_DiskColor", sun.color * (moon ? moonDisk : sunDisk * sun.intensity));
                 }
             }
+        }
+
+        private Light NearestLamp()
+        {
+            if (lampEye == null) return null;
+            Light nearest = null;
+            var best = float.MaxValue;
+            foreach (var light in streetLamps)
+            {
+                var distance = (light.transform.position - lampEye.position).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = light;
+            }
+            return nearest;
         }
 
         // (시각, 색) 키로 그라디언트를 만든다. 시각은 9시에서 21시 사이를 0에서 1로 바꿔 넣는다.

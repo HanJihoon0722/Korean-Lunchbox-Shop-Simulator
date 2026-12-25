@@ -48,10 +48,12 @@ namespace Dosirak.Player
         private readonly List<Collider> colliders = new List<Collider>();
         private readonly List<bool> colliderStates = new List<bool>();
         private readonly List<Renderer> hidden = new List<Renderer>();
+        // 옮기는 동안 끈 화면(PC와 주문 모니터의 월드 캔버스). 렌더러가 아니라서 따로 끈다.
+        private readonly List<Canvas> hiddenScreens = new List<Canvas>();
         // 손에 든 동안 HeldItem 층으로 옮긴 오브젝트와 원래 층.
         private readonly List<Transform> layered = new List<Transform>();
         private readonly List<int> layers = new List<int>();
-        private readonly Collider[] found = new Collider[64];
+        private readonly Collider[] found = new Collider[256];
         private readonly RaycastHit[] hits = new RaycastHit[16];
 
         public bool IsCarrying => carried != null;
@@ -96,6 +98,12 @@ namespace Dosirak.Player
             {
                 movable.GetComponentsInChildren(true, hidden);
                 foreach (var r in hidden) r.forceRenderingOff = true;
+                foreach (var screen in movable.GetComponentsInChildren<Canvas>())
+                {
+                    if (!screen.enabled) continue;
+                    screen.enabled = false;
+                    hiddenScreens.Add(screen);
+                }
             }
             else
             {
@@ -187,10 +195,10 @@ namespace Dosirak.Player
                 // 다른 물건이나 기구, 가게 벽을 가리키면 그 뒤(벽이면 그 앞 바닥)의 면에서 옆으로 밀어 붙인다. 너무 멀리 밀어야 하면 빨간 미리보기로 겹쳐 보인다.
                 var push = hit.collider.TryGetComponent<PlaceSurface>(out var surface) && surface.Kind != SurfaceKind.Wall;
                 var blockedAt = push ? (Vector3?)null : hit.point;
-                // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 방향까지 맞춰 올린다. 아래 상자보다 넓으면 빨간 미리보기로만 보인다.
+                // 택배 상자를 들고 놓인 상자의 윗면을 보면 아래 상자 가운데에 긴 쪽끼리 맞춰 올린다. 아래 상자보다 넓으면 빨간 미리보기로만 보인다.
                 if (!StackSnapOff && StackBelow(hit) is Movable below)
                 {
-                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose) && FitsOn(below) && BothClosed(below);
+                    canPlace = PlaceSurface.TryGetStackPose(below.transform, below.LocalBox, carried.LocalBox, stackMargin, out pose, StackTurn(below)) && FitsOn(below) && BothClosed(below);
                     surface = null;
                 }
                 else
@@ -244,6 +252,14 @@ namespace Dosirak.Player
             // PoC 씬의 옛 상자에는 BoxModel이 없다.
             if (!carried.TryGetComponent<BoxModel>(out var top) || !below.TryGetComponent<BoxModel>(out var bottom)) return true;
             return top.Size.x * top.Size.z <= bottom.Size.x * bottom.Size.z + 0.0001f;
+        }
+
+        // 긴 쪽(테이프가 붙은 방향)끼리 나란하게 아래 상자에서 돌려 놓을 각도. 두 방향 중 들고 있는 방향에 가까운 쪽이다.
+        private float StackTurn(Movable below)
+        {
+            if (!carried.TryGetComponent<BoxModel>(out var top) || !below.TryGetComponent<BoxModel>(out var bottom)) return 0f;
+            var turn = top.Size.x > top.Size.z != bottom.Size.x > bottom.Size.z ? 90f : 0f;
+            return Mathf.Abs(Mathf.DeltaAngle(below.transform.eulerAngles.y + turn, yaw)) > 90f ? turn + 180f : turn;
         }
 
         // 택배 상자는 위아래가 모두 닫혀 있어야 쌓는다.
@@ -367,6 +383,8 @@ namespace Dosirak.Player
             t.SetPositionAndRotation(pose.position, pose.rotation);
 
             foreach (var r in hidden) r.forceRenderingOff = false;
+            foreach (var screen in hiddenScreens) screen.enabled = true;
+            hiddenScreens.Clear();
             for (var i = 0; i < layered.Count; i++) layered[i].gameObject.layer = layers[i];
             for (var i = 0; i < colliders.Count; i++) colliders[i].enabled = colliderStates[i];
             for (var i = 0; i < riders.Count; i++) riders[i].SetParent(riderParents[i], true);
@@ -385,8 +403,8 @@ namespace Dosirak.Player
             grid.Hide();
         }
 
-        // 기구 윗면 위 기둥 공간에서 윗면에 닿아 있고 중심이 윗면 안에 있는 물건과 작은 기구를 찾는다.
-        // 그 위에 쌓인 것도 이미 찾은 것의 윗면에 닿아 있으면 함께 찾는다. 냉장고 위 칸 선반에 놓인 것처럼 떨어져 있는 것은 잡히지 않는다.
+        // 기구 윗면이나 기구에 딸린 선반(작업대 아래 칸)에 닿아 있고 중심이 그 넓이 안에 있는 물건과 작은 기구를 찾는다.
+        // 그 위에 쌓인 것도 이미 찾은 것의 윗면에 닿아 있으면 함께 찾는다. 떨어져 있는 것은 잡히지 않는다.
         private void GatherRiders(Movable movable)
         {
             var t = movable.transform;
@@ -394,8 +412,17 @@ namespace Dosirak.Player
             // LocalBox는 루트 위치와 방향 기준(크기 배율 적용)이므로 회전과 이동만으로 바꾼다.
             var toLocal = Quaternion.Inverse(t.rotation);
             var topY = (t.position + t.rotation * new Vector3(0f, box.max.y, 0f)).y;
-            var localCenter = new Vector3(box.center.x, box.max.y + riderHeight * 0.5f, box.center.z);
-            var half = new Vector3(box.extents.x, riderHeight * 0.5f, box.extents.z);
+            supports.Add(topY);
+            var lowest = topY;
+            foreach (var surface in t.GetComponentsInChildren<PlaceSurface>())
+            {
+                if (surface.Kind != SurfaceKind.Top || surface.GetComponentInParent<Item>() != null) continue;
+                supports.Add(surface.TopCorner.y);
+                lowest = Mathf.Min(lowest, surface.TopCorner.y);
+            }
+            var height = topY - lowest + riderHeight;
+            var localCenter = new Vector3(box.center.x, box.max.y + riderHeight - height * 0.5f, box.center.z);
+            var half = new Vector3(box.extents.x, height * 0.5f, box.extents.z);
             var count = Physics.OverlapBoxNonAlloc(t.position + t.rotation * localCenter, half, found, t.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++)
             {
@@ -405,15 +432,14 @@ namespace Dosirak.Player
                 // 깔개는 위에 놓인 가구와 기구를 함께 옮기지 않는다.
                 if (movable.Kind == MoveKind.Rug && root.GetComponent<Movable>() != null) continue;
                 var bounds = c.bounds;
-                if (bounds.min.y < topY - riderTolerance) continue;
-                // 냉장고 안에 놓인 것을 들면 위 선반이 기둥에 걸린다. 그 기구 자체가 윗면보다 아래에서 시작하면 얹힌 것이 아니다.
-                if (root.TryGetComponent<Movable>(out var other) && root.position.y + other.LocalBox.min.y < topY - riderTolerance) continue;
+                if (bounds.min.y < lowest - riderTolerance) continue;
+                // 냉장고 안에 놓인 것을 들면 위 선반이 기둥에 걸린다. 그 기구 자체가 받침보다 아래에서 시작하면 얹힌 것이 아니다.
+                if (root.TryGetComponent<Movable>(out var other) && root.position.y + other.LocalBox.min.y < lowest - riderTolerance) continue;
                 var local = toLocal * (bounds.center - t.position);
                 if (Mathf.Abs(local.x - box.center.x) > box.extents.x || Mathf.Abs(local.z - box.center.z) > box.extents.z) continue;
                 candidates.Add(c);
                 candidateRoots.Add(root);
             }
-            supports.Add(topY);
             for (var added = true; added;)
             {
                 added = false;

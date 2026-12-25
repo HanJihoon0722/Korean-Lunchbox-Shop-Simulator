@@ -24,6 +24,8 @@ namespace Dosirak.Interaction
         private readonly List<Row> rows = new List<Row>();
 
         public string Title { get; set; } = "";
+        // 이름 줄 오른쪽 끝에 작게 붙는 개수 ("40/40개"). 없으면 빈 글자.
+        public string Count { get; set; } = "";
         // 냉장 보관이 필요한 것이 있으면 이름 옆에 눈송이를 띄운다.
         public bool Cold { get; set; }
         public IReadOnlyList<Row> Rows => rows;
@@ -70,6 +72,7 @@ namespace Dosirak.Interaction
         {
             rows.Clear();
             Title = "";
+            Count = "";
             Cold = false;
             Note = "";
             Disabled = false;

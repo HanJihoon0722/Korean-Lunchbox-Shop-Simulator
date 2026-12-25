@@ -118,12 +118,30 @@ namespace Dosirak.Orders
             StartCoroutine(SpawnLoop());
         }
 
+        // 블라인드를 내린 사이에 시각이 지난 주문은 놓친 것으로 버린다. 다시 열었을 때 밀린 손님이 한꺼번에 몰려오지 않게 한다. 튜토리얼 손님은 남긴다.
+        private void Update()
+        {
+            if (day.Started && !day.BlindUp && onlyMenu == null) plan.RemoveAll(order => order.Minutes <= day.Minutes);
+        }
+
         // 지금 시각부터의 주문 계획을 새로 세운다. 튜토리얼을 영업 중에 건너뛰면 남은 하루를 이것으로 채운다.
         public void PlanRest()
         {
             plan.Clear();
             plan.AddRange(flow.PlanDay(day.Day, day.Minutes, MenuLevel, day.CloseMinutes, day.SecondsLeft));
             walkInGap = flow.WalkInGapMinutes(plan, day.Minutes);
+        }
+
+        // 개발자 패널의 하루 스킵. 기다리는 손님과 아직 오지 않은 손님의 주문을 모두 꺼낸다. 영업 전이면 하루 계획을 새로 세운다.
+        public List<(IReadOnlyList<MenuData> menus, bool group)> TakeAllOrders()
+        {
+            if (!day.Started) PlanRest();
+            var orders = new List<(IReadOnlyList<MenuData>, bool)>();
+            foreach (var customer in customers)
+                if (customer != null && customer.IsOpen && customer.Order.Count > 0) orders.Add((new List<MenuData>(customer.Order), customer.IsGroup));
+            foreach (var order in plan) orders.Add((order.Menus, false));
+            plan.Clear();
+            return orders;
         }
 
         // 튜토리얼. 정해 두면 하루 계획 대신, 영업을 시작한 뒤 minutes분(게임 분)에 menu 하나를 시키는 손님 한 명만 온다. 배달도 없다. null이면 다음 영업부터 평소 계획이다.

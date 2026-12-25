@@ -21,6 +21,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private float fryerHeight = 0.6f;
         [SerializeField] private float slotHeight = 0.3f;
         [SerializeField] private float drainHeight = 0.3f;
+        [Tooltip("튀김기 전원 자리에서 화살표 기준 높이까지(m).")]
+        [SerializeField] private float powerHeight = 0.05f;
 
         [Tooltip("단계를 스킵할 때 튀김 트레이를 내려놓을 작업대 윗면(월드 좌표, 바닥 높이가 윗면).")]
         [SerializeField] private Bounds skipTrayArea;
@@ -193,7 +195,7 @@ namespace Dosirak.Tutorial
             }
             if (!fryer.PowerOn)
             {
-                Mark(fryer.transform, Loc.Get("tutorial.fry.power"), fryerHeight);
+                Mark(fryer.PowerSpot, Loc.Get("tutorial.fry.power"), powerHeight);
                 return;
             }
 

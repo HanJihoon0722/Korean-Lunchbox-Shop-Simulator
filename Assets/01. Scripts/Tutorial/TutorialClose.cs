@@ -37,7 +37,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private float blindHeight = -0.35f;
         [SerializeField] private float vanHeight = 2f;
         [SerializeField] private float fridgeHeight = 1.5f;
-        [SerializeField] private float fryerHeight = 0.6f;
+        [Tooltip("튀김기 전원 자리에서 화살표 기준 높이까지(m).")]
+        [SerializeField] private float powerHeight = 0.05f;
         [SerializeField] private float boxHeight = 0.25f;
         [Tooltip("단계를 스킵할 때 냉장 재료를 넣을 냉장고 칸(월드 좌표, 바닥 높이가 놓는 면).")]
         [SerializeField] private Bounds[] skipFridgeAreas = new Bounds[0];
@@ -84,7 +85,7 @@ namespace Dosirak.Tutorial
                 if (interactor.InteriorMode && !carrier.IsCarrying) Mark(fridge.transform, Loc.Get("tutorial.close.turn"), fridgeHeight);
             }
             else if (day.CanLeave && chilled.Count > 0) GuideFridge();
-            else if (day.CanLeave && fryer.PowerOn) Mark(fryer.transform, Loc.Get("tutorial.close.row.fryer"), fryerHeight);
+            else if (day.CanLeave && fryer.PowerOn) Mark(fryer.PowerSpot, Loc.Get("tutorial.close.row.fryer"), powerHeight);
             else if (day.CanLeave) Mark(van.transform, Loc.Get("tutorial.close.leave"), vanHeight);
             else Mark(blind, Loc.Get(day.BlindUp ? "tutorial.close.row.blind" : "tutorial.open.blind"), blindHeight);
         }

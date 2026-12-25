@@ -50,10 +50,15 @@ namespace Dosirak.Cooking
         {
             sheet.Title = Loc.Get(nameText);
             if (loaded.Count > 0) sheet.AddRow(loaded[0].Data.Icon, loaded[0].Data.DisplayName, $"x{loaded.Count}");
-            sheet.Note = running ? Loc.Get("slicer.running") : loaded.Count == 0 ? Loc.Get("common.empty") : "";
+            sheet.Note = pan == null ? Loc.Get("slicer.noTray")
+                : loaded.Count > 0 && !PanReady ? Loc.Get("slicer.trayFull")
+                : running ? Loc.Get("slicer.running") : loaded.Count == 0 ? Loc.Get("common.empty") : "";
         }
 
-        public string UseLabel => !running && loaded.Count > 0 ? Loc.Get("slicer.turnOn") : "";
+        // 밑에 트레이가 있고 넣은 치킨을 모두 받을 수 있는지. 아니면 켤 수 없다.
+        public bool PanReady => loaded.Count > 0 ? PanFits(loaded[0].Data.SlicedResult, loaded.Count) : pan != null;
+
+        public string UseLabel => !running && loaded.Count > 0 && PanReady ? Loc.Get("slicer.turnOn") : "";
 
         private void Awake()
         {
@@ -69,7 +74,7 @@ namespace Dosirak.Cooking
 
         public void Use()
         {
-            if (running || loaded.Count == 0) return;
+            if (running || loaded.Count == 0 || !PanReady) return;
             running = true;
             duration = sliceSecondsByCount[loaded.Count - 1];
             timer = duration;
@@ -94,7 +99,7 @@ namespace Dosirak.Cooking
             pusher.localPosition = pusherTop + push;
             for (var i = 0; i < loaded.Count; i++) loaded[i].transform.localPosition = slotOffsets[i] + push;
             // 자르는 도중 밧드를 빼거나 밧드에 자리가 모자라면, 밧드가 다시 받을 수 있을 때까지 기다린다.
-            if (timer > 0f || !PanFits(loaded[0].Data.SlicedResult, loaded.Count)) return;
+            if (timer > 0f || !PanReady) return;
 
             foreach (var item in loaded)
             {
@@ -120,9 +125,9 @@ namespace Dosirak.Cooking
         public bool CanReceive(Item item)
         {
             if (item.Data == panKind) return pan == null || (pan == item && item.transform.parent != panSocket);
-            // 얼어붙은 치킨은 썰지 않는다.
+            // 얼어붙은 치킨은 썰지 않는다. 트레이가 없어도 넣을 수는 있다.
             return !running && loaded.Count < sliceSecondsByCount.Length && item.IsPiece && !item.Frozen
-                && item.Data.SlicedResult != null && PanFits(item.Data.SlicedResult, loaded.Count + 1);
+                && item.Data.SlicedResult != null && (pan == null || PanFits(item.Data.SlicedResult, loaded.Count + 1));
         }
 
         public void Receive(Item item)

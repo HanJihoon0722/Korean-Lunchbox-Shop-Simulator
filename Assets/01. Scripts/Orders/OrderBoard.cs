@@ -1,4 +1,4 @@
-// 주문 내역 모니터 화면. 기다리는 손님과 배달 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄, 배달 칸은 앱 색), 휠로 다음 줄을 넘긴다
+// 주문 내역 모니터 화면. 기다리는 손님과 배달 주문을 한 줄에 세 명씩 칸으로 보여 주고(메뉴 하나에 한 줄, 배달 칸은 앱 색), 휠로 다음 줄을 넘긴다. 줄이 더 있으면 다음 줄 위쪽이 밑에 걸쳐 보이고 오른쪽에 스크롤 막대가 뜬다
 using System.Collections.Generic;
 using Dosirak.Texts;
 using TMPro;
@@ -14,6 +14,13 @@ namespace Dosirak.Orders
         [SerializeField] private GameObject cardTemplate;
         [Tooltip("한 줄에 보이는 손님 수.")]
         [SerializeField] private int columns = 3;
+        [Tooltip("칸을 늘어놓는 격자. 줄이 둘 이상이면 칸 높이를 peekHeight로 줄여 다음 줄 위쪽이 화면 밑에 걸쳐 보이게 한다.")]
+        [SerializeField] private GridLayoutGroup grid;
+        [SerializeField] private float fullHeight = 750f;
+        [SerializeField] private float peekHeight = 580f;
+        [Tooltip("오른쪽 스크롤 막대의 바탕과 손잡이. 줄이 둘 이상일 때만 보인다.")]
+        [SerializeField] private GameObject scrollTrack;
+        [SerializeField] private RectTransform scrollHandle;
         [Tooltip("기다리는 손님이 없을 때 보이는 글.")]
         [SerializeField] private TMP_Text emptyText;
         [Tooltip("줄이 둘 이상이면 지금 줄과 전체 줄 수를 보인다.")]
@@ -52,7 +59,8 @@ namespace Dosirak.Orders
             var lineBar = cardTemplate.transform.Find("Line Bar").GetComponent<Image>();
             lineColor = lineBar.color;
             lineSprite = lineBar.sprite;
-            for (var i = 0; i < columns; i++)
+            // 지금 줄과 밑에 걸쳐 보이는 다음 줄.
+            for (var i = 0; i < columns * 2; i++)
             {
                 var root = Instantiate(cardTemplate, cardTemplate.transform.parent);
                 var lineTemplate = root.transform.Find("Lines/Line").gameObject;
@@ -120,7 +128,7 @@ namespace Dosirak.Orders
         private bool SameAsShown()
         {
             var start = row * columns;
-            var count = Mathf.Clamp(waiting.Count - start, 0, columns);
+            var count = Mathf.Clamp(waiting.Count - start, 0, cards.Count);
             if (count != shown.Count) return false;
             for (var i = 0; i < count; i++)
                 if (waiting[start + i] != shown[i]) return false;
@@ -133,13 +141,20 @@ namespace Dosirak.Orders
             row = Mathf.Clamp(row, 0, Rows - 1);
             shown.Clear();
             var start = row * columns;
-            for (var i = start; i < waiting.Count && i < start + columns; i++) shown.Add(waiting[i]);
+            for (var i = start; i < waiting.Count && i < start + cards.Count; i++) shown.Add(waiting[i]);
             for (var i = 0; i < cards.Count; i++)
             {
                 var card = cards[i];
                 card.Root.SetActive(i < shown.Count);
                 if (i < shown.Count) Fill(card, shown[i]);
             }
+            var size = grid.cellSize;
+            size.y = Rows > 1 ? peekHeight : fullHeight;
+            grid.cellSize = size;
+            scrollTrack.SetActive(Rows > 1);
+            // 위쪽이 첫 줄이다.
+            scrollHandle.anchorMin = new Vector2(0f, 1f - (row + 1f) / Rows);
+            scrollHandle.anchorMax = new Vector2(1f, 1f - (float)row / Rows);
             emptyText.gameObject.SetActive(waiting.Count == 0);
             pageText.gameObject.SetActive(Rows > 1);
             pageText.text = $"{row + 1} / {Rows}";
