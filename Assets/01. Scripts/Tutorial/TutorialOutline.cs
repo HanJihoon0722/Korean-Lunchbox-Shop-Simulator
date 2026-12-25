@@ -1,4 +1,4 @@
-// 튜토리얼에서 옮길 물건 여럿의 둘레에 벽을 뚫고 보이는 외곽선을 그리는 컴포넌트
+// 튜토리얼에서 옮길 물건 여럿이나 사람의 둘레에 벽을 뚫고 보이는 외곽선을 그리는 컴포넌트
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using UnityEngine;
@@ -22,6 +22,8 @@ namespace Dosirak.Tutorial
 
         private static readonly int OffsetId = Shader.PropertyToID("_Offset");
         private readonly Dictionary<GameObject, List<MeshFilter>> targets = new Dictionary<GameObject, List<MeshFilter>>();
+        // 사람처럼 뼈로 움직이는 모델과, 지금 자세를 떠 두는 메시.
+        private readonly List<(SkinnedMeshRenderer skin, Mesh pose)> skins = new List<(SkinnedMeshRenderer, Mesh)>();
         private bool pulsing;
         private readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[8];
 
@@ -38,11 +40,17 @@ namespace Dosirak.Tutorial
             var own = target.GetComponent<Item>();
             filters.RemoveAll(f => f.GetComponentInParent<Item>(true) != own);
             targets[target] = filters;
+            foreach (var skin in target.GetComponentsInChildren<SkinnedMeshRenderer>()) skins.Add((skin, new Mesh()));
         }
 
         public void Remove(GameObject target) => targets.Remove(target);
 
-        public void Clear() => targets.Clear();
+        public void Clear()
+        {
+            targets.Clear();
+            foreach (var (_, pose) in skins) Destroy(pose);
+            skins.Clear();
+        }
 
         private void LateUpdate()
         {
@@ -59,16 +67,25 @@ namespace Dosirak.Tutorial
             foreach (var filters in targets.Values)
             foreach (var f in filters)
             {
-                if (f == null || f.sharedMesh == null) continue;
-                var matrix = f.transform.localToWorldMatrix;
-                for (var s = 0; s < f.sharedMesh.subMeshCount; s++)
+                if (f != null && f.sharedMesh != null) Draw(f.sharedMesh, f.transform.localToWorldMatrix, mark, shell);
+            }
+            foreach (var (skin, pose) in skins)
+            {
+                if (skin == null) continue;
+                skin.BakeMesh(pose, true);
+                Draw(pose, skin.transform.localToWorldMatrix, mark, shell);
+            }
+        }
+
+        private void Draw(Mesh mesh, Matrix4x4 matrix, RenderParams mark, RenderParams shell)
+        {
+            for (var s = 0; s < mesh.subMeshCount; s++)
+            {
+                Graphics.RenderMesh(mark, mesh, s, matrix);
+                foreach (var block in blocks)
                 {
-                    Graphics.RenderMesh(mark, f.sharedMesh, s, matrix);
-                    foreach (var block in blocks)
-                    {
-                        shell.matProps = block;
-                        Graphics.RenderMesh(shell, f.sharedMesh, s, matrix);
-                    }
+                    shell.matProps = block;
+                    Graphics.RenderMesh(shell, mesh, s, matrix);
                 }
             }
         }

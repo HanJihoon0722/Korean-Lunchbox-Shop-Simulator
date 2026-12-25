@@ -9,28 +9,24 @@ namespace Dosirak.Data
     {
         [Tooltip("봉투 바닥에서 손가락을 거는 손잡이 안쪽까지의 높이(m).")]
         public float handleHeight = 0.375f;
-        [Tooltip("봉투와 이만큼(m) 떨어진 자리까지 다가선다.")]
-        public float standBack = 0.58f;
-        [Tooltip("줄 맨 앞자리에서 카운터 쪽으로 다가설 수 있는 최대 거리(m).")]
-        public float maxStep = 0.28f;
-        [Tooltip("봉투를 든 뒤 팔을 내리기 전에 뒤로 물러나는 거리(m).")]
-        public float stepBack = 0.28f;
-        [Tooltip("봉투가 몸 가운데보다 이만큼(m) 오른쪽에 오게 선다.")]
-        public float handSide = 0.14f;
-        [Tooltip("앞사람이 막고 있으면 이만큼(m) 옆으로 비켜 선다.")]
-        public float besideGap = 0.65f;
-        [Tooltip("다가서는 걸음의 빠르기(m/초).")]
-        public float stepSpeed = 0.8f;
-        [Tooltip("손 뻗기, 손가락 걸기, 들어 올리기, 몸 옆으로 당기기, 팔 내리기에 걸리는 시간(초).")]
-        public float reachSeconds = 0.5f;
-        public float gripSeconds = 0.22f;
-        public float liftSeconds = 0.4f;
-        public float pullSeconds = 0.5f;
-        public float lowerSeconds = 0.45f;
+        [Tooltip("오른쪽 어깨에서 손잡이까지 이만큼(m) 안이면 선 자리에서 집는다. 더 멀면 봉투 앞까지 걸어간 뒤에 집는다.")]
+        public float reachDistance = 0.8f;
+        [Tooltip("앞사람 옆에 설 때 두 사람 사이의 거리(m).")]
+        public float besideGap = 0.6f;
+        [Tooltip("손 뻗기, 손가락 걸기, 들어 올리기, 몸 옆으로 당겨 늘어뜨리기에 걸리는 시간(초).")]
+        public float reachSeconds = 0.55f;
+        public float gripSeconds = 0.2f;
+        public float liftSeconds = 0.3f;
+        public float lowerSeconds = 0.95f;
         [Tooltip("봉투를 상판에서 들어 올리는 높이(m).")]
-        public float liftHeight = 0.13f;
-        [Tooltip("손을 뻗을 때 허리를 숙이는 각도(도).")]
-        public float lean = 12f;
+        public float liftHeight = 0.06f;
+        [Tooltip("손을 뻗을 때 허리를 숙이는 각도(도)의 최소와 최대. 봉투가 멀수록 더 숙인다.")]
+        public Vector2 leanRange = new Vector2(7f, 32f);
+        [Tooltip("손을 뻗을 때 오른쪽 어깨를 내미는 각도와, 봉투를 당길 때 몸을 오른쪽으로 트는 각도(도).")]
+        public float reachTwist = 16f;
+        public float pullTwist = 14f;
+        [Tooltip("봉투를 집는 동안 고개를 봉투 쪽으로 돌리는 정도.")]
+        [Range(0f, 1f)] public float look = 0.6f;
         [Tooltip("손을 뻗을 때 손끝이 아래로 기우는 각도(도).")]
         public float handPitch = 45f;
         [Tooltip("손잡이를 걸었을 때 손가락 첫째, 둘째, 셋째 마디를 굽히는 각도(도).")]

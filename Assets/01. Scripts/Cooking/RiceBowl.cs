@@ -118,6 +118,9 @@ namespace Dosirak.Cooking
                 if (item != null && CanReceive(item)) Receive(item);
         }
 
+        // 이 보울에 얹는 재료나 소스인지. 지금 얹을 수 있는지는 보지 않는다.
+        public bool Uses(ItemData kind) => kind == chickenKind || kind == jidanKind || (hamKind != null && kind == hamKind) || System.Array.Exists(menus, m => m != null && m.Sauce == kind);
+
         public bool CanScoopFrom(RicePot pot) => CanAddRice && pot.Cooked && pot.Grams > 0;
 
         // 들고 있는 보울로 내솥에서 밥을 바로 한 번 담는다.

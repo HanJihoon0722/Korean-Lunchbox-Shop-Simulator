@@ -75,6 +75,8 @@ namespace Dosirak.Data
         [Range(0f, 1f)] [SerializeField] private float lateRiderSpread = 0.25f;
         [Tooltip("밀린 배달 주문은 문 닫기까지 남은 시간이 원래 배차의 이 비율보다 적으면 띄우지 않고 버린다. 만들 시간이 없어서다.")]
         [Range(0f, 1f)] [SerializeField] private float minDispatchShare = 0.5f;
+        [Tooltip("배차 중에 주문을 다 담은 봉투가 배달 칸에 놓이면, 이만큼(초, 최소와 최대) 뒤에 기사가 스쿠터로 출발한다. 원래 배차가 더 이르면 그대로 온다.")]
+        [SerializeField] private Vector2 earlyRider = new Vector2(10f, 15f);
         [Tooltip("배달 기사 모습. 비워 두면 손님 모습에서 고른다.")]
         [SerializeField] private List<GameObject> riderPrefabs = new List<GameObject>();
 
@@ -285,6 +287,9 @@ namespace Dosirak.Data
 
         // 밀린 배달 주문을 지금 띄워도 만들 시간이 있는지.
         public bool CanStillDeliver(int menuCount, float secondsLeft) => secondsLeft - riderWalkSeconds >= RiderDispatchSeconds(menuCount) * minDispatchShare;
+
+        // 다 된 봉투가 놓인 뒤 기사가 출발하기까지의 초. 부를 때마다 새로 뽑는다.
+        public float EarlyRiderSeconds => UnityEngine.Random.Range(earlyRider.x, earlyRider.y);
 
         public float RiderWaitSeconds(int menuCount) => WaitSeconds(menuCount) * riderTimeShare * (1f - dispatchShare);
 

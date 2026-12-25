@@ -23,6 +23,11 @@ namespace Dosirak.Orders
         [Tooltip("배달 칸. 켜면 봉투를 가운데로 맞추지 않고, 영수증을 붙인 봉투만 그 번호의 기사(줄 어디에 서 있든)에게 넘긴다.")]
         [SerializeField] private bool matchReceipt;
 
+        [Tooltip("바로 옆에 사람이 서는 다른 줄. 봉투 앞으로 옮겨 설 때 그 줄 맨 앞사람도 피한다.")]
+        [SerializeField] private CounterLane beside;
+        [Tooltip("봉투 앞으로 옮겨 설 때 두 사람 사이의 거리(m).")]
+        [SerializeField] private float besideGap = 0.6f;
+
         private readonly List<OrderCustomer> queue = new List<OrderCustomer>();
         private readonly Collider[] hits = new Collider[16];
         // 배달 칸 상판에 올라가 온도를 붙잡아 둔 봉투. 상판을 떠나면 다시 식게 한다.
@@ -33,16 +38,38 @@ namespace Dosirak.Orders
         public Transform DropZone => dropZone;
         public bool HasRoom => queue.Count < spots.Length;
         public Transform FrontSpot => spots[0];
-        // 줄 맨 앞 사람. 없으면 null이다.
-        public OrderCustomer Front => queue.Count > 0 ? queue[0] : null;
         // 다음 손님이 설 자리. 다 찼으면 맨 뒤 자리다.
         public Transform NextSpot => spots[Mathf.Min(queue.Count, spots.Length - 1)];
+
+        // at에 놓인 봉투를 집으려고 설 자리. 봉투 바로 앞이고, 카운터에 이미 선 사람과 겹치면 봉투가 오른손 쪽에 오게 옆으로 비킨다.
+        public Vector3 StandFor(OrderCustomer who, Vector3 at)
+        {
+            var front = spots[0];
+            float Along(Vector3 p) => Vector3.Dot(p - front.position, front.right);
+            var bag = Along(at);
+            var taken = new List<float>();
+            var others = new List<OrderCustomer>(queue);
+            if (beside != null) others.AddRange(beside.queue);
+            foreach (var other in others)
+                if (other != null && other != who && other.IsStanding && Vector3.Dot(front.position - other.transform.position, front.forward) < 0.4f) taken.Add(Along(other.transform.position));
+            bool Free(float x) => taken.TrueForAll(t => Mathf.Abs(x - t) > besideGap - 0.01f);
+            var stand = bag;
+            if (!Free(stand))
+            {
+                var near = taken.Find(t => Mathf.Abs(bag - t) < besideGap);
+                var right = near + besideGap;
+                stand = near - besideGap;
+                if (Free(right) && (bag > near + 0.15f || !Free(stand))) stand = right;
+            }
+            return front.position + front.right * stand;
+        }
 
         // 손님을 맨 뒤 빈자리에 세운다.
         public void Join(OrderCustomer customer)
         {
             queue.Add(customer);
             customer.Departing += OnDeparting;
+            customer.Lane = this;
             customer.MoveTo(spots[queue.Count - 1]);
         }
 
@@ -83,7 +110,11 @@ namespace Dosirak.Orders
         {
             // 다음 날로 넘어가며 지워진 손님은 떠난다는 알림 없이 사라진다.
             queue.RemoveAll(c => c == null);
-            if (matchReceipt) HoldWarm();
+            if (matchReceipt)
+            {
+                HoldWarm();
+                foreach (var rider in queue) rider.ReadyBag = onTop.Find(b => b.Receipt != null && b.Receipt.Number == rider.Number);
+            }
             if (queue.Count == 0 || dropZone == null) return;
             var front = queue[0];
             if (!matchReceipt && (!front.IsStanding || front.Spot != spots[0])) return;
@@ -94,13 +125,15 @@ namespace Dosirak.Orders
                 if (item == null || item.InHand || item.transform.parent != null || !item.TryGetComponent<TakeoutBag>(out var bag)) continue;
                 if (!matchReceipt)
                 {
-                    front.TakeFrom(item, this);
+                    front.TakeFrom(item);
                     return;
                 }
                 if (bag.Receipt == null) continue;
                 var rider = queue.Find(c => c.IsStanding && c.Number == bag.Receipt.Number);
                 if (rider == null) continue;
-                rider.TakeFrom(item, this);
+                // 손이 닿지 않으면 먼저 봉투 앞까지 걸어간다.
+                if (rider.CanReach(item.transform.position)) rider.TakeFrom(item);
+                else rider.StepTo(StandFor(rider, item.transform.position));
                 return;
             }
         }

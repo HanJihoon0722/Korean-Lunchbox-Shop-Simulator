@@ -44,9 +44,14 @@ namespace Dosirak.Orders
         private bool quickTurn;
         // 다 받은 뒤 돌아서기까지 남은 시간.
         private float lingerLeft;
-        // 카운터의 봉투를 집는 중이면 그 봉투가 있는 줄과, 봉투를 든 손.
-        private CounterLane takingFrom;
+        // 상판에서 봉투를 집는 중인지와, 봉투를 든 손.
+        private bool reaching;
         private BagHand hand;
+        // 봉투 앞으로 자리를 옮겼는지. 줄이 줄어도 그 자리에서 봉투를 집는다.
+        private bool stepped;
+        private TakeoutBag readyBag;
+        // 다 된 봉투가 배달 칸에 놓여, 기사가 일찍 출발하기까지 남은 시간(초). 0보다 작으면 세지 않는다.
+        private float earlyLeft = -1f;
         // 배달 기사의 스쿠터 길. 스쿠터가 없는 씬의 기사와 손님은 비어 있다.
         private RiderTrip trip;
         // 스쿠터에서 내려 걷기 시작했는지.
@@ -73,6 +78,18 @@ namespace Dosirak.Orders
         public Transform Spot { get; private set; }
         public event Action OrderChanged;
         public event Action<OrderCustomer> Left;
+        // 서 있는 줄.
+        public CounterLane Lane { get; set; }
+        // 배달 칸 상판에 놓인 이 기사의 봉투. 없으면 null이다. 줄이 매 프레임 알려 준다.
+        public TakeoutBag ReadyBag
+        {
+            get => readyBag;
+            set
+            {
+                readyBag = value;
+                if (value == null) stepped = false;
+            }
+        }
         // 다 걸어 나갔을 때 사라지는 대신 부를 일. 행인이었던 손님은 가던 길로 돌아간다.
         public Action<OrderCustomer> WalkOn { get; set; }
         // 떠나기 시작하는 순간. 줄에서 빠진다.
@@ -168,6 +185,12 @@ namespace Dosirak.Orders
         public void StartFrom(Vector3 position, Quaternion rotation)
         {
             transform.SetPositionAndRotation(position, rotation);
+            // 봉투가 이미 나와 있으면 처음부터 그 봉투 앞으로 걸어간다.
+            if (ReadyBag != null)
+            {
+                stepped = true;
+                counterPosition = Lane.StandFor(this, ReadyBag.transform.position);
+            }
             StartPath(position, counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth, counterPosition);
             SetMoving(true);
         }
@@ -204,6 +227,7 @@ namespace Dosirak.Orders
         {
             if (spot == Spot || phase > Phase.Waiting) return;
             Spot = spot;
+            if (stepped) return;
             counterPosition = spot.position;
             counterFacing = Quaternion.Euler(0f, spot.eulerAngles.y, 0f);
             var bend = counting ? (transform.position + counterPosition) * 0.5f : counterPosition - counterFacing * Vector3.forward * flow.ApproachDepth;
@@ -234,6 +258,7 @@ namespace Dosirak.Orders
             if (DispatchLeft > 0f)
             {
                 if (HoldDispatch) return;
+                HurryRider();
                 // 기사는 배차가 끝날 때 가게 앞에 닿도록 스쿠터로 달리는 시간만큼 먼저 나타난다.
                 if (trip != null && !trip.Started && DispatchLeft <= trip.RideSeconds)
                 {
@@ -251,7 +276,7 @@ namespace Dosirak.Orders
                 walkedIn = true;
                 StartFrom(transform.position, transform.rotation);
             }
-            if (IsWaiting && !Patient)
+            if (IsWaiting && !Patient && !(stepped && phase < Phase.Waiting))
             {
                 TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
                 if (TimeLeft <= 0f)
@@ -403,18 +428,7 @@ namespace Dosirak.Orders
                 ReceiveGroup(bag);
                 return;
             }
-            var bowls = new List<BaggedFood>();
-            foreach (var food in bag.Foods)
-                if (TakeoutBag.TryGetMenu(food, out var foodMenu, out var temperature, out var hot)) bowls.Add(new BaggedFood { Menu = foodMenu, Temperature = temperature, Hot = hot });
-            bowls.Sort((x, y) => y.Temperature.CompareTo(x.Temperature));
-            var matched = new List<BaggedFood>();
-            foreach (var menu in order)
-            {
-                var index = bowls.FindIndex(b => b.Menu == menu);
-                if (index < 0) break;
-                matched.Add(bowls[index]);
-                bowls.RemoveAt(index);
-            }
+            var matched = Match(bag);
             PickUp(bag);
             Destroy(item.gameObject);
             if (matched.Count < order.Count) Finish(ServeResult.Wrong);
@@ -431,25 +445,70 @@ namespace Dosirak.Orders
         }
 
         // 줄(lane)의 상판에 놓인 봉투를 손을 뻗어 집어 받는다.
-        public void TakeFrom(Item item, CounterLane lane)
+        public void TakeFrom(Item item)
         {
-            takingFrom = lane;
+            reaching = true;
             Receive(item);
-            takingFrom = null;
+            reaching = false;
         }
 
-        // 봉투 겉모습을 손에 넘긴다. 상판에서 받으면 다가가 집고, 바로 받으면(단계 스킵) 이미 든 채다.
+        // 봉투 안 음식을 주문에 맞춘 것. 주문보다 적으면 모자란 봉투다.
+        private List<BaggedFood> Match(TakeoutBag bag)
+        {
+            var bowls = new List<BaggedFood>();
+            foreach (var food in bag.Foods)
+                if (TakeoutBag.TryGetMenu(food, out var foodMenu, out var temperature, out var hot)) bowls.Add(new BaggedFood { Menu = foodMenu, Temperature = temperature, Hot = hot });
+            bowls.Sort((x, y) => y.Temperature.CompareTo(x.Temperature));
+            var matched = new List<BaggedFood>();
+            foreach (var menu in order)
+            {
+                var index = bowls.FindIndex(b => b.Menu == menu);
+                if (index < 0) break;
+                matched.Add(bowls[index]);
+                bowls.RemoveAt(index);
+            }
+            return matched;
+        }
+
+        // 배차 중에 주문을 다 담은 봉투가 배달 칸에 놓이면, 잠시 뒤 기사가 스쿠터로 출발하게 배차를 앞당긴다. 봉투를 도로 들면 다시 센다.
+        private void HurryRider()
+        {
+            if (!IsDelivery || (trip != null && trip.Started)) return;
+            if (ReadyBag == null || Match(ReadyBag).Count < order.Count)
+            {
+                earlyLeft = -1f;
+                return;
+            }
+            if (earlyLeft < 0f) earlyLeft = flow.EarlyRiderSeconds;
+            earlyLeft = Mathf.Max(0f, earlyLeft - Time.deltaTime);
+            if (earlyLeft <= 0f) DispatchLeft = Mathf.Min(DispatchLeft, trip != null ? trip.RideSeconds : Mathf.Epsilon);
+        }
+
+        // 선 자리에서 팔을 뻗어 at의 봉투를 집을 수 있는지. 한 번 봉투 앞으로 옮긴 뒤에는 늘 집는다.
+        public bool CanReach(Vector3 at)
+        {
+            if (stepped) return true;
+            var local = Quaternion.Inverse(counterFacing) * (at - transform.position);
+            return new Vector2(local.x - 0.17f, local.z).magnitude <= flow.BagGrab.reachDistance;
+        }
+
+        // 봉투 앞 자리까지 걸어간다. 그동안은 남은 시간이 흐르지 않는다.
+        public void StepTo(Vector3 position)
+        {
+            stepped = true;
+            counterPosition = position;
+            StartPath(transform.position, (transform.position + position) * 0.5f, position);
+            phase = Phase.Arriving;
+            SetMoving(true);
+        }
+
+        // 봉투 겉모습을 손에 넘긴다. 상판에서 받으면 팔을 뻗어 집고, 바로 받으면(단계 스킵) 이미 든 채다.
         private void PickUp(TakeoutBag bag)
         {
             hand = animator.gameObject.AddComponent<BagHand>();
             if (trip != null) trip.TakeBag(hand);
-            if (takingFrom == null)
-            {
-                hand.HoldNow(bag, flow.BagGrab);
-                return;
-            }
-            var front = takingFrom.Front;
-            hand.Take(bag, flow.BagGrab, transform, takingFrom.FrontSpot, front != null && front != this ? front.transform : null);
+            if (reaching) hand.Take(bag, flow.BagGrab, transform);
+            else hand.HoldNow(bag, flow.BagGrab);
         }
 
         // 봉투 안 완성 음식 하나(보울이나 사각 도시락)의 메뉴와 받은 순간 온도.

@@ -80,6 +80,10 @@ namespace Dosirak.Cooking
         private int riceGrams;
 
         public bool IsEmpty => riceGrams <= 0 && lid == null && Array.TrueForAll(sides, s => s.item == null) && Array.TrueForAll(mains, m => m.item == null);
+        // 밥이나 튀김이 담겼는지. 이런 도시락은 냉장고에 넣어도 다음 날 남지 않는다.
+        public bool HasCooked => riceGrams > 0 || Array.Exists(mains, m => m.item != null);
+        // 이 도시락에 담는 반찬이나 튀김, 소스인지. 지금 담을 수 있는지는 보지 않는다.
+        public bool Uses(ItemData kind) => Array.Exists(sides, s => s.kind == kind) || Array.Exists(mains, m => m.kind == kind) || Array.Exists(menus, m => m != null && m.Sauce == kind);
         // 뚜껑을 덮어 완성한 메뉴. 덮기 전에는 없다.
         public MenuData Menu { get; private set; }
         public bool HasSauce => sauce != null;

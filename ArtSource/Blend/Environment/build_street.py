@@ -3,7 +3,7 @@ import bpy, random, math, json, sys, importlib
 SRC = "C:/Unity_Projects/Korean-Lunchbox-Shop-Simulator/"
 ART = SRC + "Assets/05. Art/Models/Environment/"; HERE = SRC + "ArtSource/Blend/Environment/"
 if HERE not in sys.path: sys.path.insert(0, HERE)
-import _street_data; importlib.reload(_street_data); from _street_data import B, SIGNS
+import _street_data; importlib.reload(_street_data); from _street_data import B, SIGNS, BALLOON
 J = json.load(open(HERE + "_street_signs.json", encoding="utf-8")); A, Q = 2048.0, float(J["size"])
 GJ = json.load(open(HERE + "_street_glass.json", encoding="utf-8")); GW, GH = map(float, GJ["size"])
 WALL, ATLAS, SIGN, GRIME, GLASS = range(5)
@@ -197,7 +197,7 @@ def building(b, mats, scene):
     if r:  # 둥근 모서리
         n = 5; P = [(W + r * math.sin(k * math.pi / 2 / n), r - r * math.cos(k * math.pi / 2 / n)) for k in range(n + 1)]
         for p, q in zip(P, P[1:]):
-            L = bk(q[0] - p[0], q[1] - p[1]); M.at(*p, (q[0] - p[0]) / L, (q[1] - p[1]) / L); M.wall(0, L, 0, .4); M.face(0, L, .4, 2.7, 0, glass("plain"), GLASS); M.box(-.03, .03, -.05, 0, .4, 2.7, ALU, "btd"); M.wall(0, L, 2.7, G); M.paint(-.01, L + .01, -.3, 0, 2.8, 3.7, "PINK", "blr", True)
+            L = bk(q[0] - p[0], q[1] - p[1]); M.at(*p, (q[0] - p[0]) / L, (q[1] - p[1]) / L); M.wall(0, L, 0, .4); M.face(0, L, .4, 2.7, 0, glass("plain"), GLASS); M.box(-.03, .03, -.05, 0, .4, 2.7, ALU, "btd"); M.wall(0, L, 2.7, G); M.paint(-.01, L + .01, -.3, 0, 2.8, 3.7, "GREEN" if b["shops"] and b["shops"][-1].get("sign") == "bank_s" else "PINK", "blr", True)
             for f in range(floors - 1): floorwin(M, L, G + f * FL, st, fr, rng, stripe, True)
             M.wall(0, L, H, T); M.box(-.02, L + .02, -.07, .2, T, T + .1, CONC, "bdlr")
         L = D - r; M.at(w, r, 0, 1); M.wall(0, L, 0, G); M.grime(0, L, 0, 1.1, "splash"); M.box(1, 2.1, -.04, 0, 0, 2.2, FRAME, "bd")
@@ -294,7 +294,7 @@ def alley(mats, scene):  # 비스듬한 골목. 왼쪽 벽은 (11, 23.7)에서 (
     for q, z in ((1.6, 1.2), (2.3, 1.2), (3.0, 1.2)): M.box(q, q + .4, -.22, 0, z, z + .5, ACW, "b"); M.box(q + .18, q + .22, -.12, -.06, .1, z, TANKY, "td")  # 계량기
     for k, q in enumerate((4.6, 5.2, 5.75)): M.box(q, q + .42, -.55, -.12, 0, .36, [RED, DARKC, STONE][k], "d"); M.box(q + .05, q + .37, -.5, -.17, .36, .7 + k * .15, AW1, "d")
     for q, r in ((8.0, .34), (8.6, .28), (8.35, .3)): M.tube(q, -.5 + (q - 8.35), 0, r, r, r * .75, 7, col("SKY" if q < 8.5 else "WHITE"), SIGN)
-    M.at(); standee(M, "st6", 15.7, 22.7); return M.build("SM_Env_Alley", mats, scene)
+    M.at(); return M.build("SM_Env_Alley", mats, scene)
 
 def backgate(mats, scene):  # 우리 가게 옆 골목 끝의 담과 철문
     M = Mesh(); blockwall(M, -1.25, -8.75, -4.5, -8.75, 2.4); M.at(-1.25, -8.75, -1, 0); M.box(1.0, 2.6, -.05, 0, 0, 2.0, col("STEEL"), "bd", SIGN); [M.box(q, q + .03, -.07, -.05, .05, 1.95, DARKC, "b") for q in (1.4, 1.8, 2.2)]; M.at(); return M.build("SM_Env_BackGate", mats, scene)
@@ -416,6 +416,19 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     for q, h in ((10.2, 2), (9.65, 1)): [M.paint(q, q + .5, -.45, -.05, k * .3, k * .3 + .27, ["YEL", "BLUE"][k % 2], "d") for k in range(h)]
     planter(M, 8.3, -.5, 1.1); bike(M, 21.4 - 7.7 * c + .5 * -s, 33.7 - 7.7 * s + .5 * c, c, s, "BLUE"); return M.build("SM_Env_StreetFill", mats, scene)
 
+def balloons(mats, scene):  # 길가의 풍선 간판. 바람을 넣은 원기둥이고 앞뒤 반 바퀴씩 같은 그림이다. 좌표는 유니티 (x, z)다
+    M = Mesh(); n = 24; r = .34
+    prof = [(.0, r * .93), (.06, r), (1.94, r), (2.06, r * .95), (2.17, r * .78), (2.24, r * .5), (2.27, .02)]
+    for i, b in enumerate(BALLOON):
+        x, z, s = b[:3]; M.at(x, z, -s, 0, .16); x0, y0, w, h = J["rects"]["bal%d" % i][:4]; X = lambda u: (x0 + 1 + (w - 2) * u) / Q; Y = lambda v: 1 - (y0 + 1 + (h - 2) * (1 - min(v, 1))) / Q
+        for k in range(n):
+            u = [(k + e) % (n // 2) + (n // 2 if e and (k + 1) % (n // 2) == 0 else 0) for e in (0, 1)]; a = [math.pi + (k + e) * 2 * math.pi / n for e in (0, 1)]
+            for (z0, r0), (z1, r1) in zip(prof, prof[1:]): M.quad([(r0 * math.cos(a[0]), r0 * math.sin(a[0]), z0), (r0 * math.cos(a[1]), r0 * math.sin(a[1]), z0), (r1 * math.cos(a[1]), r1 * math.sin(a[1]), z1), (r1 * math.cos(a[0]), r1 * math.sin(a[0]), z1)], [(X(u[0] * 2 / n), Y(z0 / 2.0)), (X(u[1] * 2 / n), Y(z0 / 2.0)), (X(u[1] * 2 / n), Y(z1 / 2.0)), (X(u[0] * 2 / n), Y(z1 / 2.0))], SIGN)
+        M.at(x, z); M.tube(0, 0, 0, .1, .42, .4, 16, swatch(DARKC)); M.tube(0, 0, .1, .17, .3, .3, 16, swatch(FAN)); q = -s * .4; M.box(-.12, .12, min(q, q * 1.5), max(q, q * 1.5), .0, .2, FAN, "d")  # 받침과 송풍기
+    M.at(); o = M.build("SM_Env_StreetBalloons", mats, scene); si = [i for i, m in enumerate(o.data.materials) if m == mats[SIGN]][0]
+    for p in o.data.polygons: p.use_smooth = p.material_index == si
+    return o
+
 def signal(mats, scene):  # 횡단보도 신호등. 기둥 밑이 원점이다. 차 신호는 -X, 보행자 신호는 +Y를 본다. 켜진 불은 따로 만들어 유니티에서 켜고 끈다
     M = Mesh(); out = []; ring = lambda x, z, r, n=14: [(x + r * math.cos(k * 2 * math.pi / n), z + r * math.sin(k * 2 * math.pi / n)) for k in range(n)]
     def disc(M, x, z, r, y, uv, mat): M.quad([(a, y, b) for a, b in ring(x, z, r)], (uv * 4)[:14], mat)
@@ -477,6 +490,6 @@ def main():
     com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png")]; out = []; mt = lambda w: [W[w]] + com
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
-    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
+    out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
     out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), backgate(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
     return sc, out

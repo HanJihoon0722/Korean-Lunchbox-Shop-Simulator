@@ -26,7 +26,7 @@ namespace Dosirak.Player
         [SerializeField] private int maxPieces = 3;
         [Tooltip("쌀 포대 위에 포대를 올릴 때, 아래 포대 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
         [SerializeField] private float stackMargin = 0.002f;
-        [Tooltip("뚜껑을 들고 음식이 담긴 보울이나 도시락에서 이만큼(m) 안을 가리키면 내려놓기 실루엣을 띄우지 않는다. 덮으려다 옆에 내려놓지 않게 한다.")]
+        [Tooltip("뚜껑이나 재료가 든 용기(트레이, 봉지, 바구니)를 들고 그것을 얹을 보울이나 도시락에서 이만큼(m) 안을 가리키면 내려놓기 실루엣을 띄우지 않는다. 덮거나 얹으려다 옆에 내려놓지 않게 한다.")]
         [SerializeField] private float lidClearance = 0.08f;
         [SerializeField] private float pieceSpacing = 0.08f;
         [Tooltip("든 낱개 사이 틈(m). 옆으로 놓을 때는 폭에 이 틈을 더한 만큼(pieceSpacing보다 좁지는 않게) 벌린다.")]
@@ -716,6 +716,8 @@ namespace Dosirak.Player
         // 내려놓을 자리를 찾지 않을지. 든 것이 뚜껑이면 놓는 면을 정확히 가리키고 근처에 음식이 담긴 보울이나 도시락이 없을 때만 내려놓을 자리를 찾는다.
         private bool SkipLid(Item held, RaycastHit hit)
         {
+            // 재료가 든 용기를 들고 그 재료를 얹는 보울이나 도시락 근처를 보면 하나씩 얹으려는 것이다. 이미 얹어 더 얹을 수 없어도 실루엣을 띄우지 않는다.
+            if (held.TryGetComponent<PieceContainer>(out var pieces) && pieces.Last != null && NearFoodFor(pieces.Last.Data, hit.point)) return true;
             if (!held.TryGetComponent<TrayNest>(out var nest)) return false;
             // 음식이 담긴 용기를 들고 뚜껑 더미를 보면 덮으려는 것이므로 그 옆에 놓을 자리를 찾지 않는다.
             if (!nest.IsLid) return !nest.IsEmpty && hit.collider.GetComponentInParent<TrayNest>() is TrayNest lids && lids.IsLid;
@@ -725,6 +727,18 @@ namespace Dosirak.Player
             {
                 if (nearLid[i].GetComponentInParent<RiceBowl>() is RiceBowl bowl && !bowl.IsEmpty) return true;
                 if (nearLid[i].GetComponentInParent<SquareLunchbox>() is SquareLunchbox lunchbox && !lunchbox.IsEmpty) return true;
+            }
+            return false;
+        }
+
+        // point 근처에 kind를 얹는 보울(밥이 담긴 것)이나 사각 도시락이 있는지.
+        private bool NearFoodFor(ItemData kind, Vector3 point)
+        {
+            var count = Physics.OverlapSphereNonAlloc(point, lidClearance, nearLid, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (nearLid[i].GetComponentInParent<RiceBowl>() is RiceBowl bowl && bowl.HasRice && bowl.Uses(kind)) return true;
+                if (nearLid[i].GetComponentInParent<SquareLunchbox>() is SquareLunchbox lunchbox && lunchbox.Uses(kind)) return true;
             }
             return false;
         }

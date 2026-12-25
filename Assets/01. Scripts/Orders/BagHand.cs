@@ -1,4 +1,4 @@
-// 손님과 배달 기사가 카운터의 봉투 손잡이로 손을 뻗어 손가락에 걸고, 옆에 늘어뜨려 들고 가게 하는 컴포넌트. 봉투를 받을 때 애니메이터가 있는 몸에 붙는다
+// 손님과 배달 기사가 선 자리에서 팔과 윗몸만 써서 카운터의 봉투 손잡이를 손가락에 걸고, 옆에 늘어뜨려 들고 가게 하는 컴포넌트. 봉투를 받을 때 애니메이터가 있는 몸에 붙는다
 using System;
 using System.Collections;
 using Dosirak.Cooking;
@@ -9,8 +9,6 @@ namespace Dosirak.Orders
 {
     public class BagHand : MonoBehaviour
     {
-        private static readonly int MovingParam = Animator.StringToHash("Moving");
-        private static readonly int WalkRateParam = Animator.StringToHash("WalkRate");
         private static readonly HumanBodyBones[] FingerBones =
         {
             HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal,
@@ -32,8 +30,8 @@ namespace Dosirak.Orders
         private float handle;
         // 손의 가로 방향과 봉투 앞뒤 중 가까운 쪽을 맞추는 부호.
         private float side = 1f;
-        // 손을 goal로 뻗은 정도, 손가락을 굽힌 정도, 허리를 숙인 각도.
-        private float reach, grip, lean;
+        // 손을 goal로 뻗은 정도, 손가락을 굽힌 정도, 허리를 숙인 각도, 윗몸을 오른쪽으로 튼 각도, 고개를 돌린 정도.
+        private float reach, grip, lean, twist, look;
         private bool reached;
         private Vector3 goal;
         // 손목에서 손가락 걸이까지. 지난 프레임 자세에서 잰다.
@@ -97,39 +95,16 @@ namespace Dosirak.Orders
             weight = bag.position;
         }
 
-        // 카운터의 봉투로 다가가 손잡이를 잡아 든다. front는 줄 맨 앞자리, inTheWay는 앞을 막고 선 다른 사람(없으면 null)이다.
-        public void Take(TakeoutBag from, BagGrabSettings grab, Transform body, Transform front, Transform inTheWay)
+        // 선 자리에서 카운터의 봉투로 팔을 뻗어 손잡이를 잡아 든다. 발은 움직이지 않는다.
+        public void Take(TakeoutBag from, BagGrabSettings grab, Transform body)
         {
             Copy(from, grab);
             Busy = true;
-            StartCoroutine(Grab(body, front, inTheWay));
+            StartCoroutine(Grab(body));
         }
 
-        private IEnumerator Grab(Transform body, Transform front, Transform inTheWay)
+        private IEnumerator Grab(Transform body)
         {
-            var facing = Quaternion.Euler(0f, front.eulerAngles.y, 0f);
-            var at = Quaternion.Inverse(facing) * (rest.position - front.position);
-            var stand = new Vector3(at.x - settings.handSide, 0f, Mathf.Clamp(at.z - settings.standBack, -settings.maxStep, settings.maxStep));
-            if (inTheWay != null)
-            {
-                var other = (Quaternion.Inverse(facing) * (inTheWay.position - front.position)).x;
-                if (Mathf.Abs(stand.x - other) < settings.besideGap) stand.x = other + (at.x < other ? -settings.besideGap : settings.besideGap);
-            }
-            var to = front.position + facing * stand;
-            to.y = body.position.y;
-            var look = rest.position - to;
-            look.y = 0f;
-            var toBag = Quaternion.LookRotation(Vector3.Slerp(facing * Vector3.forward, look.normalized, 0.6f));
-            animator.SetBool(MovingParam, true);
-            animator.SetFloat(WalkRateParam, 0.6f);
-            while ((body.position - to).sqrMagnitude > 0.0001f || Quaternion.Angle(body.rotation, toBag) > 1f)
-            {
-                body.position = Vector3.MoveTowards(body.position, to, settings.stepSpeed * Time.deltaTime);
-                body.rotation = Quaternion.RotateTowards(body.rotation, toBag, 180f * Time.deltaTime);
-                yield return null;
-            }
-            animator.SetBool(MovingParam, false);
-
             // 손가락이 손잡이 구멍(봉투 앞뒤로 뚫림)을 지나게 손을 안쪽으로 돌린다. 어깨가 꺾일 만큼은 돌리지 않는다.
             var through = Vector3.SignedAngle(body.right, rest.rotation * Vector3.forward, Vector3.up);
             if (through > 90f) through -= 180f;
@@ -137,11 +112,19 @@ namespace Dosirak.Orders
             handYaw = Mathf.Clamp(through, -60f, 15f);
             var from = Hook;
             var grabAt = rest.position + Vector3.up * handle;
+            // 팔 길이로 모자란 만큼만 허리를 숙인다.
+            var elbow = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var arm = Vector3.Distance(upperArm.position, elbow.position) + Vector3.Distance(elbow.position, Hook);
+            var spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            var need = Vector3.Distance(upperArm.position, grabAt) - arm * 0.94f;
+            var bow = Mathf.Clamp(Mathf.Asin(Mathf.Clamp01(need / Mathf.Max(0.1f, upperArm.position.y - spine.position.y))) * Mathf.Rad2Deg, settings.leanRange.x, settings.leanRange.y);
             yield return Over(settings.reachSeconds, t =>
             {
                 reach = t;
-                lean = settings.lean * t;
-                goal = Vector3.Lerp(from, grabAt, t) + Vector3.up * (0.07f * Mathf.Sin(t * Mathf.PI));
+                look = t * settings.look;
+                lean = bow * t;
+                twist = -settings.reachTwist * t;
+                goal = Vector3.Lerp(from, grabAt, t) + Vector3.up * (0.05f * Mathf.Sin(t * Mathf.PI));
             });
             yield return Over(settings.gripSeconds, t =>
             {
@@ -154,23 +137,24 @@ namespace Dosirak.Orders
             yield return Over(settings.liftSeconds, t =>
             {
                 hang = t;
+                lean = bow * (1f - 0.35f * t);
                 goal = Vector3.Lerp(grabAt, up, t);
             });
-            // 뒤로 물러나며 봉투를 몸 옆으로 당긴다. 그대로 팔을 내리면 봉투가 상판 모서리를 뚫는다.
-            var near = body.position;
-            var back = near - facing * Vector3.forward * settings.stepBack;
-            animator.SetFloat(WalkRateParam, -0.6f);
-            animator.SetBool(MovingParam, true);
-            yield return Over(settings.pullSeconds, t =>
+            // 든 높이 그대로 몸 옆까지 당긴 다음 팔을 내린다. 먼저 내리면 봉투가 상판 모서리를 뚫는다.
+            var start = body.InverseTransformPoint(up);
+            var hung = new Vector3(0.34f, start.y - 0.55f, 0.05f);
+            for (var t = 0f; t < 1f; t += Time.deltaTime / settings.lowerSeconds)
             {
-                body.position = Vector3.Lerp(near, back, t);
-                var beside = body.position + body.right * 0.32f + body.forward * 0.22f;
-                beside.y = up.y;
-                goal = Vector3.Lerp(up, beside, t);
-                lean = settings.lean * (1f - t);
-            });
-            animator.SetBool(MovingParam, false);
-            yield return Over(settings.lowerSeconds, t => reach = 1f - t);
+                var pull = Mathf.SmoothStep(0f, 1f, t / 0.62f);
+                var drop = Mathf.SmoothStep(0f, 1f, (t - 0.42f) / 0.58f);
+                goal = body.TransformPoint(new Vector3(Mathf.Lerp(start.x, hung.x, pull), Mathf.Lerp(start.y, hung.y, drop), Mathf.Lerp(start.z, hung.z, pull)));
+                lean = bow * 0.65f * (1f - pull);
+                twist = Mathf.Lerp(-settings.reachTwist, settings.pullTwist, pull) * (1f - drop);
+                look = settings.look * (1f - pull);
+                reach = 1f - Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f);
+                yield return null;
+            }
+            reach = lean = twist = look = 0f;
             Busy = false;
         }
 
@@ -215,10 +199,16 @@ namespace Dosirak.Orders
 
         private void OnAnimatorIK(int layer)
         {
-            if (lean > 0f)
+            if (Busy)
             {
                 var spine = animator.GetBoneTransform(HumanBodyBones.Spine);
-                animator.SetBoneLocalRotation(HumanBodyBones.Spine, Quaternion.AngleAxis(lean, spine.parent.InverseTransformDirection(transform.right)) * spine.localRotation);
+                var bend = Quaternion.AngleAxis(twist, spine.parent.InverseTransformDirection(transform.up)) * Quaternion.AngleAxis(lean, spine.parent.InverseTransformDirection(transform.right));
+                animator.SetBoneLocalRotation(HumanBodyBones.Spine, bend * spine.localRotation);
+                animator.SetLookAtWeight(look, 0f, 1f);
+                animator.SetLookAtPosition(bag.position + Vector3.up * handle * 0.5f);
+                // 팔꿈치가 옆으로 들리지 않게 아래로 늘어뜨린다.
+                animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, reach * 0.8f);
+                animator.SetIKHintPosition(AvatarIKHint.RightElbow, upperArm.position + transform.right * 0.12f - transform.up * 0.45f - transform.forward * 0.05f);
             }
             if (reach <= 0f && !reached) return;
             reached = reach > 0f;
