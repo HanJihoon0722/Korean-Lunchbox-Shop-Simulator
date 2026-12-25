@@ -22,6 +22,8 @@ namespace Dosirak.Player
         // 렌더러마다 복제한 모델. 비닐봉투처럼 든 채로 모델이 바뀌면(빈 봉투에 담기) 다시 만든다.
         private readonly List<Mesh> sourceMeshes = new List<Mesh>();
         private readonly List<MeshRenderer> renderers = new List<MeshRenderer>();
+        // 렌더러마다 복제한 것(renderers와 같은 순서). 모델이 없어 복제하지 않은 자리는 null이다.
+        private readonly List<Transform> ghosts = new List<Transform>();
         private readonly List<Material> materials = new List<Material>();
         // materials의 원래 색. 빨간색에서 되돌릴 때 쓴다.
         private readonly List<Color> colors = new List<Color>();
@@ -49,6 +51,10 @@ namespace Dosirak.Player
             var sideChanged = side != receiptSide;
             receiptSide = side;
             if (sideChanged || target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target);
+            // 상자 날개처럼 모델은 그대로고 자리만 움직이는 부품이 있어 매번 맞춘다.
+            target.TryGetComponent<TakeoutBag>(out var heldBag);
+            for (var i = 0; i < ghosts.Count; i++)
+                if (ghosts[i] != null) MatchPart(ghosts[i], renderers[i], target, heldBag);
             if (blocked != shownBlocked) Tint(blocked);
             root.SetPositionAndRotation(pose.position, pose.rotation);
             root.gameObject.SetActive(true);
@@ -86,32 +92,20 @@ namespace Dosirak.Player
         {
             Clear();
             sourceMeshes.Clear();
-            var itemTransform = target;
-            var toItem = Quaternion.Inverse(itemTransform.rotation);
             target.TryGetComponent<TakeoutBag>(out var bag);
             foreach (var r in renderers)
             {
                 var mesh = MeshFor(r, bag);
                 sourceMeshes.Add(mesh);
-                if (mesh == null) continue;
-
-                var go = new GameObject(r.name);
-                var t = go.transform;
-                t.SetParent(root, false);
-                // 미리보기 루트는 크기 배율이 1이다. 대상 루트에 배율이 걸린 상자(냉장고 임시 상자 등)도 실제 크기로 보이도록
-                // 위치는 배율 없이 회전만 되돌리고, 크기는 렌더러의 실제 크기(lossyScale)를 그대로 쓴다.
-                t.localPosition = toItem * (r.transform.position - itemTransform.position);
-                t.localRotation = toItem * r.transform.rotation;
-                t.localScale = r.transform.lossyScale;
-                if (receiptSide != Vector3.zero && r.transform.IsChildOf(bag.Receipt.transform))
+                if (mesh == null)
                 {
-                    var receipt = bag.Receipt.transform;
-                    var at = bag.ReceiptPose(receiptSide);
-                    var back = Quaternion.Inverse(receipt.rotation);
-                    t.localPosition = at.position + at.rotation * (back * (r.transform.position - receipt.position));
-                    t.localRotation = at.rotation * (back * r.transform.rotation);
+                    ghosts.Add(null);
+                    continue;
                 }
 
+                var go = new GameObject(r.name);
+                go.transform.SetParent(root, false);
+                ghosts.Add(go.transform);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var ghost = go.AddComponent<MeshRenderer>();
                 ghost.shadowCastingMode = ShadowCastingMode.Off;
@@ -130,6 +124,23 @@ namespace Dosirak.Player
             source = target;
             sourceRendererCount = renderers.Count;
             shownBlocked = false;
+        }
+
+        // 복제한 부품을 대상 기준의 지금 자리, 방향, 크기에 맞춘다.
+        private void MatchPart(Transform t, Renderer r, Transform target, TakeoutBag bag)
+        {
+            var toItem = Quaternion.Inverse(target.rotation);
+            // 미리보기 루트는 크기 배율이 1이다. 대상 루트에 배율이 걸린 상자(냉장고 임시 상자 등)도 실제 크기로 보이도록
+            // 위치는 배율 없이 회전만 되돌리고, 크기는 렌더러의 실제 크기(lossyScale)를 그대로 쓴다.
+            t.localPosition = toItem * (r.transform.position - target.position);
+            t.localRotation = toItem * r.transform.rotation;
+            t.localScale = r.transform.lossyScale;
+            if (receiptSide == Vector3.zero || !r.transform.IsChildOf(bag.Receipt.transform)) return;
+            var receipt = bag.Receipt.transform;
+            var at = bag.ReceiptPose(receiptSide);
+            var back = Quaternion.Inverse(receipt.rotation);
+            t.localPosition = at.position + at.rotation * (back * (r.transform.position - receipt.position));
+            t.localRotation = at.rotation * (back * r.transform.rotation);
         }
 
         private static bool IsTransparent(Material m) => m != null && m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f;
@@ -192,6 +203,7 @@ namespace Dosirak.Player
             foreach (var m in materials) Destroy(m);
             materials.Clear();
             colors.Clear();
+            ghosts.Clear();
             source = null;
         }
 

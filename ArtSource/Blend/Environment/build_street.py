@@ -51,12 +51,11 @@ def glyphs(t, font, depth):
     cu = bpy.data.curves.new("tmp", "FONT"); cu.body = t; cu.font = bpy.data.fonts.load(FONTS[font], check_existing=True); cu.resolution_u = 1; cu.extrude = depth / 2; cu.fill_mode = "FRONT" if depth else "FRONT"
     ob = bpy.data.objects.new("tmp", cu); bpy.context.scene.collection.objects.link(ob); dg = bpy.context.evaluated_depsgraph_get(); ev = ob.evaluated_get(dg); me = ev.to_mesh()
     v = [tuple(q.co) for q in me.vertices]; f = [(tuple(p.vertices), p.normal.z) for p in me.polygons]; ev.to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.curves.remove(cu); return v, f
-def letters(M, t, font, cx, cz, mw, mh, y, depth, face, side, lit=True, ground=False):  # 튀어나온 글자
-    v, f = glyphs(t, font, 0 if ground else 1.0); X, Y = [a[0] for a in v], [a[1] for a in v]; w, h = max(X) - min(X), max(Y) - min(Y); k = min(mw / w, mh / h); ox, oy = (max(X) + min(X)) / 2, (max(Y) + min(Y)) / 2
+def letters(M, t, font, cx, cz, mw, mh, y, depth, face, side, lit=True):  # 튀어나온 글자
+    v, f = glyphs(t, font, 1.0); X, Y = [a[0] for a in v], [a[1] for a in v]; w, h = max(X) - min(X), max(Y) - min(Y); k = min(mw / w, mh / h); ox, oy = (max(X) + min(X)) / 2, (max(Y) + min(Y)) / 2
     for idx, nz in f:
-        P = [((v[i][0] - ox) * k + cx, (v[i][1] - oy) * (mh / h if ground else k) + cz, v[i][2]) for i in idx]; front = nz > .5
-        if ground: M.quad([(a, b, y) for a, b, c in P], (col(face) * 2)[:len(P)], SIGN)
-        else: M.quad([(a, y - depth * (c + .5), b) for a, b, c in P], (col(face, lit) if front else col(side)) * (1 + len(P) // 4), SIGN)
+        P = [((v[i][0] - ox) * k + cx, (v[i][1] - oy) * k + cz, v[i][2]) for i in idx]; front = nz > .5
+        M.quad([(a, y - depth * (c + .5), b) for a, b, c in P], (col(face, lit) if front else col(side)) * (1 + len(P) // 4), SIGN)
 
 def opening(M, x0, x1, z0, z1, dep, rv):
     M.quad([(x0, 0, z0), (x0, dep, z0), (x0, dep, z1), (x0, 0, z1)], swatch(rv)); M.quad([(x1, dep, z0), (x1, 0, z0), (x1, 0, z1), (x1, dep, z1)], swatch(rv))
@@ -257,6 +256,9 @@ def bollard(M, x, y): M.tube(x, y, 0, .8, .045, .045, 6, col("CONE"), SIGN); M.t
 def cone(M, x, y): M.box(x - .18, x + .18, y - .18, y + .18, 0, .04, col("INK"), "d", SIGN); M.tube(x, y, .04, .34, .13, .08, 8, col("CONE"), SIGN, False); M.tube(x, y, .34, .5, .08, .055, 8, col("WHITE"), SIGN, False); M.tube(x, y, .5, .7, .055, .02, 8, col("CONE"), SIGN)
 def stripe(M, x0, y0, x1, y1, w, c, z=.012): L = math.hypot(x1 - x0, y1 - y0); M.at(x0, y0, (x1 - x0) / L, (y1 - y0) / L); M.flat(0, L, -w / 2, w / 2, z, col(c), SIGN); M.at()
 
+def arrow(M, x, y, d):  # 길이 2.6m 바닥 화살표. d가 1이면 안쪽(+y), -1이면 도로 쪽을 가리킨다
+    M.at(x, y, d, 0); M.flat(-.15, .15, -1.3, .2, .012, col("WHITE"), SIGN); M.quad([(-.5, .2, .012), (.5, .2, .012), (0, 1.3, .012)], col("WHITE"), SIGN); M.at()
+
 def biglot(mats, scene):  # x -16~2, y 23.7~54
     M = Mesh(); blockwall(M, -15.9, 23.9, -13.2, 23.9, 1.15); blockwall(M, -.9, 23.9, 2, 23.9, 1.15); blockwall(M, 1.85, 54, 1.85, 34, 1.9)
     for k in range(13): x = -12.6 + k * .92; M.flat(x, x + .46, 20.75, 23.3, .012, col("WHITE"), SIGN)
@@ -269,7 +271,7 @@ def biglot(mats, scene):  # x -16~2, y 23.7~54
         for k in range(8): bollard(M, -7 + s * (5.6 - k * .22), 24.3 + k * 1.15)
         stripe(M, -7 + s * 5.9, 23.8, -7 + s * 4.2, 33, .12, "YEL")
     for a in range(5): stripe(M, -7 - .9 + a * .18, 24.6 + a * .5, -7 + .9 - a * .18, 24.6 + a * .5, .1, "YEL")
-    stripe(M, -7.9, 24.5, -7, 27.2, .12, "YEL"); stripe(M, -6.1, 24.5, -7, 27.2, .12, "YEL"); letters(M, "출구", "DH", -9.9, 25.4, 1.7, 1.9, .012, 0, "WHITE", "WHITE", False, True); letters(M, "입구", "DH", -4.1, 25.4, 1.7, 1.9, .012, 0, "WHITE", "WHITE", False, True)
+    stripe(M, -7.9, 24.5, -7, 27.2, .12, "YEL"); stripe(M, -6.1, 24.5, -7, 27.2, .12, "YEL"); arrow(M, -9.9, 25.4, -1); arrow(M, -4.1, 25.4, 1)  # 왼쪽은 나가는 길, 오른쪽은 들어가는 길
     for k in range(8): stripe(M, -3.2, 33.7 + k * 2.6, 1.7, 33.7 + k * 2.6, .1, "WHITE")
     for k in range(6): stripe(M, -16, 36.7 + k * 2.6, -11.2, 36.7 + k * 2.6, .1, "WHITE")
     for x, y in ((-12.2, 26.8), (-11.6, 27.9), (-2.1, 32.6)): cone(M, x, y)
