@@ -19,20 +19,13 @@ def tint(im, color, mask, strength):
     im.paste(Image.new("RGB", im.size, color), (0, 0), mask.point(lambda v: int(max(0, v - 110) / 145 * 255 * strength)))
 
 
-# 나무판 두 장을 이어 붙인 배경. 가로로 늘려 쓴다
+# 무늬가 거의 없는 매끈한 나무판 배경. 가로로 늘려 쓴다
 def board():
-    w, h, gap = 1200, 176, 3
-    im = Image.new("RGB", (w, h), (74, 48, 30))
-    for i in range(2):
-        ph = (h - gap) // 2
-        p = Image.new("RGB", (w, ph), ((150, 104, 66), (143, 98, 61))[i])
-        tint(p, (112, 72, 42), noise(w, ph, 7, 16, 10 + i), .75)
-        tint(p, (178, 130, 86), noise(w, ph, 5, 12, 20 + i), .55)
-        tint(p, (98, 62, 36), noise(w, ph, 16, 58, 30 + i), .5)
-        d = ImageDraw.Draw(p)
-        d.line((0, 0, w, 0), fill=(186, 140, 96), width=2)
-        d.line((0, ph - 2, w, ph - 2), fill=(108, 70, 42), width=3)
-        im.paste(p, (0, i * (ph + gap)))
+    w, h = 1200, 176
+    im = Image.new("RGB", (w, h), (150, 105, 68))
+    tint(im, (134, 91, 57), noise(w, h, 4, 9, 11), .28)
+    tint(im, (164, 118, 79), noise(w, h, 3, 7, 21), .25)
+    ImageDraw.Draw(im).line((0, 5, w, 5), fill=(176, 130, 90), width=3)
     mask = Image.new("L", (w * 2, h * 2), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 44, fill=255)
     mask = mask.resize((w, h), Image.LANCZOS)
