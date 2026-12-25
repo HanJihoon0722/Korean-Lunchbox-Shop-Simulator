@@ -1,4 +1,4 @@
-// 튜토리얼 9단계(마감과 퇴근)의 진행을 살핀다. 블라인드를 내리고, 건설 모드로 냉장고를 똑바로 놓고, 남은 냉장 재료를 냉장고에 넣고, 뒷마당 봉고 차량으로 퇴근하게 안내하고, 다음 날이 되면 튜토리얼을 끝낸다
+// 튜토리얼 9단계(마감과 퇴근)의 진행을 살핀다. 블라인드를 내리고, 건설 모드로 냉장고를 똑바로 놓고, 남은 냉장 재료를 냉장고에 넣고, 튀김기를 끄고, 뒷마당 봉고 차량으로 퇴근하게 안내하고, 다음 날이 되면 튜토리얼을 끝낸다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Orders;
@@ -20,6 +20,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private Spoilage spoilage;
         [Tooltip("벽을 보고 있어 똑바로 놓게 할 냉장고. 앞(+Z)에 문이 있다. 냉장 재료를 든 동안에도 화살표가 가리킨다.")]
         [SerializeField] private Movable fridge;
+        [Tooltip("켜 둔 채 퇴근하면 불이 나는 튀김기.")]
+        [SerializeField] private FryerOil fryer;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private FixtureCarrier carrier;
         [Tooltip("안내 글에 보일 건설 모드 키를 읽을 액션.")]
@@ -35,11 +37,12 @@ namespace Dosirak.Tutorial
         [SerializeField] private float blindHeight = -0.35f;
         [SerializeField] private float vanHeight = 2f;
         [SerializeField] private float fridgeHeight = 1.5f;
+        [SerializeField] private float fryerHeight = 0.6f;
         [SerializeField] private float boxHeight = 0.25f;
         [Tooltip("단계를 스킵할 때 냉장 재료를 넣을 냉장고 칸(월드 좌표, 바닥 높이가 놓는 면).")]
         [SerializeField] private Bounds[] skipFridgeAreas = new Bounds[0];
 
-        private readonly Goal[] goals = new Goal[4];
+        private readonly Goal[] goals = new Goal[5];
         private readonly List<GameObject> chilled = new List<GameObject>();
         private int startDay;
         private bool fridgePlaced;
@@ -53,7 +56,8 @@ namespace Dosirak.Tutorial
                 goals[0] = One("tutorial.close.row.blind", Finished || day.CanLeave);
                 goals[1] = KeyGoal(actions, "tutorial.close.row.turn", "InteriorMode", fridgePlaced);
                 goals[2] = One("tutorial.close.row.fridge", chilled.Count == 0);
-                goals[3] = One("tutorial.close.row.leave", Finished);
+                goals[3] = One("tutorial.close.row.fryer", !fryer.PowerOn);
+                goals[4] = One("tutorial.close.row.leave", Finished);
                 return goals;
             }
         }
@@ -80,6 +84,7 @@ namespace Dosirak.Tutorial
                 if (interactor.InteriorMode && !carrier.IsCarrying) Mark(fridge.transform, Loc.Get("tutorial.close.turn"), fridgeHeight);
             }
             else if (day.CanLeave && chilled.Count > 0) GuideFridge();
+            else if (day.CanLeave && fryer.PowerOn) Mark(fryer.transform, Loc.Get("tutorial.close.row.fryer"), fryerHeight);
             else if (day.CanLeave) Mark(van.transform, Loc.Get("tutorial.close.leave"), vanHeight);
             else Mark(blind, Loc.Get(day.BlindUp ? "tutorial.close.row.blind" : "tutorial.open.blind"), blindHeight);
         }
@@ -114,10 +119,11 @@ namespace Dosirak.Tutorial
             SetFetch(chilled[0]);
         }
 
-        // 냉장고를 똑바로 놓고, 냉장 재료를 빈 칸에 넣고 바로 다음 날로 넘긴다.
+        // 튀김기를 끄고, 냉장고를 똑바로 놓고, 냉장 재료를 빈 칸에 넣고 바로 다음 날로 넘긴다.
         public override void Complete()
         {
             if (day.BlindUp) day.ToggleBlind();
+            if (fryer.PowerOn) fryer.Use();
             if (!FridgePlaced()) fridge.transform.SetPositionAndRotation(skipFridgePosition, Quaternion.Euler(0f, skipFridgeYaw, 0f));
             spoilage.FindChilledOutside(chilled);
             foreach (var thing in chilled)
