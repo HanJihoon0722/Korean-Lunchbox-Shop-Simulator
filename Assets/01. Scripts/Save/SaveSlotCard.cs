@@ -25,18 +25,13 @@ namespace Dosirak.Save
         [SerializeField] private Button playButton;
         [SerializeField] private TMP_Text playText;
         [SerializeField] private Button deleteButton;
+        [SerializeField] private AskButton deleteAsk;
         [SerializeField] private TMP_Text deleteText;
         [Tooltip("삭제를 한 번 눌렀을 때 버튼 밑에 뜨는 물음.")]
         [SerializeField] private TMP_Text deleteNote;
-        [SerializeField] private Color deleteColor = new Color(0.89f, 0.86f, 0.81f);
-        [SerializeField] private Color deleteTextColor = new Color(0.17f, 0.13f, 0.09f);
-        [Tooltip("한 번 누른 뒤의 버튼 색과 글자 색.")]
-        [SerializeField] private Color askedColor = new Color(0.85f, 0.24f, 0.18f);
-        [SerializeField] private Color askedTextColor = Color.white;
 
         private int slot;
         private SaveData data;
-        private bool deleteAsked;
 
         // 칸 번호와 저장(새로 시작이면 null)을 알린다.
         public event Action<int, SaveData> Chosen;
@@ -76,9 +71,7 @@ namespace Dosirak.Save
         // 물어보는 동안 버튼이 빨개지고 밑에 물음이 뜬다.
         private void AskDelete(bool asked)
         {
-            deleteAsked = asked;
-            deleteButton.image.color = asked ? askedColor : deleteColor;
-            deleteText.color = asked ? askedTextColor : deleteTextColor;
+            deleteAsk.Asked = asked;
             deleteNote.gameObject.SetActive(asked);
             deleteNote.text = Loc.Get("save.deleteAgain");
         }
@@ -86,7 +79,7 @@ namespace Dosirak.Save
         // 한 번 더 눌러야 지운다.
         private void Delete()
         {
-            if (!deleteAsked)
+            if (!deleteAsk.Asked)
             {
                 AskDelete(true);
                 return;

@@ -24,23 +24,19 @@ namespace Dosirak.Player
         [SerializeField] private Button resumeButton;
         [SerializeField] private TMP_Text resumeText;
         [SerializeField] private Button quitButton;
+        [SerializeField] private AskButton quitAsk;
         [SerializeField] private TMP_Text quitText;
         [SerializeField] private Button titleButton;
+        [SerializeField] private AskButton titleAsk;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private MainMenu mainMenu;
         [Tooltip("메인 메뉴나 종료 버튼을 한 번 누르면 나오는 안내.")]
         [SerializeField] private TMP_Text quitNote;
-        [SerializeField] private Color buttonTextColor = new Color(0.17f, 0.13f, 0.09f);
-        [Tooltip("한 번 누른 뒤의 버튼 색과 글자 색.")]
-        [SerializeField] private Color askedColor = new Color(0.85f, 0.24f, 0.18f);
-        [SerializeField] private Color askedTextColor = Color.white;
 
         private InputAction closeMenu;
         // 지난 프레임에 자유롭게 움직이고 있었는지. PC나 건설 모드를 Esc로 닫은 그 누르기로 메뉴가 열리지 않게 한다.
         private bool wasFree;
         private bool open;
-        private bool quitAsked;
-        private bool titleAsked;
         // 메인 화면에서 설정 창으로 열려 있는지. 게임을 멈추지 않는다.
         private bool settings;
         private float timeScale;
@@ -136,25 +132,16 @@ namespace Dosirak.Player
             quitText.text = Loc.Get("pause.quit");
             titleText.text = Loc.Get("pause.toTitle");
             quitNote.text = "";
-            quitAsked = titleAsked = false;
-            Paint(quitButton, quitText, false);
-            Paint(titleButton, titleText, false);
-        }
-
-        private void Paint(Button button, TMP_Text text, bool asked)
-        {
-            button.image.color = asked ? askedColor : Color.white;
-            text.color = asked ? askedTextColor : buttonTextColor;
+            quitAsk.Asked = titleAsk.Asked = false;
         }
 
         // 하루를 마칠 때만 저장되므로 두 버튼 모두 누르면 빨개지며 알려 주고, 한 번 더 눌러야 나간다.
         private void ReturnToTitle()
         {
-            if (!titleAsked)
+            if (!titleAsk.Asked)
             {
                 ResetButtons();
-                titleAsked = true;
-                Paint(titleButton, titleText, true);
+                titleAsk.Asked = true;
                 quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
@@ -164,11 +151,10 @@ namespace Dosirak.Player
 
         private void Quit()
         {
-            if (!quitAsked)
+            if (!quitAsk.Asked)
             {
                 ResetButtons();
-                quitAsked = true;
-                Paint(quitButton, quitText, true);
+                quitAsk.Asked = true;
                 quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
