@@ -61,13 +61,21 @@ def signs():
     for k in FADED: over(k, fade, .06)
     for k in RENT_UP: over(k, lambda im: rent_wide(*im.size), 0)
     for k, old in VACANT.items(): over(k, lambda im: ghost(*im.size, old), 0)
-    over("big_food", lambda im: plate_sign(*im.size), .5); over("OppD_p0", lambda im: blade_bank(*im.size), .5)
-    new = [("bank_s", bank(1100, 190), .55)] + [("bal%d" % i, balloon(*b[3:]), .5) for i, b in enumerate(BALLOON)]
+    over("big_food", lambda im: plate_sign(*im.size), .5); over("OppD_p0", lambda im: blade_bank(*im.size), .5); over("shoe", lambda im: shoe_sign(*im.size), .4)
+    new = [("bank_s", bank(1100, 190), .55)] + [("bal%d" % i, balloon(*b[3:]), .5) for i, b in enumerate(BALLOON)] + [("cross", cross_sign(188), 0)]
     x, y = 0, 2700  # _street_signs.py가 쓰고 남은 빈자리
     for k, im, lit in sorted(new, key=lambda q: -q[1].height):
         if x + im.width + 4 > 4096: x, y = 0, y + 480
         x += x % 2; assert y + im.height < 3490, k; put(im, x, y, lit); rects[k] = [x, y, im.width, im.height, None, None]; x += im.width + 4
     json.dump(J, open(H_ + "_street_signs.json", "w", encoding="utf-8")); bc.putalpha(sm); bc.save(OUT + "T_Env_StreetSign_BC.png"); em.save(OUT + "T_Env_StreetSign_E.png")
+def shoe_sign(w, h, k=6):  # 구두수선 부스 간판. 구두 옆모습을 크게 그려 줄인다
+    W, H = w * k, h * k; im = Image.new("RGB", (W, H), GREEN); d = ImageDraw.Draw(im); text(d, (W * .04, H * .1, W * .62, H * .68), "구두수선", "BH", WHITE); text(d, (W * .06, H * .74, W * .6, H * .93), "열쇠 도장", "DH", YEL)
+    X, Y, S = W * .665, H * .16, H * .68; P = lambda *q: [(X + a * S * 1.55, Y + b * S) for a, b in q]; d.polygon(P((.02, .08), (.1, .02), (.36, .0), (.42, .1), (.56, .32), (.78, .44), (.95, .56), (1, .74), (1, .82), (.0, .82), (.03, .5)), fill=(74, 40, 22)); d.polygon(P((0, .82), (1, .82), (1, .9), (.38, .9), (.33, 1), (.0, 1)), fill=INK)
+    d.line(P((.36, .0), (.34, .3), (.62, .6), (.98, .66)), fill=(120, 74, 44), width=k * 1); [d.line(P((.44 + i * .07, .2 + i * .08), (.38 + i * .07, .3 + i * .08)), fill=CREAM, width=k) for i in range(4)]; return im.resize((w, h), Image.LANCZOS)
+def cross_sign(n, k=4):  # 횡단보도 표지. 파란 바탕의 흰 세모 안에 줄무늬를 건너는 사람이 있다
+    S = n * k; im = Image.new("RGB", (S, S), WHITE); d = ImageDraw.Draw(im); d.rounded_rectangle((S * .025, S * .025, S * .975, S * .975), S * .05, fill=BLUE); P = lambda *q: [(a * S, b * S) for a, b in q]; L = lambda w, *q: (d.line(P(*q), fill=INK, width=int(w * S), joint="curve"), [d.ellipse((a * S - w * S / 2, b * S - w * S / 2, a * S + w * S / 2, b * S + w * S / 2), fill=INK) for a, b in q])
+    d.polygon(P((.5, .09), (.93, .87), (.07, .87)), fill=WHITE); d.ellipse((S * .485, S * .285, S * .565, S * .365), fill=INK); L(.075, (.515, .42), (.495, .54)); L(.04, (.49, .56), (.56, .65), (.575, .76)); L(.04, (.485, .56), (.455, .67), (.385, .75)); L(.03, (.525, .41), (.6, .5), (.655, .51)); L(.03, (.505, .41), (.43, .47), (.4, .55))
+    [d.polygon(P((a, .79), (a + .07, .79), (a + .05, .84), (a - .03, .84)), fill=INK) for a in (.21, .34, .47, .6, .73)]; return im.resize((n, n), Image.LANCZOS)
 def plate_sign(w, h):  # 볼링장 1층 고깃집
     im = Image.new("RGB", (w, h), (92, 24, 20)); d = ImageDraw.Draw(im); text(d, (w * .03, h * .1, w * .52, h * .68), "장터한우마을", "BH", YEL, INK); text(d, (w * .06, h * .74, w * .5, h * .93), "숯불구이 갈비탕", "DH", WHITE); [photo(im, n, w * u, h * .5, h * 1.25) for n, u in (("pork", .66), ("soup", .87))]; return worn(im)
 def blade_bank(w, h): im = Image.new("RGB", (w, h), BGREEN); d = ImageDraw.Draw(im); sprout(d, w * .5, w * .42, w * .3, BYEL); vtext(d, (w * .16, w * .95, w * .84, h - w * .2), "새싹은행", "DH", WHITE); d.rectangle((0, h - w * .12, w, h), fill=BYEL); return im

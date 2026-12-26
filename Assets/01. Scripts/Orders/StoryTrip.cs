@@ -76,7 +76,7 @@ namespace Dosirak.Orders
             camHomeRotation = cam.transform.localRotation;
             yield return LowerBag();
             var script = lines();
-            screen.Open(null, speak(script), null, null, _ => finished(), story.SpeakerKey, index => Act(script[index]));
+            screen.Open(null, speak(script), null, null, _ => finished(), story, index => Act(script[index]));
         }
 
         // 봉투를 손 자리에서 바닥까지 부드럽게 옮긴다. 플레이어와 시선은 움직이지 않는다.

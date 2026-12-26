@@ -40,7 +40,6 @@ namespace Dosirak.Cooking
         private bool running;
         [Tooltip("칼날이 도는 동안 나는 모터 소리.")]
         [SerializeField] private SoundLoop motorLoop;
-        [SerializeField] private SoundData switchSound;
         private float timer;
         private float duration;
         private Item pan;
@@ -80,7 +79,6 @@ namespace Dosirak.Cooking
         {
             if (running || loaded.Count == 0 || !PanReady) return;
             running = true;
-            if (switchSound != null) switchSound.Play(transform.position);
             duration = sliceSecondsByCount[loaded.Count - 1];
             timer = duration;
         }

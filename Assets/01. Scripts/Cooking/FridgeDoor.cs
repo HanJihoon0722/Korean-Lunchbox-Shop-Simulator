@@ -1,4 +1,5 @@
-// 냉장고 문 하나. E로 열고 닫는다. 여닫이는 경첩 축으로 돌고, 미닫이는 옆으로 밀린다
+// 냉장고 문이나 가게 뒷문 하나. E로 열고 닫는다. 여닫이는 경첩 축으로 돌고, 미닫이는 옆으로 밀린다
+using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -15,6 +16,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float slideDistance = 0.62f;
         [Tooltip("다 열리거나 닫히는 데 걸리는 시간(초).")]
         [SerializeField] private float openSeconds = 0.35f;
+        [Tooltip("열기 시작할 때와 닫기 시작할 때 내는 소리. 비우면 없다. 쾅 닫히는 때는 SoundData의 delay로 맞춘다.")]
+        [SerializeField] private SoundData openSound;
+        [SerializeField] private SoundData closeSound;
 
         private Vector3 closedPosition;
         private Quaternion closedRotation;
@@ -43,12 +47,19 @@ namespace Dosirak.Cooking
         {
             if (!sliding)
             {
-                IsOpen = !IsOpen;
+                Move(!IsOpen);
                 return;
             }
             var open = OpenSlidingPane();
-            if (open != null) open.IsOpen = false;
-            else IsOpen = true;
+            if (open != null) open.Move(false);
+            else Move(true);
+        }
+
+        private void Move(bool open)
+        {
+            IsOpen = open;
+            var sound = open ? openSound : closeSound;
+            if (sound != null) sound.Play(transform.position);
         }
 
         private FridgeDoor OpenSlidingPane()

@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Dosirak.Data;
 using Dosirak.Player;
 using Dosirak.Texts;
 using TMPro;
@@ -84,6 +85,8 @@ namespace Dosirak.Orders
         [SerializeField] private AudioClip ownerLetter;
         [Tooltip("몇 글자마다 글자 소리를 내는지.")]
         [SerializeField] private int lettersPerSound = 2;
+        [Tooltip("글자 소리를 낼 때마다 높낮이에 곱하는 범위.")]
+        [SerializeField] private Vector2 letterPitchRange = new Vector2(0.94f, 1.06f);
 
         [Header("고르기 (위가 수락, 아래가 거절)")]
         [SerializeField] private GameObject choices;
@@ -109,6 +112,8 @@ namespace Dosirak.Orders
         private float timeScale;
         private bool open;
         private string guestName;
+        // 스토리 인물의 이름과 목소리. 일반 단체의 전화면 null이다.
+        private StoryOrderData story;
         private bool photo;
         // 사람을 화면에 세우지 않고 3D 장면 위에 대화 창만 띄우는지(도착 연출).
         private bool staged;
@@ -138,13 +143,14 @@ namespace Dosirak.Orders
         // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나 화면이 닫히면 answered(수락 여부)를 부른다.
         // accepted가 null이면 고르지 않고 talk만 보인 뒤 닫는다(스토리 단체).
         // onLine을 주면 3D 장면에서 나누는 대화다. 화면을 어둡게 하지도 사람 그림을 세우지도 않고, talk의 줄이 시작될 때마다 그 번호로 부른다.
-        // guestNameKey는 대화 창에 적는 이름의 키다. 주면 portrait가 검은 모습이 아니라 사진인 스토리 인물이다.
-        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, string guestNameKey = null, Action<int> onLine = null)
+        // speaker는 이름과 목소리를 가진 스토리 인물이다. 주면 portrait가 검은 모습이 아니라 사진이다.
+        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, StoryOrderData speaker = null, Action<int> onLine = null)
         {
             if (open) return;
             open = true;
-            photo = guestNameKey != null;
-            guestName = photo ? guestNameKey : "phone.guestName";
+            story = speaker;
+            photo = story != null;
+            guestName = photo ? story.SpeakerKey : "phone.guestName";
             staged = onLine != null;
             lineStarted = onLine;
             guest.gameObject.SetActive(!staged);
@@ -258,7 +264,11 @@ namespace Dosirak.Orders
             speech.ForceMeshUpdate();
             var count = speech.textInfo.characterCount;
             var shown = 0f;
-            var sounded = -lettersPerSound;
+            var storyVoice = line.Guest && story != null;
+            var sound = storyVoice ? story.LetterSound : line.Guest ? guestLetter : ownerLetter;
+            var pitch = storyVoice ? story.LetterPitch : 1f;
+            var every = storyVoice ? story.LettersPerSound : lettersPerSound;
+            var sounded = -every;
             var target = line.Guest ? 1f : 0f;
             yield return null;
             while (shown < count)
@@ -266,11 +276,11 @@ namespace Dosirak.Orders
                 shown = Pressed() ? count : shown + lettersPerSecond * Time.unscaledDeltaTime;
                 var letters = Mathf.Min(count, Mathf.FloorToInt(shown));
                 speech.maxVisibleCharacters = letters;
-                if (letters < count && letters - sounded >= lettersPerSound && !char.IsWhiteSpace(speech.textInfo.characterInfo[letters].character))
+                if (letters < count && letters - sounded >= every && !char.IsWhiteSpace(speech.textInfo.characterInfo[letters].character))
                 {
                     sounded = letters;
-                    voice.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
-                    voice.PlayOneShot(line.Guest ? guestLetter : ownerLetter);
+                    voice.pitch = pitch * UnityEngine.Random.Range(letterPitchRange.x, letterPitchRange.y);
+                    voice.PlayOneShot(sound);
                 }
                 LightGuest(Mathf.MoveTowards(guestLight, target, Time.unscaledDeltaTime / quietSeconds));
                 yield return null;

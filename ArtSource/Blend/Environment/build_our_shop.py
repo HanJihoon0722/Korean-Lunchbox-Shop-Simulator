@@ -18,6 +18,10 @@ def sidewin(M, L, xs, rng):  # 옆면 2, 3층의 작은 창
 
 def cap(M, L): M.grime(0, L / 2, T - 1.6, T, "long"); M.grime(L / 2, L, T - 1.8, T, "long"); M.box(-.04, L + .04, -.07, .2, T, T + .1, CONC, "bd")
 
+def inner_jamb(M, a, b, h, y=.11, t=.015, e=.045, d=.05):  # 뒷문 안쪽 문틀. 벽에 붙은 테두리와, 문짝 가장자리를 가리는 비스듬한 문받이
+    u = col("WHITE"); [M.paint(*q, "WHITE", "d") for q in ((a - .05, a, y, y + t, 0, h + .05), (b, b + .05, y, y + t, 0, h + .05))]; M.paint(a, b, y, y + t, h, h + .05, "WHITE", "dlr")
+    for x, s in ((a, 1), (b, -1)): c = x + s * e; fx.sq(M, [(x, y + t, 0), (c, d, 0), (c, d, h), (x, y + t, h)], (s, 1, 0), u, SIGN); fx.sq(M, [(x, d, 0), (c, d, 0), (c, d, h), (x, d, h)], (0, -1, 0), u, SIGN)
+    fx.sq(M, [(a, y + t, h), (b, y + t, h), (b, d, h - e), (a, d, h - e)], (0, 1, -1), u, SIGN); fx.sq(M, [(a, d, h - e), (b, d, h - e), (b, d, h), (a, d, h)], (0, -1, 0), u, SIGN)
 def shop_building(mats, sc):
     M = Mesh(); rng = random.Random(12)
     # 앞면. 가운데 1층은 카운터 창구라 비운다.
@@ -34,7 +38,7 @@ def shop_building(mats, sc):
     M.at(0, BD, 0, -1); M.wall(0, BD, 0, T); sidewin(M, BD, (1.5, 7.0), rng); cap(M, BD); M.at(BW, BD, -1, 0); M.wall(0, BW, 0, T); cap(M, BW); M.at(BW, D, 0, -1); M.wall(0, D - BD, 0, T); cap(M, D - BD)
     # 뒷마당 쪽 뒷면. 뒷문 자리를 비우고 작은 차양을 단다.
     M.at(W, D, -1, 0); a, b, w = 5.99, 7.07, W - BW; M.wall(0, a, 0, 2.1); M.wall(b, w, 0, 2.1); M.wall(0, w, 2.1, G); M.grime(0, a - .1, 0, 1.1, "splash"); M.busy = [(3.0, 4.2, 0, T)]
-    fx.jamb(M, a, b, 2.1, .03, .06, col("WHITE"), SIGN); fx.canopy(M, a - .24, b + .14, 2.68, .85, .2, "INK", fr=ALU)
+    fx.jamb(M, a, b, 2.1, .03, .06, col("WHITE"), SIGN); inner_jamb(M, a, b, 2.1); fx.canopy(M, a - .24, b + .14, 2.68, .85, .2, "INK", fr=ALU)
     for f in (0, 1): floorwin(M, w, G + f * FL, "punch", ALU, rng)
     duct(M, 3.6, 2.2, T + .5); M.wall(0, w, H, T); cap(M, w)
     # 옥상
@@ -63,4 +67,4 @@ def main():
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     m = [material("M_Env_Brick_Beige", "T_Env_Brick_BC.png", "T_Env_Brick_N.png"), material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png")]
     p = m + [material("M_Env_ShopSignPhoto", "T_Env_ShopSignPhoto_BC.png")]; S["STAND"].clear(); low = next(b for b in S["B"] if b["n"] == "LowShop")
-    return sc, [shop_building(p, sc), shop_sign(p, sc), S["building"](low, [material("M_Env_Brick_White", "T_Env_Brick_BC.png", "T_Env_Brick_N.png")] + m[1:], sc), back_door(sc)]
+    return sc, [shop_building(p, sc), shop_sign(p, sc), S["building"](low, [material("M_Env_Brick_White", "T_Env_Brick_BC.png", "T_Env_Brick_N.png")] + m[1:] + [material("M_Env_Leaf", "T_Env_Leaf_BC.png", alpha=True)], sc), back_door(sc)]

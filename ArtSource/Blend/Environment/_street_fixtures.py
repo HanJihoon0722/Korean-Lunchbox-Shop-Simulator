@@ -1,11 +1,11 @@
 # 거리 건물 벽에 붙는 배수관, 가스관, 배기 덕트, 환풍기, 실외기, 차양, 철문을 그리는 부품 모음. build_street.py의 Mesh에 그리고 벽은 y 0, 바깥은 -y다
-import math
+import math, random
 from mathutils import Vector as V
 
 swatch = col = None  # build_street.py가 넣어 준다
 far = False  # 플레이어가 다가가지 못하는 먼 건물이면 켠다. 가는 철망과 받침이 지글거리지 않게 단순하게 그린다
-CONC, DARKC, ALU, FRAME, STONE, ACW, TANKY, FAN = 0, 1, 2, 3, 5, 10, 12, 18
-ATLAS, SIGN = 1, 2
+CONC, DARKC, ALU, FRAME, STONE, ACW, TANKY, BROWN, FAN = 0, 1, 2, 3, 5, 10, 12, 17, 18
+ATLAS, SIGN, LEAF = 1, 2, 5
 
 def sq(M, p, out, uv, mat=ATLAS, n=None):  # out 쪽을 보게 감는다. n은 점마다의 부드러운 법선이다
     a = (V(p[1]) - V(p[0])).cross(V(p[2]) - V(p[0]))
@@ -159,3 +159,19 @@ def door(M, x, z, c, roof="GBLUE"):  # 뒷골목 집의 닫힌 철문과 차양
     canopy(M, x - .68, x + .68, 2.42, .72, .2, roof); M.at(X, Y, dx, dy, Z)
 def unit(M, x0, x1, y0, y1, z0, z1, cx):  # 바닥이나 틈에 놓인 실외기
     u = swatch(ACW); cz = (z0 + z1) / 2; r = (z1 - z0) * .39; holed(M, x0, x1, z0, z1, y0, cx, cz, r, 16, u); blades(M, cx, cz, y0, r, swatch(ALU)); M.box(x0, x1, y0, y1, z0, z1, u, "f")
+def pot(M, x, y, r, h, c, z=0):  # 위가 벌어지고 테두리가 도톰한 화분. 안에 흙이 있다
+    turn(M, (x, y, z), (0, 0, 1), [(r * .72, 0), (r * .95, h - .04), (r * 1.07, h - .04), (r * 1.07, h), (r * .92, h), (r * .9, h - .025)], 8 if far else 14, swatch(c)); turn(M, (x, y, z), (0, 0, 1), [(r * .9, h - .025), (0, h - .025)], 8 if far else 14, swatch(BROWN))
+def plant(M, x, y, z, r, h, flower=None):  # 잎 뭉치 그림을 여러 장 겹친 풀. 둥근 덩어리처럼 빛을 받는다
+    g = random.Random(int(x * 971) + int(z * 577) + int(r * 7919)); c = V((x, y, z + h * .5)); D = V((r, r, h * .5))
+    for k in range(6 if far else 13):
+        a = k * 2.4; u = -.55 + 1.4 * ((k * .618) % 1); q = math.sqrt(max(0, 1 - u * u)); n = V((q * math.cos(a), q * math.sin(a), u)); p = c + V([n[i] * D[i] * .5 for i in range(3)]); f = (n + V([g.uniform(-.5, .5) for _ in range(3)])).normalized(); _, e, w = basis(f); s = r * g.uniform(.62, .85); o = (n + V((0, 0, .5))).normalized()
+        M.quad([tuple(p + e * (i * s) + w * (j * s)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 0), (1, 0), (1, 1), (0, 1)], LEAF, [o] * 4)
+    for k in range(0 if far or not flower else 7):
+        a = k * 2.4 + .7; u = .15 + .8 * ((k * .618) % 1); q = math.sqrt(1 - u * u); n = V((q * math.cos(a), q * math.sin(a), u)); p = c + V([n[i] * D[i] * .92 for i in range(3)]); _, e, w = basis(n); s = g.uniform(.024, .034)
+        for j in range(5): t = j * 1.2566; m = p + (e * math.cos(t) + w * math.sin(t)) * s * .62; sq(M, [m + (e * math.cos(i * 1.2566) + w * math.sin(i * 1.2566)) * s * .55 for i in range(5)], n, col(flower), SIGN)
+        sq(M, [p + n * .004 + (e * math.cos(i * 1.2566) + w * math.sin(i * 1.2566)) * s * .36 for i in range(5)], n, col("YEL" if flower != "YEL" else "ORG"), SIGN)
+def lpg(M, x, y):  # 가스통. 어깨가 둥글고 위에 손잡이 테와 밸브가 있다
+    n = 14; turn(M, (x, y, 0), (0, 0, 1), [(.135, 0), (.135, .05), (.155, .07), (.155, .8), (.147, .87), (.12, .92), (.07, .95), (0, .955)], n, col("GREY"), SIGN); turn(M, (x, y, .94), (0, 0, 1), [(.1, 0), (.1, .15), (.09, .15), (.09, 0)], n, col("GREY"), SIGN)
+    turn(M, (x, y, .95), (0, 0, 1), [(.022, 0), (.022, .07), (.034, .07), (.034, .1), (0, .1)], 8, swatch(ALU)); turn(M, (x, y, .42), (0, 0, 1), [(.155, 0), (.1575, .002), (.1575, .16), (.155, .162)], n, col("WHITE"), SIGN)
+def pail(M, x, y, r, h, c):  # 뚜껑 덮인 둥근 통
+    turn(M, (x, y, 0), (0, 0, 1), [(r * .8, 0), (r * .97, h), (r * 1.06, h), (r * 1.06, h + .035), (r * .9, h + .06), (0, h + .075)], 16, col(c), SIGN); pipe(M, [(x - .07, y, h + .06), (x - .07, y, h + .12), (x + .07, y, h + .12), (x + .07, y, h + .06)], .011, col(c), SIGN)

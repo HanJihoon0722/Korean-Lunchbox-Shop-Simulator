@@ -42,6 +42,12 @@ namespace Dosirak.Data
         [SerializeField] private Texture2D portrait;
         [Tooltip("대화 창에 적는 대표의 이름(문자열 표 UI의 키).")]
         [SerializeField] private string speakerKey;
+        [Tooltip("대표가 말할 때 글자마다 내는 목소리.")]
+        [SerializeField] private AudioClip letterSound;
+        [Tooltip("목소리의 기본 높낮이. 글자마다 이 값을 가운데로 조금씩 오르내린다.")]
+        [SerializeField] private float letterPitch = 1f;
+        [Tooltip("몇 글자마다 목소리를 내는지. 목소리가 길면 늘려서 서로 겹치지 않게 한다.")]
+        [SerializeField] private int lettersPerSound = 2;
 
         [Header("주문")]
         [SerializeField] private MenuData menu;
@@ -71,6 +77,9 @@ namespace Dosirak.Data
         public int CallLevel => callLevel;
         public Texture2D Portrait => portrait;
         public string SpeakerKey => speakerKey;
+        public AudioClip LetterSound => letterSound;
+        public float LetterPitch => letterPitch;
+        public int LettersPerSound => lettersPerSound;
         public MenuData Menu => menu;
         public int Count => count;
         public string AddressKey => addressKey;

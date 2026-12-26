@@ -16,6 +16,9 @@ MonoBehaviour:
   callLevel: 0
   portrait: {fileID: 2800000, guid: 6e8b25d6cf92bf7458bebd61de95c017, type: 3}
   speakerKey: story.dojo.name
+  letterSound: {fileID: 8300000, guid: 4b3c475783068c6448927aeec4c23ca9, type: 3}
+  letterPitch: 1.1
+  lettersPerSound: 4
   menu: {fileID: 11400000, guid: 97ebbafbc035570449ed6986ce347f7a, type: 2}
   count: 30
   addressKey: story.dojo.address
@@ -177,12 +180,6 @@ MonoBehaviour:
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
-  - guest: 0
-    key: story.dojo.success10
-    act: 
-    shot: 1
-    sound: {fileID: 0}
-    silentSeconds: 0
   - guest: 1
     key: 
     act: Kick
@@ -214,9 +211,27 @@ MonoBehaviour:
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+  - guest: 0
+    key: story.dojo.success03
+    act: 
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+  - guest: 1
+    key: story.dojo.success04
+    act: Glance
+    shot: 2
+    sound: {fileID: 0}
+    silentSeconds: 0
+  - guest: 0
+    key: story.dojo.success05
+    act: 
+    shot: 2
+    sound: {fileID: 0}
+    silentSeconds: 0
   - guest: 1
     key: story.dojo.failure03
-    act: Glance
+    act: 
     shot: 3
     sound: {fileID: 0}
     silentSeconds: 0
@@ -228,30 +243,12 @@ MonoBehaviour:
     silentSeconds: 0
   - guest: 1
     key: story.dojo.failure05
-    act: Sulk
-    shot: 1
-    sound: {fileID: 0}
-    silentSeconds: 0
-  - guest: 1
-    key: story.dojo.failure06
     act: Talk
-    shot: 2
-    sound: {fileID: 0}
-    silentSeconds: 0
-  - guest: 1
-    key: story.dojo.failure07
-    act: Sulk
-    shot: 1
-    sound: {fileID: 0}
-    silentSeconds: 0
-  - guest: 0
-    key: story.dojo.failure08
-    act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
   - guest: 1
-    key: story.dojo.failure09
+    key: story.dojo.failure06
     act: Sulk
     shot: 1
     sound: {fileID: 0}

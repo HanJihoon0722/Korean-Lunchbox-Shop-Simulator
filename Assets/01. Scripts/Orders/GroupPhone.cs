@@ -243,7 +243,7 @@ namespace Dosirak.Orders
             ringer.Stop();
             if (calling != null)
             {
-                screen.Open(calling.Portrait, story.Lines(calling.Talk), null, null, _ => AnswerStory(), calling.SpeakerKey);
+                screen.Open(calling.Portrait, story.Lines(calling.Talk), null, null, _ => AnswerStory(), calling);
                 return;
             }
             calledToday = true;
