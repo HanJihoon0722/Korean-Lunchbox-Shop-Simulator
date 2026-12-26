@@ -43,7 +43,7 @@ namespace Dosirak.Player
         [SerializeField] private Row[] rows;
         [SerializeField] private Button applyButton;
         [SerializeField] private TMP_Text applyText;
-        [Tooltip("적용해야 한다는 안내와 적용했다는 알림.")]
+        [Tooltip("적용했다는 알림. 값을 다시 고르면 지운다.")]
         [SerializeField] private TMP_Text note;
         [SerializeField] private Color normalColor = new Color(0.169f, 0.129f, 0.09f);
         [Tooltip("골랐지만 아직 적용하지 않은 값의 글자색.")]
@@ -127,7 +127,7 @@ namespace Dosirak.Player
             var i = (int)option;
             picked[i] = Mathf.Clamp(picked[i] + direction, 0, Count(option) - 1);
             Refresh();
-            note.text = applyButton.interactable ? Loc.Get("graphics.pending") : "";
+            note.text = "";
         }
 
         private void ApplyPicked()
