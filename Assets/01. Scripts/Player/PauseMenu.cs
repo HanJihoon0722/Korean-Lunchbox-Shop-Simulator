@@ -1,4 +1,4 @@
-// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 음량 조절, 메인 화면으로, 게임 종료를 보인다. 메인 화면에서는 음량만 있는 설정 창으로 쓴다
+// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 음량 조절, 메인 메뉴, 게임 종료를 보인다. 메인 화면에서는 음량만 있는 설정 창으로 쓴다
 using Dosirak.Audio;
 using Dosirak.Save;
 using Dosirak.Texts;
@@ -28,8 +28,12 @@ namespace Dosirak.Player
         [SerializeField] private Button titleButton;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private MainMenu mainMenu;
-        [Tooltip("메인 화면으로나 종료 버튼을 한 번 누르면 나오는 안내.")]
+        [Tooltip("메인 메뉴나 종료 버튼을 한 번 누르면 나오는 안내.")]
         [SerializeField] private TMP_Text quitNote;
+        [SerializeField] private Color buttonTextColor = new Color(0.17f, 0.13f, 0.09f);
+        [Tooltip("한 번 누른 뒤의 버튼 색과 글자 색.")]
+        [SerializeField] private Color askedColor = new Color(0.85f, 0.24f, 0.18f);
+        [SerializeField] private Color askedTextColor = Color.white;
 
         private InputAction closeMenu;
         // 지난 프레임에 자유롭게 움직이고 있었는지. PC나 건설 모드를 Esc로 닫은 그 누르기로 메뉴가 열리지 않게 한다.
@@ -129,22 +133,29 @@ namespace Dosirak.Player
 
         private void ResetButtons()
         {
-            quitAsked = titleAsked = false;
             quitText.text = Loc.Get("pause.quit");
             titleText.text = Loc.Get("pause.toTitle");
+            quitNote.text = "";
+            quitAsked = titleAsked = false;
+            Paint(quitButton, quitText, false);
+            Paint(titleButton, titleText, false);
         }
 
-        // 하루를 마칠 때만 저장되므로 지금 나가면 오늘 한 일이 사라진다. 두 버튼 모두 한 번 더 눌러야 나간다.
-        private string LeaveNote => Loc.Get(SaveSession.Slot < 0 ? "pause.quitNote" : SaveFiles.Exists(SaveSession.Slot) ? "pause.noteToday" : "pause.noteFirstDay");
+        private void Paint(Button button, TMP_Text text, bool asked)
+        {
+            button.image.color = asked ? askedColor : Color.white;
+            text.color = asked ? askedTextColor : buttonTextColor;
+        }
 
+        // 하루를 마칠 때만 저장되므로 두 버튼 모두 누르면 빨개지며 묻고, 한 번 더 눌러야 나간다.
         private void ReturnToTitle()
         {
             if (!titleAsked)
             {
                 ResetButtons();
                 titleAsked = true;
-                titleText.text = Loc.Get("pause.again");
-                quitNote.text = LeaveNote;
+                Paint(titleButton, titleText, true);
+                quitNote.text = Loc.Get("pause.askTitle");
                 return;
             }
             volumes.Save();
@@ -157,8 +168,8 @@ namespace Dosirak.Player
             {
                 ResetButtons();
                 quitAsked = true;
-                quitText.text = Loc.Get("pause.quitAgain");
-                quitNote.text = LeaveNote;
+                Paint(quitButton, quitText, true);
+                quitNote.text = Loc.Get("pause.askQuit");
                 return;
             }
             volumes.Save();

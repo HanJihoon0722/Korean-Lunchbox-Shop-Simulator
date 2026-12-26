@@ -97,7 +97,7 @@ namespace Dosirak.Save
             cover.blocksRaycasts = false;
         }
 
-        // Esc 메뉴의 "메인 화면으로".
+        // Esc 메뉴의 "메인 메뉴".
         public void ReturnToTitle() => Leave(() => SaveSession.ToTitle());
 
         private void OpenSlots()
