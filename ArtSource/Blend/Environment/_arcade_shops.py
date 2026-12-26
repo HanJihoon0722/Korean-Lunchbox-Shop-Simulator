@@ -65,7 +65,10 @@ def shutter(w, t, L, h0=0.0, h1=2.05):
     for s in (-1, 1): w.slab(t + s * (L / 2 + .03), 0, .06, h1, .06, "frame")
 
 
-def window(w, t, no, L=1.8, h=.85, H=1.2, pal="frame"): w.frame(t, L, h, h + H, pal); w.panel(t, h, L, H, .034, "win" + no)
+def window(w, t, no, L=1.8, h=.85, H=1.2, pal="frame"): w.frame(t, L, h, h + H, pal); w.panel(t, h, L, H, .034, "pw" + no if "pw" + no in UV else "win" + no)
+def pic(w, t, h, W_, name, frame=None, d=.004):
+    # 사진이나 안내판. 높이는 그림 비율을 따른다. 액자가 없으면 벽에 붙인 종이다
+    H = W_ * UV[name][5]; w.board(t, h, W_, H, name, frame, d=.025) if frame else w.panel(t, h, W_, H, d, name)
 
 
 # --- 물건 ---
@@ -288,9 +291,9 @@ def s101(w, t, k):  # 문구점: 초록 줄무늬 차양, 뽑기 기계, 완구 
 def s103(w, t, k):  # 열쇠: 반쯤 올린 셔터와 열쇠 판, 작은 카운터
     shutter(w, t + k * .2, 2.2, 1.0, 1.98); w.slab(t + k * .2, 0, 2.2, .8, .34, "yellow", col=True); w.slab(t + k * .2, .8, 2.3, .04, .4, "chrome"); w.panel(t + k * .2, .84, 2.1, .16, .02, "dwood"); w.board(t - k * 1.45, .95, .8, .8, "keys", "dwood"); fas(w, t + k * .2, "103", 2.4, 2.17); blade(w, t + k * 1.55, "v103"); plate(w, t - k * 1.45, "103", 1.95); stool(w.m, *w.p(t + k * .7, 0, .62), "blue"); [w.m.asset("padlock_1", w.p(t + k * .2 - .8 + g * .13, .84, .2), yawof(w) + rnd.uniform(-20, 20), 1.1, False) for g in range(5)]; w.m.asset("screwdriver_mp_1", w.p(t + k * .2 + .3, .842, .25), 60, .8, False)
 def s104(w, t, k):  # 사진관: 짙은 나무 벽에 금색 글자, 액자
-    clad(w, t - 1.75, t + 1.75, .1, 2.62, "plankd", .6, 1.26); plankdoor(w, t + k * .95, "plank"); letters(w, t - k * .45, "104", 2.3, 2.14); [w.board(t - k * (.05 + i * .55), 1.02 + (i % 2) * .1, .42, .56, "face%d" % i, "gold", .06) for i in range(3)]; blade(w, t + k * 1.62, "v104"); plate(w, t - k * 1.55, "104", 1.8)
+    clad(w, t - 1.75, t + 1.75, .1, 2.62, "plankd", .6, 1.26); plankdoor(w, t + k * .95, "plank"); letters(w, t - k * .45, "104", 2.3, 2.14); [w.board(t - k * (.05 + i * .55), 1.02 + (i % 2) * .1, .42, .56, "face%d" % i, "gold", .06) for i in range(3)]; blade(w, t + k * 1.62, "v104"); plate(w, t - k * 1.55, "104", 1.8); pic(w, t + k * 2.4, 1.3, .72, "p_camera", "black")
 def s105(w, t, k):  # 이발관: 흰 타일, 양쪽 이발관 등
-    clad(w, t - 1.8, t + 1.8, .1, 2.1, "tilew", .6, .6); front(w).door(t + k * .9, "blue", None); window(w, t - k * .7, "105", 1.7, 1.02, 1.0); fas(w, t, "105", 3.2); barber(w, t + k * 1.62); barber(w, t - k * 1.72); plate(front(w, .03), t + k * .9, "105", 1.89)
+    clad(w, t - 1.8, t + 1.8, .1, 2.1, "tilew", .6, .6); front(w).door(t + k * .9, "blue", None); window(w, t - k * .7, "105", 1.7, 1.02, 1.0); fas(w, t, "105", 3.2); barber(w, t + k * 1.62); barber(w, t - k * 1.72); plate(w, t + k * 2.02, "105", 1.6)
 def s106(w, t, k):  # 네일: 분홍 타일에 화분
     clad(w, t - 1.75, t + 1.75, .1, 2.1, "tilep", .6, .6); front(w).door(t + k * .9, "white", None); window(w, t - k * .75, "106", 1.6, .95, 1.07, "white"); fas(w, t, "106", 2.6, 2.16); plate(w, t + k * 1.58, "106", 1.7); plant(w.m, *w.p(t + k * .1, 0, .24), .8)
 def s107(w, t, k):  # 세탁소: 알루미늄 미닫이, 세탁물 봉
@@ -330,7 +333,7 @@ def s202(w, t, k):  # 발레: 앞면 전체를 하얀 판과 분홍 굽도리로
     x = t + k * .22; w.slab(x, 1.62, .07, .11, .02, "gold", d0=.026); w.m.tube([w.p(x, 1.67, .04), w.p(x, 1.67, .12), w.p(x, 1.71, .12)], .008, "gold", 6); w.m.lathe(w.p(x, 1.7, .12), [(0, 0), (.035, .004), (.062, .035), (.068, .065), (.058, .1), (.03, .125), (0, .13)], "cream", 16)
     plant(w.m, *w.p(x, 0, .2), .7); bx = win - k * .15; w.slab(bx, .3, .95, .04, .24, "white", d0=.05, skip=""); [w.slab(bx + e, 0, .04, .3, .22, "white", d0=.06, skip="d") for e in (-.42, .42)]
     for g, c in enumerate(("pink", "white", "pink")): pair(w, bx - .3 + g * .3, .34, .17, c, .78, sole="cream", lace=False)
-    w.m.solid(*mm(w.p(bx - .48, 0, 0), w.p(bx + .48, .5, .3))); q = [w.p(door + a, .006, d) for a, d in ((-.42, .56), (.42, .56), (.42, .08), (-.42, .08))]; w.m.quad(*(q if -(q[1] - q[0]).cross(q[3] - q[0]).y > 0 else [q[1], q[0], q[3], q[2]]), ATLAS, "fab6"); plate(f, t + k * 1.55, "202", 1.55)
+    w.m.solid(*mm(w.p(bx - .48, 0, 0), w.p(bx + .48, .5, .3))); plate(f, t + k * 1.55, "202", 1.55); [pic(w, t - k * a, 1.0, .5, n, "gold") for a, n in ((2.2, "p_ballet"), (2.84, "p_pointe"))]
 
 
 def s203(w, t, k):  # 코딩: 검은 벽과 화면들
@@ -338,7 +341,7 @@ def s203(w, t, k):  # 코딩: 검은 벽과 화면들
 def s204(w, t, k):  # 수학: 빨간 벽돌
     clad(w, t - 1.8, t + 1.8, .1, 2.12, "brickw", .5, .5); front(w).door(t + k * .9, "white", None); window(w, t - k * .85, "204", 1.7, .95, 1.07, "white"); fas(w, t, "204", 3.2); plate(w, t + k * 1.6, "204", 1.6)
 def s205(w, t, k):  # 바둑: 밝은 나무와 살창, 밖에 바둑판
-    clad(w, t - 1.75, t + 1.75, .1, 2.12, "plankl", .6, 1.2); plankdoor(w, t + k * .95, "plankd"); letters(w, t, "205", 2.7, 2.17, .01); blade(w, t + k * 1.62, "v205"); w.frame(t - k * .55, 1.7, .95, 2.02, "dwood", d=.07); w.panel(t - k * .55, .95, 1.7, 1.07, .04, "win205"); c = w.p(t - k * .6, 0, .42)
+    clad(w, t - 1.75, t + 1.75, .1, 2.12, "plankl", .6, 1.2); plankdoor(w, t + k * .95, "plankd"); letters(w, t, "205", 2.7, 2.17, .01); blade(w, t + k * 1.62, "v205"); w.frame(t - k * .55, 1.7, .95, 2.02, "dwood", d=.07); w.panel(t - k * .55, .95, 1.7, 1.07, .04, "pw205"); c = w.p(t - k * .6, 0, .42)
     w.m.box((c.x - .2, c.y + .3, c.z - .2), (c.x + .2, c.y + .42, c.z + .2), "wood"); [w.m.box((c.x + a - .02, c.y, c.z + b - .02), (c.x + a + .02, c.y + .3, c.z + b + .02), "dwood", skip="td", col=False) for a in (-.16, .16) for b in (-.16, .16)]; [w.m.lathe(V(c.x - .14 + rnd.randrange(8) * .04, c.y + .42, c.z - .14 + rnd.randrange(8) * .04), [(.016, 0), (.014, .008), (0, .01)], ("black", "white")[i % 2], 8) for i in range(12)]; [stool(w.m, *w.p(t - k * .6 + a, 0, .3), "green") for a in (-.46, .46)]; plate(w, t - k * 1.6, "205", 1.7)
 def s208(w, t, k):  # 미술: 벽에 건 그림들과 이젤
     front(w).door(t + k * .9, "mint", None); [w.board(t - k * (-.05 + (i % 3) * .66) - k * .2, .98 + (i // 3) * .54 + rnd.uniform(-.02, .02), .5, .39, "paint%d" % i, ("wood", "red", "blue", "yellow", "green", "purple")[i], .035) for i in range(6)]; fas(w, t, "208", 3.0, 2.18); blade(w, t + k * 1.66, "v208", 1.1); plate(w, t + k * .2, "208", 1.9)
@@ -346,9 +349,9 @@ def s208(w, t, k):  # 미술: 벽에 건 그림들과 이젤
 def s209(w, t, k):  # 서당: 짙은 나무와 한지 문
     clad(w, t - 1.75, t + 1.75, .1, 2.12, "plankd", .6, 1.2); slide(front(w), t + k * .85, "lattice", 1.4); window(w, t - k * .85, "209", 1.4, .9, 1.1, "dwood"); fas(w, t, "209", 2.9, 2.16); shoes(w, t - k * .85, 1.0, 2); plate(w, t + k * 1.82, "209", 1.6)
 def s210(w, t, k):  # 주산: 내린 셔터(오늘은 쉬는 날)
-    shutter(w, t - k * .3, 2.4, 0, 2.02); fas(w, t - k * .3, "210", 2.9, 2.17); blade(w, t + k * 1.5, "v210"); plate(w, t + k * 1.2, "210", 1.6)
+    shutter(w, t - k * .3, 2.4, 0, 2.02); fas(w, t - k * .3, "210", 2.9, 2.17); blade(w, t + k * 1.5, "v210"); plate(w, t + k * 1.2, "210", 1.6); pic(w, t - k * .62, .7, .72, "p_abacus", d=.04)
 def s211(w, t, k):  # 논술: 밖에 내놓은 책장
-    w.door(t + k * .9, "wood", "no211"); shelfbooks(w, t - k * .85, 1.5, 5); fas(w, t, "211", 3.1, 2.14); w.slab(t - k * .85, 1.76, .5, .03, .2, "wood"); carton(w.m, *w.p(t - k * 1.2, 1.745, .13), .3, .2, .2, math.degrees(math.atan2(w.r.z, w.r.x)))
+    w.door(t + k * .9, "wood", "no211"); pic(w, t + k * 1.98, .95, .56, "p_pen", "dwood"); shelfbooks(w, t - k * .85, 1.5, 5); fas(w, t, "211", 3.1, 2.14); w.slab(t - k * .85, 1.76, .5, .03, .2, "wood"); carton(w.m, *w.p(t - k * 1.2, 1.745, .13), .3, .2, .2, math.degrees(math.atan2(w.r.z, w.r.x)))
 
 
 def shop(w, t, no, color=None, flip=False): globals()["s" + no](w, t, 1 if flip else -1)

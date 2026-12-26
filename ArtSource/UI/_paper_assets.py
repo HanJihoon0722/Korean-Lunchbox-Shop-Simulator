@@ -69,3 +69,16 @@ def hanji(name, w, h, radius=26, lip=7, pad=20):
         layer = color.convert("RGBA"); layer.putalpha(mask); im.alpha_composite(layer)
     im.save(os.path.join(OUT, name)); print(name, im.size)
 hanji("T_UI_HanjiButton.png", 960, 232); hanji("T_UI_HanjiPanel.png", 980, 1360, 36, 9)
+
+def pencircle(name, w, h):
+    """볼펜으로 글자를 두 바퀴쯤 휘갈겨 두른 동그라미. 첫 획과 끝 획이 어긋나 삐져나온다"""
+    r = random.Random(12); ink = Image.new("L", (w * S, h * S), 0); d = ImageDraw.Draw(ink); n = 700; pts = []
+    for i in range(n):
+        t = i / n; a = math.radians(-128 - 672 * t); k = 1 + .045 * math.sin(a * 1.7 + 1) - .07 * t + (.16 * ((t - .93) / .07) ** 2 if t > .93 else 0)
+        pts.append((w * S * (.5 + .43 * k * math.cos(a) + .012 * math.sin(3 * a)), h * S * (.5 - .37 * k * math.sin(a) + .018 * math.cos(2 * a + t * 3) + .03 * t)))
+    for i, (x, y) in enumerate(pts[:-1]):
+        t = i / n; q = 9.5 + 1.8 * math.sin(t * 23) + 1.1 * math.sin(t * 61); q *= min(1, t * 30 + .3, (1 - t) * 14 + .15); x2, y2 = pts[i + 1]
+        d.line((x, y, x2, y2), fill=255, width=max(2, round(q * S / 2))); e = q * S / 4; d.ellipse((x - e, y - e, x + e, y + e), fill=255)
+    m = ink.resize((w, h), Image.LANCZOS); g = Image.new("L", (w, h)); g.putdata([r.randint(196, 255) for _ in range(w * h)]); m = ImageChops.multiply(m, g.filter(ImageFilter.GaussianBlur(.6)))
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 0)); im.putalpha(m); im.save(os.path.join(OUT, name)); print(name, im.size)
+pencircle("T_UI_PenCircle.png", 640, 200)

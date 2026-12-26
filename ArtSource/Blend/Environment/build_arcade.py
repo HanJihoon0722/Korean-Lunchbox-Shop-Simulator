@@ -4,9 +4,11 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else "C:/Unity_Projects/Korean-Lunchbox-Shop-Simulator/ArtSource/Blend/Environment"
 UV = json.load(open(HERE + "/_arcade_atlas.json"))
-MATS = ["M_Env_Arcade", "M_Env_Terrazzo", "M_Env_TerrazzoDark", "M_Env_ArcadeGlass", "M_Env_ArcadeSticker", "M_Env_ArcadeLight", "M_Env_ArcadeB", "M_Env_ArcadeBSticker", "M_Env_StoneWall", "M_Env_ArcadeC", "M_Env_ArcadeD"]
-ATLAS, TER, DARK, GLASS, STICK, LIGHT, ATLB, STICKB, STONE, ATLC, ATLD = range(11)
-page = lambda name, mat=0: (ATLC if name in SW else (ATLAS, ATLB, ATLC, ATLD)[UV[name][4]]) if mat == 0 else STICKB if mat == 4 and UV[name][4] else mat  # 그림이 든 장에 맞는 재질을 고른다
+MATS = ["M_Env_Arcade", "M_Env_Terrazzo", "M_Env_TerrazzoDark", "M_Env_ArcadeGlass", "M_Env_ArcadeSticker", "M_Env_ArcadeLight", "M_Env_ArcadeB", "M_Env_ArcadeBSticker", "M_Env_StoneWall", "M_Env_ArcadeC", "M_Env_ArcadeD", "M_Env_ArcadeView", "M_Env_ArcadePhoto"]
+ATLAS, TER, DARK, GLASS, STICK, LIGHT, ATLB, STICKB, STONE, ATLC, ATLD, VIEW, PHOTO = range(13)
+UV["street"] = [0, 0, 1, 1, 0]  # _arcade_view_texture.py가 만든 한 장. 빛을 받지 않는 재질(VIEW)로만 쓴다
+UV.update(json.load(open(HERE + "/_arcade_photo.json")))  # _arcade_photo_texture.py가 만든 사진과 안내판
+page = lambda name, mat=0: (ATLC if name in SW else (ATLAS, ATLB, ATLC, ATLD, PHOTO)[UV[name][4]]) if mat == 0 else STICKB if mat == 4 and UV[name][4] else mat  # 그림이 든 장에 맞는 재질을 고른다
 SW = {k[3:]: v for k, v in UV.items() if k.startswith("sw:")}  # 색 이름마다 1m짜리 질감
 GRAIN = ("wood", "dwood", "chrome", "frame", "door", "dark", "grey", "rail", "gold", "kraft")  # 결이 있는 것은 긴 쪽을 따라간다
 ASSETS = json.load(open(HERE + "/_arcade_assets.json")); uvr = random.Random(5)
@@ -303,7 +305,7 @@ def desk(m, x, y, z, w=.9, d=.5, h=.68, pal="wood"): m.asset("Table06" if w > .8
 def wet(m, x, y, z, w):
     # 접이식 노란 안내판. 두 판이 꼭대기 손잡이에서 맞물린다
     c, r, n, u, h = V(x, y, z), V(1, 0, 0), V(0, 0, -1), V(0, 1, 0), .6
-    for g in (1, -1): a, b, k = r * (w * g), n * (.16 * g), n * (.013 * g); m.plate([c - a + b, c + a + b, c + a + k + u * h, c - a + k + u * h], .018, "wet", "yellow")
+    for g in (1, -1): a, b, k = r * (w * g), n * (.16 * g), n * (.013 * g); m.plate([c - a + b, c + a + b, c + a + k + u * h, c - a + k + u * h], .018, "wetsign", "yellow")
     m.obox(c + u * (h - .012) - n * .018, r, u, n, w * 2 + .012, .035, .036, "yellow"); m.tube([c - r * .05 + u * (h + .015), c - r * .05 + u * (h + .06), c + r * .05 + u * (h + .06), c + r * .05 + u * (h + .015)], .008, "yellow"); m.tube([c + n * .1 + u * .22, c - n * .1 + u * .22], .004, "black", 5)
     m.solid((x - w, y, z - .16), (x + w, y + h, z + .16))
 
@@ -352,6 +354,7 @@ def piano(m, x, y, z):
 
 
 exec(compile(open(HERE + "/_arcade_shops.py", encoding="utf-8").read(), "_arcade_shops.py", "exec"))
+exec(compile(open(HERE + "/_arcade_wc.py", encoding="utf-8").read(), "_arcade_wc.py", "exec"))
 # --- 1층 ---
 N, Sx = V(0, 0, -1), V(0, 0, 1)
 f1 = Mesh("SM_Env_ArcadeF1"); shell(f1, 0, True)
@@ -363,7 +366,7 @@ if aN.r.x > 0: aN.o = V(0, 0, W); bN.o = V(0, 0, 12 + W)
 def tx(w, x): return (V(x, w.o.y, w.o.z) - w.o).dot(w.r)
 def span(w, x0, x1): return tuple(sorted((tx(w, x0), tx(w, x1))))
 food = span(aS, 14, 18.6)
-outer(f1, 0, aS, 24, [(food[0], food[1], 2.4)]); outer(f1, 0, bN, 24, [])
+outer(f1, 0, aS, 24, [(food[0], food[1], 2.4)]); wd_ = tuple(sorted(tx(bN, x) for x in WC["door"])); outer(f1, 0, bN, 24, [(*wd_, 2.05)])
 east = Wall(f1, V(24, 0, 0), V(-1, 0, 0)); east.o = V(24, 0, 0) if east.r.z > 0 else V(24, 0, 12 + W)
 west = Wall(f1, V(0, 0, 0), V(1, 0, 0)); west.o = V(0, 0, 0) if west.r.z > 0 else V(0, 0, 12)
 tz = lambda w, z: (V(w.o.x, w.o.y, z) - w.o).dot(w.r)
@@ -371,8 +374,8 @@ outer(f1, 0, east, 12 + W, []); outer(f1, 0, west, 12, [])
 for w, x0, x1 in ((aN, W, 10.8), (aN, 13.2, 21.6), (bS, W, 10.8), (bS, 13.2, 21.6)): w.base(*span(w, x0, x1))
 def side(m, x, z0, z1, n, y): w = Wall(m, V(x, y, z0), V(n, 0, 0)); w.o = V(x, y, z0) if w.r.z > 0 else V(x, y, z1); w.base(-.015, z1 - z0 + .015); return w
 mW, mE, eW, wE = side(f1, 13.2, W, 12, -1, 0), side(f1, 10.8, W, 12, 1, 0), side(f1, 21.6, W, 12, 1, 0), side(f1, W, W, 12, -1, 0)
-# 정문: 바깥이 환하게 비치는 유리문
-t = tz(east, 1.2); east.frame(t, 1.9, 0, 2.2, "frame", d=.07); east.panel(t, .02, 1.9, 2.18, .012, "exterior", LIGHT); east.slab(t, 0, .06, 2.2, .06, "frame"); east.slab(t, .02, 1.9, .1, .05, "frame")
+# 정문: 바깥 거리가 흐릿하게 비치는 유리문
+t = tz(east, 1.2); east.frame(t, 1.9, 0, 2.2, "frame", d=.07); east.panel(t, .02, 1.9, 2.18, .012, "street", VIEW); [east.panel(t + e * .47, 1.36, .34, .136, .014, "glassPull", STICK) for e in (-1, 1)]; east.slab(t, 0, .06, 2.2, .06, "frame"); east.slab(t, .02, 1.9, .1, .05, "frame")
 for k in (-.12, .12): east.slab(t + k, .85, .035, .5, .09, "chrome")
 east.board(t, 2.32, .66, .23, "exit", d=.05)
 east.board(tz(east, 3.9), .75, 1.5, 1.5, "board", "chrome"); f1.quad(V(23.3, .004, .55), V(22.2, .004, .55), V(22.2, .004, 1.85), V(23.3, .004, 1.85), ATLAS, "dark")
@@ -380,7 +383,7 @@ shop(aS, tx(aS, 21.3), "101", "blue"); shop(aS, tx(aS, 11), "103"); shop(aS, tx(
 P = glassfront(f1, aS, *food, 3.4, "ter", "cream", "102", "glassFood", food[0] + 1.0)
 fas(aS, food[0] + 2.7, "102", 3.0); awning(aS, food[0] + 3.0, 3.0, "stripeR", 2.12, .42); aframe(f1, 18.95, 0, .42, 0, 100); aS.board(food[0] - .3, 1.55, .32, .144, "no102", d=.012)
 f1.box((14.4, 0, -3.3), (18.2, .95, -2.7), "red"); f1.box((14.3, .95, -3.35), (18.3, .99, -2.65), "chrome", col=False)
-r = Wall(f1, V(24, 0, -3.6), Sx); r.board(tx(r, 16.3), 1.45, 1.4, .7, "menu")
+r = Wall(f1, V(24, 0, -3.6), Sx); r.board(tx(r, 16.3), 1.42, 2.8, .8, "foodmenu", "red"); [pic(aS, food[0] + 3.0 + (i - 1) * .74, .42, .64, "food%d" % i, d=-.086) for i in range(3)]
 for x in (14.9, 15.6, 16.3): f1.cyl(V(x, .99, -3), .2, .1, "chrome", 16); f1.cyl(V(x, 1.085, -3), .18, .01, ("red", "orange", "cream")[int((x - 14.8) / .7)], 16)
 f1.asset("Refrigerator01", V(18.2, 0, -2.25), -90, .85); f1.asset("MicrowaveOven01", V(17.75, .99, -3.0), 180, .85, False)
 for x in (15.2, 17.2):
@@ -389,7 +392,7 @@ for x in (15.2, 17.2):
 shop(aN, tx(aN, 17.4), "105"); shop(aN, tx(aN, 6.6), "106", "pink", True)
 shop(bS, tx(bS, 17.4), "107", "blue"); shop(bS, tx(bS, 6.6), "108", "green", True)
 shop(bN, tx(bN, 20), "109", "red"); shop(bN, tx(bN, 13.4), "110", "dwood", True); shop(bN, tx(bN, 7), "111", "purple")
-bN.door(tx(bN, 2.2)); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05)
+bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); wc(f1, 0)
 wd = tz(west, 6.4); west.door(wd, "dwood"); west.board(wd, 2.2, .6, .21, "office", d=.05); west.board(tz(west, 3.9), 1.0, 1.1, 1.1, "board", "chrome")
 for w, t in ((aS, tx(aS, 13.4)), (bN, tx(bN, 16.8)), (west, tz(west, 7.6))): extinguisher(w, t)
 bench(mW, 5.2); bench(aN, tx(aN, 9.4), L=1.0)
@@ -475,25 +478,25 @@ st.solid((XL, 0, ZM - .05), (X0, 1.0, ZM + .05)); st.solid((XL, 1, ZM - .04), (-
 f2 = Mesh("SM_Env_ArcadeF2"); Y = H2; shell(f2, Y, False)
 f2.solid((0, Y - .5, 0), (24, Y, 12 + W)); f2.solid((-.2, Y + CEIL, -.2), (24.2, Y + CEIL + .2, 14.6)); f1.solid((0, CEIL, 0), (24, CEIL + .1, 14.4))
 aS = Wall(f2, V(24 if Wall(f2, V(0, 0, 0), Sx).r.x < 0 else 0, Y, 0), Sx); aN = Wall(f2, V(0 if aS.r.x < 0 else 24, Y, W), N); bS = Wall(f2, V(aS.o.x, Y, 12), Sx); bN = Wall(f2, V(aN.o.x, Y, 12 + W), N)
-dj = span(aS, 13.4, 19.8); pn = span(aS, 5.6, 9.8); en = span(bN, 2.4, 6.8)
-outer(f2, Y, aS, 24, [(*dj, 2.4), (*pn, 2.4)]); outer(f2, Y, bN, 24, [(*en, 2.4)])
+dj = span(aS, 13.4, 19.8); pn = span(aS, 5.6, 9.8); en = span(bN, 4.1, 8.3)
+outer(f2, Y, aS, 24, [(*dj, 2.4), (*pn, 2.4)]); outer(f2, Y, bN, 24, [(*en, 2.4), (*wd_, 2.05)]); bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); wc(f2, Y); f2.solid((.1, Y - .5, 14.4), (3.9, Y, 18.4))
 east = Wall(f2, V(24, Y, east.o.z), V(-1, 0, 0)); west = Wall(f2, V(0, Y, west.o.z), V(1, 0, 0)); outer(f2, Y, east, 12 + W, []); outer(f2, Y, west, 12, [])
 for w in (aN, bS): w.base(*span(w, W, 21.6))
 eW, wE = side(f2, 21.6, W, 12, 1, Y), side(f2, W, W, 12, -1, Y)
-P = glassfront(f2, bN, *en, 3.4, "blue", "roomblue", "201", "glassEng", en[0] + .9); fas(bN, en[0] + 2.4, "201", 3.0); banner(f2, 7.2, Y, 14.08, 1, 50); bN.board(en[0] - .3, 1.55, .32, .144, "no201", d=.012)
-r = Wall(f2, V(bN.o.x, Y, 14.4 + 3.6), N); r.board(tx(r, 4.6), .95, 1.9, .95, "abc", "wood"); r.panel(tx(r, 6.1), 1.0, .5, .7, .004, "post8")
-for x in (3.3, 4.6, 5.9):
+P = glassfront(f2, bN, *en, 3.4, "blue", "roomblue", "201", "glassEng", en[0] + .9); fas(bN, en[0] + 2.4, "201", 3.0); banner(f2, 8.75, Y, 14.08, 1, 50); bN.board(en[0] - .3, 1.55, .32, .144, "no201", d=.012)
+r = Wall(f2, V(bN.o.x, Y, 14.4 + 3.6), N); r.board(tx(r, 6.0), .95, 1.9, .95, "abc", "wood"); pic(r, tx(r, 7.55), .95, .72, "p_bus", "dwood")
+for x in (4.9, 6.1, 7.3):
     for z in (15.4, 16.5): desk(f2, x, Y, z, .7, .45); chair(f2, x, Y, z - .38, "yellow", .85, -1)
 P = glassfront(f2, aS, *pn, 3.4, "wood", "roompink", "207", "glassPiano", pn[1] - .9); fas(aS, pn[0] + 1.8, "207", 2.9); banner(f2, 10.2, Y, .32, 8, 130); aS.board(pn[1] + .3, 1.55, .32, .144, "no207", d=.012)
-piano(f2, 6.6, Y, -3.3); piano(f2, 8.6, Y, -3.3); r = Wall(f2, V(aS.o.x, Y, -3.6), Sx); r.board(tx(r, 7.6), 1.5, 1.3, .65, "note")
+piano(f2, 6.6, Y, -3.3); piano(f2, 8.6, Y, -3.3); r = Wall(f2, V(aS.o.x, Y, -3.6), Sx); r.board(tx(r, 7.0), 1.5, 1.3, .65, "note"); pic(r, tx(r, 8.55), 1.42, 1.15, "p_piano", "black")
 shop(aS, tx(aS, 2.6), "208", "mint"); shop(aN, tx(aN, 18.2), "205", "wood"); shop(aN, tx(aN, 11.6), "210", "orange", True); shop(aN, tx(aN, 5.4), "209", "dwood")
 shop(bN, tx(bN, 11), "202", "pink"); shop(bN, tx(bN, 18), "211", "green", True); shop(bS, tx(bS, 6.4), "203", "blue"); shop(bS, tx(bS, 14.6), "204", "green", True)
-extinguisher(bN, tx(bN, 8.0)); extinguisher(aS, tx(aS, 11.6)); extinguisher(east, tz(east, 7))
+extinguisher(bN, tx(bN, 3.45)); extinguisher(aS, tx(aS, 11.6)); extinguisher(east, tz(east, 7))
 bench(east, tz(east, 10.4)); bench(aN, tx(aN, 15.2), L=1.1); shoes(aS, tx(aS, 12.3), 1.2); put(bN, tx(bN, 20.2), "Drawer23"); put(wE, tz(wE, 7.6), "Drawer26"); put(east, tz(east, 8.6), "Closet31", .95); put(aN, tx(aN, 21.0), "Drawer11", .9); put(aN, tx(aN, 20.85), "pc_monitor_mp_1", .85, .76, col=False); put(west, tz(west, 1.2), "clock_1", 1, 1.75, .002, col=False); put(east, tz(east, 13.2), "clock_1", 1, 1.75, .002, col=False); wet(f2, 22.9, Y, 5.7, .15)
 for x, z in ((23.6, 13.95), (.4, 3.4), (13.6, 2.1)): plant(f2, x, Y, z)
 for w, x, c, h in ((aN, 8.5, 3, 4), (bS, 10.6, 4, 4), (bS, 20.4, 3, 4), (bN, 14.4, 3, 3)): pile(w, tx(w, x), c, h)
 for w, z, c, h in ((eW, 7.4, 3, 5), (wE, 9.2, 3, 4), (west, 5, 2, 3), (east, 3.9, 2, 3)): pile(w, tz(w, z), c, h)
-cart(bS, tx(bS, 3.4)); cart(eW, tz(eW, 4)); table(bS, tx(bS, 18.3)); table(west, tz(west, 7.0), 1.0); vend(bN, tx(bN, 21.4)); crates(aN, tx(aN, 14.2), 4); crates(wE, tz(wE, 4.6), 4); mop(aS, tx(aS, 5.0)); ladder(west, tz(west, 11.2)); hydrant(bN, tx(bN, 15.6)); hydrant(wE, tz(wE, 6.6)); meter(bN, tx(bN, 8.6)); meter(aN, tx(aN, 14.3)); meter(bS, tx(bS, 9.0)); meter(eW, tz(eW, 9.6)); meter(aS, tx(aS, 11.0))
+cart(bS, tx(bS, 3.4)); cart(eW, tz(eW, 4)); table(bS, tx(bS, 18.3)); table(west, tz(west, 7.0), 1.0); vend(bN, tx(bN, 21.4)); crates(aN, tx(aN, 14.2), 4); crates(wE, tz(wE, 4.6), 4); mop(aS, tx(aS, 5.0)); ladder(west, tz(west, 11.2)); hydrant(bN, tx(bN, 15.6)); hydrant(wE, tz(wE, 6.6)); meter(aN, tx(aN, 14.3)); meter(bS, tx(bS, 9.0)); meter(eW, tz(eW, 9.6)); meter(aS, tx(aS, 11.0))
 banner(f2, 17.0, Y, 12.32, 0, 130); banner(f2, 8.6, Y, 12.32, 10, 230); aframe(f2, 9.0, Y, 13.95, 1, 15)
 for x, z, no, al in ((22.8, 3.3, "205", "z"), (14.1, 1.2, "210", "x"), (8.75, 13.2, "202", "x")): hangc(f2, x, Y, z, no, al)
 chair(f2, 23.5, Y, 2.9, "red", 1, 1)
@@ -513,9 +516,6 @@ bk = Wall(dm, V(aS.o.x, Y, -.2 - depth), Sx); xc = 16.6; bk.board(tx(bk, xc), 1.
 bk.board(tx(bk, 14.6), 1.2, .72, .96, "rule", "dwood"); bk.board(tx(bk, 18.6), 1.45, 1.12, .35, "serv", "red"); bk.board(tx(bk, 18.6), .85, .72, .48, "grade", "dwood")
 xl = Wall(dm, V(x0, Y, -.2), V(1, 0, 0)); xl.o = V(x0, Y, 0) if xl.r.z > 0 else V(x0, Y, 0); zt = lambda w, z: (V(w.o.x, Y, z) - w.o).dot(w.r)
 xr = Wall(dm, V(x1, Y, 0), V(-1, 0, 0))
-for w in (xl, xr):
-    for z in (-3.4, -5.6): 
-        if w is xl: w.board(zt(w, z), .3, 2.0, 1.7, "sky", "wood")
 shoes(xr, zt(xr, -1.0), 1.1, 3); xr.panel(zt(xr, -2.2), 1.3, .42, .588, .004, "post2")
 # 트로피 선반과 샌드백, 발차기 미트, 송판
 xr.slab(zt(xr, -5.2), .9, 2.2, .04, .3, "wood", skip="b"); xr.slab(zt(xr, -5.2), 1.4, 2.2, .04, .3, "wood", skip="b")
@@ -535,12 +535,12 @@ for y in (.02, 1.98): gd.box((.05, y, -.02), (L - .05, y + .08, .02), "frame", c
 q = [V(.05, .1, -.004), V(L - .05, .1, -.004), V(L - .05, 1.98, -.004), V(.05, 1.98, -.004)]; gd.quad(*q, GLASS, "sky"); q = [p + V(0, 0, .008) for p in q]; gd.quad(q[1], q[0], q[3], q[2], GLASS, "sky")
 for s_ in (-1, 1): gd.box((L - .14, .8, min(s_ * .02, s_ * .06)), (L - .11, 1.25, max(s_ * .02, s_ * .06)), "chrome", col=False)
 q = [V(L / 2 - .15, 1.35, -.008), V(L / 2 + .15, 1.35, -.008), V(L / 2 + .15, 1.47, -.008), V(L / 2 - .15, 1.47, -.008)]; gd.quad(*q, STICK, "glassPull")
-objs.append(gd.done())
+objs.append(gd.done()); objs += [wcdoor().done(), stalldoor().done()]
 mats = []
 for n_ in MATS:
     mt = bpy.data.materials.get(n_) or bpy.data.materials.new(n_); mats.append(mt); nt = mt.node_tree; bs = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
     if not any(q.type == "TEX_IMAGE" for q in nt.nodes):
-        im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(HERE + "/../../../Assets/05. Art/Models/Environment/" + {"M_Env_Terrazzo": "T_Env_Terrazzo_BC.png", "M_Env_TerrazzoDark": "T_Env_TerrazzoDark_BC.png", "M_Env_ArcadeB": "T_Env_ArcadeB_BC.png", "M_Env_ArcadeBSticker": "T_Env_ArcadeB_BC.png", "M_Env_StoneWall": "T_Env_StoneWall_BC.png", "M_Env_ArcadeC": "T_Env_ArcadeC_BC.png", "M_Env_ArcadeD": "T_Env_ArcadeD_BC.png"}.get(n_, "T_Env_Arcade_BC.png"), check_existing=True); nt.links.new(im.outputs[0], bs.inputs["Base Color"])
+        im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(HERE + "/../../../Assets/05. Art/Models/Environment/" + {"M_Env_Terrazzo": "T_Env_Terrazzo_BC.png", "M_Env_TerrazzoDark": "T_Env_TerrazzoDark_BC.png", "M_Env_ArcadeB": "T_Env_ArcadeB_BC.png", "M_Env_ArcadeBSticker": "T_Env_ArcadeB_BC.png", "M_Env_StoneWall": "T_Env_StoneWall_BC.png", "M_Env_ArcadeC": "T_Env_ArcadeC_BC.png", "M_Env_ArcadeD": "T_Env_ArcadeD_BC.png", "M_Env_ArcadeView": "T_Env_ArcadeView_BC.png", "M_Env_ArcadePhoto": "T_Env_ArcadePhoto_BC.png"}.get(n_, "T_Env_Arcade_BC.png"), check_existing=True); nt.links.new(im.outputs[0], bs.inputs["Base Color"])
         if n_.endswith("Sticker"): nt.links.new(im.outputs[1], bs.inputs["Alpha"])
         if n_ == "M_Env_ArcadeGlass": bs.inputs["Alpha"].default_value = .12
         if n_ == "M_Env_ArcadeLight": bs.inputs["Emission Strength"].default_value = 1; nt.links.new(im.outputs[0], bs.inputs["Emission Color"])

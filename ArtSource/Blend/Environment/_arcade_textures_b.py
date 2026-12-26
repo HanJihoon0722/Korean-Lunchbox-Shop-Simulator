@@ -29,7 +29,7 @@ for i, (no, big, sub, _, _, f) in enumerate(SIGNS):
     kind, fg, bg, ac = F[no]; im = Image.new("RGBA", (1024, 168), C(bg)); d = ImageDraw.Draw(im)
     if kind == "split": d.rectangle((0, 0, 210, 168), fill=C(ac)); text(d, (16, 30, 196, 138), sub.replace(" ", "\n", 1), "do", C(bg)); text(d, (236, 18, 1000, 150), big, f, C(fg))
     elif kind == "shadow": text(d, (31, 21, 727, 153), big, f, C(ac)); text(d, (24, 14, 720, 146), big, f, C(fg)); text(d, (750, 40, 1000, 128), sub.replace(" ", "\n", 1), "jua", C(fg))
-    elif kind == "line": d.rectangle((10, 10, 1013, 157), outline=C(ac), width=6); text(d, (40, 22, 984, 116), big, f, C(fg)); text(d, (200, 120, 824, 148), sub, "do", C(ac))
+    elif kind == "line": d.rectangle((10, 10, 1013, 157), outline=C(ac), width=6); text(d, (40, 22, 984, 116), big, f, C(fg)); text(d, (200, 120, 824, 148), sub, "do", C(fg if no == "202" else ac))
     else: d.rectangle((0, 140, 1024, 168), fill=C(ac)); text(d, (30, 10, 700, 132), big, f, C(fg)); text(d, (730, 34, 1000, 110), TEL[i % 7], "gaegu", C(fg))
     add("fas" + no, im)
 # 벽에 바로 붙인 글자(바탕이 투명하다)
