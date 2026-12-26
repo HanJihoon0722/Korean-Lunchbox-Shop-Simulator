@@ -43,8 +43,6 @@ namespace Dosirak.Player
         [SerializeField] private Row[] rows;
         [SerializeField] private Button applyButton;
         [SerializeField] private TMP_Text applyText;
-        [Tooltip("적용했다는 알림. 값을 다시 고르면 지운다.")]
-        [SerializeField] private TMP_Text note;
         [SerializeField] private Color normalColor = new Color(0.169f, 0.129f, 0.09f);
         [Tooltip("골랐지만 아직 적용하지 않은 값의 글자색.")]
         [SerializeField] private Color pickedColor = new Color(0.8f, 0.4f, 0.05f);
@@ -99,7 +97,6 @@ namespace Dosirak.Player
             ReadScreen();
             Array.Copy(current, picked, current.Length);
             applyText.text = Loc.Get("graphics.apply");
-            note.text = "";
             for (var i = 0; i < rows.Length; i++) rows[i].label.text = Loc.Get("graphics." + Names[i]);
             Refresh();
         }
@@ -127,7 +124,6 @@ namespace Dosirak.Player
             var i = (int)option;
             picked[i] = Mathf.Clamp(picked[i] + direction, 0, Count(option) - 1);
             Refresh();
-            note.text = "";
         }
 
         private void ApplyPicked()
@@ -141,7 +137,6 @@ namespace Dosirak.Player
             }
             PlayerPrefs.Save();
             Refresh();
-            note.text = Loc.Get("graphics.applied");
         }
 
         private int Count(Option option)
