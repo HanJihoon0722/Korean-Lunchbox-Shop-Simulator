@@ -53,8 +53,6 @@ namespace Dosirak.Audio
             foreach (var row in rows) row.label.text = Loc.Get(row.labelKey);
         }
 
-        public void Save() => PlayerPrefs.Save();
-
         private void Change(Row row, float value)
         {
             PlayerPrefs.SetFloat(row.parameter, value);

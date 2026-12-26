@@ -1,5 +1,4 @@
-// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 음량 조절, 그래픽 설정, 메인 메뉴, 게임 종료를 보인다. 메인 화면에서는 음량과 그래픽만 있는 설정 창으로 쓴다
-using Dosirak.Audio;
+// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 설정, 메인 메뉴, 게임 종료를 보인다. 메인 화면의 설정도 여기서 연다
 using Dosirak.Save;
 using Dosirak.Texts;
 using TMPro;
@@ -14,18 +13,15 @@ namespace Dosirak.Player
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private PlayerController controller;
         [SerializeField] private PlayerInteractor interactor;
-        [SerializeField] private VolumeSettings volumes;
         [SerializeField] private GameObject root;
-        [Tooltip("메뉴 판. 메인 화면의 설정 창에서는 버튼이 적어 높이를 줄인다.")]
-        [SerializeField] private RectTransform panel;
-        [SerializeField] private float settingsHeight = 510f;
+        [Tooltip("메뉴 판. 설정 창이 떠 있는 동안에는 숨긴다.")]
+        [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text title;
-        [SerializeField] private TMP_Text volumeTitle;
         [SerializeField] private Button resumeButton;
         [SerializeField] private TMP_Text resumeText;
-        [SerializeField] private GraphicsOptions graphics;
-        [SerializeField] private Button graphicsButton;
-        [SerializeField] private TMP_Text graphicsText;
+        [SerializeField] private SettingsWindow window;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private TMP_Text settingsText;
         [SerializeField] private Button quitButton;
         [SerializeField] private AskButton quitAsk;
         [SerializeField] private TMP_Text quitText;
@@ -40,16 +36,16 @@ namespace Dosirak.Player
         // 지난 프레임에 자유롭게 움직이고 있었는지. PC나 건설 모드를 Esc로 닫은 그 누르기로 메뉴가 열리지 않게 한다.
         private bool wasFree;
         private bool open;
-        // 메인 화면에서 설정 창으로 열려 있는지. 게임을 멈추지 않는다.
+        // 메인 화면에서 설정 창만 열려 있는지. 게임을 멈추지 않는다.
         private bool settings;
         private float timeScale;
 
         private void Awake()
         {
             closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
-            resumeButton.onClick.AddListener(Close);
-            graphicsButton.onClick.AddListener(() => ShowGraphics(true));
-            graphics.BackButton.onClick.AddListener(() => ShowGraphics(false));
+            resumeButton.onClick.AddListener(() => SetOpen(false));
+            settingsButton.onClick.AddListener(() => ShowSettings("settings.back"));
+            window.BackButton.onClick.AddListener(CloseSettings);
             quitButton.onClick.AddListener(Quit);
             titleButton.onClick.AddListener(ReturnToTitle);
             root.SetActive(false);
@@ -59,14 +55,9 @@ namespace Dosirak.Player
         private void LateUpdate()
         {
             var pressed = closeMenu.WasPressedThisFrame();
-            if (pressed && graphics.Shown)
+            if (window.Shown)
             {
-                ShowGraphics(false);
-                return;
-            }
-            if (settings)
-            {
-                if (pressed) Close();
+                if (pressed) CloseSettings();
                 return;
             }
             if (open)
@@ -83,48 +74,32 @@ namespace Dosirak.Player
             wasFree = controller.IsActive && !interactor.InteriorMode;
         }
 
-        // 그래픽 설정은 메뉴 판 자리에 대신 보인다.
-        private void ShowGraphics(bool shown)
+        // 설정 창은 메뉴 판 자리에 대신 보인다.
+        private void ShowSettings(string backKey)
         {
-            panel.gameObject.SetActive(!shown);
-            if (shown) graphics.Show();
-            else graphics.Hide();
+            ResetButtons();
+            panel.SetActive(false);
+            window.Show(backKey);
         }
 
-        // 메인 화면의 설정. 음량, 그래픽 설정, 닫기만 보인다.
+        // 메인 화면의 설정. 메뉴 판 없이 설정 창만 보인다.
         public void OpenSettings()
         {
             settings = true;
             root.SetActive(true);
             // 플레이어가 꺼져 있어 입력 액션도 꺼져 있다. Esc로 닫을 수 있게 이것만 켠다.
             closeMenu.Enable();
-            Label("pause.settings", "pause.close");
-            panel.sizeDelta = new Vector2(panel.sizeDelta.x, settingsHeight);
-            titleButton.gameObject.SetActive(false);
-            quitButton.gameObject.SetActive(false);
+            ShowSettings("pause.close");
         }
 
-        private void Close()
+        private void CloseSettings()
         {
-            if (!settings)
-            {
-                SetOpen(false);
-                return;
-            }
+            window.Hide();
+            panel.SetActive(true);
+            if (!settings) return;
             settings = false;
             closeMenu.Disable();
             root.SetActive(false);
-            volumes.Save();
-        }
-
-        private void Label(string titleKey, string resumeKey)
-        {
-            title.text = Loc.Get(titleKey);
-            volumeTitle.text = Loc.Get("pause.volume");
-            resumeText.text = Loc.Get(resumeKey);
-            graphicsText.text = Loc.Get("graphics.title");
-            quitNote.text = "";
-            volumes.RefreshTexts();
         }
 
         private void SetOpen(bool value)
@@ -137,12 +112,13 @@ namespace Dosirak.Player
             if (!value)
             {
                 Time.timeScale = timeScale;
-                volumes.Save();
                 return;
             }
             timeScale = Time.timeScale;
             Time.timeScale = 0f;
-            Label("pause.title", "pause.resume");
+            title.text = Loc.Get("pause.title");
+            resumeText.text = Loc.Get("pause.resume");
+            settingsText.text = Loc.Get("pause.settings");
             ResetButtons();
         }
 
@@ -164,7 +140,6 @@ namespace Dosirak.Player
                 quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
-            volumes.Save();
             mainMenu.ReturnToTitle();
         }
 
@@ -177,7 +152,6 @@ namespace Dosirak.Player
                 quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
-            volumes.Save();
             Application.Quit();
         }
 

@@ -1,4 +1,4 @@
-// 그래픽 설정 화면. 화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 그림자 등을 고르고 컴퓨터에 저장한다
+// 설정 창의 그래픽 탭. 화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 그림자 등을 고르고 컴퓨터에 저장한다
 using System;
 using System.Collections.Generic;
 using Dosirak.Texts;
@@ -39,10 +39,6 @@ namespace Dosirak.Player
         // 저장 이름이자 문자열 표 키의 끝부분.
         private static readonly string[] Names = { "display", "resolution", "vsync", "limit", "aa", "scale", "shadow", "ao", "blur" };
 
-        [SerializeField] private GameObject root;
-        [SerializeField] private TMP_Text title;
-        [SerializeField] private Button backButton;
-        [SerializeField] private TMP_Text backText;
         [Tooltip("화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 렌더링 배율, 그림자, 주변 음영, 모션 블러 순서.")]
         [SerializeField] private Row[] rows;
         [Tooltip("저장한 값이 없을 때의 칸 번호. rows와 같은 순서이고, 화면 모드와 해상도는 쓰지 않는다.")]
@@ -69,13 +65,10 @@ namespace Dosirak.Player
         private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         private UniversalRenderPipelineAsset pipeline;
 
-        public bool Shown => root.activeSelf;
-
         private void Awake()
         {
             pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
             KeepEditorAsset();
-            root.SetActive(false);
             for (var i = 0; i < rows.Length; i++)
             {
                 var option = (Option)i;
@@ -88,23 +81,13 @@ namespace Dosirak.Player
             }
         }
 
-        public void Show()
+        // 설정 창을 열 때마다 지금 화면 크기와 언어로 다시 쓴다.
+        public void RefreshTexts()
         {
-            root.SetActive(true);
-            title.text = Loc.Get("graphics.title");
-            backText.text = Loc.Get("graphics.back");
             ReadScreen();
             for (var i = 0; i < rows.Length; i++) rows[i].label.text = Loc.Get("graphics." + Names[i]);
             Refresh();
         }
-
-        public void Hide()
-        {
-            root.SetActive(false);
-            PlayerPrefs.Save();
-        }
-
-        public Button BackButton => backButton;
 
         private static string SaveName(int index) => "Graphics." + Names[index];
 
