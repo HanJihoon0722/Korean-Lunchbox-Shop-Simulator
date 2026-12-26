@@ -1,0 +1,55 @@
+// 듣는 사람이 정해 둔 구역(가게 안 등)에서 얼마나 떨어졌는지에 따라 소리 크기와 먹먹함을 바꾸는 컴포넌트. 음악과 야외 소리가 쓴다
+using UnityEngine;
+
+namespace Dosirak.Audio
+{
+    [RequireComponent(typeof(AudioSource), typeof(AudioLowPassFilter))]
+    public class AreaSound : MonoBehaviour
+    {
+        [Tooltip("소리를 듣는 자리. AudioListener가 붙은 카메라다.")]
+        [SerializeField] private Transform listener;
+        [Tooltip("월드 좌표 구역. 가장 가까운 구역까지의 거리로 크기를 정한다. 구역 안은 거리 0이다.")]
+        [SerializeField] private Bounds[] areas;
+        [Tooltip("구역까지의 거리(m)에 따른 소리 크기(0~1).")]
+        [SerializeField] private AnimationCurve volume = AnimationCurve.Constant(0f, 1f, 1f);
+        [Tooltip("구역까지의 거리(m)에 따라 남기는 높은 소리(Hz). 낮을수록 벽 너머처럼 먹먹하다.")]
+        [SerializeField] private AnimationCurve cutoff = AnimationCurve.Constant(0f, 1f, 22000f);
+        [Tooltip("구역까지의 거리(m)에 따라 소리가 나는 쪽을 느끼는 정도. 0이면 양쪽 귀에 똑같이, 1이면 이 물체 쪽에서 들린다.")]
+        [SerializeField] private AnimationCurve direction = AnimationCurve.Constant(0f, 1f, 0f);
+        [Tooltip("문을 드나들거나 순간 이동했을 때 소리가 바뀌는 데 걸리는 시간(초).")]
+        [SerializeField] private float smoothSeconds = 0.3f;
+
+        private AudioSource source;
+        private AudioLowPassFilter filter;
+        private float distance;
+        private float speed;
+
+        private void Awake()
+        {
+            source = GetComponent<AudioSource>();
+            filter = GetComponent<AudioLowPassFilter>();
+            distance = Distance();
+            Apply();
+        }
+
+        private void Update()
+        {
+            distance = Mathf.SmoothDamp(distance, Distance(), ref speed, smoothSeconds, Mathf.Infinity, Time.unscaledDeltaTime);
+            Apply();
+        }
+
+        private float Distance()
+        {
+            var nearest = float.MaxValue;
+            foreach (var area in areas) nearest = Mathf.Min(nearest, area.SqrDistance(listener.position));
+            return Mathf.Sqrt(nearest);
+        }
+
+        private void Apply()
+        {
+            source.volume = volume.Evaluate(distance);
+            source.spatialBlend = direction.Evaluate(distance);
+            filter.cutoffFrequency = cutoff.Evaluate(distance);
+        }
+    }
+}

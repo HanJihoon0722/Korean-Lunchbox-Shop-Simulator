@@ -42,6 +42,9 @@ namespace Dosirak.Shop
         [Header("앱")]
         [Tooltip("바탕화면 앱. 위에서부터 아이콘 순서와 같다.")]
         [SerializeField] private List<App> apps = new List<App>();
+        [Tooltip("워터멜론(배경음악) 앱 아이콘과 창. 비우면(메인 씬) 앱이 없다.")]
+        [SerializeField] private Button musicButton;
+        [SerializeField] private MusicWindow music;
         [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 앱 아이콘 위에 복제해 씌운다.")]
         [SerializeField] private GameObject highlightTemplate;
         [Tooltip("PC에 들어가 바탕화면을 보는 동안 강조가 있으면 바탕화면을 어둡게 덮는 그림. 강조 테두리 안쪽은 구멍을 뚫어 원래 밝기로 남긴다.")]
@@ -63,6 +66,7 @@ namespace Dosirak.Shop
 
         // PC 화면을 쓰는 중이다(다가가는 중과 물러나는 중 포함).
         public bool IsOn => state != State.Off;
+        private bool AppOpen => window.IsOpen || (music != null && music.IsOpen);
 
         private void Awake()
         {
@@ -77,6 +81,7 @@ namespace Dosirak.Shop
                 var a = app;
                 a.button.onClick.AddListener(() => window.Open(Loc.Get(a.title), a.categories));
             }
+            if (music != null) musicButton.onClick.AddListener(music.Open);
         }
 
         // 강조할 상품과 더 사야 할 개수를 바꾼다. 그 상품의 분류를 가진 앱 아이콘과 구매 창 안의 상품을 강조한다.
@@ -99,7 +104,7 @@ namespace Dosirak.Shop
         // 바탕화면을 보는 중이고 앱 창이 닫혀 있을 때만 강조 테두리와 덮개를 켠다. 덮개 구멍은 강조 테두리 자리다.
         private void UpdateDim()
         {
-            var show = state == State.Desktop && !window.IsOpen;
+            var show = state == State.Desktop && !AppOpen;
             var any = false;
             holes.Clear();
             foreach (var app in apps)
@@ -143,7 +148,7 @@ namespace Dosirak.Shop
                 case State.Desktop:
                     UpdateDim();
                     if (!closeMenu.WasPressedThisFrame() && !back.WasPressedThisFrame()) break;
-                    if (window.IsOpen) window.Close();
+                    if (AppOpen) CloseApp();
                     else TurnOff();
                     break;
                 case State.ZoomOut:
@@ -179,10 +184,16 @@ namespace Dosirak.Shop
             return timer >= 1f;
         }
 
+        private void CloseApp()
+        {
+            if (window.IsOpen) window.Close();
+            if (music != null) music.Close();
+        }
+
         // 앱을 닫고 바탕화면으로 둔 채 시선을 되돌린다. 커서는 곧바로 잠그고, 시선이 다 돌아올 때까지 조작만 멈춘다.
         private void TurnOff()
         {
-            if (window.IsOpen) window.Close();
+            CloseApp();
             raycaster.enabled = false;
             controller.Frozen = true;
             controller.MenuOpen = false;

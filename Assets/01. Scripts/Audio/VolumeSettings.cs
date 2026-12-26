@@ -19,6 +19,9 @@ namespace Dosirak.Audio
             public Slider slider;
             public TMP_Text label;
             public TMP_Text percent;
+            [Tooltip("다른 화면(워터멜론 앱)에 있는 같은 음량의 슬라이더와 글자. 한쪽을 움직이면 다른 쪽도 움직인다. 비우면 없다.")]
+            public Slider twin;
+            public TMP_Text twinPercent;
             [Tooltip("움직이는 동안 크기를 들려주는 재생기. 비우면 소리가 없다.")]
             public AudioSource sample;
         }
@@ -38,9 +41,9 @@ namespace Dosirak.Audio
             {
                 var value = PlayerPrefs.GetFloat(row.parameter, defaultVolume);
                 if (row.sample != null) row.sample.ignoreListenerPause = true;
-                row.slider.SetValueWithoutNotify(value);
                 Apply(row, value);
                 row.slider.onValueChanged.AddListener(v => Change(row, v));
+                if (row.twin != null) row.twin.onValueChanged.AddListener(v => Change(row, v));
             }
         }
 
@@ -61,11 +64,16 @@ namespace Dosirak.Audio
             row.sample.Play();
         }
 
-        // 믹서는 데시벨을 쓴다. 0은 들리지 않는 -80dB다.
+        // 두 슬라이더와 글자를 맞추고 믹서에 넣는다. 믹서는 데시벨을 쓴다. 0은 들리지 않는 -80dB다.
         private void Apply(Row row, float value)
         {
             mixer.SetFloat(row.parameter, value > 0.0001f ? 20f * Mathf.Log10(value) : -80f);
-            row.percent.text = $"{Mathf.RoundToInt(value * 100f)}%";
+            var percent = $"{Mathf.RoundToInt(value * 100f)}%";
+            row.slider.SetValueWithoutNotify(value);
+            row.percent.text = percent;
+            if (row.twin == null) return;
+            row.twin.SetValueWithoutNotify(value);
+            row.twinPercent.text = percent;
         }
     }
 }
