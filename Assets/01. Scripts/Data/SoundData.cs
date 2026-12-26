@@ -18,11 +18,13 @@ namespace Dosirak.Data
         [SerializeField] private Vector2 distance = new Vector2(1.5f, 14f);
 
         public float Volume => volume;
+        // 클립을 아직 넣지 않은 소리는 아무 소리도 내지 않는다.
+        public bool IsEmpty => clips.Length == 0;
 
         // position에서 한 번 재생하고 끝나면 사라지는 재생기를 만든다.
         public void Play(Vector3 position)
         {
-            if (clips.Length == 0) return;
+            if (IsEmpty) return;
             var go = new GameObject(name);
             go.transform.position = position;
             var source = go.AddComponent<AudioSource>();

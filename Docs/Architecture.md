@@ -584,13 +584,13 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **물건 소리.** `ItemData.pickSound`(들기)와 `placeSound`(내려놓기, 넣기, 겹치기, 덮기)에 재질에 맞는 `SoundData`를 넣는다. 재생은 플레이어의 손 조작을 실행하는 `PlayerInteractor`만 한다. `Item`이 스스로 내면 씬이 시작하며 물건이 제자리에 들어갈 때도 소리가 나기 때문이다. 여러 개를 한꺼번에 옮겨도 한 프레임에 한 번만 난다. 가구와 통째로 드는 것은 `FixtureCarrier`, 버리기는 `TrashBin`이 낸다.
 
-**출처.** 두드리는 소리(`SFX_Place_*`, `SFX_Fixture_Set_*`)는 Kenney Impact Sounds(CC0)이다. 나머지는 `ArtSource/Audio/_sfx_synth.py`로 합성했다.
+**지금 상태.** 조리와 물건 소리는 클립을 모두 비워 두어 소리가 나지 않는다. 연결은 되어 있으므로, 소리 파일을 구하면 `SFX` 폴더에 넣고 해당 `SD_`의 `clips`에 끼운다. 클립이 빈 `SoundData`는 조용히 넘어간다.
 
 **Esc 메뉴 (`PauseMenu`, `Dosirak.Player`)**
 - 계속하기, 음량 슬라이더 3개(전체, 효과음, 배경), 게임 종료를 보인다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. 닫으면 열기 전 배속으로 돌아간다.
 - 다른 화면(PC, 모니터, 건설 모드)을 닫은 Esc로는 열리지 않는다. 지난 프레임에 자유롭게 움직이고 있었을 때만 연다.
 - 저장 기능이 없어 종료하면 진행이 사라진다. 종료 버튼은 안내를 보이고 한 번 더 눌러야 끈다.
-- `VolumeSettings`가 슬라이더 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 전체와 효과음 슬라이더는 움직이는 동안 짧은 소리로 크기를 들려준다.
+- `VolumeSettings`가 슬라이더 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 슬라이더를 움직이는 동안 크기를 들려주는 소리(`sample`)는 비워 두었다.
 
 ---
 

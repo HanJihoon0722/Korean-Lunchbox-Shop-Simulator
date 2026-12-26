@@ -18,6 +18,11 @@ namespace Dosirak.Audio
 
         private void Awake()
         {
+            if (sound.IsEmpty)
+            {
+                enabled = false;
+                return;
+            }
             source = gameObject.AddComponent<AudioSource>();
             sound.Setup(source);
             source.loop = true;
