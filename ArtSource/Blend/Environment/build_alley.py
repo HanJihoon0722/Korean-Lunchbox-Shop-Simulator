@@ -119,6 +119,35 @@ def floor(mats, sc):  # 0 바닥 그림, 1 소품 그림(벽 밑 잡초), 2 이�
         M.quad(I, q(*I), 0); [M.quad([O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]], q(O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]), 0) for k in range(4)]; x += w
     M.flat(-4.5, -1.16, 7.62, 8.92, -.0025, [(0, 0), (1, 0), (1, 1), (0, 1)], 2)
     return M.build("SM_Env_AlleyFloor", mats, sc)
+def tuft(M, x, y, g, z=0):  # 틈에서 난 잡초 한 포기
+    for _ in range(g.randint(11, 18)):
+        t, l, h, X, Y = g.uniform(0, 6.28), g.uniform(.03, .1), g.uniform(.09, .22), x + g.uniform(-.03, .03), y + g.uniform(-.03, .03); c, s = math.cos(t), math.sin(t); w = .007; u = g.choice((GRASS1, GRASS2)); q = [(X - s * w, Y + c * w, z), (X + s * w, Y - c * w, z), (X + c * l * .4 + s * w * .7, Y + s * l * .4 - c * w * .7, z + h * .6), (X + c * l, Y + s * l, z + h), (X + c * l * .4 - s * w * .7, Y + s * l * .4 + c * w * .7, z + h * .6)]
+        M.quad(q, (u * 2)[:5], 1); M.quad(q[::-1], (u * 2)[:5], 1)
+def lane(mats, sc):  # 뒷마당 담 너머 길. 옆 골목 바닥 그림을 1.2배로 눕혀 쓴다. 판마다 기울기가 다르고 벽돌집 쪽에 덮개 있는 배수로가 지난다. 0 바닥 그림, 1 소품 그림
+    M = Mesh(); g = random.Random(31); L = 16.85 * 1.2; fu = lambda x, y: ((y + 10.27) / (3.42 * 1.2), (x + 11) / L); y0, y1 = -10.27, -8.58
+    joints = sorted(-11 + ((z + 8.75) / 16.85 + k) * L for z in (6.1, 3.6, .9, -1.5, -4.1, -6.6) for k in (-1, 0, 1)); cut = [-13] + [j for j in joints if -12.8 < j < 15.8] + [16]; ys = [y0 + (y1 - y0) * k / 6 for k in range(7)]
+    for a, b in zip(cut, cut[1:]):  # 그림의 이음매마다 판을 나눠 조금씩 다르게 가라앉힌다
+        n = max(2, round((b - a) / .3)); lift, tx, ty = g.uniform(0, .016), g.uniform(-.012, .012), g.uniform(-.012, .004); R = []
+        for i in range(n + 1): x = a + (b - a) * i / n; R.append([(x, y, .014 + lift + tx * (i / n - .5) + ty * (1 - j / 6) + (g.uniform(-.004, .004) if 0 < i < n else -.006)) for j, y in enumerate(ys)])
+        for p, q in zip(R, R[1:]):
+            for j in range(6): c = [p[j], q[j], q[j + 1], p[j + 1]]; M.quad(c, [fu(*v[:2]) for v in c])
+        for r, s in ((R[0], -1), (R[-1], 1)):  # 판 옆면
+            for j in range(6): c = [r[j], r[j + 1], (*r[j + 1][:2], -.03), (*r[j][:2], -.03)]; M.quad(c if s < 0 else c[::-1], [fu(*v[:2]) for v in (c if s < 0 else c[::-1])])
+        for p, q in zip(R, R[1:]): c = [(*p[0][:2], -.03), (*q[0][:2], -.03), q[0], p[0]]; M.quad(c, [fu(*v[:2]) for v in c])
+    for (x0, x1, z0, z1) in ((6.2, 7.5, -8.58, -1.9), (6.2, 11.0, -1.9, 8.09)): c = [(x0, z0, .004), (x1, z0, .004), (x1, z1, .004), (x0, z1, .004)]; M.quad(c, [((v[0] - 6.2) / 3.42, (v[1] + 8.75) / 16.85) for v in c])
+    M.box(-13, 16, -10.6, -10.55, -.06, .02, CONC, "fd", mat=1); M.box(-13, 16, -10.31, -10.27, -.06, .012, CONC, "d", mat=1); M.quad([(-13, -10.55, -.05), (16, -10.55, -.05), (16, -10.31, -.05), (-13, -10.31, -.05)], RUBBER, 1); x = -13; k = 0
+    while x < 15.6:  # 배수로 덮개. 콘크리트 뚜껑 사이에 가끔 쇠 그레이팅이 있고, 깨져 비어 있는 곳도 있다
+        k += 1; w = .5; h = g.uniform(.008, .022); a, b = x + .006, x + w - .006; r = g.random()
+        if k % 6 == 0:
+            for q in range(9): M.box(a + q * .058, a + q * .058 + .012, -10.55, -10.31, h - .03, h, STEEL, "d", mat=1)
+            for y in (-10.55, -10.44, -10.325): M.box(a, b, y, y + .014, h - .03, h - .002, STEEL, "d", mat=1)
+        elif r > .06:
+            s = g.uniform(-.006, .006); T = [(a, -10.548, h - s), (b, -10.548, h + s), (b, -10.312, h + s), (a, -10.312, h - s)]; M.quad(T, CONC, 1); [M.quad([(*p[:2], -.03), (*q[:2], -.03), q, p], CONC, 1) for p, q in zip(T, T[1:] + T[:1])]
+            for q in (a + .1, b - .15): M.box(q, q + .05, -10.5, -10.36, h - .01, h + .004, RUBBER, "d", mat=1)
+        x += w
+    for x, y in [(g.uniform(-9, 12), -8.63) for _ in range(9)] + [(g.uniform(-9, 12), -10.29) for _ in range(12)] + [(j, g.uniform(-10.1, -8.8)) for j in cut[2:-1:2]] + [(6.24 + g.uniform(0, .05), g.uniform(-8, -2.5)) for _ in range(6)]: tuft(M, x, y, g, .008)
+    for i, (x, y) in enumerate(((-3.6, -8.85), (-3.42, -8.92), (1.9, -8.8), (4.9, -9.0), (8.4, -8.9))): brickv(M, x, y, .02, g.uniform(0, 3), part=g.choice((1, .55)), k=i + 2)
+    return M.build("SM_Env_BackLaneFloor", mats, sc)
 def smooth(o, deg=38):  # 붙은 점을 합치고 꺾인 모서리만 날카롭게 둔다
     b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0004); bmesh.ops.dissolve_degenerate(b, edges=b.edges, dist=.0002)
     for f in b.faces: f.smooth = True
@@ -128,4 +157,4 @@ def main():
     sc = bpy.data.scenes.get("골목") or bpy.data.scenes.new("골목"); bpy.context.window.scene = sc
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     pr = material("M_Env_AlleyProps", "T_Env_AlleyProps_BC.png", "T_Env_AlleyProps_N.png"); fl = material("M_Env_AlleyFloor", "T_Env_AlleyFloor_BC.png", "T_Env_AlleyFloor_N.png"); at = material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png")
-    return sc, [dumpster([pr], sc), dumpster_lid([pr], sc), clutter([pr], sc), lamppost([pr, at], sc), floor([fl, pr, material("M_Env_AlleyEdge", "T_Env_AlleyEdge_BC.png", alpha=True)], sc)]
+    return sc, [dumpster([pr], sc), dumpster_lid([pr], sc), clutter([pr], sc), lamppost([pr, at], sc), floor([fl, pr, material("M_Env_AlleyEdge", "T_Env_AlleyEdge_BC.png", alpha=True)], sc), lane([fl, pr], sc)]

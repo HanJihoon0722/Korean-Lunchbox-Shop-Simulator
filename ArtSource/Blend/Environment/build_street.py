@@ -360,9 +360,8 @@ def house(b, mats, scene):  # 간판 없는 뒷골목 집. 앞면(-Y)에 계단,
 HOUSES = [dict(n="BackA", w=10, fl=3, d=8, wall="brickC", seed=51, rail="STEEL", door="GREEN", tank=TANKB, stair=2.2, duct=1), dict(n="BackB", w=7, fl=3, d=7, wall="brickB", seed=52, rail="GREEN", door="STEEL", tank=TANKY, terrace=[(1, .5, 3.4), (2, 2.2, 4.9)], duct=1),
           dict(n="BackC", w=9.5, fl=4, d=8, wall="stucco", seed=53, rail="RUST", door="BLUE", tank=TANKB, stair=2.6, terrace=[(3, 5.0, 8.4)]), dict(n="BackD", w=8.2, fl=3, d=7, wall="brickW", seed=54, rail="INK", door="WINE", tank=TANKY, terrace=[(1, 4.4, 7.4)], duct=0),
           dict(n="AlleyHouse", w=11, fl=3, d=4.5, wall="brickC", seed=55, rail="STEEL", door="RUST", tank=TANKY, stair=5.0, duct=0, terrace=[(1, .6, 3.4)]), dict(n="RoadHouse", w=14, fl=4, d=8, wall="stuccoY", seed=56, rail="GREEN", door="GREEN", tank=TANKB, terrace=[(1, 1, 4), (2, 6, 9), (3, 9.5, 12.5)], duct=1)]
-def backlane(mats, scene):  # 뒷마당 담 너머의 좁은 길과 가게 오른쪽 빈 바닥
-    M = Mesh(); uv = lambda x0, x1, y0, y1: [(x0 / 4, y0 / 4), (x1 / 4, y0 / 4), (x1 / 4, y1 / 4), (x0 / 4, y1 / 4)]
-    for a in ((-13, 16, -10.6, -8.76), (6.2, 7.5, -8.76, -1.9), (6.2, 11.0, -1.9, 8.09)): M.flat(*a, -.01, swatch(DARKC))
+def backlane(mats, scene):  # 뒷마당 담 너머 길에 놓인 통과 화분. 바닥은 build_alley.py의 lane이 만든다
+    M = Mesh()
     for x, c in ((-6.5, "GREEN"), (7.9, "BLUE")): M.paint(x, x + 1.1, -10.35, -9.75, 0, .95, c, "d"); M.paint(x - .04, x + 1.14, -10.4, -9.7, .95, 1.03, "INK")
     for x, r in ((3.2, .3), (3.75, .24), (9.4, .32)): M.tube(x, -10.1, 0, r * 1.6, r, r * .7, 8, col("WHITE" if x < 3.5 else "SKY"), SIGN)
     return M.build("SM_Env_BackLane", mats, scene)

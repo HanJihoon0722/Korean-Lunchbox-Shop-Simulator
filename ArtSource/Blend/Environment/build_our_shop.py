@@ -33,7 +33,7 @@ def shop_building(mats, sc):
     # 오른쪽 낮은 가게 쪽 옆면
     M.at(0, BD, 0, -1); M.wall(0, BD, 0, T); sidewin(M, BD, (1.5, 7.0), rng); cap(M, BD); M.at(BW, BD, -1, 0); M.wall(0, BW, 0, T); cap(M, BW); M.at(BW, D, 0, -1); M.wall(0, D - BD, 0, T); cap(M, D - BD)
     # 뒷마당 쪽 뒷면. 뒷문 자리를 비우고 작은 차양을 단다.
-    M.at(W, D, -1, 0); a, b, w = 6.17, 7.07, W - BW; M.wall(0, a, 0, 2.1); M.wall(b, w, 0, 2.1); M.wall(0, w, 2.1, G); M.grime(0, a - .1, 0, 1.1, "splash"); M.busy = [(3.0, 4.2, 0, T)]
+    M.at(W, D, -1, 0); a, b, w = 5.99, 7.07, W - BW; M.wall(0, a, 0, 2.1); M.wall(b, w, 0, 2.1); M.wall(0, w, 2.1, G); M.grime(0, a - .1, 0, 1.1, "splash"); M.busy = [(3.0, 4.2, 0, T)]
     fx.jamb(M, a, b, 2.1, .03, .06, col("WHITE"), SIGN); fx.canopy(M, a - .24, b + .14, 2.68, .85, .2, "INK", fr=ALU)
     for f in (0, 1): floorwin(M, w, G + f * FL, "punch", ALU, rng)
     duct(M, 3.6, 2.2, T + .5); M.wall(0, w, H, T); cap(M, w)
@@ -52,10 +52,10 @@ def shop_sign(mats, sc):  # 차양을 감싸는 검정 간판. 아래에 노란 
     return M.build("SM_Env_ShopSign", mats, sc)
 
 def back_door(sc):  # 흰 철문. 원점이 경첩이고 왼쪽(-X)으로 뻗는다. 0 칠한 철판, 1 둥근 손잡이와 경첩
-    M = Mesh(); me = (swatch(ALU), 1); fx.leaf(M, -.89, 0, .02, 2.09, 0, .042, swatch(ALU), 0, me, True, -1); fx.hinges(M, -.003, -.006, .02, 2.09, me); o = M.build("SM_Env_BackDoor", [material("M_Env_SteelDoor", "T_Env_SteelDoor_BC.png"), material("M_Env_DoorKnob", "T_Env_StreetAtlas_BC.png")], sc)
+    M = Mesh(); me = (swatch(ALU), 1); fx.leaf(M, -1.07, 0, .02, 2.09, 0, .042, swatch(ALU), 0, me, True, -1); fx.hinges(M, -.003, -.006, .02, 2.09, me); o = M.build("SM_Env_BackDoor", [material("M_Env_SteelDoor", "T_Env_SteelDoor_BC.png"), material("M_Env_DoorKnob", "T_Env_StreetAtlas_BC.png")], sc)
     uv = o.data.uv_layers[0].data
     for p in o.data.polygons:  # 앞뒤 면에 그림을 정면으로 비춘다. 왼쪽 반이 앞면, 오른쪽 반이 뒷면이다
-        for i in p.loop_indices if p.material_index == 0 else (): q = o.data.vertices[o.data.loops[i].vertex_index].co; uv[i].uv = ((q.x + .9) / 1.82 + (.5 if q.y > .02 else 0) + q.y * .1, q.z / 2.1 - q.y * .1 + .003)
+        for i in p.loop_indices if p.material_index == 0 else (): q = o.data.vertices[o.data.loops[i].vertex_index].co; uv[i].uv = ((q.x + 1.08) / 2.18 + (.5 if q.y > .02 else 0) + q.y * .1, q.z / 2.1 - q.y * .1 + .003)
     return o
 
 def main():
