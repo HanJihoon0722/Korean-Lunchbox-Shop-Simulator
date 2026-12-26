@@ -16702,6 +16702,7 @@ GameObject:
   - component: {fileID: 581041649}
   - component: {fileID: 581041648}
   - component: {fileID: 581041647}
+  - component: {fileID: 581041650}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -16770,6 +16771,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &581041650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581041646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd17a7ae150b3c042b67bfa14147c97e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.ClickSound
+  sound: {fileID: 11400000, guid: 956177cb74a1f5b49b7c256c9e27f84e, type: 2}
 --- !u!1001 &581753401
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31405,6 +31419,7 @@ GameObject:
   - component: {fileID: 910387998}
   - component: {fileID: 910387996}
   - component: {fileID: 910387995}
+  - component: {fileID: 910388002}
   m_Layer: 0
   m_Name: "Esc \uBA54\uB274"
   m_TagString: Untagged
@@ -31455,13 +31470,13 @@ MonoBehaviour:
     slider: {fileID: 2010018207}
     label: {fileID: 427833004}
     percent: {fileID: 78373949}
-    sample: {fileID: 0}
+    sample: {fileID: 910388002}
   - parameter: VolumeSfx
     labelKey: volume.sfx
     slider: {fileID: 1316055178}
     label: {fileID: 1056143340}
     percent: {fileID: 1331942684}
-    sample: {fileID: 0}
+    sample: {fileID: 910388002}
   - parameter: VolumeBgm
     labelKey: volume.bgm
     slider: {fileID: 128225898}
@@ -31554,6 +31569,103 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!82 &910388002
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910387994}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4282059970144892743, guid: d33d189b51ca0ed46a8a9c22fbff7372, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: d4299052338e3cf41884a4da3d8202a6, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.4
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &912561274
 GameObject:
   m_ObjectHideFlags: 0
@@ -37051,6 +37163,7 @@ GameObject:
   - component: {fileID: 1066987589}
   - component: {fileID: 1066987590}
   - component: {fileID: 1066987591}
+  - component: {fileID: 1066987592}
   m_Layer: 2
   m_Name: Player
   m_TagString: Untagged
@@ -37341,6 +37454,29 @@ MonoBehaviour:
   reputation: {fileID: 925422924}
   settlement: {fileID: 988212808}
   van: {fileID: 1668130612}
+--- !u!114 &1066987592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066987579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5947c007c6da4c647a1c5fe2386db8cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.Footsteps
+  player: {fileID: 1066987581}
+  floors:
+  - material: {fileID: 2100000, guid: 2898d70ab07f2a94785dc8766fd60c5d, type: 2}
+    step: {fileID: 11400000, guid: 2d366ab73ae2642448eb9e0a7ddacd04, type: 2}
+  - material: {fileID: 2100000, guid: 7a8bf795ee6f03e4fb4da95235f1a634, type: 2}
+    step: {fileID: 11400000, guid: e61b16fde3ec26a4d9abdb7e2b8cd2de, type: 2}
+  defaultStep: {fileID: 11400000, guid: 379007f29648a4345afa40a5190ffe6c, type: 2}
+  runSpeed: 4
+  walkStride: 1.5
+  runStride: 2
+  quietSpeed: 1.8
 --- !u!1001 &1067816512
 PrefabInstance:
   m_ObjectHideFlags: 0

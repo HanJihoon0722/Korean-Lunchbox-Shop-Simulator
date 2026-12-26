@@ -29,7 +29,7 @@
 | `Dosirak.Shop` | `Assets/01. Scripts/Shop/` | 돈, PC 구매 창, 택배 존과 택배 상자 |
 | `Dosirak.Street` | `Assets/01. Scripts/Street/` | 가게 앞 거리에 지나가는 차 |
 | `Dosirak.Tutorial` | `Assets/01. Scripts/Tutorial/` | 튜토리얼 진행, 튜토리얼 패널, 안내 화살표 (5-8절) |
-| `Dosirak.Audio` | `Assets/01. Scripts/Audio/` | 이어지는 소리(`SoundLoop`), 음량 설정(`VolumeSettings`) (7-2절) |
+| `Dosirak.Audio` | `Assets/01. Scripts/Audio/` | 이어지는 소리(`SoundLoop`), 음량 설정(`VolumeSettings`), 발소리(`Footsteps`), 화면 클릭 소리(`ClickSound`) (7-2절) |
 | `Dosirak.Texts` | `Assets/01. Scripts/Texts/` | 문자열 표 조회 도우미 (7-1절) |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
@@ -584,13 +584,18 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **물건 소리.** `ItemData.pickSound`(들기)와 `placeSound`(내려놓기, 넣기, 겹치기, 덮기)에 재질에 맞는 `SoundData`를 넣는다. 재생은 플레이어의 손 조작을 실행하는 `PlayerInteractor`만 한다. `Item`이 스스로 내면 씬이 시작하며 물건이 제자리에 들어갈 때도 소리가 나기 때문이다. 여러 개를 한꺼번에 옮겨도 한 프레임에 한 번만 난다. 가구와 통째로 드는 것은 `FixtureCarrier`, 버리기는 `TrashBin`이 낸다.
 
-**지금 상태.** 조리와 물건 소리는 클립을 모두 비워 두어 소리가 나지 않는다. 연결은 되어 있으므로, 소리 파일을 구하면 `SFX` 폴더에 넣고 해당 `SD_`의 `clips`에 끼운다. 클립이 빈 `SoundData`는 조용히 넘어간다.
+**지금 상태.** 2026-12-26에 사용자가 구한 소리 16개를 넣었다. 아직 소리가 없는 `SoundData`(바구니 넣기와 올리기, 다 익음, 기름 흐름, 쌀과 밥, 밥솥, 슬라이서 모터, 불, 소화기, 쓰레기통, 상자 닫기, 가구 들기)는 클립을 비워 두었고 조용히 넘어간다. 파일을 구하면 `SFX` 폴더에 넣고 해당 `SD_`의 `clips`에 끼운다.
+- 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩), `SFX_Switch`(튀김기, 슬라이서).
+
+**발소리 (`Footsteps`, `Player`).** 걸은 거리가 보폭을 넘을 때마다 한 번 난다. 달리면 보폭이 넓어지고, 앉아 걸으면 나지 않으며, 점프한 뒤 땅에 닿을 때도 난다. 발밑 재질을 `floors` 목록에서 찾아 나무 바닥재는 나무, 러그는 카펫 소리를 내고, 나머지는 콘크리트 소리(`defaultStep`)를 낸다. 새 바닥재를 더하면 이 목록에 재질을 더한다.
+
+**클릭 소리 (`ClickSound`, `EventSystem`).** 커서가 풀린 화면(PC, 정산, 간판, Esc 메뉴)에서 누를 수 있는 버튼이나 슬라이더를 누르면 난다. 버튼마다 따로 붙이지 않는다.
 
 **Esc 메뉴 (`PauseMenu`, `Dosirak.Player`)**
 - 계속하기, 음량 슬라이더 3개(전체, 효과음, 배경), 게임 종료를 보인다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. 닫으면 열기 전 배속으로 돌아간다.
 - 다른 화면(PC, 모니터, 건설 모드)을 닫은 Esc로는 열리지 않는다. 지난 프레임에 자유롭게 움직이고 있었을 때만 연다.
 - 저장 기능이 없어 종료하면 진행이 사라진다. 종료 버튼은 안내를 보이고 한 번 더 눌러야 끈다.
-- `VolumeSettings`가 슬라이더 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 슬라이더를 움직이는 동안 크기를 들려주는 소리(`sample`)는 비워 두었다.
+- `VolumeSettings`가 슬라이더 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 전체와 효과음 슬라이더는 움직이는 동안 짧은 소리로 크기를 들려준다.
 
 ---
 

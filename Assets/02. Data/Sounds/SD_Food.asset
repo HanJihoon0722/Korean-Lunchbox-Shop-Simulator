@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ef425d106ff4ed499ef04b03cbd099b, type: 3}
   m_Name: SD_Food
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.SoundData
-  clips: []
-  volume: 0.3
-  pitch: {x: 1.1, y: 1.3}
+  clips:
+  - {fileID: 8300000, guid: d4299052338e3cf41884a4da3d8202a6, type: 3}
+  volume: 0.18
+  pitch: {x: 1.25, y: 1.4}
   group: {fileID: 4282059970144892743, guid: d33d189b51ca0ed46a8a9c22fbff7372, type: 2}
-  distance: {x: 1.5, y: 10}
+  distance: {x: 1.5, y: 8}
