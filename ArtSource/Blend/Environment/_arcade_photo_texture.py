@@ -83,16 +83,17 @@ def slipping(d, x, y, k, c):
 
 
 im = Image.new("RGB", (384, 512), (246, 200, 40)); d = ImageDraw.Draw(im); T = [(192, 30), (356, 316), (28, 316)]; limb(d, T + [T[0]], 12, (22, 22, 24)); d.polygon(T, fill=(22, 22, 24)); d.polygon([(192, 60), (328, 298), (56, 298)], fill=(250, 210, 50)); slipping(d, 106, 128, 1.75, (22, 22, 24)); text(d, (40, 346, 344, 420), "미끄럼 주의", "black", (22, 22, 24)); text(d, (70, 438, 314, 474), "뛰면 진짜 넘어짐", "do", (22, 22, 24)); add("wetsign", im)
-im = Image.new("RGB", (360, 260), (36, 84, 160)); d = ImageDraw.Draw(im); c = (246, 246, 242)
-for x, skirt in ((100, 0), (260, 1)):
-    d.ellipse((x - 19, 26, x + 19, 64), fill=c)
-    if skirt: d.polygon([(x - 17, 74), (x + 17, 74), (x + 44, 160), (x - 44, 160)], fill=c); limb(d, [(x - 22, 82), (x - 42, 134)], 7, c); limb(d, [(x + 22, 82), (x + 42, 134)], 7, c)
-    else: d.rounded_rectangle((x - 25, 72, x + 25, 160), 10, fill=c); limb(d, [(x - 34, 82), (x - 34, 140)], 7, c); limb(d, [(x + 34, 82), (x + 34, 140)], 7, c)
-    for e in (-12, 12): limb(d, [(x + e, 150), (x + e, 232)], 9, c)
-d.line((180, 30, 180, 236), fill=c, width=5); add("wcsign", im)
+K = 4; im = Image.new("RGB", (360 * K, 320 * K), (244, 243, 238)); d = ImageDraw.Draw(im); bg = (244, 243, 238)   # 흰 아크릴판. 네 배로 그려 줄인다
+rr = lambda x, a, b, c_, e, r, f: d.rounded_rectangle(((x + a) * K, b * K, (x + c_) * K, e * K), r * K, fill=f)
+d.rounded_rectangle((8 * K, 8 * K, 352 * K, 312 * K), 14 * K, outline=(172, 176, 178), width=2 * K); d.line((180 * K, 44 * K, 180 * K, 244 * K), fill=(172, 176, 178), width=2 * K)
+x, f = 100, (40, 80, 138); d.ellipse(((x - 17) * K, 30 * K, (x + 17) * K, 64 * K), fill=f); rr(x, -36, 70, 36, 110, 15, f); d.rectangle(((x - 36) * K, 92 * K, (x + 36) * K, 112 * K), fill=bg); rr(x, -36, 78, -24, 150, 6, f); rr(x, 24, 78, 36, 150, 6, f); d.rectangle(((x - 20) * K, 80 * K, (x + 20) * K, 160 * K), fill=f); rr(x, -20, 140, -2, 244, 8, f); rr(x, 2, 140, 20, 244, 8, f)
+x, f = 260, (190, 66, 76); d.ellipse(((x - 17) * K, 30 * K, (x + 17) * K, 64 * K), fill=f); rr(x, -27, 70, 27, 92, 13, f)
+for e in (-1, 1): limb(d, [((x + e * 21) * K, 78 * K), ((x + e * 41) * K, 142 * K)], 6 * K, f); rr(x, *((-16, 170, -2, 244) if e < 0 else (2, 170, 16, 244)), 7, f)
+q = [(x - 14, 72), (x + 14, 72), (x + 37, 178), (x - 37, 178)]; q = [(a * K, b * K) for a, b in q]; d.line([q[3], q[0]], fill=bg, width=9 * K); d.line([q[1], q[2]], fill=bg, width=9 * K); rr(x, -22, 70, 22, 84, 12, f); d.polygon(q, fill=f); limb(d, [(q[3][0] + 4 * K, q[3][1]), (q[2][0] - 4 * K, q[2][1])], 4 * K, f)
+im = im.resize((360, 320), Image.LANCZOS); text(ImageDraw.Draw(im), (120, 262, 240, 292), "남녀 공용", "do", (84, 88, 92)); add("wcsign", im)
 im = Image.new("RGB", (600, 220), CREAM); d = ImageDraw.Draw(im); d.rectangle((10, 10, 589, 209), outline=(92, 130, 96), width=4); text(d, (34, 34, 566, 186), "아름다운 사람은\n머문 자리도 아름답습니다", "myeong", (64, 92, 68)); add("wcword", im)
 im = Image.new("RGB", (420, 260), (248, 246, 238)); d = ImageDraw.Draw(im); text(d, (24, 24, 396, 150), "휴지는 변기에\n물티슈는 휴지통에", "gaegu", (190, 40, 36)); text(d, (40, 172, 380, 236), "막히면 네가 뚫어라. 관리소장", "gaegu", (44, 52, 80)); add("wctissue", im)
-queue.append(("porcelain", Image.new("RGB", (64, 64), (240, 241, 238))))  # 변기와 세면대의 깨끗한 흰색
+
 
 page, rects, cur = Image.new("RGB", (W, H), (200, 196, 188)), {}, [8, 8, 0]
 for name, im in sorted(queue, key=lambda q: -q[1].height):

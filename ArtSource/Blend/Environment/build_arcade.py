@@ -4,11 +4,12 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else "C:/Unity_Projects/Korean-Lunchbox-Shop-Simulator/ArtSource/Blend/Environment"
 UV = json.load(open(HERE + "/_arcade_atlas.json"))
-MATS = ["M_Env_Arcade", "M_Env_Terrazzo", "M_Env_TerrazzoDark", "M_Env_ArcadeGlass", "M_Env_ArcadeSticker", "M_Env_ArcadeLight", "M_Env_ArcadeB", "M_Env_ArcadeBSticker", "M_Env_StoneWall", "M_Env_ArcadeC", "M_Env_ArcadeD", "M_Env_ArcadeView", "M_Env_ArcadePhoto"]
-ATLAS, TER, DARK, GLASS, STICK, LIGHT, ATLB, STICKB, STONE, ATLC, ATLD, VIEW, PHOTO = range(13)
+MATS = ["M_Env_Arcade", "M_Env_Terrazzo", "M_Env_TerrazzoDark", "M_Env_ArcadeGlass", "M_Env_ArcadeSticker", "M_Env_ArcadeLight", "M_Env_ArcadeB", "M_Env_ArcadeBSticker", "M_Env_StoneWall", "M_Env_ArcadeC", "M_Env_ArcadeD", "M_Env_ArcadeView", "M_Env_ArcadePhoto", "M_Env_Porcelain", "M_Env_WcWater"]
+ATLAS, TER, DARK, GLASS, STICK, LIGHT, ATLB, STICKB, STONE, ATLC, ATLD, VIEW, PHOTO, PORC, WATER = range(15)
 UV["street"] = [0, 0, 1, 1, 0]  # _arcade_view_texture.py가 만든 한 장. 빛을 받지 않는 재질(VIEW)로만 쓴다
 UV.update(json.load(open(HERE + "/_arcade_photo.json")))  # _arcade_photo_texture.py가 만든 사진과 안내판
-page = lambda name, mat=0: (ATLC if name in SW else (ATLAS, ATLB, ATLC, ATLD, PHOTO)[UV[name][4]]) if mat == 0 else STICKB if mat == 4 and UV[name][4] else mat  # 그림이 든 장에 맞는 재질을 고른다
+UV.update(porcelain=[0, 0, 1, 1, 5], water=[0, 0, 1, 1, 6])  # 그림 없이 재질의 색만 쓰는 도기와 물
+page = lambda name, mat=0: (ATLC if name in SW else (ATLAS, ATLB, ATLC, ATLD, PHOTO, PORC, WATER)[UV[name][4]]) if mat == 0 else STICKB if mat == 4 and UV[name][4] else mat  # 그림이 든 장에 맞는 재질을 고른다
 SW = {k[3:]: v for k, v in UV.items() if k.startswith("sw:")}  # 색 이름마다 1m짜리 질감
 GRAIN = ("wood", "dwood", "chrome", "frame", "door", "dark", "grey", "rail", "gold", "kraft")  # 결이 있는 것은 긴 쪽을 따라간다
 ASSETS = json.load(open(HERE + "/_arcade_assets.json")); uvr = random.Random(5)
@@ -392,7 +393,7 @@ for x in (15.2, 17.2):
 shop(aN, tx(aN, 17.4), "105"); shop(aN, tx(aN, 6.6), "106", "pink", True)
 shop(bS, tx(bS, 17.4), "107", "blue"); shop(bS, tx(bS, 6.6), "108", "green", True)
 shop(bN, tx(bN, 20), "109", "red"); shop(bN, tx(bN, 13.4), "110", "dwood", True); shop(bN, tx(bN, 7), "111", "purple")
-bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); wc(f1, 0)
+bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); pic(bN, tx(bN, 1.36), 1.42, .26, "wcsign", "white"); wc(f1, 0)
 wd = tz(west, 6.4); west.door(wd, "dwood"); west.board(wd, 2.2, .6, .21, "office", d=.05); west.board(tz(west, 3.9), 1.0, 1.1, 1.1, "board", "chrome")
 for w, t in ((aS, tx(aS, 13.4)), (bN, tx(bN, 16.8)), (west, tz(west, 7.6))): extinguisher(w, t)
 bench(mW, 5.2); bench(aN, tx(aN, 9.4), L=1.0)
@@ -479,7 +480,7 @@ f2 = Mesh("SM_Env_ArcadeF2"); Y = H2; shell(f2, Y, False)
 f2.solid((0, Y - .5, 0), (24, Y, 12 + W)); f2.solid((-.2, Y + CEIL, -.2), (24.2, Y + CEIL + .2, 14.6)); f1.solid((0, CEIL, 0), (24, CEIL + .1, 14.4))
 aS = Wall(f2, V(24 if Wall(f2, V(0, 0, 0), Sx).r.x < 0 else 0, Y, 0), Sx); aN = Wall(f2, V(0 if aS.r.x < 0 else 24, Y, W), N); bS = Wall(f2, V(aS.o.x, Y, 12), Sx); bN = Wall(f2, V(aN.o.x, Y, 12 + W), N)
 dj = span(aS, 13.4, 19.8); pn = span(aS, 5.6, 9.8); en = span(bN, 4.1, 8.3)
-outer(f2, Y, aS, 24, [(*dj, 2.4), (*pn, 2.4)]); outer(f2, Y, bN, 24, [(*en, 2.4), (*wd_, 2.05)]); bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); wc(f2, Y); f2.solid((.1, Y - .5, 14.4), (3.9, Y, 18.4))
+outer(f2, Y, aS, 24, [(*dj, 2.4), (*pn, 2.4)]); outer(f2, Y, bN, 24, [(*en, 2.4), (*wd_, 2.05)]); bN.frame(tx(bN, 2.2), .9, 0, 2.05, "frame", d=.05); bN.board(tx(bN, 2.2), 2.2, .6, .21, "wc", d=.05); pic(bN, tx(bN, 1.36), 1.42, .26, "wcsign", "white"); wc(f2, Y); f2.solid((.1, Y - .5, 14.4), (3.9, Y, 18.4))
 east = Wall(f2, V(24, Y, east.o.z), V(-1, 0, 0)); west = Wall(f2, V(0, Y, west.o.z), V(1, 0, 0)); outer(f2, Y, east, 12 + W, []); outer(f2, Y, west, 12, [])
 for w in (aN, bS): w.base(*span(w, W, 21.6))
 eW, wE = side(f2, 21.6, W, 12, 1, Y), side(f2, W, W, 12, -1, Y)
