@@ -160,6 +160,8 @@ namespace Dosirak.Cooking
         // 돌기 전에는 마지막에 넣은 치킨부터 다시 꺼낸다.
         public bool CanUnload => !running && loaded.Count > 0;
 
+        public Item Docked => pan != null && pan.transform.parent == panSocket ? pan : null;
+
         public Item Unload()
         {
             var item = loaded[loaded.Count - 1];

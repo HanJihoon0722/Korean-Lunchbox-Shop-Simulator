@@ -256,6 +256,35 @@ namespace Dosirak.Placement
             else Cut(aim.Center, aim.Yaw, aim.Kind);
         }
 
+        // 파 둔 홈 하나. 저장할 때 읽는다.
+        public struct Well
+        {
+            public Vector2 Center;
+            public float Yaw;
+            public int Kind;
+            public TraySlot Slot;
+        }
+
+        public IEnumerable<Well> Wells
+        {
+            get
+            {
+                foreach (var h in holes) yield return new Well { Center = h.Center, Yaw = h.Yaw, Kind = h.Kind, Slot = h.Slot };
+            }
+        }
+
+        public void ClearWells()
+        {
+            while (holes.Count > 0) Fill(holes.Count - 1);
+        }
+
+        // 저장한 홈을 다시 파고, 트레이를 꽂을 칸을 돌려준다.
+        public TraySlot Restore(Vector2 center, float yaw, int kind)
+        {
+            Cut(center, yaw, kind);
+            return holes[holes.Count - 1].Slot;
+        }
+
         private void Cut(Vector2 center, float yaw, int kind)
         {
             var slot = Instantiate(KindAt(kind).wellPrefab, top.transform);

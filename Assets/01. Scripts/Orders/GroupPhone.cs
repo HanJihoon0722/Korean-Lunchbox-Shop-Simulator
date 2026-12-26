@@ -291,8 +291,25 @@ namespace Dosirak.Orders
         {
             HangUp();
             story.Accept(calling);
-            memoNumber.text = Loc.Get("phone.memoAddress", Loc.Get(calling.AddressKey));
-            memoIcon.texture = calling.Menu.Icon;
+            WriteStoryMemo(calling);
+        }
+
+        private void WriteStoryMemo(StoryOrderData order)
+        {
+            memoNumber.text = Loc.Get("phone.memoAddress", Loc.Get(order.AddressKey));
+            memoIcon.texture = order.Menu.Icon;
+        }
+
+        // 지금 단체 전화 확률과 한 번이라도 왔는지. 저장할 때 읽는다.
+        public float Chance => chance;
+        public bool EverCalled => everCalled;
+
+        // 저장한 전화 확률을 되돌리고, 받아 둔 스토리 주문이 있으면 메모지를 다시 적는다.
+        public void Restore(float savedChance, bool called)
+        {
+            chance = savedChance;
+            everCalled = called;
+            if (story != null && story.Active != null) WriteStoryMemo(story.Active);
         }
 
         private void HangUp()

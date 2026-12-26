@@ -54,6 +54,13 @@ namespace Dosirak.Orders
         // 시계를 그 시각으로 넘긴다(단체 배달 도착).
         public void JumpTo(float minutes) => Minutes = Mathf.Min(data.CloseMinutes, minutes);
 
+        // 저장한 날의 영업 전 아침에서 시작한다. DayStarted를 듣는 쪽은 평소의 다음 날과 똑같이 준비한다.
+        public void Restore(int savedDay)
+        {
+            Day = savedDay - 1;
+            StartNextDay();
+        }
+
         // 다음 날 영업 전으로 되돌린다. 블라인드는 퇴근할 때 이미 내려가 있다.
         public void StartNextDay()
         {

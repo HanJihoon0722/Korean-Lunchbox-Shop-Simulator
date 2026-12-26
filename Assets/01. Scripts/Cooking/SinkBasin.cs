@@ -71,6 +71,8 @@ namespace Dosirak.Cooking
         // 내솥은 직접 집으므로 꺼내기는 없다.
         public bool CanUnload => false;
 
+        public Item Docked => pot != null && pot.transform.parent == socket ? pot.Item : null;
+
         public Item Unload() => null;
     }
 }

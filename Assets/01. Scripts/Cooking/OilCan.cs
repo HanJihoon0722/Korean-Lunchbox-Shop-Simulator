@@ -45,6 +45,9 @@ namespace Dosirak.Cooking
             stream.localScale = new Vector3(1f, length / stream.parent.lossyScale.y, 1f);
         }
 
+        // 저장한 더러움을 되돌린다. 새 통인지 빈 통인지는 물건 종류가 정한다.
+        public void Restore(float dirt) => Dirt = dirt;
+
         public void HideStream() => stream.gameObject.SetActive(false);
 
         public void Empty()

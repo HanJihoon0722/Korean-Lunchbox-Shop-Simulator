@@ -45,6 +45,11 @@ namespace Dosirak.Cooking
         [SerializeField] private Vector3 nestEuler;
         [SerializeField] private Vector3 nestOffset;
 
+        // 이 상자로 온 상품. 이어할 때 같은 상자를 다시 만든다.
+        public ShopItemData Source { get; set; }
+        // 칸마다 든 것. 빈 칸은 null이다.
+        public System.Collections.Generic.IReadOnlyList<Item> Slots => slots;
+
         private Item[] slots;
         // 날개 쌍마다 0(닫힘)에서 1(열림)로 일정하게 움직이는 값. 각도는 이 값을 이즈인으로 바꿔 정한다.
         private float longTimer;
@@ -230,6 +235,14 @@ namespace Dosirak.Cooking
         public Item NextPack => slots == null ? null : System.Array.FindLast(slots, bag => bag != null);
 
         private int FreeSlot() => System.Array.IndexOf(slots, null);
+
+        // 저장한 물건을 그 칸의 저장한 자리에 되돌린다. Start가 끝난 뒤에 부른다.
+        public void Restore(int index, Item bag, Vector3 localPosition, Quaternion localRotation)
+        {
+            Place(index, bag);
+            bag.transform.localPosition = localPosition;
+            bag.transform.localRotation = localRotation;
+        }
 
         private void Place(int index, Item bag)
         {

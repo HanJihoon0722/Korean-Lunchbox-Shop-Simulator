@@ -62,6 +62,8 @@ namespace Dosirak.Cooking
             return true;
         }
 
+        public Item Docked => Tray;
+
         public Item Unload() => null;
     }
 }

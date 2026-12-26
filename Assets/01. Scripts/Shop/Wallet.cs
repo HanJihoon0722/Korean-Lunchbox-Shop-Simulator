@@ -17,6 +17,13 @@ namespace Dosirak.Shop
 
         private void Awake() => Money = startMoney;
 
+        // 저장한 돈을 되돌린다. 번 돈으로 세지 않는다.
+        public void Restore(int money)
+        {
+            Money = money;
+            Changed?.Invoke();
+        }
+
         public bool TrySpend(int amount)
         {
             if (amount > Money) return false;

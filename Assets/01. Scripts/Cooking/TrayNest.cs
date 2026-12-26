@@ -28,6 +28,9 @@ namespace Dosirak.Cooking
         public bool IsEmpty => contents != null ? contents.Last == null : lunchbox != null ? lunchbox.IsEmpty : bowl == null || bowl.IsEmpty;
         // 담는 것이 없는 뚜껑인지.
         public bool IsLid => contents == null && lunchbox == null && bowl == null;
+        public Item Item => item;
+        // 바로 위에 겹친 트레이. 없으면 null이다.
+        public TrayNest Upper => HasUpper ? upper : null;
         // 이 트레이 안에 다른 트레이가 겹쳐 있는지(이 트레이가 더미의 맨 위가 아닌지).
         public bool HasUpper => upper != null && upper.transform.parent == transform;
         // 2개 이상 겹친 더미에 속해 있는지.

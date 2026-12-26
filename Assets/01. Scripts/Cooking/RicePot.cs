@@ -147,6 +147,15 @@ namespace Dosirak.Cooking
             return taken;
         }
 
+        // 저장한 생쌀과 물을 되돌린다. 지은 밥은 다음 날 남지 않으므로 저장되지 않는다.
+        public void Restore(int grams, float water)
+        {
+            Spoil();
+            Grams = grams;
+            Water = water;
+            Refresh();
+        }
+
         // 다음 날 남은 밥을 버린다. 내솥은 빈 채로 남는다.
         public void Spoil() => TakeCooked(Grams);
 

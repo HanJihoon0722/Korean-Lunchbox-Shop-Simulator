@@ -57,6 +57,9 @@ namespace Dosirak.Orders
             SetLength(day.BlindUp ? raisedVisible : closedLength);
         }
 
+        // 영업과 상관없이 올린 모습만 보인다(메인 화면의 배경).
+        public void ShowRaised() => SetLength(raisedVisible);
+
         private void OnEnable() => day.BlindChanged += OnBlindChanged;
         private void OnDisable() => day.BlindChanged -= OnBlindChanged;
 

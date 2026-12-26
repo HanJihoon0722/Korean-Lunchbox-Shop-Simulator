@@ -21,6 +21,9 @@ namespace Dosirak.Tutorial
         private bool showing;
         private bool taught;
 
+        // 직접 건네는 법을 이미 알려 줬는지. 저장하고 되돌린다.
+        public bool Taught { get => taught; set => taught = value; }
+
         private void OnEnable() => spawner.Spawned += OnSpawned;
         private void OnDisable() => spawner.Spawned -= OnSpawned;
 

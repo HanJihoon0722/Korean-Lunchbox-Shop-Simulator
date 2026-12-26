@@ -41,6 +41,8 @@ namespace Dosirak.Cooking
         // 주걱은 직접 집으므로 꺼내기는 없다.
         public bool CanUnload => false;
 
+        public Item Docked => Paddle;
+
         public Item Unload() => null;
     }
 }

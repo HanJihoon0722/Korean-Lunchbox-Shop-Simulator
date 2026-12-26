@@ -65,6 +65,8 @@ namespace Dosirak.Orders
         // 봉투는 직접 집으므로 꺼내기는 없다.
         public bool CanUnload => false;
 
+        public Item Docked => null;
+
         public Item Unload() => null;
 
         // 배달할 곳에 들고 들어갈 봉투 하나. 마지막에 실은 것을 꺼낸다.

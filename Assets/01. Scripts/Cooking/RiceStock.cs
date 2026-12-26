@@ -30,6 +30,13 @@ namespace Dosirak.Cooking
             Refresh();
         }
 
+        // 저장한 쌀 양을 되돌린다.
+        public void Restore(int saved)
+        {
+            grams = saved;
+            Refresh();
+        }
+
         public void Describe(InfoSheet sheet) => sheet.Note = grams > 0 ? Loc.Get("rice.stock", grams) : Loc.Get("common.empty");
 
         public int PourAmount(RicePot pot) => Mathf.Min(pourGrams > 0 ? pourGrams : grams, grams, pot.Room);

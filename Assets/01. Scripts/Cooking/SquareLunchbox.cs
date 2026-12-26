@@ -92,6 +92,17 @@ namespace Dosirak.Cooking
         public bool HasMenuTemperature => menuHot;
         // 위에 다른 도시락이 얹혀 있는지.
         public bool Loaded => stackTop.Loaded;
+        // 담긴 반찬의 종류. 저장할 때 읽는다(밥이나 튀김이 든 도시락은 다음 날 남지 않는다).
+        public System.Collections.Generic.List<ItemData> SideKinds
+        {
+            get
+            {
+                var kinds = new System.Collections.Generic.List<ItemData>();
+                foreach (var side in sides)
+                    if (side.item != null) kinds.Add(side.item.Data);
+                return kinds;
+            }
+        }
         // 다른 용기가 위에 겹치거나 얹힌 용기에는 담지 않는다.
         private bool Covered => (nest != null && nest.HasUpper) || Loaded;
         public bool CanAddRice => riceGrams <= 0 && !Covered && lid == null;

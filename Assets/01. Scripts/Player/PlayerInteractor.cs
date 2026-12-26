@@ -1526,6 +1526,13 @@ namespace Dosirak.Player
             item.Hold(holdPoint);
         }
 
+        // 저장할 때 들고 있던 것을 다시 들린다. 낱개면 여러 번 부른다.
+        public void RestoreHeld(Item item)
+        {
+            if (item.IsPiece) AddPiece(item, null);
+            else HoldWhole(item);
+        }
+
         private void AddPiece(Item item, IPieceSource origin)
         {
             if (item == null) return;

@@ -26,6 +26,9 @@ namespace Dosirak.Placement
         [Tooltip("인테리어 모드(B)에서만 옮긴다. 가구와 큰 기구(튀김기, 냉장고, 작업대 등). 꺼져 있으면 평소에도 F 길게 누르기로 옮긴다.")]
         [SerializeField] private bool interiorOnly;
 
+        // 이 기구가 나온 상품(ShopItemData)이나 스토리 보상(StoryOrderData). 처음부터 씬에 있던 것은 null이다. 이어할 때 같은 것을 다시 만든다.
+        public ScriptableObject Origin { get; set; }
+
         public MoveKind Kind => kind;
         public bool PlaceWithHand => placeWithHand;
         public bool InteriorOnly => interiorOnly;

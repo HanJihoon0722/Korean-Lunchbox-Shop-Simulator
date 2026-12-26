@@ -171,6 +171,8 @@ namespace Dosirak.Cooking
         // 걸린 바구니는 직접 집으므로 따로 꺼내지 않는다.
         public bool CanUnload => false;
 
+        public Item Docked => basket != null && basket.transform.parent == socket ? basket : null;
+
         public Item Unload() => null;
 
         public void Use()

@@ -13,5 +13,8 @@ namespace Dosirak.Interaction
         bool CanUnload { get; }
 
         Item Unload();
+
+        // 지금 끼워져 있는 물건(바구니, 트레이, 내솥, 주걱, 통). 저장할 때 읽는다. 없으면 null.
+        Item Docked { get; }
     }
 }

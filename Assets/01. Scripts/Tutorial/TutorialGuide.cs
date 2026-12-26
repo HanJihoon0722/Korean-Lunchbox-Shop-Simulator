@@ -194,7 +194,8 @@ namespace Dosirak.Tutorial
             day.OpenLocked = true;
             day.LeaveLocked = true;
             ShowSkipGauge(0f);
-            Begin(Stage.Sign);
+            // 저장은 첫날을 마친 뒤에만 되므로, 이어하면 튜토리얼은 이미 끝난 것이다.
+            Begin(Save.SaveSession.Loading != null ? Stage.Skipped : Stage.Sign);
         }
 
         private void Update()

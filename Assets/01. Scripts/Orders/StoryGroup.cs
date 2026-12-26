@@ -32,6 +32,7 @@ namespace Dosirak.Orders
         private int deliveryDay;
         // 다음 날 놓아 둘 보상 장식.
         private Movable reward;
+        private StoryOrderData rewardFrom;
 
         // 받은 주문. 배달을 마치면 null이다.
         public StoryOrderData Active { get; private set; }
@@ -59,6 +60,18 @@ namespace Dosirak.Orders
         // 차례가 아니어도 다음 스토리(개발자 패널의 전화 버튼).
         public StoryOrderData Next => Active == null && next < stories.Length ? stories[next] : null;
 
+        // 지금까지 받은 스토리 수와 배달할 날. 저장할 때 읽는다.
+        public int TakenCount => next;
+        public int DeliveryDay => deliveryDay;
+
+        // 저장한 진행을 되돌린다. 받아 둔 주문이 있으면(active) 마지막으로 받은 스토리다.
+        public void Restore(int taken, bool active, int savedDeliveryDay)
+        {
+            next = Mathf.Min(taken, stories.Length);
+            Active = active && next > 0 ? stories[next - 1] : null;
+            deliveryDay = savedDeliveryDay;
+        }
+
         private void OnEnable() => day.DayStarted += OnDayStarted;
         private void OnDisable()
         {
@@ -75,6 +88,7 @@ namespace Dosirak.Orders
             if (reward == null) return;
             var prize = Instantiate(reward, rewardPoint.position, rewardPoint.rotation);
             prize.name = reward.name;
+            prize.Origin = rewardFrom;
             reward = null;
         }
 
@@ -121,7 +135,11 @@ namespace Dosirak.Orders
         {
             for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
             reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);
-            if (missing == 0) reward = story.Reward;
+            if (missing == 0)
+            {
+                reward = story.Reward;
+                rewardFrom = story;
+            }
             cargo.Clear();
             Active = null;
         }

@@ -52,6 +52,7 @@ namespace Dosirak.Shop
             var bottomCenter = new Vector3(local.center.x, local.min.y, local.center.z);
             var fixture = Instantiate(item.FixturePrefab, t.position - t.rotation * bottomCenter, t.rotation);
             fixture.name = item.DisplayName;
+            fixture.Origin = item;
             GetComponent<BoxCollider>().enabled = false;
             Destroy(gameObject);
             if (openSound != null) openSound.Play(t.position);

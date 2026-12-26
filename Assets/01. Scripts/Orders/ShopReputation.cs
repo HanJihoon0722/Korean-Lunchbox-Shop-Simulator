@@ -36,6 +36,16 @@ namespace Dosirak.Orders
 
         private void Awake() => Rating = startRating;
 
+        // 저장한 별점, 레벨, 경험치를 되돌린다.
+        public void Restore(float rating, int level, int exp)
+        {
+            Rating = rating;
+            Level = level;
+            Exp = exp;
+            LastChange = 0f;
+            Changed?.Invoke();
+        }
+
         // 손님 한 명의 결과. 돈을 받은 손님(성공, 식음)은 경험치가 오른다.
         public void Record(OrderCustomer customer, ServeResult result)
         {

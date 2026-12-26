@@ -63,6 +63,8 @@ namespace Dosirak.Cooking
         // 통은 직접 집으므로 꺼내기는 없다.
         public bool CanUnload => false;
 
+        public Item Docked => can != null && can.transform.parent == socket ? can.Item : null;
+
         public Item Unload() => null;
 
         // 기름이 빠지는 동안은 통을 집지 못한다.

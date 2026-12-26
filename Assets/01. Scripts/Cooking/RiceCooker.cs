@@ -108,6 +108,15 @@ namespace Dosirak.Cooking
             if (startSound != null) startSound.Play(transform.position);
         }
 
+        // 남은 밥 짓는 시간(초). 저장할 때 읽고, 이어할 때 되돌린다.
+        public float CookLeft => cookLeft;
+
+        public void RestoreCook(float seconds)
+        {
+            cookLeft = seconds;
+            RefreshLamp();
+        }
+
         private void RefreshLamp()
         {
             if (lamp == null) return;
@@ -213,6 +222,8 @@ namespace Dosirak.Cooking
 
         // 내솥은 직접 집으므로 꺼내기는 없다.
         public bool CanUnload => false;
+
+        public Item Docked => pot != null && pot.transform.parent == socket ? pot : null;
 
         public Item Unload() => null;
     }

@@ -126,6 +126,17 @@ namespace Dosirak.Cooking
             RefreshLamp();
         }
 
+        // 저장한 기름 양과 더러움, 불을 되돌린다. 전원은 늘 꺼진 채로 시작한다.
+        public void Restore(float level, float dirt, bool burning)
+        {
+            Level = level;
+            Dirt = dirt;
+            RefreshOil();
+            PowerOn = burning;
+            BurnIfLeftOn();
+            RefreshLamp();
+        }
+
         // 켜 둔 채 퇴근했으면 불이 난다. 전원은 이때 끊긴다.
         public void BurnIfLeftOn()
         {

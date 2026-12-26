@@ -70,6 +70,8 @@ namespace Dosirak.Cooking
             return true;
         }
 
+        public Item Docked => tray != null && tray.transform.parent == socket ? tray : null;
+
         public Item Unload() => null;
 
         private void Release()

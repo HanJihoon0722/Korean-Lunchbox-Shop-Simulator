@@ -38,6 +38,13 @@ namespace Dosirak.Cooking
             Refresh();
         }
 
+        // 저장한 장수를 되돌린다.
+        public void Restore(int count)
+        {
+            Count = count;
+            Refresh();
+        }
+
         public bool CanTake(Item tool) => Count > 0;
 
         // 든 완성 음식을 새 봉투에 바로 담을 수 있는지.

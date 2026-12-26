@@ -40,6 +40,9 @@ namespace Dosirak.Placement
         // 함께 들고 있는 것이 있는지. 들고 있을 때만 의미가 있다.
         public bool HasRiders => riders.Count > 0;
 
+        // 함께 들고 있는 것들. 저장할 때 읽는다.
+        public IReadOnlyList<Transform> Riders => riders;
+
         public Vector3 HoldOffset => holdOffset;
 
         // 재료 팩인지. 쌓은 채 들면 꺼내거나 넣지 않고 내려놓기만 한다.

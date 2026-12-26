@@ -33,6 +33,44 @@ namespace Dosirak.Shop
         // 주문했지만 아직 도착하지 않은 그 상품의 상자 수.
         public int PendingBoxes(ShopItemData item) => pending.FindAll(p => p.Item == item).Count;
 
+        // 아직 오지 않은 주문의 상품, 개수, 남은 시간(초). 저장할 때 읽는다.
+        public IEnumerable<(ShopItemData item, int count, float seconds)> Waiting
+        {
+            get
+            {
+                foreach (var p in pending) yield return (p.Item, p.Count, Mathf.Max(0f, p.ArriveTime - Time.time));
+            }
+        }
+
+        // 저장한 주문을 남은 시간만큼 기다리게 되돌린다.
+        public void Restore(ShopItemData item, int count, float seconds) =>
+            pending.Add(new Pending { Item = item, Count = count, ArriveTime = Time.time + seconds });
+
+        // 저장한 택배 상자를 그 자리에 다시 놓는다. 봉지 상자의 내용물은 Start 뒤에 CardboardBox.Restore로 채운다.
+        public GameObject RestoreBox(ShopItemData item, Pose pose)
+        {
+            GameObject box;
+            if (item.IsFixture)
+            {
+                var fixtureBox = Instantiate(fixtureBoxPrefab);
+                fixtureBox.Init(item);
+                box = fixtureBox.gameObject;
+            }
+            else box = MakeBagBox(item, 0).gameObject;
+            box.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            return box;
+        }
+
+        private static CardboardBox MakeBagBox(ShopItemData item, int count)
+        {
+            var bagBox = Instantiate(item.BagBox);
+            // 묶음으로 파는 것(보울 20개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
+            var name = item.PiecesPerUnit > 1 ? item.BagKind.NameText : item.NameText;
+            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count * item.PiecesPerUnit, name, item.Icon);
+            bagBox.Source = item;
+            return bagBox;
+        }
+
         // 상자 하나를 주문한다. count는 봉지 상자에 담을 봉지(낱개) 수다.
         public void Order(ShopItemData item, int count) =>
             pending.Add(new Pending { Item = item, Count = count, ArriveTime = Time.time + deliverySeconds });
@@ -68,10 +106,7 @@ namespace Dosirak.Shop
                 return Settle(item, box.gameObject, box.Size);
             }
             if (item.ComesBare) return DeliverBare(item, count);
-            var bagBox = Instantiate(item.BagBox);
-            // 묶음으로 파는 것(보울 20개)은 묶음 수에 묶음 개수를 곱해 담고, 상자 이름은 낱개 이름이다.
-            var name = item.PiecesPerUnit > 1 ? item.BagKind.NameText : item.NameText;
-            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, count * item.PiecesPerUnit, name, item.Icon);
+            var bagBox = MakeBagBox(item, count);
             return Settle(item, bagBox.gameObject, BoxSize(bagBox.transform));
         }
 
