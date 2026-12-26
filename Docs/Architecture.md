@@ -622,7 +622,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **새 데이터.** `SaveCatalog`은 플레이와 빌드 직전에 `SaveCatalogBuilder`가 `Assets/02. Data`와 `Assets/03. Prefabs`를 훑어 다시 채운다. 물건에 새로 기억할 값(양, 더러움 등)을 더하면 `SavedItem`과 `CaptureItem`, `MakeItem`에도 넣는다.
 
-**종이 그림.** `ArtSource/UI/_paper_assets.py`가 만든다. `T_UI_Paper`(창, 9분할), `T_UI_PaperButton`(창 안의 버튼, 9분할), `T_UI_Slip`(통화의 수락과 거절. 그림자를 함께 구워 9분할로 늘리지 않으므로 가로세로 비율을 지킨다). 메인 화면과 저장 칸의 버튼은 `T_UI_HanjiButton`(흰 한지, 9분할. 그림자와 아래 두께 포함), 저장 칸의 판은 무늬 없는 `T_UI_Card`이고 둘 다 `Image` 색을 입힌다. 새 창과 버튼도 이 그림을 쓴다.
+**종이 그림.** `ArtSource/UI/_paper_assets.py`가 만든다. `T_UI_Paper`(창, 9분할), `T_UI_PaperButton`(창 안의 버튼, 9분할), `T_UI_Slip`(통화의 수락과 거절. 그림자를 함께 구워 9분할로 늘리지 않으므로 가로세로 비율을 지킨다). 메인 화면과 저장 칸의 버튼은 `T_UI_HanjiButton`(흰 한지, 9분할. 그림자와 아래 두께 포함), 저장 칸의 판은 `T_UI_HanjiPanel`(늘리지 않으므로 비율을 지킨다)이고 둘 다 `Image` 색을 입힌다. 새 창과 버튼도 이 그림을 쓴다.
 
 **로고.** `ArtSource/UI/_title_logo.py`가 `T_UI_TitleLogo`를 만든다.
 

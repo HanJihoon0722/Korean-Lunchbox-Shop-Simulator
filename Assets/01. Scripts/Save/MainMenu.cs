@@ -37,7 +37,6 @@ namespace Dosirak.Save
 
         [Header("저장 칸")]
         [SerializeField] private GameObject slots;
-        [SerializeField] private TMP_Text slotsTitle;
         [SerializeField] private SaveSlotCard[] cards;
         [SerializeField] private Button backButton;
         [SerializeField] private TMP_Text backText;
@@ -105,7 +104,6 @@ namespace Dosirak.Save
         {
             home.SetActive(false);
             slots.SetActive(true);
-            slotsTitle.text = Loc.Get("save.title");
             backText.text = Loc.Get("save.back");
             for (var i = 0; i < cards.Length; i++) cards[i].Show(i);
         }

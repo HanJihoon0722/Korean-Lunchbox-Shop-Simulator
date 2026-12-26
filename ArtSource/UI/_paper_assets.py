@@ -38,24 +38,34 @@ def slip(name, w, h, tooth=20, deep=11):
     top = Image.new("RGBA", mask.size, (0, 0, 0, 0)); top.paste(face, (pad, pad)); top.putalpha(mask); im.alpha_composite(top); im.save(os.path.join(OUT, name))
 slip("T_UI_Slip.png", 800, 230)
 
+def strands(w, h):
+    """흰 한지 바탕. 촘촘한 세로 결 위에 흰 닥 섬유 가닥과 뭉친 자리, 드문 티를 얹는다"""
+    def noise(nw, nh, grain, blur=0):  # 작게 그려 늘린 잔무늬
+        m = Image.new("L", (nw, nh)); m.putdata([128 + random.randint(-grain, grain) for _ in range(nw * nh)]); return m.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur))
+    face = Image.new("RGB", (w, h), (240, 239, 236))
+    for layer in (noise(w, h // 5, 8, .7), noise(w // 3, h // 30 + 2, 4, .5), noise(w, h, 13, .8), noise(w // 70 + 3, h // 140 + 3, 4)): face = ImageChops.add(face, Image.merge("RGB", [layer] * 3), 1, -128)
+    fine, thick, dirt = (Image.new("L", (w * 2, h * 2), 0) for _ in range(3)); a, b, c = ImageDraw.Draw(fine), ImageDraw.Draw(thick), ImageDraw.Draw(dirt)
+    def strand(d, length, bend, width, alpha):
+        x, y, t, k = random.randrange(w * 2), random.randrange(-80, h * 2), math.pi / 2 + random.gauss(0, .22), random.gauss(0, bend); pts = [(x, y)]
+        for _ in range(length): t += k + random.gauss(0, .05); x += 8 * math.cos(t); y += 8 * math.sin(t); pts.append((x, y))
+        d.line(pts, fill=alpha, width=width, joint="curve")
+    for _ in range(w * h // 800): strand(a, random.randint(6, 26), .008, random.choice((1, 2, 2)), random.randint(60, 170))
+    for _ in range(w * h // 6000): strand(b, random.randint(8, 34), .014, random.choice((3, 4, 5, 6)), random.randint(150, 255))
+    for _ in range(w * h // 60000 + 1):  # 섬유가 뭉친 자리
+        x, y, r = random.randrange(w * 2), random.randrange(h * 2), random.uniform(5, 11); b.ellipse((x, y, x + r, y + r * random.uniform(1.6, 3.2)), fill=235)
+    for _ in range(w * h // 24000 + 2):
+        x, y, r = random.randrange(w * 2), random.randrange(h * 2), random.uniform(2, 4); c.ellipse((x, y, x + r, y + r * random.uniform(1, 2.5)), fill=random.randint(70, 150))
+    small = lambda m, blur: m.filter(ImageFilter.GaussianBlur(blur)).resize((w, h), Image.LANCZOS)
+    face.paste((214, 211, 205), (0, 0), ImageChops.offset(small(thick, 2.5), 2, 2).point(lambda v: v * .55))  # 굵은 가닥은 살짝 도드라진다
+    for color, mask in (((255, 255, 255), small(fine, .8)), ((255, 255, 255), small(thick, 1)), ((128, 118, 106), small(dirt, .8))): face.paste(color, (0, 0), mask)
+    return face
+
 def hanji(name, w, h, radius=26, lip=7, pad=20):
-    """섬유가 비치는 도톰한 한지 버튼. 흰색으로 그리고 색은 유니티 Image 색으로 입힌다. 아래 두께와 그림자를 함께 굽고 9분할로 쓴다"""
+    """도톰한 흰 한지. 색은 유니티 Image 색으로 입힌다. 아래 두께와 그림자를 함께 굽는다"""
     W, H = w + pad * 2, h + pad * 2; box = lambda dy, k=0: cut(W, H, lambda d: d.rounded_rectangle(((pad + k) * S, (pad + dy + k) * S, (W - pad - k) * S - 1, (H - pad - lip + dy - k) * S - 1), (radius - k) * S, fill=255))
-    face = paper(W, H, (249, 249, 249), 5)
-    big = Image.new("L", (W // 70 + 3, H // 70 + 3)); big.putdata([128 + random.randint(-5, 5) for _ in range(big.width * big.height)])
-    fiber = Image.new("L", (W * 2, H * 2), 128); d = ImageDraw.Draw(fiber)
-    for _ in range(W * H // 330):  # 짧고 옅은 결
-        x, y, a, r = random.randrange(W * 2), random.randrange(H * 2), random.uniform(0, math.pi), random.uniform(8, 26)
-        d.line((x, y, x + r * math.cos(a), y + r * math.sin(a)), fill=128 + random.choice((-14, -9, 9, 13)), width=2)
-    for _ in range(W * H // 5200):  # 길게 휘는 닥 섬유
-        x, y, a, bend = random.randrange(W * 2), random.randrange(H * 2), random.uniform(0, math.tau), random.uniform(-.09, .09); pts = [(x, y)]
-        for _ in range(random.randint(8, 20)): a += bend; x += 6 * math.cos(a); y += 6 * math.sin(a); pts.append((x, y))
-        d.line(pts, fill=128 + random.choice((-34, -26, -20, 16)), width=2)
-    for layer in (big.resize((W, H), Image.BICUBIC), fiber.resize((W, H), Image.LANCZOS)): face = ImageChops.add(face, Image.merge("RGB", [layer] * 3), 1, -128)
-    top = box(0); light = ImageChops.subtract(top, ImageChops.offset(top, 0, 3)).filter(ImageFilter.GaussianBlur(1)).point(lambda v: v * .7); inner = ImageChops.subtract(top, box(0, 3).filter(ImageFilter.GaussianBlur(4))).point(lambda v: v * .16)
-    face.paste((150, 130, 105), (0, 0), inner); face.paste((255, 255, 255), (0, 0), light)
+    face = strands(W, H); top = box(0); inner = ImageChops.subtract(top, box(0, 3).filter(ImageFilter.GaussianBlur(4))).point(lambda v: v * .14); face.paste((140, 130, 116), (0, 0), inner)
     im = Image.new("RGBA", (W, H), (45, 28, 14, 0)); im.putalpha(ImageChops.offset(box(lip), 0, 5).filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * .45))
-    for color, mask in ((Image.new("RGB", (W, H), (196, 180, 156)), box(lip)), (face, top)):
+    for color, mask in ((Image.new("RGB", (W, H), (190, 184, 174)), box(lip)), (face, top)):
         layer = color.convert("RGBA"); layer.putalpha(mask); im.alpha_composite(layer)
     im.save(os.path.join(OUT, name)); print(name, im.size)
-hanji("T_UI_HanjiButton.png", 960, 232)
+hanji("T_UI_HanjiButton.png", 960, 232); hanji("T_UI_HanjiPanel.png", 980, 1360, 36, 9)
