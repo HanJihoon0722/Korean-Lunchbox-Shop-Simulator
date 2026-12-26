@@ -14,12 +14,11 @@ namespace Dosirak.Save
         [Tooltip("저장이 있을 때만 켜는 내용 묶음.")]
         [SerializeField] private GameObject filled;
         [SerializeField] private TMP_Text shopName;
-        [Tooltip("줄 이름. 위에서부터 LabelKeys 순서다.")]
-        [SerializeField] private TMP_Text[] labels;
         [SerializeField] private TMP_Text dayText;
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private TMP_Text ratingText;
+        [SerializeField] private TMP_Text savedLabel;
         [SerializeField] private TMP_Text savedText;
         [Tooltip("비었거나 읽을 수 없을 때 가운데에 보이는 글.")]
         [SerializeField] private TMP_Text emptyText;
@@ -27,8 +26,6 @@ namespace Dosirak.Save
         [SerializeField] private TMP_Text playText;
         [SerializeField] private Button deleteButton;
         [SerializeField] private TMP_Text deleteText;
-
-        private static readonly string[] LabelKeys = { "save.labelDay", "save.labelLevel", "save.labelMoney", "save.labelRating", "save.labelTime" };
 
         private int slot;
         private SaveData data;
@@ -60,7 +57,7 @@ namespace Dosirak.Save
             deleteText.text = Loc.Get("save.delete");
             if (data == null) return;
             shopName.text = data.shopName;
-            for (var i = 0; i < labels.Length; i++) labels[i].text = Loc.Get(LabelKeys[i]);
+            savedLabel.text = Loc.Get("save.labelTime");
             dayText.text = Loc.Get("save.day", data.day);
             levelText.text = Loc.Get("hud.level", data.level);
             moneyText.text = Wallet.Format(data.money);

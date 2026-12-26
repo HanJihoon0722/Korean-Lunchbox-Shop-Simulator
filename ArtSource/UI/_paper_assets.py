@@ -1,5 +1,5 @@
-# 종이 화면 그림(메모지 판, 종이 버튼, 영수증 조각)을 그리는 스크립트. 색은 튜토리얼 패널(T_UI_Ticket)과 정산 영수증(T_UI_Receipt)에 맞춘다. 첫 인자는 저장할 폴더다
-import os, random, sys
+# 종이 화면 그림(메모지 판, 종이 버튼, 영수증 조각, 한지 버튼)을 그리는 스크립트. 색은 튜토리얼 패널(T_UI_Ticket)과 정산 영수증(T_UI_Receipt)에 맞춘다. 첫 인자는 저장할 폴더다
+import math, os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../Assets/05. Art/UI"); S = 4
 random.seed(7)
@@ -37,3 +37,25 @@ def slip(name, w, h, tooth=20, deep=11):
     im = Image.new("RGBA", mask.size, (45, 28, 14, 0)); sh = ImageChops.offset(mask, 3, 9).filter(ImageFilter.GaussianBlur(7)).point(lambda v: v * .5); im.putalpha(sh)
     top = Image.new("RGBA", mask.size, (0, 0, 0, 0)); top.paste(face, (pad, pad)); top.putalpha(mask); im.alpha_composite(top); im.save(os.path.join(OUT, name))
 slip("T_UI_Slip.png", 800, 230)
+
+def hanji(name, w, h, radius=26, lip=7, pad=20):
+    """섬유가 비치는 도톰한 한지 버튼. 흰색으로 그리고 색은 유니티 Image 색으로 입힌다. 아래 두께와 그림자를 함께 굽고 9분할로 쓴다"""
+    W, H = w + pad * 2, h + pad * 2; box = lambda dy, k=0: cut(W, H, lambda d: d.rounded_rectangle(((pad + k) * S, (pad + dy + k) * S, (W - pad - k) * S - 1, (H - pad - lip + dy - k) * S - 1), (radius - k) * S, fill=255))
+    face = paper(W, H, (249, 249, 249), 5)
+    big = Image.new("L", (W // 70 + 3, H // 70 + 3)); big.putdata([128 + random.randint(-5, 5) for _ in range(big.width * big.height)])
+    fiber = Image.new("L", (W * 2, H * 2), 128); d = ImageDraw.Draw(fiber)
+    for _ in range(W * H // 330):  # 짧고 옅은 결
+        x, y, a, r = random.randrange(W * 2), random.randrange(H * 2), random.uniform(0, math.pi), random.uniform(8, 26)
+        d.line((x, y, x + r * math.cos(a), y + r * math.sin(a)), fill=128 + random.choice((-14, -9, 9, 13)), width=2)
+    for _ in range(W * H // 5200):  # 길게 휘는 닥 섬유
+        x, y, a, bend = random.randrange(W * 2), random.randrange(H * 2), random.uniform(0, math.tau), random.uniform(-.09, .09); pts = [(x, y)]
+        for _ in range(random.randint(8, 20)): a += bend; x += 6 * math.cos(a); y += 6 * math.sin(a); pts.append((x, y))
+        d.line(pts, fill=128 + random.choice((-34, -26, -20, 16)), width=2)
+    for layer in (big.resize((W, H), Image.BICUBIC), fiber.resize((W, H), Image.LANCZOS)): face = ImageChops.add(face, Image.merge("RGB", [layer] * 3), 1, -128)
+    top = box(0); light = ImageChops.subtract(top, ImageChops.offset(top, 0, 3)).filter(ImageFilter.GaussianBlur(1)).point(lambda v: v * .7); inner = ImageChops.subtract(top, box(0, 3).filter(ImageFilter.GaussianBlur(4))).point(lambda v: v * .16)
+    face.paste((150, 130, 105), (0, 0), inner); face.paste((255, 255, 255), (0, 0), light)
+    im = Image.new("RGBA", (W, H), (45, 28, 14, 0)); im.putalpha(ImageChops.offset(box(lip), 0, 5).filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * .45))
+    for color, mask in ((Image.new("RGB", (W, H), (196, 180, 156)), box(lip)), (face, top)):
+        layer = color.convert("RGBA"); layer.putalpha(mask); im.alpha_composite(layer)
+    im.save(os.path.join(OUT, name)); print(name, im.size)
+hanji("T_UI_HanjiButton.png", 960, 232)
