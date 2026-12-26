@@ -29,6 +29,7 @@
 | `Dosirak.Shop` | `Assets/01. Scripts/Shop/` | 돈, PC 구매 창, 택배 존과 택배 상자 |
 | `Dosirak.Street` | `Assets/01. Scripts/Street/` | 가게 앞 거리에 지나가는 차 |
 | `Dosirak.Tutorial` | `Assets/01. Scripts/Tutorial/` | 튜토리얼 진행, 튜토리얼 패널, 안내 화살표 (5-8절) |
+| `Dosirak.Audio` | `Assets/01. Scripts/Audio/` | 이어지는 소리(`SoundLoop`), 음량 설정(`VolumeSettings`) (7-2절) |
 | `Dosirak.Texts` | `Assets/01. Scripts/Texts/` | 문자열 표 조회 도우미 (7-1절) |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
@@ -63,6 +64,7 @@
 | `MenuData` | 메뉴 이름, 담는 순서, 포장 구성(물건과 개수), 뚜껑 위에 얹는 소스(`sauce`, 없으면 소스 없는 메뉴), 주문 패널 아이콘(`icon`), 판매 가격(`price`, 원) |
 | `StoryOrderData` | 스토리 단체 주문 하나. 전화가 오는 날(`callDay`)과 레벨(`callLevel`), 통화 화면의 사진(`portrait`)과 이름표(`speakerKey`), 메뉴와 개수, 배달할 곳(문자열 키), 대사 세 묶음(전화, 성공, 실패. 줄마다 `StoryLine`으로 말하는 사람과 문자열 키, 도착 연출의 동작과 카메라 번호), 경험치, 실패 벌점, 보상 장식(`reward`) |
 | `BusinessDayData` | 영업 시계 수치. 문 여는 시각과 닫는 시각(시), 그 사이를 흐르는 현실 시간(초), 다음 날로 넘어갈 때 화면이 어두워지고 밝아지는 시간(초) |
+| `SoundData` | 효과음 하나. 클립 목록, 크기, 높낮이 범위, 믹서 그룹, 들리는 거리(가까운 쪽과 먼 쪽). 재생할 때마다 클립과 높낮이를 무작위로 고른다 (7-2절) |
 | `CustomerFlowData` | 손님 루프의 모든 수치. 하루 주문 계획(하루 주문 건수 `dailyOrders` 10~12, 2일차 고정 건수 `secondDayOrders` 8, 2일차 음식 개수 상한 `secondDayFoods` 20(단체 최대 개수 `groupCount.y`를 뺀 만큼을 넘지 않게 `TrimFoods`가 메뉴가 많은 건부터 줄인다), 건당 메뉴 개수 확률 `menuCountWeights` 66/24/10, 배달 비율 `deliveryShare` 0.3, 방문 손님 최소 간격 비율 `walkInGapShare` 0.3(방문 손님 평균 간격의 비율, `WalkInGapMinutes`로 계산해 `CustomerSpawner`가 앞 손님이 들어온 시각부터 그만큼 기다린 뒤 다음 손님을 들인다), 마지막 주문 시각 `lastOrderHour` 20.5시, 문을 연 뒤 첫 방문 손님이 오는 최대 시간 `firstGuestWithinMinutes` 40분, 칸 가운데가 양 끝보다 잦은 배수 `slotPeak` 2와 몰리는 폭 `slotSpread` 0.35), 손님 프리팹 목록, 메뉴 후보와 뽑힐 가중치, 기다리는 시간(기본 + 메뉴 하나당), 걷는 속도, 걷기 클립을 1배로 재생할 때 나아가는 속도(`walkClipSpeed`), 도는 속도, 나갈 때 뒤도는 속도(`turnAwaySpeed`)와 돌면서 걷기 시작할 비율(`walkStartTurnRatio`), 도착으로 보는 거리, 감속 거리와 가장 느린 걸음 비율, 곡선이 휘는 정도(`approachDepth`), 떠날 때 나가는 쪽으로 비키는 거리(`leaveSideStep`), 손님 충돌 캡슐 크기, 머리 위 패널 높이, 배달 주문 수치(수락 시간 40초, 방문 손님 시간 대비 배달 시간 비율 `riderTimeShare` 0.9와 그중 배차 비율 `dispatchShare` 0.8, 기사 모습) |
 
 - 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 뚜껑, 용기도 같은 구조로 다루기 때문이다.
@@ -500,7 +502,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 | Jump | Space | 점프. 앉은 동안에는 하지 않는다 |
 | Crouch | 왼쪽 Ctrl (누르는 동안) | 앉기. 머리 위가 막혀 있으면 키를 떼도 일어서지 않는다 |
 | ToggleCursor | Tab | 마우스 커서 잠금과 해제 |
-| CloseMenu | Esc | PC 앱 닫기, 바탕화면에서는 PC 나가기. 건설 모드에서는 든 것 취소, 들지 않았으면 모드 나가기. 개발자 패널 닫기 |
+| CloseMenu | Esc | PC 앱 닫기, 바탕화면에서는 PC 나가기. 건설 모드에서는 든 것 취소, 들지 않았으면 모드 나가기. 개발자 패널 닫기. 아무 화면도 열려 있지 않으면 Esc 메뉴(`PauseMenu`) 열기와 닫기 |
 | DevPanel | ~ (backquote) | 개발자 패널 열기와 닫기. 에디터와 개발 빌드에서만 열린다 |
 | SkipTutorial | P (1.5초 길게 누르기, 코드에서 셈) | 튜토리얼 건너뛰기. 튜토리얼 씬에서만 쓴다 |
 | ScrollScreen | 마우스 휠(세로) | 주문 내역 모니터의 손님 줄 넘기기. 다가가 있거나 모니터를 보고 있을 때만 쓴다 |
@@ -569,6 +571,26 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 - 번역 대상이 아닌 것. 오브젝트 이름(`new GameObject("...")`, `Find("...")`), `[Tooltip]`과 `[Header]`, 로그, PoC 전용 IMGUI(`PoCHud`, `Customer` 결과 문장, `Slicer.Status`, `PlayerInteractor.Prompt`), 개발자 패널(`DevPanel`, 한국어 고정).
 - 언어별 글꼴은 아직 없다. 배민 주아체에는 중국어와 일본어 글자가 없다(GDD [미정]). 정해지면 TMP 대체 글꼴이나 Localization의 에셋 표로 바꾼다.
 - 빌드할 때 Localization 표는 Addressables로 묶인다. 플레이어 빌드 전에 Addressables 빌드가 함께 돌도록 둔다.
+
+---
+
+## 7-2. 소리와 Esc 메뉴
+
+**믹서.** `Assets/06. Audio/AM_Main.mixer`. 그룹은 `Master` 아래 `SFX`(효과음)와 `BGM`(배경)이다. 음량은 `VolumeMaster`, `VolumeSfx`, `VolumeBgm`으로 노출한다. 모든 `AudioSource`는 이 그룹 가운데 하나로 내보낸다. 전화벨, 주문 알림, 통화 글자 소리도 `SFX`다.
+
+**효과음 에셋.** 소리마다 `SoundData`를 `Assets/02. Data/Sounds/SD_이름.asset`으로 하나 두고, 클립은 `Assets/06. Audio/SFX/SFX_이름`에 둔다. 소리를 바꾸려면 클립이나 `SoundData` 값만 바꾼다. 코드는 바꾸지 않는다.
+- 한 번 나는 소리: `SoundData.Play(위치)`가 그 자리에 재생기를 만들고 끝나면 없앤다. 싱글톤 소리 관리자는 두지 않는다.
+- 이어지는 소리: `SoundLoop`의 `Amount`(0~1)를 매 프레임 정한다. 0이 되면 잦아들며 멈춘다. 튀김(`FryerSlot`, 담은 개수만큼 커짐), 기름 흐름(`FryerOil`, 붓기와 빼기), 슬라이서 모터(`ChickenSlicer`), 불(`FryerFire`), 소화기(`Extinguisher`)가 쓴다.
+
+**물건 소리.** `ItemData.pickSound`(들기)와 `placeSound`(내려놓기, 넣기, 겹치기, 덮기)에 재질에 맞는 `SoundData`를 넣는다. 재생은 플레이어의 손 조작을 실행하는 `PlayerInteractor`만 한다. `Item`이 스스로 내면 씬이 시작하며 물건이 제자리에 들어갈 때도 소리가 나기 때문이다. 여러 개를 한꺼번에 옮겨도 한 프레임에 한 번만 난다. 가구와 통째로 드는 것은 `FixtureCarrier`, 버리기는 `TrashBin`이 낸다.
+
+**출처.** 두드리는 소리(`SFX_Place_*`, `SFX_Fixture_Set_*`)는 Kenney Impact Sounds(CC0)이다. 나머지는 `ArtSource/Audio/_sfx_synth.py`로 합성했다.
+
+**Esc 메뉴 (`PauseMenu`, `Dosirak.Player`)**
+- 계속하기, 음량 슬라이더 3개(전체, 효과음, 배경), 게임 종료를 보인다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. 닫으면 열기 전 배속으로 돌아간다.
+- 다른 화면(PC, 모니터, 건설 모드)을 닫은 Esc로는 열리지 않는다. 지난 프레임에 자유롭게 움직이고 있었을 때만 연다.
+- 저장 기능이 없어 종료하면 진행이 사라진다. 종료 버튼은 안내를 보이고 한 번 더 눌러야 끈다.
+- `VolumeSettings`가 슬라이더 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 전체와 효과음 슬라이더는 움직이는 동안 짧은 소리로 크기를 들려준다.
 
 ---
 

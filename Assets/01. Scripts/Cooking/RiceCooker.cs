@@ -25,6 +25,10 @@ namespace Dosirak.Cooking
         [SerializeField] private ItemData[] lidTools;
         [Tooltip("밥 짓는 데 걸리는 시간(초).")]
         [SerializeField] private float cookSeconds = 12f;
+        [Header("소리")]
+        [SerializeField] private SoundData lidSound;
+        [SerializeField] private SoundData startSound;
+        [SerializeField] private SoundData doneSound;
         [Header("표시등. 밥을 짓는 동안 켜진다")]
         [SerializeField] private MeshRenderer lampRenderer;
         [SerializeField] private int lampMaterialIndex = 3;
@@ -101,6 +105,7 @@ namespace Dosirak.Cooking
         {
             cookLeft = cookSeconds;
             RefreshLamp();
+            if (startSound != null) startSound.Play(transform.position);
         }
 
         private void RefreshLamp()
@@ -123,6 +128,7 @@ namespace Dosirak.Cooking
         public void ToggleLid()
         {
             LidOpen = !LidOpen;
+            if (lidSound != null) lidSound.Play(transform.position);
             if (LidOpen && pot != null) pot.GetComponent<RicePot>().Puff();
         }
 
@@ -170,6 +176,7 @@ namespace Dosirak.Cooking
                 {
                     cookLeft = 0f;
                     RefreshLamp();
+                    if (doneSound != null) doneSound.Play(transform.position);
                     if (pot != null) pot.GetComponent<RicePot>().Cook();
                 }
             }

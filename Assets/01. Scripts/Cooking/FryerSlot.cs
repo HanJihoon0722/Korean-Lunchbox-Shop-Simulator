@@ -1,4 +1,5 @@
 // 튀김기의 바구니 칸 하나. 바구니를 받아 두고, 내리면 안의 재료를 튀긴다. 설명 패널에 담긴 튀김과 튀김 정도 게이지를 보인다
+using Dosirak.Audio;
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
@@ -22,6 +23,12 @@ namespace Dosirak.Cooking
         [Tooltip("이만큼 담으면 파티클이 가장 많이 나온다. 적게 담으면 줄어들고, 1개만 담아도 fryFxLeast 비율은 나온다.")]
         [SerializeField] private int fryFxFullCount = 10;
         [SerializeField] private float fryFxLeast = 0.35f;
+        [Tooltip("지글거리는 소리. 파티클처럼 담은 개수가 많을수록 커진다.")]
+        [SerializeField] private SoundLoop fryLoop;
+        [SerializeField] private SoundData lowerSound;
+        [SerializeField] private SoundData raiseSound;
+        [Tooltip("덜 익은 것이 하나도 남지 않게 된 순간에 한 번 울린다.")]
+        [SerializeField] private SoundData readySound;
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.fryerBasketSlot");
 
         private Item basket;
@@ -32,6 +39,8 @@ namespace Dosirak.Cooking
         private bool wasBurning;
         private ParticleSystem[] fryFx;
         private float[] fryRates;
+        // 튀기는 동안 덜 익은 것이 있었는지.
+        private bool hadRaw;
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
@@ -96,12 +105,23 @@ namespace Dosirak.Cooking
             // 끝까지 내려가 기름에 잠긴 뒤부터 익는다.
             var frying = IsLowered && lowered >= 1f && (oil == null || (oil.HasOil && oil.PowerOn));
             ShowFryFx(frying && contents.Count > 0);
-            if (!frying) return;
+            if (fryLoop != null) fryLoop.Amount = frying && contents.Count > 0 ? FryAmount : 0f;
+            if (!frying)
+            {
+                hadRaw = false;
+                return;
+            }
             contents.Cook(Time.deltaTime);
+            var raw = false;
+            foreach (var piece in contents.Pieces) raw |= piece.Doneness == Doneness.Raw;
+            if (hadRaw && !raw && contents.Count > 0 && readySound != null) readySound.Play(transform.position);
+            hadRaw = raw;
             // 많이 쓴 기름에서 튀기면 익힘 점수가 깎인다.
             if (oil != null)
                 foreach (var piece in contents.Pieces) piece.MarkOil(oil.ScoreFactor);
         }
+
+        private float FryAmount => Mathf.Lerp(fryFxLeast, 1f, (float)contents.Count / fryFxFullCount);
 
         // 튀기는 동안 기름 표면에 기포와 기름 방울을 낸다. 담은 개수가 많을수록 많이 나온다.
         private void ShowFryFx(bool show)
@@ -120,7 +140,7 @@ namespace Dosirak.Cooking
             var place = transform.position;
             place.y = oil.SurfaceY;
             fryFx[0].transform.position = place;
-            var amount = Mathf.Lerp(fryFxLeast, 1f, (float)contents.Count / fryFxFullCount);
+            var amount = FryAmount;
             for (var i = 0; i < fryFx.Length; i++)
             {
                 var emission = fryFx[i].emission;
@@ -157,6 +177,9 @@ namespace Dosirak.Cooking
         {
             if (basket == null || Burning || (!IsLowered && !CanLower)) return;
             IsLowered = !IsLowered;
+            // 빈 바구니나 꺼진 기름에서는 지글거리지 않는다.
+            var sizzle = IsLowered ? lowerSound : raiseSound;
+            if (sizzle != null && contents.Count > 0 && oil != null && oil.HasOil && oil.PowerOn) sizzle.Play(transform.position);
             // 넣은 튀김 개수만큼 기름이 더러워진다.
             if (IsLowered && oil != null) oil.AddDirt(contents.Count);
             // 기름에 잠긴 동안은 바구니를 집을 수 없다.

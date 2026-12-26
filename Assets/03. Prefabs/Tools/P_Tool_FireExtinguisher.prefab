@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5903637709067919702}
   - component: {fileID: 8251433425385468304}
   - component: {fileID: 7840498906127328686}
+  - component: {fileID: 7207286695292588179}
   m_Layer: 0
   m_Name: P_Tool_FireExtinguisher
   m_TagString: Untagged
@@ -100,6 +101,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.Extinguisher
   powder: {fileID: 821732370525359464}
   range: 4
+  sprayLoop: {fileID: 7207286695292588179}
+--- !u!114 &7207286695292588179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2686004014739303183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: b9f1830f0fbb10148beb76a1e32e91f6, type: 2}
+  fadeSeconds: 0.25
 --- !u!1 &6203716521447670316
 GameObject:
   m_ObjectHideFlags: 0

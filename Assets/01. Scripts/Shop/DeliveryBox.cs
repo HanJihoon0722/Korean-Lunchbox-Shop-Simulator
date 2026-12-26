@@ -14,6 +14,7 @@ namespace Dosirak.Shop
         [SerializeField] private BoxModel model;
         // 기구보다 상자를 키우는 여유(m).
         [SerializeField] private float padding = 0.04f;
+        [SerializeField] private SoundData openSound;
 
         private ShopItemData item;
 
@@ -53,6 +54,7 @@ namespace Dosirak.Shop
             fixture.name = item.DisplayName;
             GetComponent<BoxCollider>().enabled = false;
             Destroy(gameObject);
+            if (openSound != null) openSound.Play(t.position);
             Unpacked?.Invoke(fixture);
             return fixture;
         }

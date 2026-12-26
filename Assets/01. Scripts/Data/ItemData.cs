@@ -31,6 +31,9 @@ namespace Dosirak.Data
         [SerializeField] private bool trash;
         [Tooltip("냉장 보관이 필요한 재료. 설명 패널 이름 옆에 눈송이가 뜬다.")]
         [SerializeField] private bool needsFridge;
+        [Tooltip("손에 들 때와 내려놓거나 넣을 때 나는 소리. 비우면 소리가 없다.")]
+        [SerializeField] private SoundData pickSound;
+        [SerializeField] private SoundData placeSound;
 
         public string DisplayName => Loc.Get(nameText);
         public LocalizedString NameText => nameText;
@@ -51,5 +54,7 @@ namespace Dosirak.Data
         public FinishData Finish => finish;
         public bool IsTrash => trash;
         public bool NeedsFridge => needsFridge;
+        public SoundData PickSound => pickSound;
+        public SoundData PlaceSound => placeSound;
     }
 }

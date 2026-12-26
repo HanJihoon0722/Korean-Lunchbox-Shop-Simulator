@@ -9691,6 +9691,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3918764749232086798}
   - component: {fileID: 6718141635795921073}
+  - component: {fileID: 3499221400806289681}
   m_Layer: 0
   m_Name: P_FX_FryerFire
   m_TagString: Untagged
@@ -9738,6 +9739,21 @@ MonoBehaviour:
   aimHeight: 0.25
   aimRadius: 0.6
   fadeSeconds: 3
+  burnLoop: {fileID: 3499221400806289681}
+--- !u!114 &3499221400806289681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5926013978605170560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: 9cf83bbadde14fd4fb0ca3f221e04b40, type: 2}
+  fadeSeconds: 0.25
 --- !u!1 &8141017113329101015
 GameObject:
   m_ObjectHideFlags: 0

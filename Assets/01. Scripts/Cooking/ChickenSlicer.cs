@@ -1,5 +1,6 @@
 // 치킨을 최대 3개 넣고(왼쪽 클릭, 오른쪽 클릭으로 다시 꺼냄) E로 켜면 누름 뚜껑이 눌러 갈아 아래 밧드에 슬라이스를 떨어뜨리는 치킨 슬라이서 기계
 using System.Collections.Generic;
+using Dosirak.Audio;
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
@@ -37,6 +38,9 @@ namespace Dosirak.Cooking
 
         private readonly List<Item> loaded = new List<Item>();
         private bool running;
+        [Tooltip("칼날이 도는 동안 나는 모터 소리.")]
+        [SerializeField] private SoundLoop motorLoop;
+        [SerializeField] private SoundData switchSound;
         private float timer;
         private float duration;
         private Item pan;
@@ -76,6 +80,7 @@ namespace Dosirak.Cooking
         {
             if (running || loaded.Count == 0 || !PanReady) return;
             running = true;
+            if (switchSound != null) switchSound.Play(transform.position);
             duration = sliceSecondsByCount[loaded.Count - 1];
             timer = duration;
         }
@@ -83,6 +88,7 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (pan != null && pan.transform.parent != panSocket) ReleasePan();
+            if (motorLoop != null) motorLoop.Amount = running ? 1f : 0f;
             if (!running)
             {
                 pusher.gameObject.SetActive(false);

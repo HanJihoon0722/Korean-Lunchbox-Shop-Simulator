@@ -1,6 +1,7 @@
 // 기구를 들고 옮기는 동안의 상태를 맡는 컴포넌트. 올려진 것까지 함께 들고, 가구와 깔개는 바닥 그리드, 벽 장식은 벽 그리드, 작은 기구는 손에 들고 놓는다
 using System.Collections.Generic;
 using Dosirak.Cooking;
+using Dosirak.Data;
 using Dosirak.Placement;
 using Dosirak.Shop;
 using UnityEngine;
@@ -28,6 +29,10 @@ namespace Dosirak.Player
         [SerializeField] private float aimDropHeight = 0.5f;
         [Tooltip("택배 상자 위에 상자를 올릴 때, 아래 상자 윗면에 딱 붙은 것을 겹침으로 보지 않는 여유(m).")]
         [SerializeField] private float stackMargin = 0.002f;
+        [Header("소리. 통째로 드는 것(택배 상자, 디스펜서)은 packSound, 나머지 가구는 liftSound와 setSound")]
+        [SerializeField] private SoundData liftSound;
+        [SerializeField] private SoundData setSound;
+        [SerializeField] private SoundData packSound;
 
         private Movable carried;
         private Transform carriedParent;
@@ -72,6 +77,7 @@ namespace Dosirak.Player
         public void PickUp(Movable movable)
         {
             carried = movable;
+            PlaySound(liftSound, movable.transform.position);
             lastValid = false;
             freeRotating = false;
             var t = movable.transform;
@@ -224,6 +230,7 @@ namespace Dosirak.Player
             }
             if (place)
             {
+                PlaySound(setSound, pose.position);
                 Drop(pose);
                 return true;
             }
@@ -357,7 +364,17 @@ namespace Dosirak.Player
         }
 
         // 원래 자리로 되돌린다.
-        public void Cancel() => Drop(carriedPose);
+        public void Cancel()
+        {
+            PlaySound(setSound, carriedPose.position);
+            Drop(carriedPose);
+        }
+
+        private void PlaySound(SoundData furniture, Vector3 position)
+        {
+            var sound = carried.IsPack ? packSound : furniture;
+            if (sound != null) sound.Play(position);
+        }
 
         // 든 것과 위에 얹혀 함께 든 것이 모두 빈 택배 상자일 때만 쓰레기통에 버린다. 쌓은 채로 한꺼번에 버려진다.
         public bool HoldsEmptyBoxes => carried != null && IsEmptyBox(carried.transform) && riders.TrueForAll(IsEmptyBox);

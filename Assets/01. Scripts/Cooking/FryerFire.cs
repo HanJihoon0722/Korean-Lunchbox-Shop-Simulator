@@ -1,5 +1,6 @@
 // 튀김기에 난 불. 소화기로 뿌리는 동안 약해져 꺼지고, 덜 끈 채 멈추면 다시 커진다
 using System.Collections.Generic;
+using Dosirak.Audio;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -20,6 +21,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float aimRadius = 0.6f;
         [Tooltip("꺼진 뒤 남은 연기가 사라질 때까지 두는 시간(초).")]
         [SerializeField] private float fadeSeconds = 3f;
+        [Tooltip("타오르는 소리. 불이 약해지면 함께 작아진다.")]
+        [SerializeField] private SoundLoop burnLoop;
 
         private static readonly List<FryerFire> All = new List<FryerFire>();
         private float[] rates;
@@ -57,6 +60,7 @@ namespace Dosirak.Cooking
             var step = sprayed ? -1f / douseSeconds : 1f / regrowSeconds;
             sprayed = false;
             strength = Mathf.Clamp01(strength + step * Time.deltaTime);
+            if (burnLoop != null) burnLoop.Amount = strength;
             for (var i = 0; i < flames.Length; i++)
             {
                 var emission = flames[i].emission;

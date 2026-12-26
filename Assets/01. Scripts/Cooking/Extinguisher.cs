@@ -1,4 +1,5 @@
 // 소화기. 손에 들고 왼쪽 클릭을 누르는 동안 앞으로 분말을 뿜어 튀김기 불을 끈다. 다 떨어지지 않는다
+using Dosirak.Audio;
 using UnityEngine;
 
 namespace Dosirak.Cooking
@@ -10,6 +11,7 @@ namespace Dosirak.Cooking
         [SerializeField] private ParticleSystem powder;
         [Tooltip("불에 닿는 거리(m).")]
         [SerializeField] private float range = 4f;
+        [SerializeField] private SoundLoop sprayLoop;
 
         private int sprayedFrame = -1;
 
@@ -24,6 +26,7 @@ namespace Dosirak.Cooking
 
         private void LateUpdate()
         {
+            if (sprayLoop != null) sprayLoop.Amount = sprayedFrame == Time.frameCount ? 1f : 0f;
             if (powder.isEmitting && sprayedFrame != Time.frameCount) powder.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
     }

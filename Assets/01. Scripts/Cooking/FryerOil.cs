@@ -1,4 +1,6 @@
 // 튀김기 기름통의 기름 양과 더러움과 전원. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 아래 칸에 빈 통이 있을 때 배유 밸브를 열어 뺀다. 전원이 켜져 있어야 튀긴다
+using Dosirak.Audio;
+using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine.Localization;
@@ -47,6 +49,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float valveSeconds = 0.3f;
         [Header("전원")]
         [SerializeField] private bool startsOn;
+        [SerializeField] private SoundData powerSound;
+        [Tooltip("통에서 붓거나 배유 밸브로 빼는 동안 기름이 흐르는 소리.")]
+        [SerializeField] private SoundLoop flowLoop;
         [Tooltip("설명 패널의 전원 상태 글씨 색. 켜짐은 연한 빨강, 꺼짐은 연한 파랑.")]
         [SerializeField] private Color onColor = new Color(0.94f, 0.5f, 0.5f);
         [SerializeField] private Color offColor = new Color(0.44f, 0.66f, 0.86f);
@@ -117,6 +122,7 @@ namespace Dosirak.Cooking
         {
             if (Burning) return;
             PowerOn = !PowerOn;
+            if (powerSound != null) powerSound.Play(transform.position);
             RefreshLamp();
         }
 
@@ -229,6 +235,7 @@ namespace Dosirak.Cooking
             AnimateValve();
             AnimateHeater();
             Flow();
+            if (flowLoop != null) flowLoop.Amount = ValveOpen || (pouring != null && Level > 0f) ? 1f : 0f;
             if (!ValveOpen) return;
             Level = Mathf.Max(0f, Level - Time.deltaTime / drainSeconds);
             RefreshOil();

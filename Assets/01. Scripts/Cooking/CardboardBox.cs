@@ -18,6 +18,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float openAngle = 120f;
         [Tooltip("날개 한 쌍이 다 열리거나 닫히는 데 걸리는 시간(초). 천천히 출발해 빨라진다(Ease In).")]
         [SerializeField] private float openSeconds = 0.38f;
+        [SerializeField] private SoundData openSound;
+        [SerializeField] private SoundData closeSound;
         [Header("내용물")]
         [SerializeField] private Item bagPrefab;
         [SerializeField] private ItemData bagKind;
@@ -187,6 +189,8 @@ namespace Dosirak.Cooking
         {
             if (UseLabel.Length == 0) return;
             IsOpen = !IsOpen;
+            var sound = IsOpen ? openSound : closeSound;
+            if (sound != null) sound.Play(transform.position);
             longTimer = Reverse(longTimer);
             shortTimer = Reverse(shortTimer);
             // 닫혀 있으면 안의 봉지가 시선에 맞지 않게 한다.

@@ -45,6 +45,9 @@ namespace Dosirak.Player
         [SerializeField] private CounterLane[] dropLanes;
         [Tooltip("가게 레벨. 아직 안 열린 트레이의 홈은 파지 못한다. 비우면 모두 판다.")]
         [SerializeField] private ShopReputation reputation;
+        [Tooltip("생쌀을 붓거나 뜨는 소리와, 지은 밥을 푸고 담는 소리.")]
+        [SerializeField] private SoundData ricePourSound;
+        [SerializeField] private SoundData riceScoopSound;
 
         private InputAction hand;
         private InputAction whole;
@@ -73,6 +76,8 @@ namespace Dosirak.Player
         private readonly Collider[] nearLid = new Collider[16];
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
+        // 마지막으로 소리를 낸 프레임.
+        private int soundFrame = -1;
         private readonly List<ActionHint> hints = new List<ActionHint>();
         // 손에 든 소화기를 지금 왼쪽 클릭으로 뿜을 수 있는지. 문이나 전원처럼 클릭해 쓰는 것을 보는 동안은 꺼진다.
         private bool canSpray;
@@ -839,12 +844,12 @@ namespace Dosirak.Player
             if (pot != null && stock.CanPourInto(pot))
             {
                 label = Loc.Get("hint.pourRice", stock.PourAmount(pot));
-                return () => stock.PourInto(pot);
+                return WithSound(ricePourSound, pot.transform, () => stock.PourInto(pot));
             }
             var source = target.GetComponentInParent<RiceStock>();
             if (source == null || !stock.CanScoopFrom(source)) return null;
             label = Loc.Get("hint.scoopRice", stock.ScoopAmount(source));
-            return () => stock.ScoopFrom(source);
+            return WithSound(ricePourSound, source.transform, () => stock.ScoopFrom(source));
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.
@@ -859,18 +864,18 @@ namespace Dosirak.Player
             if (pot != null && paddle.CanScoop(pot))
             {
                 label = Loc.Get("hint.scoopCooked");
-                return () => paddle.Scoop(pot);
+                return WithSound(riceScoopSound, pot.transform, () => paddle.Scoop(pot));
             }
             var lunchbox = target.GetComponentInParent<SquareLunchbox>();
             if (lunchbox != null && paddle.CanServe(lunchbox))
             {
                 label = Loc.Get("hint.serveRice");
-                return () => paddle.Serve(lunchbox);
+                return WithSound(riceScoopSound, lunchbox.transform, () => paddle.Serve(lunchbox));
             }
             var bowl = target.GetComponentInParent<RiceBowl>();
             if (bowl == null || !paddle.CanServe(bowl)) return null;
             label = Loc.Get("hint.serveRice");
-            return () => paddle.Serve(bowl);
+            return WithSound(riceScoopSound, bowl.transform, () => paddle.Serve(bowl));
         }
 
         // 왼쪽 클릭. 빈 보울을 들고 밥이 든 내솥(직접 보거나 뚜껑이 열린 밥솥)을 보면 주걱 없이 바로 한 번 담는다. 겹친 더미를 들었으면 맨 위 보울에 담는다.
@@ -881,7 +886,7 @@ namespace Dosirak.Player
             if (pot == null && target.GetComponentInParent<RiceCooker>() is RiceCooker cooker) pot = cooker.Pot;
             if (pot == null || !bowl.CanScoopFrom(pot)) return null;
             label = Loc.Get("hint.serveRice");
-            return () => bowl.ScoopFrom(pot);
+            return WithSound(riceScoopSound, pot.transform, () => bowl.ScoopFrom(pot));
         }
 
         // 왼쪽 클릭과 오른쪽 클릭. 무엇을 들고 있든 쓰레기통을 보면 버린다. 손에 든 낱개는 한 번에 다 버리고, 용기는 담긴 것을 먼저 다 버린다.
@@ -1005,7 +1010,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     RemoveLastPiece();
-                    bowl.Receive(last);
+                    Put(bowl, last);
                 };
             }
             // 사각 도시락 용기의 샐러드 칸에는 샐러드를 왼쪽 클릭으로 넣는다.
@@ -1015,7 +1020,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     RemoveLastPiece();
-                    lunchbox.Receive(last);
+                    Put(lunchbox, last);
                 };
             }
             // 음식이 든 봉투에는 배달 영수증을 왼쪽 클릭으로 붙인다.
@@ -1025,7 +1030,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     RemoveLastPiece();
-                    bag.Receive(last);
+                    Put(bag, last);
                 };
             }
             // 기계 투입구(슬라이서)는 꺼낼 곳이 아니라 헷갈리지 않으므로 왼쪽 클릭으로 넣는다.
@@ -1035,7 +1040,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     RemoveLastPiece();
-                    machine.Receive(last);
+                    Put(machine, last);
                 };
             }
             // 그 밖의 넣기는 오른쪽 클릭이다. 왼쪽 클릭은 꺼내기와 내려놓기만 한다.
@@ -1046,7 +1051,7 @@ namespace Dosirak.Player
             return () =>
             {
                 RemoveLastPiece();
-                last.PlaceAt(pose);
+                Place(last, pose);
             };
         }
 
@@ -1077,7 +1082,7 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.closeLid");
                 var lid = look.Nest.TopItem;
-                return () => heldReceiver.Receive(lid);
+                return () => Put(heldReceiver, lid);
             }
             // 뚜껑 하나를 들고 담긴 것이 메뉴와 맞는 보울을 보면 덮는다. 메뉴가 아니면 덮지 않는다.
             if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(held))
@@ -1086,7 +1091,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    lidBowl.Receive(held);
+                    Put(lidBowl, held);
                 };
             }
             if (look.Receiver is SquareLunchbox lidLunchbox && lidLunchbox.CanReceive(held))
@@ -1095,7 +1100,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    lidLunchbox.Receive(held);
+                    Put(lidLunchbox, held);
                 };
             }
             // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
@@ -1106,7 +1111,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    machine.Receive(held);
+                    Put(machine, held);
                 };
             }
             // 빈 용기(튀김 바구니)는 왼쪽 클릭으로도 통째로 넣는다 (튀김기 칸에 걸기).
@@ -1118,7 +1123,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    into.Receive(held);
+                    Put(into, held);
                 };
             }
             // 든 용기 안의 것을 대상에 1개 넣는다 (봉지에서 바구니로, 주걱에서 보울로).
@@ -1127,7 +1132,7 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.putKind", heldContainer.Last.Data.DisplayName);
                 var receiver = look.Receiver;
-                return () => receiver.Receive(heldContainer.TakeOne(held));
+                return () => Put(receiver, heldContainer.TakeOne(held));
             }
             // 대상에서 1개 꺼내 든 것에 담는다 (밥솥에서 주걱으로).
             if (heldReceiver != null && look.Source != null && !ReferenceEquals(look.Source, heldReceiver)
@@ -1135,7 +1140,7 @@ namespace Dosirak.Player
             {
                 label = Loc.Get("hint.fillKind", look.Source.NextKind.DisplayName);
                 var source = look.Source;
-                return () => heldReceiver.Receive(source.TakeOne(held));
+                return () => Put(heldReceiver, source.TakeOne(held));
             }
             // 완성 음식을 들고 비닐봉투 더미를 보면 한 장 꺼내 담고 그 봉투를 든다.
             if (look.Source is BagStack bags && TakeoutBag.TryGetMenu(held, out var bagged, out _, out _) && bags.CanBag(held))
@@ -1145,7 +1150,7 @@ namespace Dosirak.Player
                 {
                     HeldWhole = null;
                     var filled = bags.TakeOne(null);
-                    filled.GetComponent<TakeoutBag>().Receive(held);
+                    Put(filled.GetComponent<TakeoutBag>(), held);
                     HoldWhole(filled);
                 };
             }
@@ -1157,7 +1162,7 @@ namespace Dosirak.Player
                     : item.TryGetComponent<RiceBowl>(out var riceBowl) && riceBowl.Menu != null ? Loc.Get("hint.fillKind", riceBowl.Menu.DisplayName)
                     : item.TryGetComponent<DeliveryReceipt>(out _) ? Loc.Get("hint.attachReceipt")
                     : Loc.Get("hint.fillKind", item.Data.DisplayName);
-                return () => heldReceiver.Receive(item);
+                return () => Put(heldReceiver, item);
             }
             // 봉지, 바구니, 트레이는 넣을 곳이 없고 놓을 수 있는 면을 보면 오른쪽 클릭처럼 통째로 내려놓는다.
             var pack = IsPack(held);
@@ -1168,6 +1173,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
+                    PlaySet(held);
                     source.Return(held);
                 };
             }
@@ -1178,7 +1184,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    receiver.Receive(held);
+                    Put(receiver, held);
                 };
             }
             if (!look.CanPlace) return null;
@@ -1188,7 +1194,7 @@ namespace Dosirak.Player
             return () =>
             {
                 HeldWhole = null;
-                held.PlaceAt(pose);
+                Place(held, pose);
             };
         }
 
@@ -1243,6 +1249,7 @@ namespace Dosirak.Player
                     return () =>
                     {
                         RemoveLastPiece();
+                        PlaySet(last);
                         source.Return(last);
                     };
                 }
@@ -1256,7 +1263,7 @@ namespace Dosirak.Player
                         {
                             var next = heldPieces[heldPieces.Count - 1];
                             RemoveLastPiece();
-                            machineIn.Receive(next);
+                            Put(machineIn, next);
                         }
                     };
                 }
@@ -1266,7 +1273,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     RemoveLastPiece();
-                    receiver.Receive(last);
+                    Put(receiver, last);
                 };
             }
 
@@ -1278,7 +1285,7 @@ namespace Dosirak.Player
                 label = Loc.Get("hint.putMany");
                 return () =>
                 {
-                    while (feed.Last != null && feeder.CanReceive(feed.Last)) feeder.Receive(feed.TakeOne(held));
+                    while (feed.Last != null && feeder.CanReceive(feed.Last)) Put(feeder, feed.TakeOne(held));
                 };
             }
             // 밥이 든 주걱으로 내솥이나 뚜껑이 열린 밥솥을 보면 밥을 되돌린다.
@@ -1289,7 +1296,7 @@ namespace Dosirak.Player
                 if (pot != null && paddle.CanReturn(pot))
                 {
                     label = Loc.Get("hint.returnRice");
-                    return () => paddle.ReturnTo(pot);
+                    return WithSound(riceScoopSound, pot.transform, () => paddle.ReturnTo(pot));
                 }
             }
             // 겹친 더미(보울, 뚜껑, 트레이)는 오른쪽 클릭으로 더미째 겹치거나 내려놓는다.
@@ -1307,7 +1314,7 @@ namespace Dosirak.Player
                     return () =>
                     {
                         HeldWhole = null;
-                        into.Receive(held);
+                        Put(into, held);
                     };
                 }
                 if (!look.CanPlace) return null;
@@ -1317,7 +1324,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    held.PlaceAt(canPose);
+                    Place(held, canPose);
                 };
             }
             var heldContainer = held.GetComponent<PieceContainer>();
@@ -1329,7 +1336,7 @@ namespace Dosirak.Player
                 return () =>
                 {
                     HeldWhole = null;
-                    receiver.Receive(held);
+                    Put(receiver, held);
                 };
             }
             if (look.Container != null && look.Container.CanPourFrom(heldContainer))
@@ -1338,11 +1345,12 @@ namespace Dosirak.Player
                 var target = look.Container;
                 return () =>
                 {
+                    PlaySet(heldContainer.Last);
                     target.PourFrom(heldContainer);
                     // 튀김 바구니는 옮긴 뒤 원래 튀김기 칸으로 돌아간다.
                     if (held.Home == null || !held.Home.CanReceive(held)) return;
                     HeldWhole = null;
-                    held.Home.Receive(held);
+                    Put(held.Home, held);
                 };
             }
             if (!look.CanPlace) return null;
@@ -1352,7 +1360,7 @@ namespace Dosirak.Player
             return () =>
             {
                 HeldWhole = null;
-                held.PlaceAt(pose);
+                Place(held, pose);
             };
         }
 
@@ -1367,30 +1375,34 @@ namespace Dosirak.Player
                 label = Loc.Get("hint.nest");
                 var nest = look.Nest;
                 PreviewAtSlot(one, nest.NestPose());
-                return () => nest.Nest(oneNest);
+                return () =>
+                {
+                    PlaySet(one);
+                    nest.Nest(oneNest);
+                };
             }
             if (look.Receiver is RiceBowl lidBowl && lidBowl.CanReceive(one))
             {
                 label = Loc.Get("hint.closeLid");
-                return () => lidBowl.Receive(one);
+                return () => Put(lidBowl, one);
             }
             if (look.Receiver is SquareLunchbox lidLunchbox && lidLunchbox.CanReceive(one))
             {
                 label = Loc.Get("hint.closeLid");
-                return () => lidLunchbox.Receive(one);
+                return () => Put(lidLunchbox, one);
             }
             // 작업대 홈, 슬라이서 받침판, 워머 칸에는 맨 위 하나만 빼서 끼운다.
             if (look.Receiver is IMachineInput machine && machine.CanReceive(one))
             {
                 label = Loc.Get("hint.put");
                 if (machine.TryGetPreviewPose(one, out var slot)) PreviewAtSlot(one, slot);
-                return () => machine.Receive(one);
+                return () => Put(machine, one);
             }
             if (!look.CanPlace) return null;
             label = Loc.Get("hint.place");
             placing = one;
             var pose = look.PlacePose;
-            return () => one.PlaceAt(pose);
+            return () => Place(one, pose);
         }
 
         // 빈 트레이를 들고 빈 트레이(더미)를 보면 안에 겹쳐 넣는다. 하나면 왼쪽 클릭과 오른쪽 클릭이 같고, 더미는 오른쪽 클릭으로 더미째 겹친다.
@@ -1409,6 +1421,7 @@ namespace Dosirak.Player
             {
                 // 다 들어가지 않으면 남은 자리만큼만 옮기고 나머지는 계속 든다.
                 if (all) HeldWhole = null;
+                PlaySet(held);
                 nest.NestFrom(mine, room);
             };
         }
@@ -1427,7 +1440,7 @@ namespace Dosirak.Player
             return () =>
             {
                 HeldWhole = null;
-                held.PlaceAt(pose);
+                Place(held, pose);
             };
         }
 
@@ -1472,12 +1485,44 @@ namespace Dosirak.Player
             if (HeldWhole == null) return;
             var item = HeldWhole;
             HeldWhole = null;
-            item.PlaceAt(pose);
+            Place(item, pose);
         }
+
+        // 내려놓고, 넣고, 겹칠 때 그 물건의 소리를 낸다. 한 번에 여러 개를 넣어도 한 프레임에 한 번만 난다.
+        private void Place(Item item, Pose pose)
+        {
+            item.PlaceAt(pose);
+            PlaySet(item);
+        }
+
+        private void Put(IItemReceiver receiver, Item item)
+        {
+            PlaySet(item);
+            receiver.Receive(item);
+        }
+
+        private void PlaySet(Item item)
+        {
+            if (item != null) PlayOnce(item.Data.PlaceSound, item.transform.position);
+        }
+
+        private void PlayOnce(SoundData sound, Vector3 position)
+        {
+            if (sound == null || soundFrame == Time.frameCount) return;
+            soundFrame = Time.frameCount;
+            sound.Play(position);
+        }
+
+        private Action WithSound(SoundData sound, Transform at, Action action) => () =>
+        {
+            PlayOnce(sound, at.position);
+            action();
+        };
 
         private void HoldWhole(Item item)
         {
             HeldWhole = item;
+            PlayOnce(item.Data.PickSound, item.transform.position);
             item.Hold(holdPoint);
         }
 
@@ -1486,6 +1531,7 @@ namespace Dosirak.Player
             if (item == null) return;
             pieceOrigin = origin;
             heldPieces.Add(item);
+            PlayOnce(item.Data.PickSound, item.transform.position);
             item.Hold(holdPoint);
             LayoutPieces();
         }

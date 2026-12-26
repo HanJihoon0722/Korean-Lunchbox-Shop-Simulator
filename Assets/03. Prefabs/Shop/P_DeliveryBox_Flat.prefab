@@ -52,6 +52,8 @@ MonoBehaviour:
   backFlap: {fileID: 0}
   openAngle: 120
   openSeconds: 0.38
+  openSound: {fileID: 11400000, guid: 37f0a54868cb1a446a5738ec1a0ba07e, type: 2}
+  closeSound: {fileID: 11400000, guid: c9b15b88746a5434f8e0b3783c441816, type: 2}
   bagPrefab: {fileID: 0}
   bagKind: {fileID: 0}
   fillKind: {fileID: 0}
@@ -73,6 +75,9 @@ MonoBehaviour:
   floorHeight: 0.01
   layerHeight: 0.088
   rowSpacing: 0.26
+  nestPerSlot: 0
+  nestEuler: {x: 0, y: 0, z: 0}
+  nestOffset: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds: []

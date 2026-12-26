@@ -20,6 +20,7 @@ namespace Dosirak.Cooking
 
         [Tooltip("버리지 못하는 물건. 상점에서 다시 살 수 없는 조리 도구다(튀김 바구니, 내솥, 주걱, 되박).")]
         [SerializeField] private ItemData[] keep = new ItemData[0];
+        [SerializeField] private SoundData dropSound;
 
         private Quaternion flapRest;
         private float swingTimer;
@@ -48,6 +49,11 @@ namespace Dosirak.Cooking
         }
 
         // 물건이 아닌 것(빈 택배 상자)을 버릴 때도 뚜껑을 흔든다.
-        public void Swing() => swingTimer = swingSeconds;
+        public void Swing()
+        {
+            // 여러 개를 한꺼번에 버려도 소리는 한 번만 난다.
+            if (swingTimer < swingSeconds && dropSound != null) dropSound.Play(transform.position);
+            swingTimer = swingSeconds;
+        }
     }
 }

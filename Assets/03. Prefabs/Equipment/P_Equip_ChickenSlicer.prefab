@@ -198,6 +198,7 @@ GameObject:
   - component: {fileID: 1795166156661050984}
   - component: {fileID: 7153354936784530020}
   - component: {fileID: 1945648867141019139}
+  - component: {fileID: 4051214491665663190}
   m_Layer: 0
   m_Name: P_Equip_ChickenSlicer
   m_TagString: Untagged
@@ -402,6 +403,8 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  motorLoop: {fileID: 4051214491665663190}
+  switchSound: {fileID: 11400000, guid: f7fe23fb859f8c54080b64e21aa1b0a1, type: 2}
   references:
     version: 2
     RefIds: []
@@ -426,6 +429,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.16, y: 0.08, z: 0.04}
   m_Center: {x: 0, y: 0.23, z: -0.09}
+--- !u!114 &4051214491665663190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3788077922486255765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: 0ca1ae241e7123b428b0a85a9b967981, type: 2}
+  fadeSeconds: 0.25
 --- !u!1 &4769064390538226681
 GameObject:
   m_ObjectHideFlags: 0
