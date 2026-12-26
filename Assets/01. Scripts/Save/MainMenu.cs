@@ -2,7 +2,6 @@
 using System.Collections;
 using Dosirak.Orders;
 using Dosirak.Player;
-using Dosirak.Shop;
 using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
@@ -25,7 +24,6 @@ namespace Dosirak.Save
         [Tooltip("배경의 시각(시).")]
         [SerializeField] private float hour = 18.25f;
         [SerializeField] private ShopBlind[] blinds;
-        [SerializeField] private ShopSign sign;
 
         [Header("첫 화면")]
         [SerializeField] private GameObject home;
@@ -89,8 +87,6 @@ namespace Dosirak.Save
                 quitText.text = Loc.Get("pause.quit");
                 day.JumpTo(hour * 60f);
                 foreach (var blind in blinds) blind.ShowRaised();
-                var newest = SaveFiles.Newest();
-                sign.SetName(newest != null ? newest.shopName : Loc.Get("sign.defaultName"));
             }
             else if (!save.Ready) coverText.text = Loc.Get("title.loading");
             // 저장을 다 되돌리고, 첫 프레임의 끊김이 지난 뒤에 화면을 연다.

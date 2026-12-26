@@ -1,4 +1,4 @@
-# 종이 화면 그림(메모지 판, 종이 버튼, 영수증 조각, 포스트잇)을 그리는 스크립트. 색은 튜토리얼 패널(T_UI_Ticket)과 정산 영수증(T_UI_Receipt)에 맞춘다. 첫 인자는 저장할 폴더다
+# 종이 화면 그림(메모지 판, 종이 버튼, 영수증 조각)을 그리는 스크립트. 색은 튜토리얼 패널(T_UI_Ticket)과 정산 영수증(T_UI_Receipt)에 맞춘다. 첫 인자는 저장할 폴더다
 import os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../Assets/05. Art/UI"); S = 4
@@ -37,22 +37,3 @@ def slip(name, w, h, tooth=20, deep=11):
     im = Image.new("RGBA", mask.size, (45, 28, 14, 0)); sh = ImageChops.offset(mask, 3, 9).filter(ImageFilter.GaussianBlur(7)).point(lambda v: v * .5); im.putalpha(sh)
     top = Image.new("RGBA", mask.size, (0, 0, 0, 0)); top.paste(face, (pad, pad)); top.putalpha(mask); im.alpha_composite(top); im.save(os.path.join(OUT, name))
 slip("T_UI_Slip.png", 800, 230)
-
-def postit(name, w, h):
-    """위만 붙고 아래가 살짝 들린 포스트잇. 흰색으로 그리고 색은 유니티 Image 색으로 입힌다. 그림자를 함께 굽는다"""
-    pad = 40; lift = round(h * .022); W, H = w + pad * 2, h + pad * 2
-    bow = lambda x: lift * (2 * x / w - 1) ** 2  # 아래 양 끝이 들려 올라간 만큼
-    xs = range(0, w + 1, 4)
-    shape = lambda dx, dy, k: [(pad + dx, pad + dy), (pad + w + dx, pad + dy)] + [(pad + x + dx, pad + h + dy - bow(x) * k) for x in reversed(xs)]
-    def poly(pts): return cut(W, H, lambda d: d.polygon([(x * S, y * S) for x, y in pts], fill=255))
-    mask = poly(shape(0, 0, 1)); face = paper(w, h, (252, 252, 252), 3, 3).convert("RGB")
-    shade = Image.new("L", (1, h)); edge = round(h * .16)
-    for y in range(h):  # 붙은 윗부분은 조금 어둡고, 들린 아래는 밝아졌다가 끝에서 어두워진다
-        t = y / h; v = 238 + 10 * min(1, y / edge) if y < edge else 248 + 7 * max(0, (t - .55) / .3) if t < .85 else 255 - 20 * (t - .85) / .15
-        shade.putpixel((0, y), round(v))
-    face = ImageChops.multiply(face, Image.merge("RGB", [shade.resize((w, h))] * 3))
-    near = poly(shape(2, 5, 1)).filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * .35)
-    far = poly([(pad + 14, pad + h * .5), (pad + w - 14, pad + h * .5), (pad + w + 6, pad + h + 14), (pad + w / 2, pad + h + 4), (pad - 2, pad + h + 14)]).filter(ImageFilter.GaussianBlur(9)).point(lambda v: v * .45)
-    im = Image.new("RGBA", (W, H), (45, 28, 14, 0)); im.putalpha(ImageChops.lighter(near, far))
-    top = Image.new("RGBA", (W, H), (0, 0, 0, 0)); top.paste(face, (pad, pad)); top.putalpha(mask); im.alpha_composite(top); im.save(os.path.join(OUT, name)); print(name, im.size)
-postit("T_UI_PostIt.png", 512, 512); postit("T_UI_PostItTall.png", 720, 960); postit("T_UI_PostItWide.png", 512, 232)

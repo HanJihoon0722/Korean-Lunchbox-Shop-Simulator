@@ -47,17 +47,5 @@ namespace Dosirak.Save
         }
 
         public static void Delete(int slot) => File.Delete(PathOf(slot));
-
-        // 가장 최근에 저장한 것. 하나도 없으면 null이다.
-        public static SaveData Newest()
-        {
-            SaveData newest = null;
-            for (var i = 0; i < SlotCount; i++)
-            {
-                var data = Read(i);
-                if (data != null && (newest == null || data.savedAt > newest.savedAt)) newest = data;
-            }
-            return newest;
-        }
     }
 }
