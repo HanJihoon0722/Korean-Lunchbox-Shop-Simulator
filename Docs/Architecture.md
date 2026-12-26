@@ -64,7 +64,7 @@
 | `MenuData` | 메뉴 이름, 담는 순서, 포장 구성(물건과 개수), 뚜껑 위에 얹는 소스(`sauce`, 없으면 소스 없는 메뉴), 주문 패널 아이콘(`icon`), 판매 가격(`price`, 원) |
 | `StoryOrderData` | 스토리 단체 주문 하나. 전화가 오는 날(`callDay`)과 레벨(`callLevel`), 통화 화면의 사진(`portrait`)과 이름표(`speakerKey`), 메뉴와 개수, 배달할 곳(문자열 키), 대사 세 묶음(전화, 성공, 실패. 줄마다 `StoryLine`으로 말하는 사람과 문자열 키, 도착 연출의 동작과 카메라 번호), 경험치, 실패 벌점, 보상 장식(`reward`) |
 | `BusinessDayData` | 영업 시계 수치. 문 여는 시각과 닫는 시각(시), 그 사이를 흐르는 현실 시간(초), 다음 날로 넘어갈 때 화면이 어두워지고 밝아지는 시간(초) |
-| `SoundData` | 효과음 하나. 클립 목록, 크기, 높낮이 범위, 믹서 그룹, 들리는 거리(가까운 쪽과 먼 쪽). 재생할 때마다 클립과 높낮이를 무작위로 고른다 (7-2절) |
+| `SoundData` | 효과음 하나. 클립 목록, 크기, 높낮이 범위, 늦게 트는 시간(`delay`), 믹서 그룹, 들리는 거리(가까운 쪽과 먼 쪽). 재생할 때마다 클립과 높낮이를 무작위로 고른다 (7-2절) |
 | `CustomerFlowData` | 손님 루프의 모든 수치. 하루 주문 계획(하루 주문 건수 `dailyOrders` 10~12, 2일차 고정 건수 `secondDayOrders` 8, 2일차 음식 개수 상한 `secondDayFoods` 20(단체 최대 개수 `groupCount.y`를 뺀 만큼을 넘지 않게 `TrimFoods`가 메뉴가 많은 건부터 줄인다), 건당 메뉴 개수 확률 `menuCountWeights` 66/24/10, 배달 비율 `deliveryShare` 0.3, 방문 손님 최소 간격 비율 `walkInGapShare` 0.3(방문 손님 평균 간격의 비율, `WalkInGapMinutes`로 계산해 `CustomerSpawner`가 앞 손님이 들어온 시각부터 그만큼 기다린 뒤 다음 손님을 들인다), 마지막 주문 시각 `lastOrderHour` 20.5시, 문을 연 뒤 첫 방문 손님이 오는 최대 시간 `firstGuestWithinMinutes` 40분, 칸 가운데가 양 끝보다 잦은 배수 `slotPeak` 2와 몰리는 폭 `slotSpread` 0.35), 손님 프리팹 목록, 메뉴 후보와 뽑힐 가중치, 기다리는 시간(기본 + 메뉴 하나당), 걷는 속도, 걷기 클립을 1배로 재생할 때 나아가는 속도(`walkClipSpeed`), 도는 속도, 나갈 때 뒤도는 속도(`turnAwaySpeed`)와 돌면서 걷기 시작할 비율(`walkStartTurnRatio`), 도착으로 보는 거리, 감속 거리와 가장 느린 걸음 비율, 곡선이 휘는 정도(`approachDepth`), 떠날 때 나가는 쪽으로 비키는 거리(`leaveSideStep`), 손님 충돌 캡슐 크기, 머리 위 패널 높이, 배달 주문 수치(수락 시간 40초, 방문 손님 시간 대비 배달 시간 비율 `riderTimeShare` 0.9와 그중 배차 비율 `dispatchShare` 0.8, 기사 모습) |
 
 - 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 뚜껑, 용기도 같은 구조로 다루기 때문이다.

@@ -12,6 +12,8 @@ namespace Dosirak.Data
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
         [Tooltip("재생할 때마다 이 범위에서 높낮이를 고른다. 같은 소리가 기계처럼 되풀이되지 않게 한다.")]
         [SerializeField] private Vector2 pitch = new Vector2(0.95f, 1.05f);
+        [Tooltip("한 번 나는 소리를 이만큼(초) 늦게 튼다. 움직임이 끝나는 때에 맞출 때 쓴다.")]
+        [SerializeField] private float delay;
         [Tooltip("음량 슬라이더가 조절하는 믹서 그룹.")]
         [SerializeField] private AudioMixerGroup group;
         [Tooltip("이 거리(m)까지는 제 크기로 들리고, 먼 쪽 거리에서 들리지 않게 된다.")]
@@ -30,8 +32,8 @@ namespace Dosirak.Data
             var source = go.AddComponent<AudioSource>();
             Setup(source);
             source.volume = volume;
-            source.Play();
-            Destroy(go, source.clip.length / source.pitch + 0.1f);
+            source.PlayDelayed(delay);
+            Destroy(go, delay + source.clip.length / source.pitch + 0.1f);
         }
 
         // 클립과 높낮이를 골라 재생기에 넣는다. 크기는 부르는 쪽이 정한다.
