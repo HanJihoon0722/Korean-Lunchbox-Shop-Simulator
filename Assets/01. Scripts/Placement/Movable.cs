@@ -10,7 +10,7 @@ namespace Dosirak.Placement
         Furniture,
         // 손에 들고 자유 배치하는 조리 기구 (밥솥, 튀김기). F 길게 누르기로 든다.
         Appliance,
-        // 봉지처럼 오른쪽 클릭으로 통째로 드는 것 (디스펜서, 종이 박스, 주걱 홈).
+        // 봉지처럼 오른쪽 클릭으로 통째로 드는 것 (디스펜서, 종이 박스, 주걱 홈, 트로피).
         Pack,
         // 벽에 그리드로 붙이는 벽 장식 (시계, 액자, 후드). 앞(+Z)이 벽 바깥을 보고, 돌리지 않는다.
         Wall,
@@ -21,7 +21,7 @@ namespace Dosirak.Placement
     public class Movable : MonoBehaviour
     {
         [SerializeField] private MoveKind kind = MoveKind.Appliance;
-        [Tooltip("통째로 든 것(Pack)을 왼쪽 클릭으로도 내려놓는다 (택배 상자). 디스펜서는 든 채 왼쪽 클릭으로 꺼내 쓸 수 있게 끈다.")]
+        [Tooltip("통째로 든 것(Pack)을 왼쪽 클릭으로도 내려놓는다 (택배 상자, 트로피). 상자가 아니면 왼쪽 클릭으로 들기도 한다. 디스펜서는 든 채 왼쪽 클릭으로 꺼내 쓸 수 있게 끈다.")]
         [SerializeField] private bool placeWithHand;
         [Tooltip("인테리어 모드(B)에서만 옮긴다. 가구와 큰 기구(튀김기, 냉장고, 작업대 등). 꺼져 있으면 평소에도 F 길게 누르기로 옮긴다.")]
         [SerializeField] private bool interiorOnly;

@@ -957,6 +957,13 @@ namespace Dosirak.Player
                 var pack = carton.NextPack;
                 return () => HoldWhole(pack);
             }
+            // 꺼낼 것이 없는 장식(트로피)은 왼쪽 클릭으로도 든다.
+            if (look.Movable != null && IsHandDeco(look.Movable))
+            {
+                label = Loc.Get("hint.pickUp");
+                var deco = look.Movable;
+                return () => PickUp(deco);
+            }
             // 빈 택배 상자는 꺼낼 것이 없으므로 왼쪽 클릭으로도 든다.
             if (look.Movable != null && look.Movable.IsPack && look.Movable.TryGetComponent<CardboardBox>(out var emptyCarton) && emptyCarton.IsEmpty)
             {
@@ -1207,7 +1214,7 @@ namespace Dosirak.Player
                 // 디스펜서, 종이 박스, 주걱 홈은 기구 옮기기로 통째로 든다.
                 if (look.Movable != null && look.Movable.IsPack)
                 {
-                    label = Loc.Get("hint.pickUpWhole");
+                    label = Loc.Get(IsHandDeco(look.Movable) ? "hint.pickUp" : "hint.pickUpWhole");
                     var movable = look.Movable;
                     return () => PickUp(movable);
                 }
@@ -1457,6 +1464,9 @@ namespace Dosirak.Player
             receiver is Customer || receiver is OrderCustomer ? Loc.Get("hint.give") : receiver is FryerSlot ? Loc.Get("hint.hangBasket") : Loc.Get(receiver is ShopVan || receiver is VanCargo ? "hint.load" : "hint.put");
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
+        // 왼쪽과 오른쪽 클릭 어느 쪽으로든 들고 놓는 장식(트로피). 택배 상자는 왼쪽 클릭으로 여닫거나 꺼내므로 뺀다.
+        private static bool IsHandDeco(Movable movable) => movable.IsPack && movable.PlaceWithHand && !movable.TryGetComponent<CardboardBox>(out _);
+
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;
 
         // 든 것이 대상에서 나올 다음 것을 받을 수 있는지.
