@@ -1,4 +1,4 @@
-// 저장 칸 하나의 패널. 가게 이름, 일차, 레벨, 돈, 별점, 마지막 저장 시각을 보이고, 이어하기(빈 칸이면 새로 시작)와 삭제 버튼을 둔다
+// 저장 칸 하나의 포스트잇. 가게 이름, 일차, 레벨, 돈, 별점, 마지막 저장 시각을 보이고, 이어하기(빈 칸이면 새로 시작)와 삭제 버튼을 둔다
 using System;
 using Dosirak.Shop;
 using Dosirak.Texts;
@@ -14,6 +14,8 @@ namespace Dosirak.Save
         [Tooltip("저장이 있을 때만 켜는 내용 묶음.")]
         [SerializeField] private GameObject filled;
         [SerializeField] private TMP_Text shopName;
+        [Tooltip("줄 이름. 위에서부터 LabelKeys 순서다.")]
+        [SerializeField] private TMP_Text[] labels;
         [SerializeField] private TMP_Text dayText;
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text moneyText;
@@ -25,6 +27,8 @@ namespace Dosirak.Save
         [SerializeField] private TMP_Text playText;
         [SerializeField] private Button deleteButton;
         [SerializeField] private TMP_Text deleteText;
+
+        private static readonly string[] LabelKeys = { "save.labelDay", "save.labelLevel", "save.labelMoney", "save.labelRating", "save.labelTime" };
 
         private int slot;
         private SaveData data;
@@ -56,10 +60,11 @@ namespace Dosirak.Save
             deleteText.text = Loc.Get("save.delete");
             if (data == null) return;
             shopName.text = data.shopName;
+            for (var i = 0; i < labels.Length; i++) labels[i].text = Loc.Get(LabelKeys[i]);
             dayText.text = Loc.Get("save.day", data.day);
             levelText.text = Loc.Get("hud.level", data.level);
             moneyText.text = Wallet.Format(data.money);
-            ratingText.text = Loc.Get("hud.rating", data.rating.ToString("0.00"));
+            ratingText.text = Loc.Get("save.rating", data.rating.ToString("0.00"));
             var time = new DateTime(data.savedAt);
             savedText.text = Loc.Get("save.time", time.Year, time.Month, time.Day, time.Hour, time.Minute);
         }
