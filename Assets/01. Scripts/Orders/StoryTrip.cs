@@ -1,4 +1,4 @@
-// 스토리 단체 배달 나들이. 화면을 어둡게 했다가 배달할 건물 안에서 밝히고, 플레이어가 방을 찾아 들어가면 봉투를 바닥에 내려놓고 카메라가 대표에게 다가가 대화를 보인다
+// 스토리 단체 배달 나들이. 화면을 어둡게 한 동안 배달할 건물 씬을 불러와 그 안에서 밝히고, 플레이어가 방을 찾아 들어가면 봉투를 바닥에 내려놓고 카메라가 대표에게 다가가 대화를 보인다
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,6 +6,7 @@ using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Player;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Dosirak.Orders
 {
@@ -15,7 +16,8 @@ namespace Dosirak.Orders
         private class Place
         {
             public StoryOrderData story;
-            public StoryVenue venue;
+            [Tooltip("건물이 든 씬의 이름. 배달하는 동안에만 불러온다. 빌드 설정의 씬 목록에 있어야 한다.")]
+            public string scene;
         }
 
         [SerializeField] private Settlement settlement;
@@ -42,18 +44,13 @@ namespace Dosirak.Orders
         private Quaternion camHomeRotation;
         private Coroutine moving;
 
-        // 건물에 가 있는 동안 켜진다. 대화가 끝나고 다음 날이 시작될 때 꺼진다.
-        public bool Away => venue != null;
-
-        private void Awake()
-        {
-            foreach (var place in places) place.venue.gameObject.SetActive(false);
-        }
+        // 건물에 가 있는 동안 참이다. 대화가 끝나고 다음 날이 시작될 때 거짓이 된다.
+        public bool Away { get; private set; }
 
         // 건물로 간다. carried는 들고 들어갈 봉투이고, arrived는 방에 들어섰을 때 대화할 내용을 돌려준다. 대화가 끝나면 finished를 부른다.
         public void Go(StoryOrderData story, Item carried, Action onBlack, Func<IReadOnlyList<StoryLine>> lines, Func<IReadOnlyList<StoryLine>, CallScreen.Line[]> speak, Action finished)
         {
-            venue = Array.Find(places, p => p.story == story).venue;
+            Away = true;
             bag = carried;
             StartCoroutine(Run(story, onBlack, lines, speak, finished));
         }
@@ -63,7 +60,10 @@ namespace Dosirak.Orders
             controller.Frozen = true;
             yield return settlement.Fade(0f, 1f);
             onBlack();
-            venue.gameObject.SetActive(true);
+            var sceneName = Array.Find(places, p => p.story == story).scene;
+            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            foreach (var root in SceneManager.GetSceneByName(sceneName).GetRootGameObjects())
+                if (root.TryGetComponent(out StoryVenue found)) venue = found;
             interactor.Take(bag);
             controller.Teleport(venue.ArrivePoint.position, venue.ArrivePoint.eulerAngles.y);
             yield return new WaitForSeconds(blackSeconds);
@@ -117,15 +117,16 @@ namespace Dosirak.Orders
             t.SetPositionAndRotation(to.position, to.rotation);
         }
 
-        // 다음 날이 시작될 때(검은 화면) 카메라를 되돌리고 건물을 끈다.
+        // 다음 날이 시작될 때(검은 화면) 카메라를 되돌리고 건물 씬을 내린다. 건물만 쓰던 텍스처도 메모리에서 비운다.
         public void Close()
         {
-            if (venue == null) return;
+            if (!Away) return;
+            Away = false;
             if (moving != null) StopCoroutine(moving);
             cam.transform.localPosition = camHome;
             cam.transform.localRotation = camHomeRotation;
             if (bag != null) Destroy(bag.gameObject);
-            venue.gameObject.SetActive(false);
+            SceneManager.UnloadSceneAsync(venue.gameObject.scene).completed += _ => Resources.UnloadUnusedAssets();
             venue = null;
         }
     }

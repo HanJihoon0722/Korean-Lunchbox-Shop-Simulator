@@ -1,4 +1,4 @@
-// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 음량 조절, 메인 메뉴, 게임 종료를 보인다. 메인 화면에서는 음량만 있는 설정 창으로 쓴다
+// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 음량 조절, 그래픽 설정, 메인 메뉴, 게임 종료를 보인다. 메인 화면에서는 음량과 그래픽만 있는 설정 창으로 쓴다
 using Dosirak.Audio;
 using Dosirak.Save;
 using Dosirak.Texts;
@@ -23,6 +23,9 @@ namespace Dosirak.Player
         [SerializeField] private TMP_Text volumeTitle;
         [SerializeField] private Button resumeButton;
         [SerializeField] private TMP_Text resumeText;
+        [SerializeField] private GraphicsOptions graphics;
+        [SerializeField] private Button graphicsButton;
+        [SerializeField] private TMP_Text graphicsText;
         [SerializeField] private Button quitButton;
         [SerializeField] private AskButton quitAsk;
         [SerializeField] private TMP_Text quitText;
@@ -45,6 +48,8 @@ namespace Dosirak.Player
         {
             closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
             resumeButton.onClick.AddListener(Close);
+            graphicsButton.onClick.AddListener(() => ShowGraphics(true));
+            graphics.BackButton.onClick.AddListener(() => ShowGraphics(false));
             quitButton.onClick.AddListener(Quit);
             titleButton.onClick.AddListener(ReturnToTitle);
             root.SetActive(false);
@@ -54,6 +59,11 @@ namespace Dosirak.Player
         private void LateUpdate()
         {
             var pressed = closeMenu.WasPressedThisFrame();
+            if (pressed && graphics.Shown)
+            {
+                ShowGraphics(false);
+                return;
+            }
             if (settings)
             {
                 if (pressed) Close();
@@ -73,7 +83,15 @@ namespace Dosirak.Player
             wasFree = controller.IsActive && !interactor.InteriorMode;
         }
 
-        // 메인 화면의 설정. 음량과 닫기만 보인다.
+        // 그래픽 설정은 메뉴 판 자리에 대신 보인다.
+        private void ShowGraphics(bool shown)
+        {
+            panel.gameObject.SetActive(!shown);
+            if (shown) graphics.Show();
+            else graphics.Hide();
+        }
+
+        // 메인 화면의 설정. 음량, 그래픽 설정, 닫기만 보인다.
         public void OpenSettings()
         {
             settings = true;
@@ -104,6 +122,7 @@ namespace Dosirak.Player
             title.text = Loc.Get(titleKey);
             volumeTitle.text = Loc.Get("pause.volume");
             resumeText.text = Loc.Get(resumeKey);
+            graphicsText.text = Loc.Get("graphics.title");
             quitNote.text = "";
             volumes.RefreshTexts();
         }
