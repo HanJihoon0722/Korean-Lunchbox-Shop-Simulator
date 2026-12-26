@@ -147,7 +147,7 @@ namespace Dosirak.Player
             text.color = asked ? askedTextColor : buttonTextColor;
         }
 
-        // 하루를 마칠 때만 저장되므로 두 버튼 모두 누르면 빨개지며 묻고, 한 번 더 눌러야 나간다.
+        // 하루를 마칠 때만 저장되므로 두 버튼 모두 누르면 빨개지며 알려 주고, 한 번 더 눌러야 나간다.
         private void ReturnToTitle()
         {
             if (!titleAsked)
@@ -155,7 +155,7 @@ namespace Dosirak.Player
                 ResetButtons();
                 titleAsked = true;
                 Paint(titleButton, titleText, true);
-                quitNote.text = Loc.Get("pause.askTitle");
+                quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
             volumes.Save();
@@ -169,7 +169,7 @@ namespace Dosirak.Player
                 ResetButtons();
                 quitAsked = true;
                 Paint(quitButton, quitText, true);
-                quitNote.text = Loc.Get("pause.askQuit");
+                quitNote.text = Loc.Get("pause.leaveNote");
                 return;
             }
             volumes.Save();
