@@ -141,17 +141,15 @@ def canopy(M, x0, x1, z, dep, drop, c, mat=SIGN, fr=FRAME):  # 문 위 차양. �
     for q in (L, R): bar((q, -.012, z - .46), (q, -dep * .72, at(-dep * .72) + o), .014); M.box(q - .04, q + .04, -.01, 0, z - .53, z - .39, f, "b"); [turn(M, (q, -.01, z - j), (0, -1, 0), [(.011, 0), (.011, .008), (0, .008)], 6, swatch(ALU)) for j in (.505, .415)]
     M.box(x0 - .01, x1 + .01, -.05, 0, z + h, z + h + .012, f, "b"); M.box(x0 - .01, x1 + .01, -.012, 0, z + h + .012, z + h + .06, f, "b")  # 벽 물막이
 
-def panel(M, x0, x1, z0, z1, y, s, uv, mat, t=.022, d=.007):  # 눌러 찍은 판. s가 -1이면 앞, 1이면 뒤를 본다
-    O, I = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(x0 + t, y - s * d, z0 + t), (x1 - t, y - s * d, z0 + t), (x1 - t, y - s * d, z1 - t), (x0 + t, y - s * d, z1 - t)]
-    for k, e in enumerate(((0, 1), (-1, 0), (0, -1), (1, 0))): sq(M, [O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]], (e[0], s, e[1]), uv, mat)
-    sq(M, I, (0, s, 0), uv, mat)
-def leaf(M, x0, x1, z0, z1, y, t, uv, mat, metal, both=False, knob=1):  # 철문 한 짝. 앞면은 y, 두께는 안쪽으로 t. knob이 1이면 손잡이가 오른쪽이다
-    m = .1; zs = [(z0 + .14, z0 + .88), (z0 + 1.06, z1 - .13)]; k = x1 - .065 if knob > 0 else x0 + .065; zk = z0 + .97
+def leaf(M, x0, x1, z0, z1, y, t, uv, mat, metal, both=False, knob=1):  # 철문 한 짝. 판판한 철판에 손잡이 쪽 세로로 접힌 줄이 둘 있다. 앞면은 y, 두께는 안쪽으로 t. knob이 1이면 손잡이가 오른쪽이다
+    w = x1 - x0; at = lambda q: x1 - q * w if knob > 0 else x0 + q * w; k = at(.085); zk = z0 + .97; h, e = .011, .005
+    P = [(x0, 0), (x1, 0)]
+    for q in (.21, .3): c = at(q); P += [(c - h, 0), (c - h * .35, e), (c + h * .35, e), (c + h, 0)]  # 바깥으로 볼록하게 접힌 줄
+    P.sort()
     for yy, s in ((y, -1),) + (((y + t, 1),) if both else ()):
-        for a, b, c, d in ((x0, x1, z0, zs[0][0]), (x0, x1, zs[0][1], zs[1][0]), (x0, x1, zs[1][1], z1)) + tuple(q for a, b in zs for q in ((x0, x0 + m, a, b), (x1 - m, x1, a, b))): sq(M, [(a, yy, c), (b, yy, c), (b, yy, d), (a, yy, d)], (0, s, 0), uv, mat)
-        for a, b in zs: panel(M, x0 + m, x1 - m, a, b, yy, s, uv, mat)
-        turn(M, (k, yy, zk), (0, s, 0), [(.036, 0), (.036, .004), (.03, .01), (.013, .012)], 14, *metal); turn(M, (k, yy + s * .012, zk), (0, s, 0), [(.012, 0), (.013, .016), (.022, .022), (.029, .034), (.03, .044), (.025, .056), (.012, .062), (0, .063)], 14, *metal, soft=True); turn(M, (k, yy + s * .0745, zk), (0, s, 0), [(.008, 0), (.008, .003), (0, .003)], 8, *metal)
-        turn(M, (k, yy, zk + .15), (0, s, 0), [(.026, 0), (.026, .006), (.02, .012), (0, .012)], 12, *metal)
+        for (a, d), (b, f) in zip(P, P[1:]): sq(M, [(a, yy + s * d, z0), (b, yy + s * f, z0), (b, yy + s * f, z1), (a, yy + s * d, z1)], (-s * (f - d) / (b - a) * s, s, 0), uv, mat)
+        turn(M, (k, yy, zk), (0, s, 0), [(.041, 0), (.041, .003), (.037, .008), (.02, .011), (.014, .013)], 16, *metal); turn(M, (k, yy + s * .013, zk), (0, s, 0), [(.013, 0), (.014, .014), (.021, .019), (.027, .028), (.0275, .042), (.024, .05), (.014, .054), (0, .055)], 16, *metal, soft=True); turn(M, (k, yy + s * .0675, zk), (0, s, 0), [(.009, 0), (.009, .003), (0, .003)], 10, *metal)
+        turn(M, (k, yy, zk + .2), (0, s, 0), [(.027, 0), (.027, .008), (.021, .013), (.012, .013), (.011, .01), (0, .01)], 16, *metal)
     M.box(x0, x1, y, y + t, z0, z1, uv, "fb", mat)
 def hinges(M, x, y, z0, z1, metal): [turn(M, (x, y, z), (0, 0, 1), [(0, 0), (.011, 0), (.011, .1), (0, .1)], 8, *metal) for z in (z0 + .18, (z0 + z1) / 2, z1 - .3)]
 def jamb(M, a, b, z, dep=.05, w=.07, uv=None, mat=ATLAS, back=0.):  # 문틀. a~b가 문이 드나드는 안쪽이다

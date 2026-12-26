@@ -300,9 +300,6 @@ def alley(mats, scene):  # 비스듬한 골목. 왼쪽 벽은 (11, 23.7)에서 (
     for q, r in ((8.0, .34), (8.6, .28), (8.35, .3)): M.tube(q, -.5 + (q - 8.35), 0, r, r, r * .75, 7, col("SKY" if q < 8.5 else "WHITE"), SIGN)
     M.at(); return M.build("SM_Env_Alley", mats, scene)
 
-def backgate(mats, scene):  # 우리 가게 옆 골목 끝의 담과 철문
-    M = Mesh(); blockwall(M, -1.25, -8.75, -4.5, -8.75, 2.4); M.at(-1.25, -8.75, -1, 0); me = (swatch(ALU), ATLAS); fx.jamb(M, 1.0, 2.6, 2.02); [fx.leaf(M, a, b, .04, 2.01, -.03, .03, col("STEEL"), SIGN, me, knob=k) for a, b, k in ((1.005, 1.797, 1), (1.803, 2.595, -1))]; [fx.hinges(M, q, -.058, .04, 2.0, me) for q in (.99, 2.61)]; M.at(); return M.build("SM_Env_BackGate", mats, scene)
-
 def beam(M, p, q, t, c):  # 두 점을 잇는 각재(x, z로 비스듬해도 된다)
     (x0, y, z0), (x1, _, z1) = p, q; u = col(c); a = t / 2
     if abs(x1 - x0) < abs(z1 - z0) * .2: M.box(min(x0, x1) - a, max(x0, x1) + a, y - a, y + a, min(z0, z1), max(z0, z1), u, "", SIGN); return
@@ -491,5 +488,5 @@ def main():
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
     out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
-    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), backgate(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
+    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
     return sc, out
