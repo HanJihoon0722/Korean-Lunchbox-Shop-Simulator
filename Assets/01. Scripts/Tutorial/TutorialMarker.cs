@@ -16,6 +16,11 @@ namespace Dosirak.Tutorial
         [SerializeField] private float worldHeight = 0.15f;
         [Tooltip("화면 가장자리에서 띄울 거리(캔버스 단위).")]
         [SerializeField] private float edgeMargin = 90f;
+        [Tooltip("화면 위에서 화살표 끝을 띄울 거리(캔버스 단위). 글이 돈 표시와 시계 밑에 오게 한다.")]
+        [SerializeField] private float topMargin = 205f;
+        [Tooltip("글을 담은 칩과, 칩이 화면 옆 끝에서 떨어져 있을 거리(캔버스 단위).")]
+        [SerializeField] private RectTransform chip;
+        [SerializeField] private float chipMargin = 20f;
         [Tooltip("화살표만 흔들리는 높이(캔버스 단위). 글은 움직이지 않는다.")]
         [SerializeField] private float bobHeight = 7.8f;
         [SerializeField] private float bobSpeed = 1.5f;
@@ -56,6 +61,17 @@ namespace Dosirak.Tutorial
             if (target == null || !root.gameObject.activeSelf) return;
             var half = canvasRect.rect.size * 0.5f - Vector2.one * edgeMargin;
             var inside = Project(cam, canvasRect, target.position + Vector3.up * height, half, out var at, out var dir);
+            // 돈 표시와 시계에 가리는 높이면 그 밑으로 내리고 위를 가리킨다.
+            var top = canvasRect.rect.height * 0.5f - topMargin;
+            if (at.y > top)
+            {
+                at.y = top;
+                if (inside) dir = Vector2.up;
+                inside = false;
+            }
+            // 글이 길면 화살표는 그대로 두고 칩만 화면 안쪽으로 민다.
+            var room = Mathf.Max(0f, (canvasRect.rect.width - chip.rect.width) * 0.5f - chipMargin);
+            chip.anchoredPosition = new Vector2(Mathf.Clamp(at.x, -room, room) - at.x, chip.anchoredPosition.y);
             var bob = Mathf.Sin(Time.unscaledTime * bobSpeed * Mathf.PI * 2f) * bobHeight;
 
             if (inside)
