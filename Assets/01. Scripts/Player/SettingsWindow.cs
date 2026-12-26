@@ -53,7 +53,7 @@ namespace Dosirak.Player
             Select(0);
         }
 
-        // 고른 값은 창을 닫을 때 컴퓨터에 저장한다.
+        // 음량은 움직이는 대로 바뀌므로 창을 닫을 때 저장한다. 그래픽은 적용 버튼을 누를 때 저장한다.
         public void Hide()
         {
             root.SetActive(false);

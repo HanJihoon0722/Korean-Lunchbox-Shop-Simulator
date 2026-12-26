@@ -1,4 +1,4 @@
-// 설정 창의 그래픽 탭. 화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 그림자 등을 고르고 컴퓨터에 저장한다
+// 설정 창의 그래픽 탭. 화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 그림자 등을 고르고, 적용 버튼을 누르면 바뀌고 컴퓨터에 저장된다
 using System;
 using System.Collections.Generic;
 using Dosirak.Texts;
@@ -41,6 +41,15 @@ namespace Dosirak.Player
 
         [Tooltip("화면 모드, 해상도, 수직 동기화, 프레임 제한, 안티 에일리어싱, 렌더링 배율, 그림자, 주변 음영, 모션 블러 순서.")]
         [SerializeField] private Row[] rows;
+        [SerializeField] private Button applyButton;
+        [SerializeField] private TMP_Text applyText;
+        [Tooltip("적용해야 한다는 안내와 적용했다는 알림.")]
+        [SerializeField] private TMP_Text note;
+        [SerializeField] private Color normalColor = new Color(0.169f, 0.129f, 0.09f);
+        [Tooltip("골랐지만 아직 적용하지 않은 값의 글자색.")]
+        [SerializeField] private Color pickedColor = new Color(0.8f, 0.4f, 0.05f);
+        [Tooltip("고를 수 없는 줄의 글자색.")]
+        [SerializeField] private Color lockedColor = new Color(0.169f, 0.129f, 0.09f, 0.3f);
         [Tooltip("저장한 값이 없을 때의 칸 번호. rows와 같은 순서이고, 화면 모드와 해상도는 쓰지 않는다.")]
         [SerializeField] private int[] defaults = { 0, 0, 1, 1, 2, 0, 1, 1, 0 };
 
@@ -61,7 +70,9 @@ namespace Dosirak.Player
         [SerializeField] private UniversalAdditionalLightData sun;
         [SerializeField] private Volume motionBlur;
 
+        // 지금 적용된 칸과, 화면에서 고른 칸. 적용 버튼을 눌러야 고른 칸이 적용된다.
         private readonly int[] current = new int[Names.Length];
+        private readonly int[] picked = new int[Names.Length];
         private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         private UniversalRenderPipelineAsset pipeline;
 
@@ -69,6 +80,7 @@ namespace Dosirak.Player
         {
             pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
             KeepEditorAsset();
+            applyButton.onClick.AddListener(ApplyPicked);
             for (var i = 0; i < rows.Length; i++)
             {
                 var option = (Option)i;
@@ -81,10 +93,13 @@ namespace Dosirak.Player
             }
         }
 
-        // 설정 창을 열 때마다 지금 화면 크기와 언어로 다시 쓴다.
+        // 설정 창을 열 때마다 지금 화면 크기와 언어로 다시 쓴다. 지난번에 적용하지 않고 닫은 값은 버린다.
         public void RefreshTexts()
         {
             ReadScreen();
+            Array.Copy(current, picked, current.Length);
+            applyText.text = Loc.Get("graphics.apply");
+            note.text = "";
             for (var i = 0; i < rows.Length; i++) rows[i].label.text = Loc.Get("graphics." + Names[i]);
             Refresh();
         }
@@ -110,10 +125,23 @@ namespace Dosirak.Player
         private void Step(Option option, int direction)
         {
             var i = (int)option;
-            current[i] = Mathf.Clamp(current[i] + direction, 0, Count(option) - 1);
-            if (option > Option.Resolution) PlayerPrefs.SetInt(SaveName(i), current[i]);
-            Apply(option);
+            picked[i] = Mathf.Clamp(picked[i] + direction, 0, Count(option) - 1);
             Refresh();
+            note.text = applyButton.interactable ? Loc.Get("graphics.pending") : "";
+        }
+
+        private void ApplyPicked()
+        {
+            for (var i = 0; i < picked.Length; i++)
+            {
+                if (picked[i] == current[i]) continue;
+                current[i] = picked[i];
+                if ((Option)i > Option.Resolution) PlayerPrefs.SetInt(SaveName(i), current[i]);
+                Apply((Option)i);
+            }
+            PlayerPrefs.Save();
+            Refresh();
+            note.text = Loc.Get("graphics.applied");
         }
 
         private int Count(Option option)
@@ -134,20 +162,26 @@ namespace Dosirak.Player
         private void Refresh()
         {
             // 수직 동기화를 켜면 모니터가 프레임을 정하므로 프레임 제한을 고를 수 없다.
-            var synced = current[(int)Option.VSync] == 1;
+            var synced = picked[(int)Option.VSync] == 1;
+            var changed = false;
             for (var i = 0; i < rows.Length; i++)
             {
                 var option = (Option)i;
                 var locked = option == Option.FrameLimit && synced;
-                rows[i].value.text = locked ? Loc.Get("graphics.limit.vsync") : ValueText(option);
-                rows[i].previous.interactable = !locked && current[i] > 0;
-                rows[i].next.interactable = !locked && current[i] < Count(option) - 1;
+                var different = picked[i] != current[i];
+                changed |= different;
+                rows[i].value.text = ValueText(option);
+                rows[i].label.color = locked ? lockedColor : normalColor;
+                rows[i].value.color = locked ? lockedColor : different ? pickedColor : normalColor;
+                rows[i].previous.interactable = !locked && picked[i] > 0;
+                rows[i].next.interactable = !locked && picked[i] < Count(option) - 1;
             }
+            applyButton.interactable = changed;
         }
 
         private string ValueText(Option option)
         {
-            var value = current[(int)option];
+            var value = picked[(int)option];
             switch (option)
             {
                 case Option.Resolution: return $"{resolutions[value].x} x {resolutions[value].y}";
