@@ -7,7 +7,7 @@ import _street_data; importlib.reload(_street_data); from _street_data import B,
 import _street_fixtures as fx; importlib.reload(fx)  # 배관, 덕트, 환풍기, 실외기, 차양, 철문
 J = json.load(open(HERE + "_street_signs.json", encoding="utf-8")); A, Q = 2048.0, float(J["size"])
 GJ = json.load(open(HERE + "_street_glass.json", encoding="utf-8")); GW, GH = map(float, GJ["size"])
-WALL, ATLAS, SIGN, GRIME, GLASS, LEAF = range(6)
+WALL, ATLAS, SIGN, GRIME, GLASS, LEAF, CLOTH = range(7)
 
 def px(x0, y0, x1, y1, s=A): return [(x0 / s, 1 - y1 / s), (x1 / s, 1 - y1 / s), (x1 / s, 1 - y0 / s), (x0 / s, 1 - y0 / s)]
 def window(i): return px(i % 7 * 256 + 3, 1709 + i // 7 * 171, i % 7 * 256 + 253, 1874 + i // 7 * 171)
@@ -44,6 +44,7 @@ class Mesh:
         n = max(1, round((x1 - x0) / ((z1 - z0) * (2.1 if kind == "splash" else 1.5)))); w = (x1 - x0) / n; a, b, c, d = GR[kind]
         for i in range(n): self.face(x0 + i * w, x0 + (i + 1) * w, z0, z1, y, [b, a, d, c] if i % 2 else [a, b, c, d], GRIME)
     def build(self, name, mats, scene):
+        k = sorted(range(len(self.m)), key=lambda i: self.m[i] == CLOTH); self.f, self.u, self.m, self.n = ([q[i] for i in k] for q in (self.f, self.u, self.m, self.n))  # 빨래 재질이 맨 뒤 칸에 오게 한다. 씬에 정해 둔 재질 순서가 밀리지 않는다
         used = sorted(set(self.m)); me = bpy.data.meshes.new(name); me.from_pydata(self.v, [], self.f); uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for face in self.u for p in face for c in p])
         for i in used: me.materials.append(mats[i])
         me.polygons.foreach_set("material_index", [used.index(i) for i in self.m]); me.update()
@@ -334,9 +335,19 @@ def pane(M, x, z, w, h, t, bars, c):  # 창과 방범창
         n = max(3, round(w * 2 / .16))
         for k in range(n + 1): q = x - w + w * 2 * k / n; M.box(q - .01, q + .01, -.17, -.15, z + .02, z + h, col(c), "bd", SIGN)
         for q in (z + .06, z + h - .08): M.box(x - w, x + w, -.18, -.145, q, q + .03, col(c), "", SIGN)
-def laundry(M, x0, x1, y, z, rng):
-    M.box(x0, x1, y - .008, y + .008, z, z + .016, FAN); x = x0 + .1
-    while x < x1 - .5: w, h = rng.uniform(.35, .6), rng.uniform(.45, .85); u = col(rng.choice(["WHITE", "SKY", "PINK", "IVORY", "NAVY", "YEL", "TEAL"])); M.face(x, x + w, z - h, z, y - .004, u, SIGN); M.quad([(x + w, y + .004, z - h), (x, y + .004, z - h), (x, y + .004, z), (x + w, y + .004, z)], u, SIGN); x += w + .08
+LAUNDRY = json.load(open(HERE + "_laundry.json")); CLOTHES = [("tee1", .74, (0, 2, 3, 4)), ("tee2", .78, (1, 2, 4)), ("kid", .58, (0, 3, 5)), ("long1", .9, (6, 7)), ("pants1", .44, (8, 9)), ("pants2", .44, (9, 8)), ("towel1", .4, (10, 11, 12)), ("towel2", .36, (12, 10, 11)), ("sheet1", 1.0, (13, 14)), ("socks", .3, (15,))]  # 이름, 줄에서 차지하는 폭, 천 무늬 칸
+def laundry(M, x0, x1, y, z, rng):  # 빨랫줄. 옷과 수건은 build_laundry.py가 만든 것이다
+    x = x0 + .1
+    while x < x1 - .5: w = rng.uniform(.35, .6); rng.uniform(.45, .85); rng.choice(range(7)); x += w + .08  # 뒤에 오는 창 배치가 바뀌지 않게 예전만큼 난수를 쓴다
+    M.box(x0, x1, y - .006, y + .006, z + .002, z + .014, FAN); r = random.Random(round(x0 * 100 + x1 * 37 + z * 1000)); left, seen, row = x1 - x0 - .16, [], []
+    while True:
+        c = [q for q in CLOTHES if q[1] <= left and q[0] not in seen and not (row and q[0][:3] == row[-1][0][:3])]
+        if not c: break
+        k = r.choice(c); cell = r.choice([e for e in k[2] if e not in seen and not (e in (1, 7) and {1, 7} & set(seen))] or k[2]); seen += [k[0], cell]; row.append((k[0], k[1], cell)); left -= k[1] + .06
+    x = x0 + .08 + left / 2
+    for name, w, cell in row:
+        a = r.uniform(-.32, .32) if name[:3] in ("tee", "kid", "lon") else 0; q, e = math.cos(a), math.sin(a); cx = x + w / 2; x += w + .06; d = LAUNDRY[name]
+        for f in d["faces"] + d["extra"]: M.quad([(cx + p[0] * q - p[1] * e, y + p[0] * e + p[1] * q, z + .008 + p[2]) for p in f], [((cell % 4 + p[6]) / 4, 1 - (cell // 4 + 1 - p[7]) / 4) if len(p) > 7 else ((3 + (p[6] + .5) / 8) / 4, .0075) for p in f], CLOTH, [(p[3] * q - p[4] * e, p[3] * e + p[4] * q, p[5]) for p in f])
 def house(b, mats, scene):  # 간판 없는 뒷골목 집. 앞면(-Y)에 계단, 테라스, 방범창, 환풍기가 붙는다
     M = Mesh(); fx.far = b["n"] == "RoadHouse"; rng = random.Random(b["seed"]); w, fl, D = b["w"], b["fl"], b["d"]; F = 2.9; T = fl * F + .7; c = b["rail"]; cell = 1.55; n = int(w // cell); X = [.55 + (w - .7) * (k + .5) / n for k in range(n)]; used = {(0, 0)}
     M.wall(0, w, 0, T); M.grime(0, w / 2, 0, 1.2, "splash"); M.grime(w / 2, w, 0, 1.2, "splash"); M.grime(0, w / 2, T - 2.4, T, "long"); M.grime(w / 2, w, T - 2.0, T, "long")
@@ -492,7 +503,7 @@ def main():
     sc = bpy.data.scenes.get("거리") or bpy.data.scenes.new("거리"); bpy.context.window.scene = sc
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     W = {k: material("M_Env_Wall_" + k, "T_Env_%s_BC.png" % v, "T_Env_%s_N.png" % v) for k, v in dict(brickW="Brick", brickB="Brick", brickC="Brick", tile="Tile", panel="Panel", stucco="Stucco", stuccoY="Stucco", corr="Corrugated").items()}
-    com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png"), material("M_Env_Leaf", "T_Env_Leaf_BC.png", alpha=True)]; out = []; mt = lambda w: [W[w]] + com
+    com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png"), material("M_Env_Leaf", "T_Env_Leaf_BC.png", alpha=True), material("M_Env_Laundry", "T_Env_Laundry_BC.png")]; out = []; mt = lambda w: [W[w]] + com
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
     out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
