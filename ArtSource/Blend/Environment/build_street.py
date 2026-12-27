@@ -335,7 +335,21 @@ def pane(M, x, z, w, h, t, bars, c):  # 창과 방범창
         n = max(3, round(w * 2 / .16))
         for k in range(n + 1): q = x - w + w * 2 * k / n; M.box(q - .01, q + .01, -.17, -.15, z + .02, z + h, col(c), "bd", SIGN)
         for q in (z + .06, z + h - .08): M.box(x - w, x + w, -.18, -.145, q, q + .03, col(c), "", SIGN)
-LAUNDRY = json.load(open(HERE + "_laundry.json")); CLOTHES = [("tee1", .74, (0, 2, 3, 4)), ("tee2", .78, (1, 2, 4)), ("kid", .58, (0, 3, 5)), ("long1", .9, (6, 7)), ("pants1", .44, (8, 9)), ("pants2", .44, (9, 8)), ("towel1", .4, (10, 11, 12)), ("towel2", .36, (12, 10, 11)), ("sheet1", 1.0, (13, 14)), ("socks", .3, (15,))]  # 이름, 줄에서 차지하는 폭, 천 무늬 칸
+FAR_CLOTH = .12; LAUNDRY = json.load(open(HERE + "_laundry.json")); CLOTHES = [("tee1", .74, (0, 2, 3, 4)), ("tee2", .78, (1, 2, 4)), ("kid", .58, (0, 3, 5)), ("long1", .9, (6, 7)), ("pants1", .44, (8, 9)), ("pants2", .44, (9, 8)), ("towel1", .4, (10, 11, 12)), ("towel2", .36, (12, 10, 11)), ("sheet1", 1.0, (13, 14)), ("socks", .3, (15,))]  # 이름, 줄에서 차지하는 폭, 천 무늬 칸
+THIN = {}
+def thin(name):  # 먼 집에 거는 옷. 천의 면을 FAR_CLOTH만큼만 남긴다
+    if name in THIN: return THIN[name]
+    F = LAUNDRY[name]["faces"]; V, key = [], {}
+    for f in F:
+        for p in f:
+            k = tuple(round(q, 5) for q in p[:3])
+            if k not in key: key[k] = len(V); V.append(p[:3])
+    I = [[key[tuple(round(q, 5) for q in p[:3])] for p in f] for f in F]; ok = [k for k, i in enumerate(I) if len(set(i)) == len(i)]
+    me = bpy.data.meshes.new("thin"); me.from_pydata(V, [], [I[k] for k in ok]); uv = me.uv_layers.new(); uv.data.foreach_set("uv", [q for k in ok for p in F[k] for q in p[6:8]]); me.shade_smooth()
+    ob = bpy.data.objects.new("thin", me); bpy.context.scene.collection.objects.link(ob); d = ob.modifiers.new("d", "DECIMATE"); d.ratio = FAR_CLOTH; d.use_collapse_triangulate = True
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = ev.to_mesh(); u = m.uv_layers[0].data; N = m.corner_normals
+    THIN[name] = [[[*m.vertices[m.loops[l].vertex_index].co, *N[l].vector, *u[l].uv] for l in f.loop_indices] for f in m.polygons]
+    ev.to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.meshes.remove(me); return THIN[name]
 def laundry(M, x0, x1, y, z, rng):  # 빨랫줄. 옷과 수건은 build_laundry.py가 만든 것이다
     x = x0 + .1
     while x < x1 - .5: w = rng.uniform(.35, .6); rng.uniform(.45, .85); rng.choice(range(7)); x += w + .08  # 뒤에 오는 창 배치가 바뀌지 않게 예전만큼 난수를 쓴다
@@ -347,7 +361,7 @@ def laundry(M, x0, x1, y, z, rng):  # 빨랫줄. 옷과 수건은 build_laundry.
     x = x0 + .08 + left / 2
     for name, w, cell in row:
         a = r.uniform(-.32, .32) if name[:3] in ("tee", "kid", "lon") else 0; q, e = math.cos(a), math.sin(a); cx = x + w / 2; x += w + .06; d = LAUNDRY[name]
-        for f in d["faces"] + d["extra"]: M.quad([(cx + p[0] * q - p[1] * e, y + p[0] * e + p[1] * q, z + .008 + p[2]) for p in f], [((cell % 4 + p[6]) / 4, 1 - (cell // 4 + 1 - p[7]) / 4) if len(p) > 7 else ((3 + (p[6] + .5) / 8) / 4, .0075) for p in f], CLOTH, [(p[3] * q - p[4] * e, p[3] * e + p[4] * q, p[5]) for p in f])
+        for f in (thin(name) if fx.far else d["faces"]) + d["extra"]: M.quad([(cx + p[0] * q - p[1] * e, y + p[0] * e + p[1] * q, z + .008 + p[2]) for p in f], [((cell % 4 + p[6]) / 4, 1 - (cell // 4 + 1 - p[7]) / 4) if len(p) > 7 else ((3 + (p[6] + .5) / 8) / 4, .0075) for p in f], CLOTH, [(p[3] * q - p[4] * e, p[3] * e + p[4] * q, p[5]) for p in f])
 def house(b, mats, scene):  # 간판 없는 뒷골목 집. 앞면(-Y)에 계단, 테라스, 방범창, 환풍기가 붙는다
     M = Mesh(); fx.far = b["n"] == "RoadHouse"; rng = random.Random(b["seed"]); w, fl, D = b["w"], b["fl"], b["d"]; F = 2.9; T = fl * F + .7; c = b["rail"]; cell = 1.55; n = int(w // cell); X = [.55 + (w - .7) * (k + .5) / n for k in range(n)]; used = {(0, 0)}
     M.wall(0, w, 0, T); M.grime(0, w / 2, 0, 1.2, "splash"); M.grime(w / 2, w, 0, 1.2, "splash"); M.grime(0, w / 2, T - 2.4, T, "long"); M.grime(w / 2, w, T - 2.0, T, "long")

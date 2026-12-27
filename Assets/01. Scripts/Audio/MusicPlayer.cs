@@ -54,6 +54,15 @@ namespace Dosirak.Audio
             IsPlaying = true;
         }
 
+        // 저장한 곡을 처음부터 다시 튼다. 멈춰 두었으면 고르기만 한다. 없어진 곡이면 고르지 않은 채로 둔다.
+        public void Restore(string titleKey, bool playing)
+        {
+            var index = Array.FindIndex(tracks, t => t.titleKey == titleKey && t.clip != null);
+            if (index < 0) return;
+            Select(index);
+            if (!playing) Toggle();
+        }
+
         // 재생과 멈춤을 바꾼다. 아직 고른 곡이 없으면 첫 곡을 튼다.
         public void Toggle()
         {

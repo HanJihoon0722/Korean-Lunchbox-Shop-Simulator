@@ -25,6 +25,10 @@ namespace Dosirak.Save
         public bool phoneCalled;
         public bool groupTaught;
 
+        // 워터멜론 앱에서 고른 곡의 이름 키. 고르지 않았으면 비어 있다.
+        public string music;
+        public bool musicPlaying;
+
         public List<SavedFixture> fixtures = new List<SavedFixture>();
         public List<SavedBox> boxes = new List<SavedBox>();
         public List<SavedParcel> parcels = new List<SavedParcel>();

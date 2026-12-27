@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Dosirak.Audio;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -27,6 +28,7 @@ namespace Dosirak.Save
         [SerializeField] private ShopSign sign;
         [SerializeField] private DeliveryZone delivery;
         [SerializeField] private GroupHandGuide groupGuide;
+        [SerializeField] private MusicPlayer music;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private PlayerController controller;
         [SerializeField] private PlayerHud hud;
@@ -112,6 +114,8 @@ namespace Dosirak.Save
                 phoneChance = phone.Chance,
                 phoneCalled = phone.EverCalled,
                 groupTaught = groupGuide.Taught,
+                music = music.Current < 0 ? "" : music.Tracks[music.Current].titleKey,
+                musicPlaying = music.IsPlaying,
             };
             var done = new HashSet<Item>();
             foreach (var movable in FindObjectsByType<Movable>())
@@ -264,6 +268,7 @@ namespace Dosirak.Save
             story.Restore(data.storiesTaken, data.storyActive, data.storyDeliveryDay);
             phone.Restore(data.phoneChance, data.phoneCalled);
             groupGuide.Taught = data.groupTaught;
+            music.Restore(data.music, data.musicPlaying);
             sign.SetName(data.shopName);
             var fixtures = data.fixtures.ConvertAll(RestoreFixture);
             var boxes = data.boxes.ConvertAll(b => delivery.RestoreBox(catalog.Find<ShopItemData>(b.product), new Pose(b.position, b.rotation)));
