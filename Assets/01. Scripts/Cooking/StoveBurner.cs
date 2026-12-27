@@ -17,6 +17,8 @@ namespace Dosirak.Cooking
         [Tooltip("불꽃 높이가 일렁이는 폭(0~1)과 빠르기.")]
         [SerializeField] private float flicker = 0.18f;
         [SerializeField] private float flickerSpeed = 9f;
+        [Tooltip("켜져 있는 동안 이어지는 가스 불 소리.")]
+        [SerializeField] private SoundLoop fireLoop;
         [Header("레버")]
         [Tooltip("손잡이. 원점이 회전축이고 로컬 Z축으로 돈다.")]
         [SerializeField] private Transform lever;
@@ -58,6 +60,7 @@ namespace Dosirak.Cooking
         {
             On = on;
             flame.gameObject.SetActive(on);
+            if (fireLoop != null) fireLoop.Amount = on ? 1f : 0f;
         }
 
         private void Update()

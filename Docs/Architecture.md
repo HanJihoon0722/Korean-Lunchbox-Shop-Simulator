@@ -589,13 +589,15 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **효과음 에셋.** 소리마다 `SoundData`를 `Assets/02. Data/Sounds/SD_이름.asset`으로 하나 두고, 클립은 `Assets/06. Audio/SFX/SFX_이름`에 둔다. 소리를 바꾸려면 클립이나 `SoundData` 값만 바꾼다. 코드는 바꾸지 않는다.
 - 한 번 나는 소리: `SoundData.Play(위치)`가 그 자리에 재생기를 만들고 끝나면 없앤다. 싱글톤 소리 관리자는 두지 않는다.
-- 이어지는 소리: `SoundLoop`의 `Amount`(0~1)를 매 프레임 정한다. 0이 되면 잦아들며 멈춘다. 튀김(`FryerSlot`, 담은 개수만큼 커짐), 고기 굽기(`FryPan`), 기름 흐름(`FryerOil`, 붓기와 빼기), 슬라이서 모터(`ChickenSlicer`), 불(`FryerFire`), 소화기(`Extinguisher`)가 쓴다.
+- 이어지는 소리: `SoundLoop`의 `Amount`(0~1)를 매 프레임 정한다. 0이 되면 잦아들며 멈춘다. 튀김(`FryerSlot`, 담은 개수만큼 커짐), 고기 굽기(`FryPan`), 화구의 가스 불(`StoveBurner`), 기름 흐름(`FryerOil`, 붓기와 빼기), 슬라이서 모터(`ChickenSlicer`), 불(`FryerFire`), 소화기(`Extinguisher`)가 쓴다.
 
 **물건 소리.** `ItemData.pickSound`(들기)와 `placeSound`(내려놓기, 넣기, 겹치기, 덮기)에 재질에 맞는 `SoundData`를 넣는다. 재생은 플레이어의 손 조작을 실행하는 `PlayerInteractor`만 한다. `Item`이 스스로 내면 씬이 시작하며 물건이 제자리에 들어갈 때도 소리가 나기 때문이다. 여러 개를 한꺼번에 옮겨도 한 프레임에 한 번만 난다. 가구와 통째로 드는 것은 `FixtureCarrier`, 버리기는 `TrashBin`이 낸다.
 
 **지금 상태.** 2026-12-26에 사용자가 구한 소리를 넣었다. 발소리는 넣지 않기로 했다. 아직 소리가 없는 `SoundData`(바구니 넣기와 올리기, 다 익음(기본 튀김기는 쓰지 않는다. 나중에 자동 튀김기가 쓴다), 기름 흐름, 쌀과 밥, 밥솥, 불, 소화기, 쓰레기통, 가구 들기)는 클립을 비워 두었고 조용히 넘어간다. 파일을 구하면 `SFX` 폴더에 넣고 해당 `SD_`의 `clips`에 끼운다.
 - 가게 뒷문은 `FridgeDoor`의 `openSound`와 `closeSound`로 여닫는 소리를 낸다. 닫는 소리는 `delay` 0.3초로 문이 닿는 때와 맞춘다. 냉장고 문은 비워 두어 소리가 없다.
-- 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩), `SFX_Switch`(튀김기).
+- 양수 팬에서 고기가 익는 동안 나는 소리는 `SD_Grill_Loop`(`SFX_Grill_Loop`)다. 사용자가 준 파일을 끝과 처음 1초를 겹쳐 이음매 없이 반복되게 만들었다.
+- 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩).
+- 튀김기 전원과 화구 레버는 `SD_Valve`(`SFX_Valve`, 밸브가 철컥 돌아가는 소리)를 함께 쓴다. 받은 파일에서 고음의 쇳소리를 뺐다. 전에 쓰던 신호음 `SD_Switch`는 쓰는 곳이 없다. 화구의 가스 불은 `SD_Burner_Loop`(`SFX_Burner_Loop`)다.
 
 **배경음악과 야외 소리 (`배경 소리`, 튜토리얼 씬).** 둘 다 `BGM` 그룹이라 Esc 메뉴의 배경 슬라이더를 따른다. 클립은 `Assets/06. Audio/BGM/`에 둔다(`BGM_이름`, `AMB_이름`).
 - `AreaSound`(`Dosirak.Audio`). `AudioSource`, `AudioLowPassFilter`와 함께 붙는다. 듣는 자리에서 가장 가까운 구역(`areas`, 월드 `Bounds`)까지의 거리로 크기(`volume`), 먹먹함(`cutoff`), 소리 나는 쪽(`direction`) 곡선을 읽는다. `가게 음악`의 구역은 가게 안이고, 문을 나서면 2m 안에 2D에서 3D(`배경 소리` 자리, 가게 앞쪽 가운데)로 바뀐다. 거리에 따른 크기는 `volume` 곡선만 정하고 `AudioSource`의 거리 감쇠는 쓰지 않는다. `야외 소리`의 구역은 가게 안과 학원 상가다. 구역을 옮기거나 가게를 넓히면 이 값도 고친다.

@@ -712,6 +712,7 @@ GameObject:
   - component: {fileID: 6054174974284534901}
   - component: {fileID: 2871774923364393379}
   - component: {fileID: 2662822770009927268}
+  - component: {fileID: 6270323209501399417}
   m_Layer: 0
   m_Name: "\uD654\uAD6C 2"
   m_TagString: Untagged
@@ -775,10 +776,11 @@ MonoBehaviour:
   flame: {fileID: 3620972192924802609}
   flicker: 0.18
   flickerSpeed: 9
+  fireLoop: {fileID: 6270323209501399417}
   lever: {fileID: 8342551330617126250}
   leverAngle: 90
   leverSeconds: 0.15
-  leverSound: {fileID: 11400000, guid: f7fe23fb859f8c54080b64e21aa1b0a1, type: 2}
+  leverSound: {fileID: 11400000, guid: 0fd62454535df424da70262fbb1bf5ae, type: 2}
   onColor: {r: 0.94, g: 0.5, b: 0.5, a: 1}
   offColor: {r: 0.44, g: 0.66, b: 0.86, a: 1}
   nameText:
@@ -793,6 +795,20 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &6270323209501399417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7086814352808426511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: 51e566785de1b2d449937f7424c35fd0, type: 2}
+  fadeSeconds: 0.25
 --- !u!1 &7536924361879888181
 GameObject:
   m_ObjectHideFlags: 0
@@ -1052,6 +1068,7 @@ GameObject:
   - component: {fileID: 5642650794876731992}
   - component: {fileID: 6209903296551760460}
   - component: {fileID: 3117511267317284360}
+  - component: {fileID: 6290969771324882492}
   m_Layer: 0
   m_Name: "\uD654\uAD6C 1"
   m_TagString: Untagged
@@ -1115,10 +1132,11 @@ MonoBehaviour:
   flame: {fileID: 414444250127608666}
   flicker: 0.18
   flickerSpeed: 9
+  fireLoop: {fileID: 6290969771324882492}
   lever: {fileID: 1111343762357100187}
   leverAngle: 90
   leverSeconds: 0.15
-  leverSound: {fileID: 11400000, guid: f7fe23fb859f8c54080b64e21aa1b0a1, type: 2}
+  leverSound: {fileID: 11400000, guid: 0fd62454535df424da70262fbb1bf5ae, type: 2}
   onColor: {r: 0.94, g: 0.5, b: 0.5, a: 1}
   offColor: {r: 0.44, g: 0.66, b: 0.86, a: 1}
   nameText:
@@ -1133,3 +1151,17 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &6290969771324882492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100261115622210576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: 51e566785de1b2d449937f7424c35fd0, type: 2}
+  fadeSeconds: 0.25
