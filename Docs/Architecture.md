@@ -597,7 +597,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 - 가게 뒷문은 `FridgeDoor`의 `openSound`와 `closeSound`로 여닫는 소리를 낸다. 닫는 소리는 `delay` 0.3초로 문이 닿는 때와 맞춘다. 냉장고 문은 비워 두어 소리가 없다.
 - 양수 팬에서 고기가 익는 동안 나는 소리는 `SD_Grill_Loop`(`SFX_Grill_Loop`)다. 사용자가 준 파일을 끝과 처음 1초를 겹쳐 이음매 없이 반복되게 만들었다.
 - 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩).
-- 튀김기 전원과 화구 레버는 `SD_Valve`(`SFX_Valve`, 밸브가 철컥 돌아가는 소리)를 함께 쓴다. 받은 파일에서 고음의 쇳소리를 뺐다. 전에 쓰던 신호음 `SD_Switch`는 쓰는 곳이 없다. 화구의 가스 불은 `SD_Burner_Loop`(`SFX_Burner_Loop`)다.
+- 화구 레버와 튀김기 배유 밸브(열릴 때와 저절로 닫힐 때)는 `SD_Valve`(`SFX_Valve`, 밸브가 철컥 돌아가는 소리)를 함께 쓴다. 튀김기 전원은 신호음 `SD_Switch`다. 화구의 가스 불은 `SD_Burner_Loop`(`SFX_Burner_Loop`)다.
 
 **배경음악과 야외 소리 (`배경 소리`, 튜토리얼 씬).** 둘 다 `BGM` 그룹이라 Esc 메뉴의 배경 슬라이더를 따른다. 클립은 `Assets/06. Audio/BGM/`에 둔다(`BGM_이름`, `AMB_이름`).
 - `AreaSound`(`Dosirak.Audio`). `AudioSource`, `AudioLowPassFilter`와 함께 붙는다. 듣는 자리에서 가장 가까운 구역(`areas`, 월드 `Bounds`)까지의 거리로 크기(`volume`), 먹먹함(`cutoff`), 소리 나는 쪽(`direction`) 곡선을 읽는다. `가게 음악`의 구역은 가게 안이고, 문을 나서면 2m 안에 2D에서 3D(`배경 소리` 자리, 가게 앞쪽 가운데)로 바뀐다. 거리에 따른 크기는 `volume` 곡선만 정하고 `AudioSource`의 거리 감쇠는 쓰지 않는다. `야외 소리`의 구역은 가게 안과 학원 상가다. 구역을 옮기거나 가게를 넓히면 이 값도 고친다.

@@ -50,6 +50,8 @@ namespace Dosirak.Cooking
         [Header("전원")]
         [SerializeField] private bool startsOn;
         [SerializeField] private SoundData powerSound;
+        [Tooltip("배유 밸브가 열리고 닫힐 때 나는 소리.")]
+        [SerializeField] private SoundData valveSound;
         [Tooltip("통에서 붓거나 배유 밸브로 빼는 동안 기름이 흐르는 소리.")]
         [SerializeField] private SoundLoop flowLoop;
         [Tooltip("설명 패널의 전원 상태 글씨 색. 켜짐은 연한 빨강, 꺼짐은 연한 파랑.")]
@@ -267,6 +269,7 @@ namespace Dosirak.Cooking
         private void SetValve(bool open)
         {
             ValveOpen = open;
+            if (valveSound != null) valveSound.Play(valve.position);
         }
 
         // 열 때와 닫을 때 모두 천천히 출발해 빨라진다.
