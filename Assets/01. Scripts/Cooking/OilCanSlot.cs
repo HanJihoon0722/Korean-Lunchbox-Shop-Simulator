@@ -30,7 +30,6 @@ namespace Dosirak.Cooking
         private void Start()
         {
             if (startingCan != null) Receive(startingCan.Item);
-            Refresh();
         }
 
         private void Update()

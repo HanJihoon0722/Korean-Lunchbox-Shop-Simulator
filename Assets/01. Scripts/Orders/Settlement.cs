@@ -52,7 +52,7 @@ namespace Dosirak.Orders
         [SerializeField] private CanvasGroup fade;
         [Tooltip("다음 날로 넘어가는 동안 냉장고 밖 재료와 남은 음식을 없앤다.")]
         [SerializeField] private Spoilage spoilage;
-        [Tooltip("데모일 때 스토리 단체 배달을 정산한 뒤 다음 날 대신 띄운다.")]
+        [Tooltip("스토리 단체 배달을 정산한 뒤 다음 날 대신 띄우는 마지막 장면.")]
         [SerializeField] private DemoEnd demoEnd;
 
         private readonly List<GameObject> rows = new List<GameObject>();
@@ -165,7 +165,7 @@ namespace Dosirak.Orders
             var profit = ledger.Profit;
             profitText.text = profit < 0 ? Loc.Get("settle.minus", Wallet.Format(-profit)) : Wallet.Format(profit);
             profitText.color = profit < 0 ? lossColor : profitColor;
-            nextLabel.text = Loc.Get(endsDemo ? "settle.demoEnd" : "settle.next");
+            nextLabel.text = Loc.Get("settle.next");
             summaryPanel.SetActive(true);
             if (receipt != null) receipt.Play(profit, story, missing);
         }

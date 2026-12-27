@@ -82,7 +82,11 @@ namespace Dosirak.Cooking
         private void Start()
         {
             raisedPosition = socket.localPosition;
-            if (startingBasket != null) Receive(startingBasket);
+            if (startingBasket == null) return;
+            // 택배 상자에서 나오자마자 들린 튀김기는 충돌체가 꺼져 있다. 켜면 제 바구니에 걸려 그 자리에 놓지 못하므로 그대로 둔다. 내려놓으면 FixtureCarrier가 켠다.
+            var hittable = startingBasket.GetComponent<Collider>().enabled;
+            Receive(startingBasket);
+            startingBasket.SetHittable(hittable);
         }
 
         private void Update()

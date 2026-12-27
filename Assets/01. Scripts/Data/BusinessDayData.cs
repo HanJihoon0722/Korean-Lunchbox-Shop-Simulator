@@ -14,7 +14,7 @@ namespace Dosirak.Data
         [SerializeField] private float dayRealSeconds = 420f;
         [Tooltip("다음 날로 넘어갈 때 화면이 어두워지는 시간, 다시 밝아지는 시간(초).")]
         [SerializeField] private float fadeSeconds = 0.8f;
-        [Tooltip("켜면 스토리 단체 배달을 정산한 뒤 다음 날로 가지 않고 데모를 끝낸다. 정식 버전에서는 끈다.")]
+        [Tooltip("켜면 스토리 단체 배달을 정산한 뒤 다음 날로 가지 않고 마지막 장면을 띄운다. 그 뒤 날까지 이어서 할 때는 끈다.")]
         [SerializeField] private bool demo;
 
         public float OpenMinutes => openHour * 60f;
