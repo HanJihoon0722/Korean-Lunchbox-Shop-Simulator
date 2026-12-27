@@ -136,7 +136,7 @@ namespace Dosirak.Cooking
             if (sizzleLoop != null) sizzleLoop.Amount = cookedFrame == Time.frameCount ? 1f : 0f;
         }
 
-        // 지금 위에 있는 면과 불에 닿는 면을 게이지 두 줄로 보인다.
+        // 앞면(처음의 윗면)과 뒷면을 게이지 두 줄로 보인다. 뒤집어도 줄은 자리를 바꾸지 않는다.
         public void Describe(InfoSheet sheet)
         {
             if (!HasMeat)
@@ -146,8 +146,8 @@ namespace Dosirak.Cooking
             }
             var kind = AllGood ? cookedKind : rawKind;
             sheet.AddRow(kind.Icon, kind.DisplayName, $"x{servings}");
-            AddGauge(sheet, "pan.top", 1 - down);
-            AddGauge(sheet, "pan.bottom", down);
+            AddGauge(sheet, "pan.front", 0);
+            AddGauge(sheet, "pan.back", 1);
             if (AllGood) sheet.SetThermometer(temperature, false);
         }
 

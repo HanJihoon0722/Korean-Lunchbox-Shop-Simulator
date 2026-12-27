@@ -64,6 +64,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float sauceYaw = 8f;
         [Tooltip("소스를 얹으면 켜지는 투명 테이프. 원점이 보울 바닥이고, 보울 옆면 중간 높이에서 올라와 소스 긴 쪽을 따라 가로지른다. 소스와 같은 각도로 돌린다.")]
         [SerializeField] private GameObject sauceTape;
+        [Tooltip("소스가 없는 메뉴(제육덮밥)의 뚜껑을 덮으면 켜지는 투명 테이프. 뚜껑 윗면에 붙는다.")]
+        [SerializeField] private GameObject lidTape;
 
         [Tooltip("보울을 들고 밥솥(내솥)에 대면 바로 담기는 양(쌀 기준 g). 밥은 두 배라 100이면 밥 200g이다.")]
         [SerializeField] private int scoopGrams = 100;
@@ -113,6 +115,7 @@ namespace Dosirak.Cooking
             rice.SetActive(false);
             jidanLayer.SetActive(false);
             sauceTape.SetActive(false);
+            lidTape.SetActive(false);
         }
 
         private void Start()
@@ -170,6 +173,8 @@ namespace Dosirak.Cooking
                 Menu = FindMenu();
                 StartMenuTemperature();
                 item.PutInto(transform, lidPosition);
+                // 소스가 없는 메뉴는 뚜껑을 덮으면 완성이라 바로 테이프로 붙인다.
+                if (Menu.Sauce == null) lidTape.SetActive(true);
                 return;
             }
             if (item.Data != jidanKind) chicken = item;

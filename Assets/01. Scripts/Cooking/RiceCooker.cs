@@ -26,7 +26,10 @@ namespace Dosirak.Cooking
         [Tooltip("밥 짓는 데 걸리는 시간(초).")]
         [SerializeField] private float cookSeconds = 12f;
         [Header("소리")]
-        [SerializeField] private SoundData lidSound;
+        [SerializeField] private SoundData lidOpenSound;
+        [SerializeField] private SoundData lidCloseSound;
+        [Tooltip("닫는 소리를 뚜껑이 다 닫히기 이만큼(초) 전에 튼다. 소리 파일에서 부딪히는 순간까지의 시간에 맞춘다.")]
+        [SerializeField] private float closeSoundLead = 0.05f;
         [SerializeField] private SoundData startSound;
         [SerializeField] private SoundData doneSound;
         [Header("표시등. 밥을 짓는 동안 켜진다")]
@@ -137,7 +140,7 @@ namespace Dosirak.Cooking
         public void ToggleLid()
         {
             LidOpen = !LidOpen;
-            if (lidSound != null) lidSound.Play(transform.position);
+            if (LidOpen && lidOpenSound != null) lidOpenSound.Play(transform.position);
             if (LidOpen && pot != null) pot.GetComponent<RicePot>().Puff();
         }
 
@@ -192,7 +195,9 @@ namespace Dosirak.Cooking
             var target = LidOpen ? 1f : 0f;
             if (Mathf.Approximately(lidTimer, target)) return;
             var step = lidSeconds > 0f ? Time.deltaTime / lidSeconds : 1f;
+            var before = lidTimer * lidSeconds;
             lidTimer = Mathf.MoveTowards(lidTimer, target, step);
+            if (!LidOpen && before > closeSoundLead && lidTimer * lidSeconds <= closeSoundLead && lidCloseSound != null) lidCloseSound.Play(transform.position);
             lid.localRotation = lidClosed * Quaternion.Euler(lidOpenAngle * Mathf.SmoothStep(0f, 1f, lidTimer), 0f, 0f);
         }
 
