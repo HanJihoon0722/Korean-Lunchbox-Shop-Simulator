@@ -1,9 +1,9 @@
-# 손님 10명의 옷감 색과 주름(노멀), 얼굴 그림을 만드는 스크립트. build_customers.py가 내보낸 폴더를 인자로 받고, 옷의 3D 위치를 보고 칠해 이음매가 없다
+# 손님 13명의 옷감 색과 주름(노멀), 얼굴 그림과 색만 다른 13종(14~26번)의 그림을 만드는 스크립트. build_customers.py가 내보낸 폴더를 인자로 받고, 옷의 3D 위치를 보고 칠해 이음매가 없다
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-SRC = sys.argv[1]; ONLY = [int(a) for a in sys.argv[2:] if a != "face"] or range(1, 11)
+SRC = sys.argv[1]; ONLY = [int(a) for a in sys.argv[2:] if a != "face"] or range(1, 27)
 OUT = os.path.join(ROOT, "Assets/05. Art/Models/Characters/Customers/"); FACE = os.path.join(ROOT, "Assets/09. ThirdParty/npc_casual_set_00/Textures/"); os.makedirs(OUT, exist_ok=True)
 R = 2048
 rng = np.random.default_rng(5); LAT = rng.random((64, 64, 64)).astype("f4")
@@ -18,7 +18,8 @@ def fbm(p, f, seed=0): return noise(p, f, seed) * .55 + noise(p, f * 2.1, seed +
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def near(x, c, w): return np.exp(-((x - c) / w) ** 2)
 def line(x, c, w): return np.clip(1 - np.abs(x - c) / w, 0, 1)
-def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], "f4") / 255
+MAP = {}  # 색만 다른 손님을 칠할 때 원래 색을 바꿔 읽는 표
+def rgb(h): h = MAP.get(h, h); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], "f4") / 255
 def saw(x): x = x % 1; return np.abs(x * 2 - 1)
 
 def raster(d):
@@ -112,8 +113,8 @@ def plain(s, col, g=.2): s.base(col, .06); s.weave(.05); s.g[:] = g
 def hairlike(s, col): s.base(col, .3, 60); k = noise(s.p, 120, 3); s.c *= (.62 + .75 * k)[:, None]; s.h += (noise(s.p, 150, 6) - .5) * .004; s.g[:] = .30
 
 def paint(n, name, s):
-    if name == "button": s.base({3: "e8e2d2", 7: "3d2f25", 8: "6d5138"}.get(n, "dddddd")); s.g[:] = .45; return
-    if name == "frame": s.base({1: "1b1b1d", 4: "7b6a4a"}[n], .02); s.g[:] = .6; return
+    if name == "button": s.base({3: "e8e2d2", 7: "3d2f25", 8: "6d5138", 11: "e4e0d4", 13: "23242a"}.get(n, "dddddd")); s.g[:] = .45; return
+    if name == "frame": s.base({1: "1b1b1d", 4: "7b6a4a", 13: "33291f"}[n], .02); s.g[:] = .6; return
     if n == 1:
         if name == "jeans": denim(s, "3d5472", .085)
         elif name in ("hoodie", "hood", "pouch"):
@@ -186,8 +187,55 @@ def paint(n, name, s):
             else: s.base("ecebe6", .03); zipline(s)
         elif name in ("cap", "brim"): plain(s, "ece7da"); 
         if name == "cap": s.cut(np.where(np.abs(s.y) > .02, s.x, 1.), .0016, .0012, .25); r = np.hypot(s.x, s.z - s.z.max() + .060); s.mix((np.abs(r - .013) < .004) & (s.n[:, 1] < -.3), "2f6f78")
+    if n == 11:
+        if name == "chino": slacks(s, "a8946f", .085)
+        elif name in ("tee", "teeneck"): s.base("efeee9", .03).weave(.04); s.h += folds_top(s.p, .5)
+        elif name in ("plaid", "collar", "button"):
+            s.base("b8433c", .05).weave(.10, 480); a = np.where(s.on, s.u, around(s.p)) / .052; v = np.where(s.on, s.a, s.z) / .052
+            for q in (a, v): s.mix((np.abs(q % 1 - .5) < .20) * .52, "1f2a44"); s.mix((np.abs(q % 1 - .02) < .022) * .8, "e9e2cf")
+            if name == "plaid": f = folds_top(s.p, 1.0); s.h += f; s.c *= (1 + 10 * f)[:, None]; armseam(s); s.cut(np.where(s.on, s.a - .672, 1.), .002, .0015, .22)
+        elif name == "bag": plain(s, "2e3a33"); s.weave(.10, 380); s.cut(s.z - .985, .003, .002, .4)
+        else: plain(s, "27302b"); s.weave(.10, 380)
+    if n == 12:
+        if name == "hike": s.base("33363c", .05).weave(.06); s.h += folds_leg(s.p, .9, .085); s.c *= (1 + 8 * folds_leg(s.p, .9, .085))[:, None]; pants_lines(s, .085); q = np.where((np.abs(s.x) > .14) & (np.abs(s.n[:, 0]) > .45), np.abs(s.y - .02), 1.); s.mix(q < .007, "d6447a"); k = s.front & (np.abs(s.z - .53) < .095); s.mix(k * .8, "24262b"); s.cut(np.where(s.front, np.abs(s.z - .53) - .095, 1.), .002, .0014, .3)
+        elif name in ("wind", "tcollar"):
+            s.base("d6447a", .05).weave(.03); s.g[:] = .32
+            if name == "wind":
+                y = 1.33 - .10 * np.clip(np.abs(s.x) / .2, 0, 1); up = (s.z > y) & ~s.on; s.mix(up * 1., "4a3f63"); s.cut(np.where(s.on, 1., s.z - y), .002, .0016, .3); s.mix(np.where(s.on, 0, np.abs(s.z - y + .008) < .003) * 1., "f0ece4"); m = s.on & (s.a < .40); s.mix(m * 1., "4a3f63"); s.cut(np.where(s.on, s.a - .40, 1.), .002, .0014, .3)
+                f = folds_top(s.p, 1.35); s.h += f; s.c *= (1 + 10 * f)[:, None]; zipline(s, .007, "f0ece4"); cu = s.on & (s.a > .700); s.mix(cu * 1., "4a3f63"); ribbed(s, cu, s.u); d = np.abs((np.abs(s.x) - .085) - (s.z - 1.07) * .35); q = s.front & (np.abs(s.z - 1.07) < .065) & ~s.on; s.mix((d < .0035) & q, "2b2732")
+            else: s.mix(s.z > -1, "4a3f63"); zipline(s, .007, "f0ece4")
+        elif name == "bag": plain(s, "2f7d86"); s.weave(.10, 380); s.h += (fbm(s.p, 14, 2) - .5) * .008; s.cut(s.z - 1.40, .003, .002, .4); s.mix((np.abs(s.z - 1.29) < .005) & (s.y > .2), "e8c14a")
+        elif name == "strap": plain(s, "24282c"); s.weave(.10, 380)
+        else: plain(s, "efe9dc")
+        if name == "cap": s.cut(np.where(np.abs(s.y) > .02, s.x, 1.), .0016, .0012, .25); m = np.maximum(np.abs(s.x) - .022, np.abs(s.z - s.z.max() + .062) - .008); s.mix((m < 0) & (s.n[:, 1] < -.3), "d6447a")
+    if n == 13:
+        if name == "slacks": slacks(s, "3b4047")
+        elif name == "shirt": shirt(s, "eef0f0", .6); placket(s, .017, "f7f7f4", np.arange(1.06, 1.5, .085))
+        elif name == "collar": s.base("f1f2f2", .02).weave(.03)
+        else:
+            s.base("41474f", .05).weave(.10, 460); s.g[:] = .2; s.c *= (1 + .05 * (saw(np.where(s.on, s.u, around(s.p)) / .012) < .12))[:, None]
+            if name == "jacket": f = folds_top(s.p, .8); s.h += f; s.c *= (1 + 9 * f)[:, None]; armseam(s); s.cut(np.where((s.y > .02) & (s.z < 1.45), s.x, 1.), .002, .0014, .25); s.cut(s.z - .902, .0016, .0008, .12); b = np.maximum(np.abs(s.x - .095) - .040, np.abs(s.z - 1.315) - .006); s.cut(np.where(s.front & ~s.on, b, 1.), .0018, .0014, .3)
+
+# 색만 다른 손님. 번호는 원래 번호 + 13이고 모양과 주름(노멀)은 원래 손님 것을 함께 쓴다. 값은 (얼굴 그림의 머리색, 바꿀 색 표)다
+VARS = {
+    1: ((.19, .13, .09), {"9a9c9f": "35584b", "3d5472": "33353b", "e6e6e4": "d9d2bf", "24272c": "7d6a4d", "2b2e34": "6d5c43", "6e7378": "4b4032"}),
+    2: ((.15, .11, .09), {"2a3142": "5a5d63", "e9edf2": "b4c9e2", "eef1f5": "bdd0e7", "6b2433": "1f3d5e", "c9b98f": "c3ced8", "2f6ea8": "2f7d5b"}),
+    3: ((.30, .29, .28), {"8d7c62": "3d4552", "2f4a63": "e3ddcd", "d8d6cc": "5c7a4f", "c4553f": "2f3f34", "24394e": "5c7a4f", "27405a": "5c7a4f", "3a2c22": "211d1b"}),
+    4: ((.22, .21, .205), {"5b5c5e": "7a6a52", "7d2f33": "c9b182", "b3a283": "47525f", "9a958a": "8f959b", "6a6459": "2f3743", "7b6a4a": "2c2c2e"}),
+    5: ((.16, .11, .08), {"4d4f3d": "8a7753", "d9d3c4": "55595f", "2d4a3f": "b0552f", "23282d": "3d4a3a", "d8a13a": "e8e2d2"}),
+    6: ((.30, .19, .13), {"5b5148": "36425f", "d9c9a8": "b9c2d6", "ece4d2": "a9c0da", "5d7f6a": "f2f0e8", "8a5a3c": "2c2a2b", "7a4e33": "2a2829", "26242a": "3a3436"}),
+    7: ((.22, .15, .11), {"24242a": "5a4a3c", "e3dccf": "2c2c31", "b08a5e": "59616c", "3d2f25": "1d1d20"}),
+    8: ((.09, .075, .07), {"4f6c8c": "e0d9c8", "c08a45": "b9ad95", "a9bdd2": "f0ebdf", "f0ede4": "f4f1ea", "34455f": "a35a4a", "a8636c": "587a6c", "6d5138": "e6dfcc", "3b3f46": "9a7148", "c9ccd0": "d6b26a", "34383f": "87613c"}),
+    9: ((.20, .15, .12), {"3f3450": "2c474b", "9d8fb5": "d2a765", "f1e6dc": "dde6ea", "c4495a": "3f6fa8", "e08a4c": "d67f95", "7a5aa0": "5a8f6a", "7a3350": "3f5b41", "4a1c30": "24382a", "6f6a66": "46352b"}),
+    10: ((.28, .19, .12), {"2b2d33": "2c3a5a", "2f6f78": "c65a4c", "ece7da": "2c3a5a", "ecebe6": "f0ece2"}),
+    11: ((.24, .16, .11), {"a8946f": "2f3440", "efeee9": "33353a", "b8433c": "4f8a68", "1f2a44": "1f3a2e", "e9e2cf": "efe6c4", "2e3a33": "8a5f3c", "27302b": "754f31"}),
+    12: ((.27, .20, .16), {"33363c": "5b4e42", "24262b": "463b32", "d6447a": "2f8fb0", "4a3f63": "f0b73a", "f0ece4": "f4f2ec", "2f7d86": "8c2f3c", "e8c14a": "e9e4d8", "efe9dc": "39424f"}),
+    13: ((.42, .41, .40), {"3b4047": "7d6d57", "eef0f0": "c3d3e6", "f1f2f2": "c9d8ea", "41474f": "2b3a55", "23242a": "7b6236", "33291f": "8a8d92"}),
+}
 
 def cloth(n):
+    out = n; MAP.clear()
+    if n > 13: n -= 13; MAP.update(VARS[n][1])
     d = np.load(SRC + "c%02d.npz" % n); buf, part = raster(d); names = list(d["names"]); col = np.full((R, R, 3), .4, "f4"); hgt = np.zeros((R, R), "f4"); gl = np.full((R, R), .2, "f4")
     for k, name in enumerate(names):
         m = part == k
@@ -196,12 +244,16 @@ def cloth(n):
     mask = part >= 0; hgt, _ = spread(hgt, mask, 6); col, _ = spread(col, mask, 10); gl, _ = spread(gl, mask, 10)
     # 그림 한 칸이 몇 m인지 이웃 칸의 위치 차이로 잰다
     dx = np.linalg.norm(buf[:, 1:, :3] - buf[:, :-1, :3], axis=2)[mask[:, 1:] & mask[:, :-1]]; ppm = 1 / max(np.median(dx), 1e-5); gx = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) * .5 * ppm; gy = (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) * .5 * ppm; gx, gy = [np.clip(np.where(spread(mask, mask, 4)[1], g, 0), -1.1, 1.1) for g in (gx, gy)]; nz = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1); N = np.stack([-gx * nz, -gy * nz, nz], 2) * .5 + .5
-    im = np.concatenate([np.clip(col, 0, 1), np.clip(gl, 0, 1)[..., None]], 2)[::-1]; Image.fromarray((im * 255 + .5).astype("u1"), "RGBA").save(OUT + "T_Char_Customer%02d_BC.png" % n); Image.fromarray((N[::-1] * 255 + .5).astype("u1"), "RGB").resize((1024, 1024), Image.BOX).save(OUT + "T_Char_Customer%02d_N.png" % n); print(n, "칠한 비율", round(mask.mean(), 2), "px/m", round(ppm), names)
+    im = np.concatenate([np.clip(col, 0, 1), np.clip(gl, 0, 1)[..., None]], 2)[::-1]; pic = Image.fromarray((im * 255 + .5).astype("u1"), "RGBA"); (pic if out == n else pic.resize((1024, 1024), Image.BOX)).save(OUT + "T_Char_Customer%02d_BC.png" % out)
+    if out == n: Image.fromarray((N[::-1] * 255 + .5).astype("u1"), "RGB").resize((1024, 1024), Image.BOX).save(OUT + "T_Char_Customer%02d_N.png" % n)
+    print(out, "칠한 비율", round(mask.mean(), 2), "px/m", round(ppm), names)
 
 # ---------------- 얼굴 ----------------
 FACES = {1: ("m", 1, dict(brow=.55, tone=(1.0, .97, .93), hair=(.10, .09, .09), age=0)), 2: ("m", 2, dict(brow=.75, tone=(1.0, .965, .92), hair=(.09, .085, .085), age=.1, beard=.10)), 3: ("m", 4, dict(brow=.65, tone=(.98, .93, .87), hair=(.16, .15, .15), age=.55, beard=.22, calm=.6)),
          4: ("m", 5, dict(brow=-.45, tone=(.97, .92, .86), hair=(.55, .54, .53), age=1.)), 5: ("m", 3, dict(brow=.2, tone=(.94, .87, .79), hair=(.09, .085, .08), age=.25, beard=.25)), 6: ("f", 1, dict(brow=.45, tone=(1.02, .985, .96), hair=(.17, .12, .10), age=0, blush=.30, lip=("c4595f", .40))), 7: ("f", 4, dict(brow=.45, tone=(1.0, .975, .94), hair=(.10, .085, .08), age=.05, blush=.12, lip=("b8525a", .75))),
-         8: ("f", 2, dict(brow=.55, tone=(1.0, .96, .92), hair=(.16, .11, .09), age=.45, blush=.12, lip=("bd6d6e", .7))), 9: ("f", 3, dict(brow=-.05, tone=(.98, .93, .87), hair=(.42, .40, .39), age=1., calm=.7, lip=("a5686a", .3))), 10: ("f", 5, dict(brow=.10, tone=(.99, .95, .90), hair=(.12, .09, .08), age=0, calm=.5, lip=("c07a72", .9)))}
+         8: ("f", 2, dict(brow=.55, tone=(1.0, .96, .92), hair=(.16, .11, .09), age=.45, blush=.12, lip=("bd6d6e", .7))), 9: ("f", 3, dict(brow=-.05, tone=(.98, .93, .87), hair=(.42, .40, .39), age=1., calm=.7, lip=("a5686a", .3))), 10: ("f", 5, dict(brow=.10, tone=(.99, .95, .90), hair=(.12, .09, .08), age=0, calm=.5, lip=("c07a72", .9))),
+         11: ("m", 1, dict(brow=.65, tone=(.99, .95, .89), hair=(.13, .10, .085), age=0)), 12: ("f", 4, dict(brow=.35, tone=(.98, .93, .87), hair=(.13, .10, .09), age=.75, calm=.4, blush=.15, lip=("b85c5e", .7))), 13: ("m", 2, dict(brow=.45, tone=(.98, .935, .88), hair=(.24, .23, .225), age=.8, beard=.14))}
+FACES.update({b + 13: (FACES[b][0], FACES[b][1], dict(FACES[b][2], hair=VARS[b][0])) for b in VARS})
 EYES = {('m', 1): ((0.4057, 0.4094), (0.5955, 0.4094)), ('m', 2): ((0.4057, 0.4048), (0.5955, 0.4048)), ('m', 3): ((0.4068, 0.4186), (0.5978, 0.4163)), ('m', 4): ((0.4080, 0.4025), (0.6001, 0.4094)), ('m', 5): ((0.4091, 0.4186), (0.5932, 0.4186)), ('f', 1): ((0.4057, 0.4094), (0.5932, 0.4094)), ('f', 2): ((0.4103, 0.4094), (0.5943, 0.4071)), ('f', 3): ((0.4057, 0.4117), (0.5966, 0.4117)), ('f', 4): ((0.4045, 0.4094), (0.5955, 0.4094)), ('f', 5): ((0.4068, 0.4117), (0.5932, 0.4094))}  # 얼굴 그림마다 눈동자 가운데 자리
 LIGHT = 1.11  # 가게 안에서 역광으로 서도 얼굴이 어둡지 않게 올린다. 유니티 살 재질의 색에도 같은 값을 곱했다
 def face(n):
@@ -222,14 +274,14 @@ def face(n):
         x = np.abs(U - .5); q = np.stack([U * 2, V, U * 0], 2); wob = (noise(q, 9, 4) - .5) * .030; br = sm(.25, .65, noise(q, 11, 6)); ln = sum(np.exp(-((V - z - wob) / .0055) ** 2) for z in (.170, .208, .243)) * sm(.17, .07, x) * .42 * br
         nx = .060 + .30 * np.clip(V - .60, 0, 1) ** .9 - .5 * np.clip(V - .69, 0, 1); ln += np.exp(-((x - nx) / .010) ** 2) * sm(.585, .65, V) * sm(.775, .70, V) * .75; ln += sum(np.exp(-((V - .418 - (x - .135) * t - wob * .4) / .0045) ** 2) for t in (-.45, .05, .55)) * sm(.130, .145, x) * sm(.180, .150, x) * .38; ln += np.exp(-((V - .470 + 5 * (x - .095) ** 2) / .009) ** 2) * sm(.045, .02, np.abs(x - .095)) * .6; ln = np.clip(ln, 0, 1); im *= (1 - a * .22 * ln)[..., None] * np.array([1, .98, .96]) ** (a * ln)[..., None]
         if a > .8:
-            g = np.random.default_rng(n)
+            g = np.random.default_rng(n if n < 14 else n - 13)
             for _ in range(16): u, v, r = g.uniform(.2, .8), g.uniform(.12, .92), g.uniform(.003, .007); im *= (1 - .11 * np.exp(-(((U - u) / r) ** 2 + ((V - v) / r / 1.7) ** 2)))[..., None] * np.array([1, 1, 1])
     if o.get("blush"): m = near(np.abs(U - .5), .125, .045) * near(V, .56, .07); im += (np.array([.90, .52, .48]) - im) * (m * o["blush"])[..., None]
     if o.get("lip"): m = np.clip((im[..., 0] - im[..., 1]) * 6 - .55, 0, 1) * near(V, .742, .04) * near(U, .5, .075); m = np.maximum(m, near(V, .742, .024) * sm(.066, .052, np.abs(U - .5) + np.abs(V - .742) * .6) * .75); im += (rgb(o["lip"][0]) * (.45 + im.mean(2, keepdims=True) * .95) - im) * (m * o["lip"][1])[..., None]
     # 머리카락 아래 두피
     sc = np.maximum(sm(.10, .03, V), sm(.24, .30, np.abs(U - .5)) * sm(.50, .30, V) * .9); sc = np.maximum(sc, sm(.345, .37, np.abs(U - .5)) * sm(.95, .80, V) * .95)
-    if n in (4,): sc *= .55
-    if n == 8: sc = np.maximum(sc, sm(.185, .12, V + .25 * np.abs(U - .5)) * .8)
+    if n in (4, 17): sc *= .55
+    if n in (8, 21): sc = np.maximum(sc, sm(.185, .12, V + .25 * np.abs(U - .5)) * .8)
     im += (np.array(o["hair"]) * 1.3 - im) * (sc * (.80 + .2 * rng.random((H, W))))[..., None]; Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("u1")).save(OUT + "T_Char_Customer%02d_Face_BC.png" % n)
 for n in ONLY:  # 끝에 face를 붙이면 얼굴만 그린다
     if "face" not in sys.argv: cloth(n)

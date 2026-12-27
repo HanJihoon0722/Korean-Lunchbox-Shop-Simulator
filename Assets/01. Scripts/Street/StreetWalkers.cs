@@ -71,6 +71,9 @@ namespace Dosirak.Street
         [SerializeField] private float minApproach = 2.5f;
 
         private readonly List<Walker> walkers = new List<Walker>();
+        // 나와 있는 사람마다 어느 프리팹인지. 손님이 되어 가게에 가 있는 사람도 들어 있다.
+        private readonly Dictionary<GameObject, GameObject> looks = new Dictionary<GameObject, GameObject>();
+        private readonly List<GameObject> free = new List<GameObject>();
 
         private void Awake()
         {
@@ -88,6 +91,7 @@ namespace Dosirak.Street
             foreach (var walker in walkers)
                 if (walker.body != null) Destroy(walker.body.gameObject);
             walkers.Clear();
+            looks.Clear();
             foreach (var side in sides)
                 for (var i = 0; i < side.count; i++)
                 {
@@ -97,12 +101,21 @@ namespace Dosirak.Street
                 }
         }
 
-        private GameObject RandomBody() => flow.CustomerPrefabs[Random.Range(0, flow.CustomerPrefabs.Count)];
+        // 같은 모습이 함께 보이지 않게, 지금 나와 있지 않은 모습 가운데 고른다. 모두 나와 있으면 아무나 고른다.
+        private GameObject RandomBody()
+        {
+            free.Clear();
+            free.AddRange(flow.CustomerPrefabs);
+            foreach (var look in looks)
+                if (look.Key != null) free.Remove(look.Value);
+            return free.Count > 0 ? free[Random.Range(0, free.Count)] : flow.CustomerPrefabs[Random.Range(0, flow.CustomerPrefabs.Count)];
+        }
 
         private Walker Add(Side side, Route route, float distance, GameObject prefab)
         {
             var body = Instantiate(prefab, transform);
             body.name = "행인";
+            looks[body] = prefab;
             var walker = new Walker { body = body.transform, animator = body.GetComponentInChildren<Animator>(), side = side, route = route, distance = distance, shift = Random.Range(-maxShift, maxShift) };
             walker.animator.runtimeAnimatorController = animatorController;
             walker.animator.applyRootMotion = false;
@@ -137,6 +150,7 @@ namespace Dosirak.Street
                 walker.offset = Vector3.MoveTowards(walker.offset, Vector3.zero, flow.WalkSpeed * 0.4f * Time.deltaTime);
                 Place(walker);
                 if (walker.distance < walker.route.path.Length) continue;
+                looks.Remove(walker.body.gameObject);
                 Destroy(walker.body.gameObject);
                 walkers.RemoveAt(i);
             }

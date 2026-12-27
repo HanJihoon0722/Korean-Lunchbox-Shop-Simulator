@@ -1,5 +1,6 @@
 // 카운터 창 바깥 블라인드 한 장. 클릭하면 영업을 열고 닫으며, 위 끝을 축으로 천이 말려 오르고 풀려 내려온다
 using System.Collections;
+using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Dosirak.Orders
         [SerializeField] private Transform rail;
         [Tooltip("보이는 천 크기에 맞출 충돌 상자.")]
         [SerializeField] private BoxCollider hitBox;
+
+        [Tooltip("올리고 내릴 때 나는 소리. 3장이 함께 움직여도 클릭한 한 장에서만 난다.")]
+        [SerializeField] private SoundData moveSound;
 
         [Header("길이(m)")]
         [Tooltip("다 내렸을 때 천 길이. 막대가 카운터 바로 위에 온다.")]
@@ -41,7 +45,12 @@ namespace Dosirak.Orders
 
         public string UseLabel => !day.CanToggle ? "" : day.BlindUp ? Loc.Get("hint.closeShop") : Loc.Get("hint.openShop");
 
-        public void Use() => day.ToggleBlind();
+        public void Use()
+        {
+            var wasUp = day.BlindUp;
+            day.ToggleBlind();
+            if (day.BlindUp != wasUp && moveSound != null) moveSound.Play(transform.position);
+        }
 
         // 단체만 처리하는 날에는 왜 영업을 열 수 없는지도 알린다.
         public void Describe(InfoSheet sheet)

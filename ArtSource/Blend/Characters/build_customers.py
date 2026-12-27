@@ -1,4 +1,4 @@
-# 손님 10명의 체형과 얼굴을 바꾸고 그 몸에 맞는 옷과 소품을 만들어 단계별(LOD) 메시로 내보내는 스크립트. CustomerWork 씬에서 run(출력 폴더)로 돌린다
+# 손님 13명의 체형과 얼굴을 바꾸고 그 몸에 맞는 옷과 소품을 만들어 단계별(LOD) 메시로 내보내는 스크립트. CustomerWork 씬에서 run(출력 폴더)로 돌린다
 import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Matrix, Vector
@@ -150,7 +150,7 @@ class Wear:
         c = np.array([v.co for v in bm.verts]); nb = np.array([[v.index for v in e.verts] for e in bm.edges]); f = [[v.index for v in q.verts] for q in bm.faces]; bm.free()
         if mode in ("body", "drape"):
             w = self.near(c, nb=nb)
-            if mode == "drape": w = self.drape(c, w, .94 if part == "coat" else .82)
+            if mode == "drape": w = self.drape(c, w, .94 if part in ("coat", "jacket") else .82)
         else: w = np.zeros((len(c), len(BONES))); w[:, BONES.index(mode)] = 1
         self.pieces.append((c, f, part, w))
     # 옷
@@ -373,7 +373,7 @@ class Wear:
                 if r > lim: c[i] = self.hc + d * ((lim / r) * m + (1 - m))
         return p, c, keep
 
-# ---------------- 손님 열 명 ----------------
+# ---------------- 손님 열세 명 ----------------
 def S(**k): return k
 SPECS = [
     S(n=1, sex="m", body={"underweight": .35}, face={"eyes_size": .1, "jaw_width": -.25, "chin_width": -.2, "nose_width": .15, "lips_size": .15, "cheeks_size": .1, "ears_width": .2}, hair=dict(id="a_02")),
@@ -386,6 +386,9 @@ SPECS = [
     S(n=8, sex="f", body={"overweight": .35, "belly": .2}, face={"cheeks_size": .35, "jaw_width": .25, "doublechin": .2, "nose_width": .2, "eyes_size": .1}, hair=dict(id="d_01")),
     S(n=9, sex="f", body={"overweight": .55, "belly": .6}, face={"cheeks_size": .2, "cheekbone_size": .35, "eyes_size": -.25, "eyes_depth": .2, "nose_width": .45, "nose_height": -.15, "lips_size": -.25, "mouthcorners_height": .15, "doublechin": .35, "jaw_width": .25}, hair=None),
     S(n=10, sex="f", body={"athletic": .45}, face={"jaw_width": .1, "chin_height": -.1, "cheekbone_height": .25, "eyes_angle": .25, "nose_width": .1, "lips_size": .15}, hair=dict(id="d_01")),
+    S(n=11, sex="m", body={"underweight": .15, "athletic": .15}, face={"eyes_size": .2, "jaw_width": .05, "chin_height": .15, "nose_width": -.1, "cheekbone_height": .2, "mouth_width": .15}, hair=dict(id="a_03"), unfold=0.01),
+    S(n=12, sex="f", body={"overweight": .25, "belly": .15}, face={"cheekbone_size": .3, "cheeks_size": .1, "jaw_width": .15, "eyes_size": -.1, "nose_width": .3, "mouth_width": .2, "lips_size": -.1}, hair=dict(id="d_01"), unfold=.006),
+    S(n=13, sex="m", body={"overweight": .25, "belly": .3}, face={"jaw_width": .3, "cheeks_size": .15, "nosebridge_depth": .25, "nose_width": .2, "eyes_depth": .2, "chin_height": .2, "ears_length": .2}, hair=dict(id="a_01"), unfold=0.006),
 ]
 
 def dress(w):
@@ -418,10 +421,19 @@ def dress(w):
         w.bottom("mompe", .014, .016, .095, cuff=.30, tris=1700); w.top_("blouse", .009, .735, .013, .985, cuff=.20, neck=.006); w.shirtcollar("collar", .15, .85); w.top_("quilt", .024, hem=1.0, neck=.018, armhole=.195, tris=1400, it=2, gap=(.006, .055), rimt=.012); w.perm("perm")
     if n == 10:  # 모자를 쓴 운동복 차림
         w.bottom("jogger", .008, .008, .105, cuff=.22, taper=.10); w.top_("track", .012, .735, .008, 1.0, cuff=.20, neck=.008, it=4, waist=.04); w.collar("tcollar", [(.005, -.025), (.004, .030), (.008, .037), (.014, .032), (.016, -.025)]); w.cap("cap", "brim")
+    if n == 11:  # 체크 셔츠를 풀어 흰 티 위에 걸친 대학생
+        w.bottom("chino", .004, .012, .085); w.inner("tee", .005, .115); w.top_("plaid", .017, .735, .011, .92, cuff=.14, neck=.012, it=3, gap=(.050, .072), tris=2400); w.shirtcollar("collar", .52, 1.15, .010); w.band("teeneck", .004, .001, .004); [w.button("button", .070, z, .006) for z in (1.30, 1.21, 1.12, 1.03)]; w.crossbag("bag", "strap", -1)
+    if n == 12:  # 등산복 차림에 배낭을 멘 아주머니
+        w.bottom("hike", .008, .006, .085, tris=1800); w.top_("wind", .016, .735, .011, .955, cuff=.22, neck=.010, it=4, waist=.03); w.collar("tcollar", [(.005, -.025), (.004, .034), (.008, .041), (.014, .036), (.016, -.025)]); w.backpack("bag", "strap"); w.cap("cap", "brim")
+    if n == 13:  # 정장 재킷을 입고 안경을 쓴 부장님
+        w.bottom("slacks", .010, .006, .085); w.inner("shirt", -.002, .13); w.top_("jacket", .021, .735, .006, long=(.875, .030), neck=.013, it=4, gap=(.012, .068), rimt=.008, tris=2900, waist=.03); w.shirtcollar("collar", .13, .45, .001); w.collar("neckband", [(.013, -.030), (.0135, .016), (.018, .022), (.036, -.008), (.032, -.018)], .62, front=[(-.004, -.004), (-.0045, -.044), (-.008, -.050), (-.026, -.022), (-.022, -.014)])
+        for s in (-1, 1): [w.plate("lapel", [q if s > 0 else (-q[0], q[1]) for q in (z if s > 0 else (z[1], z[0], z[3], z[2]))], 3, 5, .004, .004) for z in (((.074, 1.50), (.102, 1.50), (.116, 1.405), (.068, 1.405)), ((.068, 1.404), (.126, 1.390), (.048, 1.12), (.043, 1.12)))]; w.plate("flap", [(s * .120 - .038, .985), (s * .120 + .038, .985), (s * .120 + .038, .955), (s * .120 - .038, .955)], 4, 2, .004, .004)
+        [w.button("button", .050, z, .010) for z in (1.08, .98)]; w.glasses("frame", .021, .014, 3.4)
 
 # ---------------- 내보내기 ----------------
 MATS = ["skin", "face", "hair", "shoe", "cloth"]
-def unfold(me, gap=.0025):  # 천이 접혀 같은 자리에 겹친 삼각형은 안쪽 것을 밀어 넣어 번쩍이지 않게 한다
+def unfold(me, gap=.0025, most=1.):  # 천이 접혀 같은 자리에 겹친 삼각형은 안쪽 것을 밀어 넣어 번쩍이지 않게 한다. most는 한 점을 밀어내는 한도(m)다
+    home = [v.co.copy() for v in me.vertices]
     for _ in range(25):
         me.update(); vs = [v.co.copy() for v in me.vertices]; fs = [tuple(q.vertices) for q in me.polygons]; ns = [q.normal.copy() for q in me.polygons]; tr = BVHTree.FromPolygons(vs, fs); move = {}
         for i, t in enumerate(fs):
@@ -432,7 +444,8 @@ def unfold(me, gap=.0025):  # 천이 접혀 같은 자리에 겹친 삼각형은
                     low = i if (p - vs[fs[j][0]]).dot(ns[j]) <= 0 else j
                     for k in fs[low]: move[k] = ns[low]
         if not move: return
-        for k, q in move.items(): me.vertices[k].co -= q * gap
+        for k, q in move.items():
+            if (me.vertices[k].co - q * gap - home[k]).length < most: me.vertices[k].co -= q * gap
 def export(w):
     n = w.s["n"]; sc = bpy.data.scenes[SC]; V, F, PT, WT = [], [], [], []; names = []; o = 0
     for c, f, part, wt in w.pieces:
@@ -441,7 +454,7 @@ def export(w):
     me = bpy.data.meshes.new("Cloth%02d" % n); me.from_pydata(np.concatenate(V), [], F); at = me.attributes.new("part", "INT", "FACE"); at.data.foreach_set("value", PT); ob = bpy.data.objects.new("SM_Char_Customer%02d_Cloth" % n, me); sc.collection.objects.link(ob); wt = np.concatenate(WT)
     vl = sc.view_layers[0]; [q.select_set(False) for q in sc.objects]; ob.select_set(True); vl.objects.active = ob
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=rad(74), island_margin=.0022, area_weight=.6, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT")
-    m = ob.modifiers.new("t", "TRIANGULATE"); m.keep_custom_normals = True; dg = bpy.context.evaluated_depsgraph_get(); ob.data = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); me = ob.data; unfold(me); ob.data.shade_smooth(); ob.data.set_sharp_from_angle(angle=rad(62)); me.update()
+    m = ob.modifiers.new("t", "TRIANGULATE"); m.keep_custom_normals = True; dg = bpy.context.evaluated_depsgraph_get(); ob.data = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); me = ob.data; unfold(me, most=w.s.get("unfold", 1.)); ob.data.shade_smooth(); ob.data.set_sharp_from_angle(angle=rad(62)); me.update()
     # 가려진 정도
     vs = np.array([v.co for v in me.vertices]); bm = bmesh.new(); bm.from_mesh(me); hb = w.hbm.copy(); tmpm = bpy.data.meshes.new("h"); hb.to_mesh(tmpm); hb.free(); bm.from_mesh(tmpm); bpy.data.meshes.remove(tmpm); tr = BVHTree.FromBMesh(bm); bm.free(); rng = np.random.default_rng(1); ds = rng.normal(size=(28, 3)); ds /= np.linalg.norm(ds, axis=1, keepdims=True); ao = np.zeros(len(vs))
     for i, v in enumerate(me.vertices):
