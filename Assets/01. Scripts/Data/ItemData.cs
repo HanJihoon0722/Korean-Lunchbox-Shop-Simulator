@@ -22,6 +22,8 @@ namespace Dosirak.Data
         [SerializeField] private bool startsHot;
         [SerializeField] private float holdSeconds = 60f;
         [SerializeField] private float coolPerSecond = 0.05f;
+        [Tooltip("켜면 다 식어도 얼어붙지 않아 워머에서 다시 데운다 (제육볶음).")]
+        [SerializeField] private bool reheatable;
         [SerializeField] private CookProfileData cookProfile;
         [SerializeField] private ItemData slicedResult;
         [SerializeField] private int perBag = 1;
@@ -47,6 +49,7 @@ namespace Dosirak.Data
         public bool StartsHot => startsHot;
         public float HoldSeconds => holdSeconds;
         public float CoolPerSecond => coolPerSecond;
+        public bool Reheatable => reheatable;
         public CookProfileData CookProfile => cookProfile;
         public ItemData SlicedResult => slicedResult;
         // 1봉지에 든 개수. 튀김 바구니와 워머 트레이의 최대량도 이 값이다.

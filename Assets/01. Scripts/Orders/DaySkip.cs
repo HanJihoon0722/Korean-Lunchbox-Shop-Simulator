@@ -39,9 +39,10 @@ namespace Dosirak.Orders
                     reputation.RecordSuccess(order.group);
                 }
             }
-            // 켜 둔 튀김기 때문에 다음 날 불이 나지 않게 끈다.
+            // 켜 둔 튀김기와 화구 때문에 다음 날 불이 나지 않게 끈다.
             foreach (var fryer in FindObjectsByType<FryerOil>(FindObjectsInactive.Exclude))
                 if (fryer.PowerOn) fryer.Use();
+            foreach (var stove in FindObjectsByType<GasStove>(FindObjectsInactive.Exclude)) stove.TurnOff();
             if (day.BlindUp) day.ToggleBlind();
             settlement.LeaveNow(van);
         }

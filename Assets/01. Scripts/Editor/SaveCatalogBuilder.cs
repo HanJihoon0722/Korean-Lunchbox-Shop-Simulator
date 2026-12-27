@@ -63,6 +63,12 @@ namespace Dosirak.EditorTools
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(id));
                 if (!prefab.TryGetComponent<Item>(out var item)) continue;
                 Add(item.Data, item);
+                // 구운 고기는 상점에 없고 팬이 만든다.
+                if (prefab.TryGetComponent<FryPan>(out var pan))
+                {
+                    var cooked = new SerializedObject(pan);
+                    Add(cooked.FindProperty("cookedKind").objectReferenceValue as ItemData, cooked.FindProperty("piecePrefab").objectReferenceValue as Item);
+                }
                 // 식용유 통은 비우거나 뺀 기름을 담으면 종류만 바뀐다.
                 if (!prefab.TryGetComponent<OilCan>(out var can)) continue;
                 var fields = new SerializedObject(can);

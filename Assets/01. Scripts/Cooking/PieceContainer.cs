@@ -488,7 +488,12 @@ namespace Dosirak.Cooking
         // 조각 더미로 보이는 종류면 물건은 숨기고 더미를 개수에 맞춘다.
         private void RefreshPile()
         {
-            if (fill != null) fill.Show(Kind, pieces.Count, Kind != null ? CapacityFor(Kind) : capacity);
+            if (fill != null)
+            {
+                if (fill.Handles(Kind))
+                    foreach (var item in pieces) item.HideAll();
+                fill.Show(Kind, pieces.Count, Kind != null ? CapacityFor(Kind) : capacity);
+            }
             if (pile == null) return;
             var asPile = pile.Handles(Kind);
             if (asPile)

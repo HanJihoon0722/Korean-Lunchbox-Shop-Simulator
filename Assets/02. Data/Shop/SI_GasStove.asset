@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_GasStove
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: SI_GasStove
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  icon: {fileID: 2800000, guid: 823f8c84fcdf1c84084dbf7b18dbb29b, type: 3}
+  price: 200000
+  unlockLevel: 3
+  needsStory: 0
+  category: 0
+  fixturePrefab: {fileID: 8354195396207393669, guid: 30eb9da1a8b293a4b8f95eb2766e1f5a, type: 3}
+  bagBox: {fileID: 0}
+  bagPrefab: {fileID: 0}
+  bagKind: {fileID: 0}
+  fillKind: {fileID: 0}
+  piecePrefab: {fileID: 0}
+  bagsPerBox: 4
+  piecesPerUnit: 1
+  references:
+    version: 2
+    RefIds: []

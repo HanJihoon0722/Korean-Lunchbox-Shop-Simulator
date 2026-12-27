@@ -164,6 +164,7 @@ namespace Dosirak.Save
                 saved.oilDirt = oil.Dirt;
                 saved.burning = oil.Burning;
             }
+            if (movable.TryGetComponent<GasStove>(out var stove)) saved.burning = stove.Burning;
             if (movable.TryGetComponent<RiceCooker>(out var cooker)) saved.cookLeft = cooker.CookLeft;
             if (movable.TryGetComponent<TrayWellTop>(out var top))
                 foreach (var well in top.Wells)
@@ -333,6 +334,7 @@ namespace Dosirak.Save
             if (movable == null) return null;
             movable.transform.SetPositionAndRotation(saved.position, saved.rotation);
             if (movable.TryGetComponent<FryerOil>(out var oil)) oil.Restore(saved.oilLevel, saved.oilDirt, saved.burning);
+            if (movable.TryGetComponent<GasStove>(out var stove)) stove.Restore(saved.burning);
             if (movable.TryGetComponent<RiceCooker>(out var cooker)) cooker.RestoreCook(saved.cookLeft);
             return movable;
         }

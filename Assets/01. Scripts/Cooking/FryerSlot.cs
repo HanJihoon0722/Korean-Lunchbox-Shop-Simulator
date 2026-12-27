@@ -72,7 +72,7 @@ namespace Dosirak.Cooking
             foreach (var p in contents.Pieces) seconds += p.CookSeconds;
             var progress = Mathf.Clamp01(seconds / contents.Count / profile.GaugeSeconds);
             var marks = new Vector2(profile.GoodFrom, profile.BurntFrom) / profile.GaugeSeconds;
-            sheet.SetGauge(Loc.Get("fryer.gauge"), progress, marks, $"{Mathf.RoundToInt(progress * 100f)}%");
+            sheet.AddGauge(Loc.Get("fryer.gauge"), progress, marks, $"{Mathf.RoundToInt(progress * 100f)}%");
         }
 
         private bool Burning => oil != null && oil.Burning;

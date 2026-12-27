@@ -88,6 +88,16 @@ namespace Dosirak.Player
         private readonly List<IInfoSource> found = new List<IInfoSource>();
         private readonly StringBuilder hintKey = new StringBuilder();
         private string shownHints = "";
+        // 게이지 막대 하나를 이루는 부품. 둘째부터는 첫 막대를 복제해 만든다.
+        private struct GaugeBar
+        {
+            public GameObject Root;
+            public TMP_Text Name;
+            public RectTransform Raw, Good, Burnt, Cover, GoodLine, BurntLine;
+            public TMP_Text Text;
+        }
+
+        private readonly List<GaugeBar> bars = new List<GaugeBar>();
         private Color rawColor;
         private Color burntColor;
         private Color noteColor;
@@ -97,6 +107,11 @@ namespace Dosirak.Player
         {
             rawColor = rawZone.GetComponent<Image>().color;
             burntColor = burntZone.GetComponent<Image>().color;
+            bars.Add(new GaugeBar
+            {
+                Root = gaugeGroup, Name = gaugeName, Raw = rawZone, Good = goodZone, Burnt = burntZone,
+                Cover = gaugeCover, GoodLine = goodLine, BurntLine = burntLine, Text = gaugeText,
+            });
             noteColor = note.color;
             panelGroup = panel.GetComponent<CanvasGroup>();
             if (panelGroup == null) panelGroup = panel.AddComponent<CanvasGroup>();
@@ -275,25 +290,14 @@ namespace Dosirak.Player
             note.gameObject.SetActive(sheet.Note.Length > 0);
             note.text = sheet.Note;
             note.color = sheet.Disabled ? disabledNoteColor : noteColor;
-            divider.SetActive(list.Count > 0 || sheet.Note.Length > 0 || sheet.HasGauge);
+            divider.SetActive(list.Count > 0 || sheet.Note.Length > 0 || sheet.Gauges.Count > 0);
 
-            gaugeGroup.SetActive(sheet.HasGauge);
-            if (sheet.HasGauge)
+            while (bars.Count < sheet.Gauges.Count) bars.Add(CloneBar());
+            for (var i = 0; i < bars.Count; i++)
             {
-                gaugeName.text = sheet.GaugeName;
-                // 기름 게이지는 앞 구간(얼마 안 남음)을 어두운 색, 뒤 구간을 깨끗한 색으로 칠한다. 가운데 구간은 두 선이 겹쳐 사라진다.
-                var oil = sheet.GaugeKind == GaugeKind.Oil;
-                rawZone.GetComponent<Image>().color = oil ? oilDirtyColor : rawColor;
-                burntZone.GetComponent<Image>().color = oil ? oilCleanColor : burntColor;
-                SetSpan(rawZone, 0f, sheet.GaugeMarks.x);
-                SetSpan(goodZone, sheet.GaugeMarks.x, sheet.GaugeMarks.y);
-                SetSpan(burntZone, sheet.GaugeMarks.y, 1f);
-                SetSpan(gaugeCover, sheet.Gauge, 1f);
-                SetLine(goodLine, sheet.GaugeMarks.x);
-                SetLine(burntLine, sheet.GaugeMarks.y);
-                gaugeText.text = sheet.GaugeText;
-                // 기름 게이지의 글씨 자리는 늘 어두운 구간이라 밝게 쓴다.
-                gaugeText.color = !oil && sheet.Gauge >= gaugeTextFlip ? gaugeTextOnFill : gaugeTextOnCover;
+                var on = i < sheet.Gauges.Count;
+                if (bars[i].Root.activeSelf != on) bars[i].Root.SetActive(on);
+                if (on) ShowGauge(bars[i], sheet.Gauges[i]);
             }
 
             if (sheet.HasThermometer)
@@ -302,6 +306,44 @@ namespace Dosirak.Player
                 thermoText.text = sheet.Frozen ? Loc.Get("thermo.frozen") : $"{Mathf.RoundToInt(sheet.Temperature * 100f)}%";
                 thermoText.color = sheet.Frozen ? frozenColor : normalColor;
             }
+        }
+
+        private void ShowGauge(GaugeBar bar, InfoSheet.Gauge gauge)
+        {
+            bar.Name.text = gauge.Name;
+            // 기름 게이지는 앞 구간(얼마 안 남음)을 어두운 색, 뒤 구간을 깨끗한 색으로 칠한다. 가운데 구간은 두 선이 겹쳐 사라진다.
+            var oil = gauge.Kind == GaugeKind.Oil;
+            bar.Raw.GetComponent<Image>().color = oil ? oilDirtyColor : rawColor;
+            bar.Burnt.GetComponent<Image>().color = oil ? oilCleanColor : burntColor;
+            SetSpan(bar.Raw, 0f, gauge.Marks.x);
+            SetSpan(bar.Good, gauge.Marks.x, gauge.Marks.y);
+            SetSpan(bar.Burnt, gauge.Marks.y, 1f);
+            SetSpan(bar.Cover, gauge.Value, 1f);
+            SetLine(bar.GoodLine, gauge.Marks.x);
+            SetLine(bar.BurntLine, gauge.Marks.y);
+            bar.Text.text = gauge.Text;
+            // 기름 게이지의 글씨 자리는 늘 어두운 구간이라 밝게 쓴다.
+            bar.Text.color = !oil && gauge.Value >= gaugeTextFlip ? gaugeTextOnFill : gaugeTextOnCover;
+        }
+
+        // 첫 막대를 바로 아래에 복제하고, 같은 자리의 부품을 찾아 잇는다.
+        private GaugeBar CloneBar()
+        {
+            var root = Instantiate(gaugeGroup, gaugeGroup.transform.parent);
+            root.transform.SetSiblingIndex(bars[bars.Count - 1].Root.transform.GetSiblingIndex() + 1);
+            T Same<T>(T part) where T : Component
+            {
+                var path = new Stack<int>();
+                for (var t = part.transform; t != gaugeGroup.transform; t = t.parent) path.Push(t.GetSiblingIndex());
+                var at = root.transform;
+                foreach (var index in path) at = at.GetChild(index);
+                return at.GetComponent<T>();
+            }
+            return new GaugeBar
+            {
+                Root = root, Name = Same(gaugeName), Raw = Same(rawZone), Good = Same(goodZone), Burnt = Same(burntZone),
+                Cover = Same(gaugeCover), GoodLine = Same(goodLine), BurntLine = Same(burntLine), Text = Same(gaugeText),
+            };
         }
 
         // 막대의 from부터 to까지(0~1)를 채우도록 가로 앵커를 맞춘다.

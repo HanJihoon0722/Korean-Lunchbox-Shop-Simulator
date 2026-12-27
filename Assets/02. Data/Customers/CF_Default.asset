@@ -45,6 +45,8 @@ MonoBehaviour:
     weight: 1
   - menu: {fileID: 11400000, guid: 53251235f19641c4f804e149a3226943, type: 2}
     weight: 1
+  - menu: {fileID: 11400000, guid: eda76795aa424f64cb957a8fe8164afa, type: 2}
+    weight: 1
   waitBaseSeconds: 60
   waitPerMenuSeconds: 35
   acceptSeconds: 40
@@ -53,6 +55,7 @@ MonoBehaviour:
   riderWalkSeconds: 6
   lateRiderSpread: 0.25
   minDispatchShare: 0.5
+  earlyRider: {x: 10, y: 15}
   riderPrefabs:
   - {fileID: 6919037667249832272, guid: 47f5b3c9e67b0a74891c527e5fadf182, type: 3}
   - {fileID: 5578966211207233129, guid: 7f1c126d5b163254691df00df14ee15e, type: 3}
@@ -77,6 +80,24 @@ MonoBehaviour:
   turnSpeed: 180
   turnAwaySpeed: 400
   leaveDelay: 1
+  bagGrab:
+    handleHeight: 0.375
+    reachDistance: 0.8
+    besideGap: 0.6
+    reachSeconds: 0.55
+    gripSeconds: 0.2
+    liftSeconds: 0.3
+    lowerSeconds: 0.95
+    liftHeight: 0.06
+    leanRange: {x: 7, y: 32}
+    reachTwist: 16
+    pullTwist: 14
+    look: 0.6
+    handPitch: 45
+    curl: {x: 45, y: 70, z: 40}
+    gather: 0.45
+    carrySpread: 11
+    swing: 12
   coldLimit: 0.3
   walkStartTurnRatio: 0.45
   arriveDistance: 0.05

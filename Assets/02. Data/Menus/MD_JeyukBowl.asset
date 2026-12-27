@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f221773aebd551f4fb0b1e016618a580, type: 3}
+  m_Name: MD_JeyukBowl
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.MenuData
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: Names
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: MD_JeyukBowl
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  steps:
+  - {fileID: 11400000, guid: 195e3c5c189ab9d4d907bc4b97d11b8d, type: 2}
+  - {fileID: 11400000, guid: 6d8a5a5cd22508e45a7b19a69ba15fd6, type: 2}
+  packaging: []
+  sauce: {fileID: 0}
+  icon: {fileID: 2800000, guid: b81bbcadc9668d54a8b43a340c2443cd, type: 3}
+  price: 6500
+  unlockLevel: 3
+  references:
+    version: 2
+    RefIds: []

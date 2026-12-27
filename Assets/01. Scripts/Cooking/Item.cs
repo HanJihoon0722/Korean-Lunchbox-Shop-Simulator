@@ -118,6 +118,14 @@ namespace Dosirak.Cooking
             hotTimer = 0f;
         }
 
+        // 온도와 식기 시작한 뒤 흐른 시간을 정한다(팬에서 옮겨 담을 때, 냉장고에서 하룻밤 지났을 때).
+        public void SetHeat(float temperature, float timer = 0f)
+        {
+            if (Frozen || data == null || !data.UsesTemperature) return;
+            Temperature = temperature;
+            hotTimer = timer;
+        }
+
         // 같은 트레이에 담긴 다른 것과 온도와 식기까지 남은 시간을 똑같이 맞춘다(썬 치킨).
         public void MatchHeat(Item other)
         {
@@ -226,6 +234,8 @@ namespace Dosirak.Cooking
             // 보울은 담긴 밥과 얹은 것을, 주걱은 뜬 밥을 보인다.
             if (TryGetComponent<RiceBowl>(out var bowl)) bowl.Describe(sheet);
             if (TryGetComponent<SquareLunchbox>(out var lunchbox)) lunchbox.Describe(sheet);
+            // 양수 팬은 고기의 윗면과 아랫면 게이지를 보인다.
+            if (TryGetComponent<FryPan>(out var pan)) pan.Describe(sheet);
             if (TryGetComponent<RicePaddle>(out var paddle)) paddle.Describe(sheet);
             if (IsCookable) sheet.Note = DonenessLabel(Doneness);
             if (data.UsesTemperature) sheet.SetThermometer(Temperature, Frozen);
@@ -267,7 +277,7 @@ namespace Dosirak.Cooking
             hotTimer += Time.deltaTime;
             if (hotTimer <= data.HoldSeconds) return;
             Temperature = Mathf.Max(0f, Temperature - data.CoolPerSecond * Time.deltaTime);
-            if (Temperature <= 0f) Freeze();
+            if (Temperature <= 0f && !data.Reheatable) Freeze();
         }
 
         // 온도가 다 떨어져 얼어붙는다. 미완성 도시락은 가장 식은 튀김이 얼면 다른 튀김도 함께 얼린다.

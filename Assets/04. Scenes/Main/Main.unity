@@ -15166,6 +15166,91 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 119c4e45faae2514093397b411e78f02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.Item
+--- !u!1001 &478236176
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 796274629499219014, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_Name
+      value: "\uC81C\uC721\uBCF6\uC74C \uC0C1\uC790"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.715
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.568
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7951291337908314733, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: bagKind
+      value: 
+      objectReference: {fileID: 11400000, guid: 596e5c72656d3e84fa7c2637b81a2836, type: 2}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: fillKind
+      value: 
+      objectReference: {fileID: 11400000, guid: ee5537264cccdb64282d82431f4259d6, type: 2}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: bagPrefab
+      value: 
+      objectReference: {fileID: 8460723671915575288, guid: d0be9e886cec51047ab158e507997ce2, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: piecePrefab
+      value: 
+      objectReference: {fileID: 5223763309785552143, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsIcon
+      value: 
+      objectReference: {fileID: 2800000, guid: 9c4dafbba9fe6c24caa33a34243492b7, type: 3}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsText.m_TableEntryReference.m_Key
+      value: SI_Jeyuk
+      objectReference: {fileID: 0}
+    - target: {fileID: 8734326624482613877, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
+      propertyPath: contentsText.m_TableReference.m_TableCollectionName
+      value: Names
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 096b1fb8ddc1aea4289b9a968ae16ed6, type: 3}
 --- !u!1 &480041843
 GameObject:
   m_ObjectHideFlags: 0
@@ -18779,6 +18864,10 @@ MonoBehaviour:
   fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
   fryFxFullCount: 10
   fryFxLeast: 0.35
+  fryLoop: {fileID: 0}
+  lowerSound: {fileID: 0}
+  raiseSound: {fileID: 0}
+  readySound: {fileID: 0}
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -20118,6 +20207,8 @@ MonoBehaviour:
   snapMargin: 0.12
   snapHeight: 0.05
   matchReceipt: 1
+  beside: {fileID: 0}
+  besideGap: 0.6
 --- !u!1 &616906644
 GameObject:
   m_ObjectHideFlags: 0
@@ -22627,11 +22718,14 @@ MonoBehaviour:
   wallet: {fileID: 925422921}
   delivery: {fileID: 1823918267}
   reputation: {fileID: 0}
+  story: {fileID: 0}
   items:
   - {fileID: 11400000, guid: 4a3281e469a0fa047bdccbee6500f985, type: 2}
   - {fileID: 11400000, guid: 1f4c46e02d7a8184e9c9b6f5772af7d1, type: 2}
   - {fileID: 11400000, guid: 4cd7c820ecb3b174583eb98b25ff3d93, type: 2}
   - {fileID: 11400000, guid: 97021eaa060579943b39cbfc3b7b3765, type: 2}
+  - {fileID: 11400000, guid: b22f997c63451bd4fa6da9bbe2508a68, type: 2}
+  - {fileID: 11400000, guid: bbbe12983be379c43a342b67e130f3fe, type: 2}
   - {fileID: 11400000, guid: 89ee2c1eec78edd4aa9cb1bd95120740, type: 2}
   - {fileID: 11400000, guid: 3d36ddce54b41f3479e8de3653669f07, type: 2}
   - {fileID: 11400000, guid: 38628642fe5ddb143ba16b6e41a76594, type: 2}
@@ -22646,6 +22740,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8783e650d5636da46adaecf4fc879084, type: 2}
   - {fileID: 11400000, guid: 0a36ea9c712814945a5642aaaa1cea8e, type: 2}
   - {fileID: 11400000, guid: d17e34d6db8c4d24592aaf0dd24c29d9, type: 2}
+  - {fileID: 11400000, guid: a0a65afcb47a9c342816a02c3700e8d4, type: 2}
   - {fileID: 11400000, guid: abb7a5bce635f0748a59b31795bb7e2b, type: 2}
   - {fileID: 11400000, guid: 8953db1ddfe8efc429beda9aa49f8272, type: 2}
   - {fileID: 11400000, guid: 79f3bead8a5431840990fc9da124b721, type: 2}
@@ -23038,6 +23133,8 @@ MonoBehaviour:
       m_WaitForCompletion: 0
       m_LocalVariables: []
     categories: 0100000002000000
+  musicButton: {fileID: 0}
+  music: {fileID: 0}
   highlightTemplate: {fileID: 0}
   dimOverlay: {fileID: 0}
   references:
@@ -31107,6 +31204,8 @@ MonoBehaviour:
   panel: {fileID: 1357771618}
   trip: {fileID: 0}
   hintRow: {fileID: 1502163956}
+  hintRowWidth: 440
+  hintSpacing: 8
   hintTemplate: {fileID: 1047243654}
   mouseGlyph: {fileID: 942822020}
   keyGlyph: {fileID: 842644700}
@@ -31115,6 +31214,7 @@ MonoBehaviour:
   mouseWheel: {fileID: 21300000, guid: 2cec7829f8cfd3741b0c8c4233c5896d, type: 3}
   paper: {fileID: 575116845}
   title: {fileID: 1312723438}
+  count: {fileID: 0}
   coldMark: {fileID: 1679666689}
   rowTemplate: {fileID: 1712337573}
   divider: {fileID: 1190873466}
@@ -31141,6 +31241,7 @@ MonoBehaviour:
   frozenColor: {r: 0.3, g: 0.6, b: 0.95, a: 1}
   normalColor: {r: 0.17, g: 0.13, b: 0.09, a: 1}
   holdSpacing: 20
+  holdLabelGap: 6
 --- !u!114 &900237909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31158,7 +31259,10 @@ MonoBehaviour:
   carrier: {fileID: 1066987586}
   panel: {fileID: 900237908}
   band: {fileID: 1975175901}
+  border: {fileID: 0}
   chipRow: {fileID: 700210531}
+  hideHeight: 220
+  slideSeconds: 0.2
 --- !u!114 &900237910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32249,6 +32353,8 @@ MonoBehaviour:
   snapMargin: 0.12
   snapHeight: 0.05
   matchReceipt: 0
+  beside: {fileID: 0}
+  besideGap: 0.6
 --- !u!4 &935369903
 Transform:
   m_ObjectHideFlags: 0
@@ -37746,6 +37852,9 @@ MonoBehaviour:
   - {fileID: 935369902}
   - {fileID: 1176231336}
   - {fileID: 1139239304}
+  reputation: {fileID: 0}
+  ricePourSound: {fileID: 0}
+  riceScoopSound: {fileID: 0}
 --- !u!114 &1066987581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37867,6 +37976,9 @@ MonoBehaviour:
   riderTolerance: 0.03
   aimDropHeight: 0.5
   stackMargin: 0.002
+  liftSound: {fileID: 0}
+  setSound: {fileID: 0}
+  packSound: {fileID: 0}
 --- !u!114 &1066987587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37958,6 +38070,7 @@ MonoBehaviour:
   story: {fileID: 0}
   van: {fileID: 0}
   bagPrefab: {fileID: 0}
+  daySkip: {fileID: 0}
   tutorial: {fileID: 0}
   interactor: {fileID: 0}
   carrier: {fileID: 0}
@@ -41138,6 +41251,8 @@ MonoBehaviour:
   snapMargin: 0.12
   snapHeight: 0.05
   matchReceipt: 0
+  beside: {fileID: 0}
+  besideGap: 0.6
 --- !u!4 &1139239305
 Transform:
   m_ObjectHideFlags: 0
@@ -42329,6 +42444,8 @@ MonoBehaviour:
   snapMargin: 0.12
   snapHeight: 0.05
   matchReceipt: 0
+  beside: {fileID: 0}
+  besideGap: 0.6
 --- !u!4 &1176231337
 Transform:
   m_ObjectHideFlags: 0
@@ -43258,6 +43375,11 @@ MonoBehaviour:
   spawner: {fileID: 1821824381}
   cardTemplate: {fileID: 2084831937}
   columns: 3
+  grid: {fileID: 0}
+  fullHeight: 750
+  peekHeight: 580
+  scrollTrack: {fileID: 0}
+  scrollHandle: {fileID: 0}
   emptyText: {fileID: 1706468603}
   pageText: {fileID: 490789363}
   timeColors:
@@ -48830,6 +48952,7 @@ MonoBehaviour:
     patchGhost: {fileID: 1482723948}
     cutHint: hint.cutSideWell
     switchHint: hint.toSideWell
+    unlockItem: {fileID: 0}
   startHoles: []
 --- !u!4 &1374320672 stripped
 Transform:
@@ -54827,6 +54950,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   gradientFromHour: 9
   gradientToHour: 21
+  lampEye: {fileID: 0}
 --- !u!4 &1513753729 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3971986873654692324, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
@@ -58732,6 +58856,11 @@ MonoBehaviour:
   spawner: {fileID: 1821824381}
   cardTemplate: {fileID: 1565034748}
   columns: 3
+  grid: {fileID: 0}
+  fullHeight: 750
+  peekHeight: 580
+  scrollTrack: {fileID: 0}
+  scrollHandle: {fileID: 0}
   emptyText: {fileID: 799971158}
   pageText: {fileID: 1515630187}
   timeColors:
@@ -60519,6 +60648,10 @@ MonoBehaviour:
   fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
   fryFxFullCount: 10
   fryFxLeast: 0.35
+  fryLoop: {fileID: 0}
+  lowerSound: {fileID: 0}
+  raiseSound: {fileID: 0}
+  readySound: {fileID: 0}
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -65927,6 +66060,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Orders.CustomerSpawner
   flow: {fileID: 11400000, guid: 81e17e2ea24f9be4eb79c0a575da048c, type: 2}
   day: {fileID: 1781522690}
+  walkers: {fileID: 0}
+  pickLead: 9
+  rejoinAhead: 5
+  groupTurnIn: 5
+  riderRoad: {fileID: 0}
+  riderAnimator: {fileID: 0}
   spawnPoint: {fileID: 363134545}
   lanes:
   - {fileID: 935369902}
@@ -67665,6 +67804,10 @@ MonoBehaviour:
   fryFxPrefab: {fileID: 1288817540179564271, guid: ec6ee7226cae22b488962ddb3345ca5b, type: 3}
   fryFxFullCount: 10
   fryFxLeast: 0.35
+  fryLoop: {fileID: 0}
+  lowerSound: {fileID: 0}
+  raiseSound: {fileID: 0}
+  readySound: {fileID: 0}
   nameText:
     m_TableReference:
       m_TableCollectionName: Names
@@ -69894,6 +70037,8 @@ MonoBehaviour:
   valveAxis: {x: 0, y: 1, z: 0}
   valveSeconds: 0.3
   startsOn: 0
+  powerSound: {fileID: 0}
+  flowLoop: {fileID: 0}
   onColor: {r: 0.94, g: 0.5, b: 0.5, a: 1}
   offColor: {r: 0.44, g: 0.66, b: 0.86, a: 1}
   lampRenderer: {fileID: 925670395}
@@ -69905,9 +70050,11 @@ MonoBehaviour:
   heaterHotBase: {r: 0.3, g: 0.075, b: 0.045, a: 1}
   heaterHotGlow: {r: 0.22, g: 0.022, b: 0.005, a: 1}
   heatSeconds: 3
+  firePrefab: {fileID: 0}
   flowSpeed: {x: 0.012, y: 0.005}
   swayAmount: 0.02
   swaySeconds: 6
+  powerSpot: {fileID: 0}
   references:
     version: 2
     RefIds: []
@@ -72369,6 +72516,7 @@ MonoBehaviour:
     patchGhost: {fileID: 1144929165}
     cutHint: hint.cutSideWell
     switchHint: hint.toSideWell
+    unlockItem: {fileID: 0}
   startHoles: []
 --- !u!1 &1965815458
 GameObject:
@@ -78444,3 +78592,4 @@ SceneRoots:
   - {fileID: 1969524001}
   - {fileID: 1197422170}
   - {fileID: 148453441}
+  - {fileID: 478236176}

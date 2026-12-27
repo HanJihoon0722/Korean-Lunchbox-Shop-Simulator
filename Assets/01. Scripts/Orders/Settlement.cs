@@ -193,8 +193,9 @@ namespace Dosirak.Orders
         private void Advance()
         {
             spoilage.Run();
-            // 켜 둔 채 퇴근한 튀김기는 다음 날 아침 불타고 있다.
+            // 켜 둔 채 퇴근한 튀김기와 화구는 다음 날 아침 불타고 있다.
             foreach (var fryer in FindObjectsByType<FryerOil>(FindObjectsInactive.Exclude)) fryer.BurnIfLeftOn();
+            foreach (var stove in FindObjectsByType<GasStove>(FindObjectsInactive.Exclude)) stove.BurnIfLeftOn();
             day.StartNextDay();
             var point = van.ArrivePoint;
             controller.Teleport(point.position, point.eulerAngles.y);

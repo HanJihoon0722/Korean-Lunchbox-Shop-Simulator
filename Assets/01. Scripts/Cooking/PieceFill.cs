@@ -1,11 +1,11 @@
-// 반찬 트레이처럼 낱개를 하나씩 보이지 않고, 남은 양만큼 높이가 오르내리는 반찬 덩어리 하나로 보이는 컴포넌트
+// 반찬 트레이와 재료 트레이의 제육볶음처럼 낱개를 하나씩 보이지 않고, 남은 양만큼 높이가 오르내리는 반찬 덩어리 하나로 보이는 컴포넌트
 using System.Collections.Generic;
 using Dosirak.Data;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    // PieceContainer가 낱개를 넣고 뺄 때마다 Show를 부른다. 낱개는 용기가 숨긴다(hidePieces).
+    // PieceContainer가 낱개를 넣고 뺄 때마다 Show를 부른다. 목록에 있는 종류의 낱개는 용기가 숨긴다.
     public class PieceFill : MonoBehaviour
     {
         [System.Serializable]
@@ -29,6 +29,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float bottomScale = 0.94f;
         [Tooltip("이 높이(m)보다 낮으면 덩어리를 위아래로 눌러 치마가 용기 바닥 밖으로 나가지 않게 한다.")]
         [SerializeField] private float flattenBelow = 0.02f;
+
+        public bool Handles(ItemData kind) => MaterialFor(kind) != null;
 
         public void Show(ItemData kind, int count, int capacity)
         {

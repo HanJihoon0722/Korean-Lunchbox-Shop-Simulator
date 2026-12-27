@@ -67,6 +67,8 @@ namespace Dosirak.Data
         [SerializeField] private int exp = 10;
         [Tooltip("개수가 모자랐을 때 깎이는 별점. 돈은 실은 만큼 받는다.")]
         [SerializeField] private float failPenalty = 0.5f;
+        [Tooltip("배달을 마치면 성공이든 실패든 적어도 이 레벨이 된다. 0이면 경험치만 따른다.")]
+        [SerializeField] private int levelAtLeast;
         [Tooltip("성공하면 받는 장식 피규어. 다음 날 뒷마당 택배 존에 상자 없이 놓여 있다.")]
         [SerializeField] private Movable reward;
         [Tooltip("정산 화면에 보이는 보상 장식의 이름(문자열 표 UI의 키)과 아이콘.")]
@@ -88,6 +90,7 @@ namespace Dosirak.Data
         public IReadOnlyList<StoryLine> Failure => failure;
         public int Exp => exp;
         public float FailPenalty => failPenalty;
+        public int LevelAtLeast => levelAtLeast;
         public Movable Reward => reward;
         public string RewardNameKey => rewardNameKey;
         public Texture2D RewardIcon => rewardIcon;

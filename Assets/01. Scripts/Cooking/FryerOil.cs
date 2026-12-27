@@ -169,7 +169,7 @@ namespace Dosirak.Cooking
             var left = 1f - dirt;
             var text = dirt >= 1f ? Loc.Get("oil.replace") : $"{Mathf.RoundToInt(left * 100f)}%";
             var mark = 1f - cleanUntil;
-            sheet.SetGauge(Loc.Get("oil.gauge"), left, new Vector2(mark, mark), text, GaugeKind.Oil);
+            sheet.AddGauge(Loc.Get("oil.gauge"), left, new Vector2(mark, mark), text, GaugeKind.Oil);
         }
 
         // 지금 기름으로 튀긴 튀김의 익힘 점수 배율. 깨끗한 구간은 1이다.

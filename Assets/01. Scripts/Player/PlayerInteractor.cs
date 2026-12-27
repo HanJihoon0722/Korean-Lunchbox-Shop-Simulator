@@ -353,11 +353,12 @@ namespace Dosirak.Player
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
-            var clickAction = PlanPaint(ray, out var handLabel) ?? PlanClickUse(look.Interactable, pourTarget != null, out handLabel);
+            var clickAction = PlanPaint(ray, out var handLabel) ?? PlanPan(look, out handLabel) ?? PlanClickUse(look.Interactable, pourTarget != null, out handLabel);
             if (clickAction != null) canSpray = false;
             var handAction = clickAction ?? PlanSpray(out handLabel) ?? PlanLid(hit.collider, out handLabel) ?? PlanRice(hit.collider, out handLabel) ?? PlanSink(look, out handLabel) ?? PlanTrash(look, out handLabel) ?? PlanHand(look, out handLabel);
             var handPlaces = placing != null;
-            var wholeAction = PlanTrash(look, out var wholeLabel) ?? PlanWhole(look, out wholeLabel);
+            // 팩이나 팬, 트레이를 들고 하는 팬 조작은 오른쪽 클릭도 왼쪽 클릭과 같다. 빈손의 오른쪽 클릭은 뒤집기가 아니라 들기다.
+            var wholeAction = PlanTrash(look, out var wholeLabel) ?? (HeldWhole != null ? PlanPan(look, out wholeLabel) : null) ?? PlanWhole(look, out wholeLabel);
             // 왼쪽 클릭이 내려놓기가 아닌 조작(밥 푸기, 담기, 뚜껑 열기 등)이면 오른쪽 클릭 내려놓기 실루엣은 띄우지 않는다. 헷갈리기 때문이다.
             if (handAction != null && !handPlaces && !slotPreview && !canSpray) placing = null;
             var useAction = PlanUse(look, out var useLabel);
@@ -701,16 +702,53 @@ namespace Dosirak.Player
         }
 
         // 왼쪽 클릭. 밥솥 뚜껑을 보면 무엇을 들고 있든 열고 닫는다. 뚜껑이 아닌 몸체(앞 패널 포함)를 보면 밥을 짓는데, 이것은 맨손이거나 주걱을 든 채로만 한다.
-        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터, 포스기 화면 버튼, 튀김기 전원은 무엇을 들고 있든 E처럼 쓴다.
+        // 왼쪽 클릭. 냉장고 문과 PC, 주문 내역 모니터, 포스기 화면 버튼, 튀김기 전원, 화구 레버는 무엇을 들고 있든 E처럼 쓴다.
         // 기름이 든 식용유 통을 들고 튀김기를 보면 왼쪽 클릭은 붓기이므로 전원은 E로만 켜고 끈다.
         private static Action PlanClickUse(IInteractable target, bool pouring, out string label)
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !(target is BurnerLever) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;
+        }
+
+        // 왼쪽 클릭(무언가 들고 있으면 오른쪽 클릭도). 고기 팩을 팬에 통째로 올리고, 다 익은 팬을 빈 트레이에 전부 쏟고, 맨손으로 화구 위의 고기를 뒤집는다.
+        // 팬과 팩, 팬과 트레이는 어느 쪽을 들고 어느 쪽을 보든 같다.
+        private Action PlanPan(Look look, out string label)
+        {
+            label = "";
+            var pan = look.Item != null ? look.Item.GetComponent<FryPan>() : null;
+            var other = HeldWhole != null ? HeldWhole.GetComponent<PieceContainer>() : null;
+            if (HeldWhole != null && HeldWhole.TryGetComponent<FryPan>(out var heldPan))
+            {
+                pan = heldPan;
+                other = look.Container;
+            }
+            else if (HeldWhole != null && HoldsPile(HeldWhole)) return null;
+            if (pan == null) return null;
+            if (HandsEmpty && pan.UseLabel.Length > 0)
+            {
+                label = pan.UseLabel;
+                return pan.Use;
+            }
+            if (pan.CanAdd(other))
+            {
+                label = Loc.Get("hint.putKind", other.Kind.DisplayName);
+                return () =>
+                {
+                    PlaySet(other.Last);
+                    pan.Add(other);
+                };
+            }
+            if (!pan.CanPourInto(other)) return null;
+            label = Loc.Get("hint.moveAll");
+            return () =>
+            {
+                pan.PourInto(other);
+                PlaySet(other.Last);
+            };
         }
 
         // 왼쪽 클릭 길게. 소화기를 들고 있으면 무엇을 보든 뿜는다. 뿜는 일은 누르는 동안 Update가 한다. 내려놓기는 오른쪽 클릭이다.
@@ -916,6 +954,16 @@ namespace Dosirak.Player
                 return () =>
                 {
                     while (container.Last != null && bin.CanReceive(container.Last)) bin.Receive(container.TakeOne(held));
+                };
+            }
+            // 고기가 든 팬은 고기만 먼저 버린다.
+            if (held.TryGetComponent<FryPan>(out var pan) && pan.HasMeat)
+            {
+                label = Loc.Get("hint.dumpAll");
+                return () =>
+                {
+                    pan.Clear();
+                    bin.Swing();
                 };
             }
             if (!bin.CanReceive(held)) return null;
@@ -1218,7 +1266,7 @@ namespace Dosirak.Player
                     var movable = look.Movable;
                     return () => PickUp(movable);
                 }
-                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 든다.
+                // 하나만 드는 물건(식용유 통, 쓰레기, 제육볶음 팩)은 오른쪽 클릭으로도 든다.
                 if (look.Item != null && look.Item.Single)
                 {
                     label = Loc.Get("hint.pickUp");
@@ -1311,7 +1359,7 @@ namespace Dosirak.Player
             if (PlanNest(look, held, out label) is Action nestOne) return nestOne;
             if (!IsPack(held))
             {
-                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고 내려놓는다.
+                // 하나만 드는 물건(식용유 통, 쓰레기, 제육볶음 팩)은 오른쪽 클릭으로도 넣고 내려놓는다.
                 if (!held.Single) return null;
                 if (look.Receiver != null && look.Receiver.CanReceive(held))
                 {

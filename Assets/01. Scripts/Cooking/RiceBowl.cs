@@ -21,6 +21,11 @@ namespace Dosirak.Cooking
         [SerializeField] private float hamBaseY = 0.043f;
         [SerializeField] private float hamTilt = 6f;
         [SerializeField] private float hamScale = 1f;
+        [Tooltip("썬 치킨 대신 얹는 제육볶음(제육덮밥)과 보울에 얹었을 때의 모양. 원점이 보울 바닥이고, 지단이 있으면 jidanLift만큼 더 올라간다.")]
+        [SerializeField] private ItemData jeyukKind;
+        [SerializeField] private Mesh jeyukMesh;
+        [SerializeField] private float jeyukBaseY = 0.043f;
+        [SerializeField] private float jeyukScale = 1f;
         [SerializeField] private ItemData jidanKind;
         [Header("썬 치킨. 물건 대신 낱개 조각을 가운데를 둘러 비스듬히 눕혀 원을 그린다")]
         [Tooltip("원 가운데(보울 로컬 m). y는 쓰지 않는다.")]
@@ -75,7 +80,7 @@ namespace Dosirak.Cooking
         private float menuHold;
         private float menuCool;
         private float menuTimer;
-        // 얹은 고기(썬 치킨이나 튀긴 햄).
+        // 얹은 고기(썬 치킨이나 튀긴 햄, 제육볶음).
         private Item chicken;
         private Item jidan;
         private Item lid;
@@ -119,7 +124,7 @@ namespace Dosirak.Cooking
         }
 
         // 이 보울에 얹는 재료나 소스인지. 지금 얹을 수 있는지는 보지 않는다.
-        public bool Uses(ItemData kind) => kind == chickenKind || kind == jidanKind || (hamKind != null && kind == hamKind) || System.Array.Exists(menus, m => m != null && m.Sauce == kind);
+        public bool Uses(ItemData kind) => kind == chickenKind || kind == jidanKind || (hamKind != null && kind == hamKind) || (jeyukKind != null && kind == jeyukKind) || System.Array.Exists(menus, m => m != null && m.Sauce == kind);
 
         public bool CanScoopFrom(RicePot pot) => CanAddRice && pot.Cooked && pot.Grams > 0;
 
@@ -141,6 +146,8 @@ namespace Dosirak.Cooking
             if (!item.IsPiece) return false;
             if (item.Data == jidanKind) return jidan == null;
             if (chicken != null) return false;
+            // 다 식은 제육은 워머에서 데워야 얹는다.
+            if (jeyukKind != null && item.Data == jeyukKind) return item.Temperature > 0f;
             // 햄은 슬라이서를 거치지 않으므로 잘 튀겨졌는지 여기서 본다.
             return item.Data == chickenKind || (hamKind != null && item.Data == hamKind && item.Doneness == Doneness.Good && !item.Frozen);
         }
@@ -249,6 +256,13 @@ namespace Dosirak.Cooking
                 var hamY = hamBaseY + (jidan != null ? jidanLift : 0f);
                 AddTopping("햄", chicken.Data.Mesh, chicken.GetComponentInChildren<MeshRenderer>(true).sharedMaterials,
                     new Vector3(chickenPosition.x, hamY, chickenPosition.z), Quaternion.Euler(hamTilt, Next(rng, 0f, 360f), 0f), hamScale);
+                return;
+            }
+            if (chicken.Data == jeyukKind)
+            {
+                var jeyukY = jeyukBaseY + (jidan != null ? jidanLift : 0f);
+                AddTopping("제육", jeyukMesh != null ? jeyukMesh : chicken.Data.Mesh, chicken.GetComponentInChildren<MeshRenderer>(true).sharedMaterials,
+                    new Vector3(chickenPosition.x, jeyukY, chickenPosition.z), Quaternion.Euler(0f, Next(rng, 0f, 360f), 0f), jeyukScale);
                 return;
             }
             var start = Next(rng, 0f, 360f);

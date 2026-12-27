@@ -11,7 +11,7 @@ namespace Dosirak.Orders
     // 냉장 재료(익히기 전의 재료)는 냉장고 안에 있어야 남는다. 그 밖의 튀기거나 데운 음식과 썬 치킨은 어디 있든 사라진다.
     // 트레이와 바구니는 남고 담긴 음식만 사라진다. 봉지, 냉장 재료 택배 상자, 음식이 든 보울과 봉투는 통째로 사라진다.
     // 찬 반찬만 담은 사각 도시락은 냉장고 안이면 통째로 남고, 밖이면 통째로 사라진다. 밥이나 튀김이 하나라도 들었으면 어디 있든 통째로 사라진다.
-    // 지은 밥은 냉장고에 넣어도 사라진다.
+    // 지은 밥은 냉장고에 넣어도 사라진다. 팬에 남긴 고기도 사라진다. 익힌 제육볶음은 냉장고 안에서만 남는다.
     public class Spoilage : MonoBehaviour
     {
         [SerializeField] private PlayerInteractor interactor;
@@ -39,6 +39,7 @@ namespace Dosirak.Orders
                 if (paddle.HasRice) paddle.Spoil();
             foreach (var pot in FindObjectsByType<RicePot>(FindObjectsSortMode.None))
                 if (pot.Cooked) pot.Spoil();
+            foreach (var pan in FindObjectsByType<FryPan>(FindObjectsSortMode.None)) pan.Clear();
 
             foreach (var container in FindObjectsByType<PieceContainer>(FindObjectsSortMode.None))
             {
@@ -58,6 +59,10 @@ namespace Dosirak.Orders
                 if (parent != null && parent.GetComponentInParent<SquareLunchbox>() != null) continue;
                 if (Spoils(item, InFridge(item.transform.position))) doomed.Add(item.gameObject);
             }
+
+            // 냉장고에서 하룻밤을 넘긴 음식(제육볶음)은 차갑게 식는다.
+            foreach (var item in FindObjectsByType<Item>(FindObjectsSortMode.None))
+                if (item.IsPiece && !Gone(item.transform)) item.SetHeat(0f);
 
             interactor.Forget(doomed);
             foreach (var go in doomed)

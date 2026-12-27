@@ -134,7 +134,7 @@ namespace Dosirak.Orders
         private void Finish(StoryOrderData story, int delivered, int missing)
         {
             for (var i = 0; i < delivered; i++) ledger.RecordSale(story.Menu);
-            reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty);
+            reputation.RecordStory(missing == 0, story.Exp, story.FailPenalty, story.LevelAtLeast);
             if (missing == 0)
             {
                 reward = story.Reward;
