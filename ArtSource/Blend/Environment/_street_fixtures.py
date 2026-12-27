@@ -109,7 +109,7 @@ def fan(M, x, z):  # 벽 환풍기. 스테인리스 틀에 날개가 보이고 �
     for q, s in ((a - .02, -1), (b + .02, 1)): sq(M, [(q, -.3, t - .1), (q, 0, t + .05), (q, 0, t - .05), (q, -.3, t - .135)], (s, 0, 0), u)
     M.grime(x - .3, x + .3, z - 1.2, z - .07, "long", -.014)
 def duct(M, x, z0, z1):  # 주방 배기 덕트. 받침에 올린 송풍기 통에서 아연 원형관이 옥상 위까지 올라간다
-    u, d = swatch(ALU), swatch(CONC); y, r, X = -.3, .16, .34; M.box(x - X, x + X, -.6, -.04, z0, z0 + .5, u, "b")
+    u, d = swatch(ALU), swatch(CONC); y, r, X = -.3, .16, .34; M.box(x - X, x + X, -.6, -.04, z0, z0 + .5, u, "btd")
     for q in (z0, z0 + .47): M.box(x - X - .025, x + X + .025, -.625, -.015, q, q + .03, d, "b")
     for q in (-X, X - .03): M.box(x + q - .004, x + q + .034, -.606, -.57, z0 + .03, z0 + .47, d, "btd")
     M.box(x - .22, x + .22, -.602, -.6, z0 + .09, z0 + .41, swatch(FAN), "b")

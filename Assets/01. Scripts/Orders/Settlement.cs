@@ -52,10 +52,13 @@ namespace Dosirak.Orders
         [SerializeField] private CanvasGroup fade;
         [Tooltip("다음 날로 넘어가는 동안 냉장고 밖 재료와 남은 음식을 없앤다.")]
         [SerializeField] private Spoilage spoilage;
+        [Tooltip("데모일 때 스토리 단체 배달을 정산한 뒤 다음 날 대신 띄운다.")]
+        [SerializeField] private DemoEnd demoEnd;
 
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
         private System.Action confirmed;
+        private bool endsDemo;
 
         // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
         public bool Busy { get; private set; }
@@ -80,6 +83,7 @@ namespace Dosirak.Orders
             if (Busy) return;
             van = from;
             Hold();
+            endsDemo = data.Demo;
             ShowSummary(story, missing);
         }
 
@@ -161,7 +165,7 @@ namespace Dosirak.Orders
             var profit = ledger.Profit;
             profitText.text = profit < 0 ? Loc.Get("settle.minus", Wallet.Format(-profit)) : Wallet.Format(profit);
             profitText.color = profit < 0 ? lossColor : profitColor;
-            nextLabel.text = Loc.Get("settle.next");
+            nextLabel.text = Loc.Get(endsDemo ? "settle.demoEnd" : "settle.next");
             summaryPanel.SetActive(true);
             if (receipt != null) receipt.Play(profit, story, missing);
         }
@@ -174,6 +178,13 @@ namespace Dosirak.Orders
             yield return Fade(0f, 1f);
             summaryPanel.SetActive(false);
             if (receipt != null) receipt.Hide();
+            // 저장하지 않으므로 이어하면 배달하는 날 아침부터 다시 한다.
+            if (endsDemo)
+            {
+                controller.MenuOpen = true;
+                demoEnd.Show();
+                yield break;
+            }
             Advance();
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;

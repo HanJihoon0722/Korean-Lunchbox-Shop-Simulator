@@ -54,6 +54,16 @@ namespace Dosirak.Audio
             IsPlaying = true;
         }
 
+        // 지금 곡의 seconds초로 옮긴다. 멈춰 두었으면 멈춘 채로 자리만 옮긴다.
+        public void Seek(float seconds)
+        {
+            if (Current < 0) return;
+            // 끝에 딱 맞추면 오디오가 자리를 받지 않는다.
+            source.time = Mathf.Clamp(seconds, 0f, source.clip.length - 0.1f);
+            silence = 0f;
+            if (IsPlaying && !source.isPlaying) source.Play();
+        }
+
         // 저장한 곡을 처음부터 다시 튼다. 멈춰 두었으면 고르기만 한다. 없어진 곡이면 고르지 않은 채로 둔다.
         public void Restore(string titleKey, bool playing)
         {

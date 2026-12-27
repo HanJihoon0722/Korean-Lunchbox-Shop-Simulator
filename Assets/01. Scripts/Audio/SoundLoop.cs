@@ -9,6 +9,8 @@ namespace Dosirak.Audio
         [SerializeField] private SoundData sound;
         [Tooltip("0에서 끝까지 커지거나 작아지는 데 걸리는 시간(초).")]
         [SerializeField] private float fadeSeconds = 0.25f;
+        [Tooltip("시작할 때의 세기. 냉장고 소음처럼 아무도 조절하지 않고 늘 나는 소리는 1로 둔다.")]
+        [SerializeField, Range(0f, 1f)] private float startAmount;
 
         private AudioSource source;
         private float level;
@@ -26,6 +28,7 @@ namespace Dosirak.Audio
             source = gameObject.AddComponent<AudioSource>();
             sound.Setup(source);
             source.loop = true;
+            if (startAmount > 0f) Amount = startAmount;
         }
 
         private void Update()

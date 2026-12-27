@@ -1,4 +1,4 @@
-// PC의 워터멜론 앱 창. 곡 칸을 눌러 배경음악을 고르고, 재생과 멈춤, 앞뒤 곡 넘기기를 한다
+// PC의 워터멜론 앱 창. 곡 칸을 눌러 배경음악을 고르고, 재생과 멈춤, 앞뒤 곡 넘기기, 재생 위치 옮기기를 한다
 using System.Collections.Generic;
 using Dosirak.Audio;
 using Dosirak.Texts;
@@ -20,8 +20,8 @@ namespace Dosirak.Shop
         [SerializeField] private TMP_Text moodText;
         [SerializeField] private TMP_Text elapsedText;
         [SerializeField] private TMP_Text lengthText;
-        [Tooltip("진행 막대의 채운 부분. 부모 너비에 대한 비율로 늘어난다.")]
-        [SerializeField] private RectTransform progress;
+        [Tooltip("진행 막대(0~1). 누르거나 끌면 그 자리부터 나온다.")]
+        [SerializeField] private Slider progress;
         [SerializeField] private Button previousButton;
         [SerializeField] private Button toggleButton;
         [SerializeField] private Button nextButton;
@@ -52,6 +52,7 @@ namespace Dosirak.Shop
             previousButton.onClick.AddListener(() => player.Step(-1));
             toggleButton.onClick.AddListener(player.Toggle);
             nextButton.onClick.AddListener(() => player.Step(1));
+            progress.onValueChanged.AddListener(value => player.Seek(value * player.Tracks[player.Current].clip.length));
             for (var i = 0; i < player.Tracks.Length; i++)
             {
                 var index = i;
@@ -91,7 +92,7 @@ namespace Dosirak.Shop
             if (player.Current < 0) return;
             var length = player.Tracks[player.Current].clip.length;
             elapsedText.text = Clock(player.Elapsed);
-            progress.anchorMax = new Vector2(Mathf.Clamp01(player.Elapsed / length), 1f);
+            progress.SetValueWithoutNotify(player.Elapsed / length);
         }
 
         private void ShowTrack()
@@ -104,6 +105,7 @@ namespace Dosirak.Shop
             moodText.text = track == null ? "" : Loc.Get(track.moodKey);
             elapsedText.text = Clock(0f);
             lengthText.text = Clock(track == null ? 0f : track.clip.length);
+            progress.interactable = track != null;
             toggleIcon.sprite = shownPlaying ? pauseSprite : playSprite;
             for (var i = 0; i < rows.Count; i++) rows[i].image.color = i == shownTrack ? selectedRowColor : rowColor;
         }

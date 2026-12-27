@@ -443,6 +443,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `CustomerSpawner`는 `DayStarted`에 기다리던 손님 생성 차례를 모두 멈추고 남은 손님을 없앤다. 다음 날 처음 블라인드를 올리면 `Opened`로 다시 시작한다.
 - `ShopVan`(뒷마당 사장 차량, `IInteractable`, `IInfoSource`, `IItemReceiver`. 싣기는 스토리 단체 배달날에만). 설명 패널 이름은 `fixture.van`("봉고 차량")이다. `PlayerInteractor`는 이 차를 `Use`(E 짧게)나 `PlanClickUse`(왼쪽 클릭)로 쓰지 않고 `HoldUse`(E 1초 길게)나 `HoldHand`(빈손 왼쪽 클릭 1초 길게. 차를 보고 누르기 시작한 것만 센다)로만 쓰며, 누르는 동안 조준점 둘레 게이지(`CarryProgress`)를 채운다. 안내 "퇴근"(길게)은 늘 보이고, 쓰면 `CanLeave`일 때만 `Settlement.Begin`을 부른다. `CanLeave`가 아니면 `InfoSheet.Disabled`를 켜고 메모에 이유를 쓴다. 그날 영업을 시작하지 않았으면 `van.notOpened`, 블라인드가 올라가 있으면 `van.notClosed`다.
 - `Settlement`(HUD 캔버스의 퇴근 화면). 21:00 전이면 먼저 경고 창(퇴근하기, 취소)을 띄운다. 그다음 정산 창에 "Day N 정산", 메뉴별 줄(아이콘, 이름, 개수, 금액), 매출, 지출, 이익(흑자 초록, 적자 빨강)과 "다음 날로" 버튼을 보인다. 창이 떠 있는 동안 `PlayerController.MenuOpen`으로 커서를 푼다. 경고 창을 띄우는 순간부터 취소하거나 다음 날 연출이 끝날 때까지 `BusinessDay.Paused`를 켜 시계를 멈춘다. "다음 날로"를 누르면 화면을 검게 덮고(`fadeSeconds`), 그 사이 `BusinessDay.StartNextDay`를 부르고 플레이어를 출근 자리(`ShopVan.arrivePoint`, 택배 존과 차 앞 빈터 가운데 (0.37, 0, -5.85), 둘 쪽인 +x를 바라봄)로 옮긴 뒤 다시 밝힌다. 날짜 글자는 띄우지 않는다. 폐기는 어두운 동안 `StartNextDay` 바로 앞에서 `Spoilage.Run`이 한다. `PlayerController.Teleport`는 충돌 캡슐의 `skinWidth`만큼 올려 놓아, 멈춤이 풀릴 때 바닥에서 덜컥 솟지 않는다. 가게 안 물건은 그대로 둔다(다음 날 사라지는 규칙은 아직 없다).
+- `DemoEnd`(`퇴근 화면`, `Settlement.demoEnd`). 데모의 끝 화면이다. `BusinessDayData.demo`가 켜져 있으면 스토리 단체 배달의 정산(`BeginStory`)을 닫을 때 다음 날로 가지 않고 이 화면을 띄운다. 저장하지 않고 `MainMenu.ReturnToTitle`로 돌아간다. 보여 줄 메뉴는 `menus`에서 고른다. 정식 버전을 만들 때는 `demo`를 끈다.
 - `ReceiptShow`(`퇴근 화면`, `Settlement.receipt`). 정산 창이 켜지면 배경을 흐리고(`정산 흐림 볼륨`, `VP_SettleBlur`의 피사계 심도) 어둡게 한 뒤 영수증 종이를 화면 위 끝에서 뽑아 내리고 흑자나 적자 도장을 찍는다. `영수증 자리`는 화면 위로 12만큼 나가 있어 종이가 화면 밖에서 이어져 보인다. 종이 높이는 내용에 맞춰 늘어나고, `영수증 자리`보다 길면 전체를 줄인다. "다음 날로" 버튼(`next`)은 종이의 맨 아래 줄이라 함께 뽑혀 나오고, 도장이 찍힌 뒤에 눌린다. 그림은 볼펜 동그라미(`T_UI_PenCircle`)이고 색은 `Button`의 색 바꾸기가 입힌다. 눌리지 않을 때는 동그라미가 투명하다. 떠 있는 동안 `hidden`의 화면 요소(튜토리얼 패널, 화살표, 시계 등)를 숨긴다. 튜토리얼 패널과 알림은 스스로 투명도를 바꾸므로 부모인 `튜토리얼 패널 자리`, `튜토리얼 알림 자리`를 숨긴다. 스토리 단체를 배달한 날에는 배달 결과 두 줄을 더한다. 비워 두면(메인 씬) 정산 창만 뜬다.
 - `UnlockBoard`(`퇴근 화면`). 아침의 레벨을 기억해 두고, 정산할 때 그보다 높고 지금 레벨 이하인 `MenuData`와 `ShopItemData`의 `unlockLevel`을 찾아 메뉴, 재료, 보상 장식 세 묶음으로 나눠 아이콘과 이름을 한 줄씩 띄운다. 보상 장식의 이름과 아이콘은 `StoryOrderData.rewardNameKey`, `rewardIcon`이다.
 - `Spoilage`(`영업` 오브젝트, 다음 날 폐기). GDD 3절 "보관과 폐기"의 규칙을 한 번에 적용한다. 새 인터페이스와 SO 종류는 없다.
@@ -594,7 +595,8 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 **물건 소리.** `ItemData.pickSound`(들기)와 `placeSound`(내려놓기, 넣기, 겹치기, 덮기)에 재질에 맞는 `SoundData`를 넣는다. 재생은 플레이어의 손 조작을 실행하는 `PlayerInteractor`만 한다. `Item`이 스스로 내면 씬이 시작하며 물건이 제자리에 들어갈 때도 소리가 나기 때문이다. 여러 개를 한꺼번에 옮겨도 한 프레임에 한 번만 난다. 가구와 통째로 드는 것은 `FixtureCarrier`, 버리기는 `TrashBin`이 낸다.
 
 **지금 상태.** 2026-12-26에 사용자가 구한 소리를 넣었다. 발소리는 넣지 않기로 했다. 아직 소리가 없는 `SoundData`(바구니 넣기와 올리기, 다 익음(기본 튀김기는 쓰지 않는다. 나중에 자동 튀김기가 쓴다), 밥 푸기, 밥솥 다 됨, 불, 소화기, 쓰레기통, 가구 들기)는 클립을 비워 두었고 조용히 넘어간다. 파일을 구하면 `SFX` 폴더에 넣고 해당 `SD_`의 `clips`에 끼운다.
-- 가게 뒷문은 `FridgeDoor`의 `openSound`와 `closeSound`로 여닫는 소리를 낸다. 닫는 소리는 `delay` 0.3초로 문이 닿는 때와 맞춘다. 냉장고 문은 비워 두어 소리가 없다.
+- 가게 뒷문은 `FridgeDoor`의 `openSound`와 `closeSound`로 여닫는 소리를 낸다. 닫는 소리는 `delay` 0.3초로 문이 닿는 때와 맞춘다. 냉장고 네 종류의 문은 `SD_Fridge_Open`과 `SD_Fridge_Close`를 쓰고, 닫는 소리는 `delay`로 문이 닿는 때와 맞춘다.
+- 냉장고 소음은 냉장고 프리팹의 자식 "소음"에 붙은 `SoundLoop`(`SD_Fridge_Loop`, `startAmount` 1)가 늘 낸다. 들리는 거리를 2.5m로 짧게 두어 조금만 멀어져도 들리지 않는다.
 - 양수 팬에서 고기가 익는 동안 나는 소리는 `SD_Grill_Loop`(`SFX_Grill_Loop`)다. 사용자가 준 파일을 끝과 처음 1초를 겹쳐 이음매 없이 반복되게 만들었다.
 - 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩).
 - 기름 붓기와 빼기는 `SD_Oil_Flow`(`SFX_Oil_Pour_Loop`), 쌀 붓기와 뜨기는 `SD_Rice_Pour`(`SFX_Rice_Pour_1~2` 중 하나), 밥솥의 밥 짓기 버튼은 `SD_Cooker_Start`(튀김기 전원과 같은 `SFX_Switch`)다.
@@ -603,8 +605,8 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **배경음악과 야외 소리 (`배경 소리`, 튜토리얼 씬).** 둘 다 `BGM` 그룹이라 Esc 메뉴의 배경 슬라이더를 따른다. 클립은 `Assets/06. Audio/BGM/`에 둔다(`BGM_이름`, `AMB_이름`).
 - `AreaSound`(`Dosirak.Audio`). `AudioSource`, `AudioLowPassFilter`와 함께 붙는다. 듣는 자리에서 가장 가까운 구역(`areas`, 월드 `Bounds`)까지의 거리로 크기(`volume`), 먹먹함(`cutoff`), 소리 나는 쪽(`direction`) 곡선을 읽는다. `가게 음악`의 구역은 가게 안이고, 문을 나서면 2m 안에 2D에서 3D(`배경 소리` 자리, 가게 앞쪽 가운데)로 바뀐다. 거리에 따른 크기는 `volume` 곡선만 정하고 `AudioSource`의 거리 감쇠는 쓰지 않는다. `야외 소리`의 구역은 가게 안과 학원 상가다. 구역을 옮기거나 가게를 넓히면 이 값도 고친다.
-- `MusicPlayer`(`Dosirak.Audio`). 곡 칸 목록(`tracks`: 이름 키, 느낌 키, 클립)을 튼다. 처음에는 고른 곡이 없다(`Current` -1). 곡이 스스로 끝나면 `gap`초 뒤 다음 곡으로 넘어간다. 클립이 빈 칸은 건너뛴다. 곡을 더하려면 `BGM` 폴더에 파일을 넣고 빈 칸에 클립과 `UI` 표의 키를 채운다.
-- `MusicWindow`(`Dosirak.Shop`, `PC 화면`). 워터멜론 앱 창이다. 곡 칸 본(`rowTemplate`)을 칸 수만큼 복제한다. `PcDesktop`의 `musicButton`과 `music`이 아이콘과 창을 잇고, Esc와 오른쪽 클릭은 상점 창과 똑같이 닫는다. 음량 슬라이더는 `VolumeSettings`의 배경 줄에 `twin`으로 이어 Esc 메뉴와 값을 함께 쓴다. 그림은 `ArtSource/UI/_music_app_assets.py`가 만든다.
+- `MusicPlayer`(`Dosirak.Audio`). 곡 칸 목록(`tracks`: 이름 키, 느낌 키, 클립)을 튼다. 처음에는 고른 곡이 없다(`Current` -1). 곡이 스스로 끝나면 `gap`초 뒤 다음 곡으로 넘어간다. 클립이 빈 칸은 건너뛴다. `Seek`는 지금 곡의 재생 위치를 옮긴다. 곡을 더하려면 `BGM` 폴더에 파일을 넣고 빈 칸에 클립과 `UI` 표의 키를 채운다.
+- `MusicWindow`(`Dosirak.Shop`, `PC 화면`). 워터멜론 앱 창이다. 곡 칸 본(`rowTemplate`)을 칸 수만큼 복제한다. `PcDesktop`의 `musicButton`과 `music`이 아이콘과 창을 잇고, Esc와 오른쪽 클릭은 상점 창과 똑같이 닫는다. 음량 슬라이더는 `VolumeSettings`의 배경 줄에 `twin`으로 이어 Esc 메뉴와 값을 함께 쓴다. 진행 막대(`progress`)도 `Slider`이고, 바뀐 값을 `MusicPlayer.Seek`에 넘긴다. 그림은 `ArtSource/UI/_music_app_assets.py`가 만든다.
 
 **클릭 소리 (`ClickSound`, `EventSystem`).** 커서가 풀린 화면(PC, 정산, 간판, Esc 메뉴)에서 누를 수 있는 버튼이나 슬라이더를 누르면 난다. 버튼마다 따로 붙이지 않는다.
 

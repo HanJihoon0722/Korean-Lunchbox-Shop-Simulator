@@ -266,6 +266,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
   overlapMargin: 0.002
   pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!1 &5166770597285354311
 GameObject:
@@ -335,6 +337,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
   overlapMargin: 0.002
   pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!1 &5854181039845584628
 GameObject:
@@ -457,6 +461,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
   overlapMargin: 0.002
   pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!1 &8487169144604833916
 GameObject:
@@ -526,7 +532,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
   overlapMargin: 0.002
   pushIterations: 4
+  pullStep: 0.02
+  tallProbe: 4
   kind: 0
+--- !u!1 &8608258614744724435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7066960688648874425}
+  - component: {fileID: 1317465946774515069}
+  m_Layer: 0
+  m_Name: "\uC18C\uC74C"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7066960688648874425
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608258614744724435}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0.04949996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6643436500635955945}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1317465946774515069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608258614744724435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: f9af9878b0e92f845ba9f5cde8e8a4b6, type: 2}
+  fadeSeconds: 0.25
+  startAmount: 1
 --- !u!1001 &6609176703853417730
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -585,6 +640,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8317405146019097633}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7066960688648874425}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
       insertIndex: -1
@@ -659,6 +717,8 @@ MonoBehaviour:
   openAngle: 100
   slideDistance: 0.62
   openSeconds: 0.35
+  openSound: {fileID: 11400000, guid: 30856a719994e314f82db33a21a03bdb, type: 2}
+  closeSound: {fileID: 11400000, guid: 2557a96767ab4154096a230a166b2dd8, type: 2}
 --- !u!1 &4414370039140464014 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -1802991156882022260, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
@@ -701,6 +761,8 @@ MonoBehaviour:
   openAngle: 100
   slideDistance: 0.62
   openSeconds: 0.35
+  openSound: {fileID: 11400000, guid: 30856a719994e314f82db33a21a03bdb, type: 2}
+  closeSound: {fileID: 11400000, guid: 2557a96767ab4154096a230a166b2dd8, type: 2}
 --- !u!1 &4772062573490220059 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -7385544323444868839, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
@@ -743,6 +805,8 @@ MonoBehaviour:
   openAngle: 100
   slideDistance: 0.62
   openSeconds: 0.35
+  openSound: {fileID: 11400000, guid: 30856a719994e314f82db33a21a03bdb, type: 2}
+  closeSound: {fileID: 11400000, guid: 2557a96767ab4154096a230a166b2dd8, type: 2}
 --- !u!1 &5048285440261532535 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -7082016046119846283, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
@@ -785,6 +849,8 @@ MonoBehaviour:
   openAngle: 100
   slideDistance: 0.62
   openSeconds: 0.35
+  openSound: {fileID: 11400000, guid: 30856a719994e314f82db33a21a03bdb, type: 2}
+  closeSound: {fileID: 11400000, guid: 2557a96767ab4154096a230a166b2dd8, type: 2}
 --- !u!1 &6303327401794693203 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: cffcbe578121cd146bb1d8209747e36d, type: 3}
