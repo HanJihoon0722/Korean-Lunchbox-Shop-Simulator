@@ -507,7 +507,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 ---
 
 ## 5-9. 화투방과 섯다 [PoC]
-- 씬의 `화투방`(방, 충돌, 철문, 빛, 사람)과 `섯다 화면`(캔버스 순서 20)이다. 방 모델은 `build_den.py`, 장판과 벽지는 `_den_textures.py`, 화투는 `ArtSource/Textures/_hwatu.py`가 만든다. 철문 구멍은 `_street_data.py`의 `OppC` `doorR`이 뚫는다. 철문은 `FridgeDoor`를 그대로 쓴다.
+- 씬의 `화투방`(방, 충돌, 철문, 빛, 사람)과 `섯다 화면`(캔버스 순서 20)이다. 방 모델은 `build_den.py`, 장판과 벽지는 `_den_textures.py`, 화투는 `ArtSource/Textures/_hwatu.py`가 만든다. 자개장(`SM_Den_Jagae`)은 `build_jagae.py`, 자개 산수화는 `_jagae_textures.py`(`T_Den_Jagae_BC`)가 만들고 재질 `M_Den_Jagae`는 `Dosirak/Nacre` 셰이더다. 그림의 알파가 자개 조각마다 다른 값(옻칠은 0)이라 조각마다 보는 각도에 따라 빛깔이 다르게 바뀐다. 철문 구멍은 `_street_data.py`의 `OppC` `doorR`이 뚫는다. 철문은 `FridgeDoor`를 그대로 쓴다.
 - `SutdaRules`는 스무 장의 번호((달 - 1) * 2 + 0이나 1, 0이 광이나 열끗)로 족보 순위와 이름을 준다. `SutdaCard`(`P_Den_Card`)는 한 장의 그림 칸을 `MaterialPropertyBlock`의 `_BaseMap_ST`로 고르고 날아가기와 뒤집기를 맡는다.
 - `SutdaTable`이 판을 진행한다. 판돈, 하루 판 수, 상대의 말이 패를 드러낼 확률이 인스펙터 값이다. 돈은 판이 끝날 때 딴 만큼 `Wallet.Earn`, 잃은 만큼 `TrySpend`로 한 번에 주고받는다. 치는 동안 카메라를 `viewPoint`로 옮기고 `HeldItem` 층을 가린다.
 - `SutdaDealer`(혼자 앉은 사람)와 `SutdaBook`(책자)이 `IInteractable`이고 각각 `SutdaTable`과 `SutdaGuide`(족보 화면)를 연다. 하루 판 수는 저장하지 않는다.
