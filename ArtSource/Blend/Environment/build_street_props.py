@@ -82,7 +82,7 @@ class Loft:  # 점을 함께 쓰는 단면 잇기. 단면은 가운데 위에서
     def face(self, f, uv): self.f.append(f); self.m.append(0 if uv is None else 1); self.u.append((uv or [(0, 0), (1, 0), (1, 1), (0, 1)])[:len(f)])
     def join(self, M): n = len(self.v); self.v += M.v; self.f += [tuple(i + n for i in f) for f in M.f]; self.u += M.u; self.m += M.m
     def build(self, name, mats, sc):
-        M = Mesh(); M.v, M.f, M.u, M.m = self.v, self.f, self.u, self.m; ob = M.build(name, mats, sc); me = ob.data
+        M = Mesh(); M.v, M.f, M.u, M.m, M.n = self.v, self.f, self.u, self.m, [None] * len(self.f); ob = M.build(name, mats, sc); me = ob.data
         import bmesh; bm = bmesh.new(); bm.from_mesh(me); vs = [v for v in bm.verts]; bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges)
         for f in bm.faces: f.smooth = True
         for e in bm.edges: e.smooth = not (e.is_boundary or (len(e.link_faces) == 2 and (e.calc_face_angle(0) > math.radians(38) or e.link_faces[0].material_index != e.link_faces[1].material_index)))
@@ -95,6 +95,8 @@ def wheel(M, x, y, r, w):
     for rr, off, c in ((1, 0, FAN), (.66, .006, ALU), (.2, .012, FRAME)):
         q = [(o + s * off, y + (p[0] - y) * rr, r + (p[1] - r) * rr) for p in P]; q = q if s > 0 else q[::-1]
         for k in range(1, n - 1): M.quad([q[0], q[k], q[k + 1]], swatch(c))
+    q = [(i, *p) for p in P]; q = q[::-1] if s > 0 else q  # 안쪽 면. 없으면 먼 쪽 바퀴가 뚫려 보인다
+    for k in range(1, n - 1): M.quad([q[0], q[k], q[k + 1]], swatch(FAN))
     for k in range(5):  # 휠 살 사이 어두운 틈
         a = k * 2 * math.pi / 5; q = [(o + s * .009, y + r * d * math.cos(a + e), r + r * d * math.sin(a + e)) for d, e in ((.28, -.12), (.57, -.3), (.57, .3), (.28, .12))]; M.quad(q if s > 0 else q[::-1], swatch(FRAME))
 
@@ -141,7 +143,7 @@ def car(name, L, W, top, cabin, pillars, wy, mats, sc, extra=None, r=.32, low=.2
         for y in (pillars[0] - .2, a2[0] - .12): T = interp(top, y); M.box(*f(w * .97, w * 1.012), y - .09, y + .06, T - .19, T - .16, ALU)
     M.box(-k * .45, k * .45, -L / 2 - .012, -L / 2 + .1, zf - .2, zf - .1, FAN, "b"); M.box(-k * .75, k * .75, -L / 2 - .01, -L / 2 + .1, .3, .42, FAN, "b"); M.box(-k * .75, k * .75, L / 2 - .1, L / 2 + .01, .3, .4, FAN, "f")
     M.box(-.26, .26, -L / 2 - .022, -L / 2, .45, .56, WHITE, "b"); M.box(-.26, .26, L / 2, L / 2 + .022, .52, .63, WHITE, "f")
-    M.box(-w * .8, w * .8, -L / 2 + .3, L / 2 - .3, low + .02, .55, FAN, "")
+    M.box(-w * .8, w * .8, -L / 2 + .3, L / 2 - .3, low + .02, r + arch + .075, FAN, "")  # 바퀴집 틈으로 차 속이 비쳐 보이지 않게 바퀴집 위까지 채운다
     if extra: extra(M)
     F.join(M); return F.build(name, mats, sc)
 

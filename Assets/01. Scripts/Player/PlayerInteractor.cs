@@ -1116,7 +1116,7 @@ namespace Dosirak.Player
             var held = HeldWhole;
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
-            if (HoldsPile(held)) return PlanPlaceStack(look, held, out label);
+            if (HoldsPile(held)) return PlanLoadPile(look, held, out label) ?? PlanPlaceStack(look, held, out label);
 
             // 뚜껑, 보울, 사각 도시락 용기를 들고 같은 종류 더미를 보면 맨 위 하나를 더 꺼내 손의 더미에 겹친다(손에 3개까지). 돌려놓기는 오른쪽 클릭이다.
             if (held.TryGetComponent<TrayNest>(out var handNest) && handNest.StacksInHand && look.Nest != null && look.Nest.GetComponent<Item>().Data == held.Data)
@@ -1333,7 +1333,7 @@ namespace Dosirak.Player
             }
 
             var held = HeldWhole;
-            if (HoldsPile(held)) return PlanPlaceStack(look, held, out label);
+            if (HoldsPile(held)) return PlanLoadPile(look, held, out label) ?? PlanPlaceStack(look, held, out label);
             // 튀긴 치킨이 든 트레이나 바구니로 슬라이서를 보면 빈자리만큼 한꺼번에 넣는다.
             if (look.Receiver is IMachineInput feeder && held.TryGetComponent<PieceContainer>(out var feed) && feed.Last != null && feeder.CanReceive(feed.Last))
             {
@@ -1483,6 +1483,21 @@ namespace Dosirak.Player
 
         // 든 것이 겹친 트레이 더미인지. 더미째로는 다른 더미에 겹치거나 면에 내려놓기만 하고, 워머 칸, 슬라이서, 홈에는 하나씩 빼서 넣는다.
         private static bool IsTrayStack(Item held) => held.TryGetComponent<TrayNest>(out var nest) && nest.HasUpper;
+
+        // 쌓아 든 단체 도시락 박스는 봉고에 한꺼번에 싣는다.
+        private Action PlanLoadPile(Look look, Item held, out string label)
+        {
+            label = "";
+            if (!(look.Receiver is ShopVan || look.Receiver is VanCargo) || !look.Receiver.CanReceive(held)) return null;
+            label = ReceiveLabel(look.Receiver);
+            var into = look.Receiver;
+            if (into is IMachineInput slotInput && slotInput.TryGetPreviewPose(held, out var slotPose)) PreviewAtSlot(held, slotPose);
+            return () =>
+            {
+                HeldWhole = null;
+                Put(into, held);
+            };
+        }
 
         private Action PlanPlaceStack(Look look, Item held, out string label)
         {

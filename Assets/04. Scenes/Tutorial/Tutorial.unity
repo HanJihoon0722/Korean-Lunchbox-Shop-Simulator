@@ -10907,6 +10907,7 @@ GameObject:
   m_Component:
   - component: {fileID: 303581833}
   - component: {fileID: 303581834}
+  - component: {fileID: 303581835}
   m_Layer: 0
   m_Name: "\uBC30\uB2EC \uC2A4\uCFE0\uD130 \uAE38"
   m_TagString: Untagged
@@ -10989,6 +10990,22 @@ MonoBehaviour:
   maxWait: 25
   nearestStart: 4
   hiddenMargin: 0.1
+--- !u!114 &303581835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303581832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f81f36d5f1680224aa7d244f72cf0eee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Orders.RiderWarmup
+  flow: {fileID: 11400000, guid: 81e17e2ea24f9be4eb79c0a575da048c, type: 2}
+  cam: {fileID: 1030896617}
+  frames: 4
+  offset: {x: 9, y: 2.5}
 --- !u!1 &307197848
 GameObject:
   m_ObjectHideFlags: 0
@@ -61892,6 +61909,7 @@ MonoBehaviour:
   story: {fileID: 1175384984}
   cargo: {fileID: 1422113099}
   arrivePoint: {fileID: 1739443958}
+  departSound: {fileID: 11400000, guid: 31c8b580813606648a9138e5eef68d63, type: 2}
   references:
     version: 2
     RefIds: []

@@ -57,6 +57,8 @@ namespace Dosirak.Orders
 
         private readonly List<GameObject> rows = new List<GameObject>();
         private ShopVan van;
+        // 가게에서 퇴근하는 길인지. 배달을 마치고 정산할 때는 차 소리를 내지 않는다.
+        private bool fromShop;
         private System.Action confirmed;
         private bool endsDemo;
 
@@ -81,6 +83,7 @@ namespace Dosirak.Orders
         public void BeginStory(ShopVan from, StoryOrderData story, int missing)
         {
             if (Busy) return;
+            fromShop = false;
             van = from;
             Hold();
             endsDemo = data.Demo;
@@ -90,6 +93,7 @@ namespace Dosirak.Orders
         public void Begin(ShopVan from)
         {
             if (Busy) return;
+            fromShop = true;
             van = from;
             if (day.Over || SkipWarning)
             {
@@ -175,6 +179,7 @@ namespace Dosirak.Orders
             controller.MenuOpen = false;
             controller.Frozen = true;
             fade.blocksRaycasts = true;
+            if (fromShop) van.PlayDepart();
             yield return Fade(0f, 1f);
             summaryPanel.SetActive(false);
             if (receipt != null) receipt.Hide();

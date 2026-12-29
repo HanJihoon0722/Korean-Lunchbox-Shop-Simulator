@@ -321,7 +321,8 @@ namespace Dosirak.Cooking
             {
                 sheet.AddRow(kinds[i].Icon, kinds[i].DisplayName, showCapacity ? $"{counts[i]}/{CapacityFor(kinds[i])}" : $"x{counts[i]}");
             }
-            if (!withState) return;
+            // 뜯기 전 통조림(햄 캔)은 익히거나 데우는 것이 아니라서 내용물 이름만 보인다.
+            if (!withState || keepsFresh) return;
 
             Item coldest = null;
             var same = true;

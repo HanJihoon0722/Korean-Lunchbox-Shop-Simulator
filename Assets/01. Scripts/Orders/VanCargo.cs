@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Placement;
 using Dosirak.Player;
 using UnityEngine;
 
@@ -43,10 +44,31 @@ namespace Dosirak.Orders
             return count;
         }
 
-        public bool CanReceive(Item item) =>
-            story.IsDeliveryDay && !settlement.Busy && CountIn(item, story.Active.Menu) > 0 && FreeSlot(Rows(item)) >= 0;
+        public bool CanReceive(Item item)
+        {
+            if (!story.IsDeliveryDay || settlement.Busy || CountIn(item, story.Active.Menu) <= 0 || FreeSlot(Rows(item)) < 0) return false;
+            // 쌓아 든 것 중에 빈 박스나 다른 물건이 있으면 싣지 않는다.
+            if (item.TryGetComponent<StackTop>(out var stack))
+                foreach (var rider in stack.Riders)
+                    if (rider != null && (!rider.TryGetComponent<Item>(out var on) || CountIn(on, story.Active.Menu) <= 0)) return false;
+            return true;
+        }
 
+        // 쌓아 든 박스는 위에 얹힌 것까지 차례로 싣는다.
         public void Receive(Item item)
+        {
+            var riders = new List<Item>();
+            if (item.TryGetComponent<StackTop>(out var stack))
+            {
+                foreach (var rider in stack.Riders)
+                    if (rider != null && rider.TryGetComponent<Item>(out var on)) riders.Add(on);
+                stack.Drop();
+            }
+            Load(item);
+            foreach (var rider in riders) Load(rider);
+        }
+
+        private void Load(Item item)
         {
             var rows = Rows(item);
             var slot = FreeSlot(rows);
@@ -69,12 +91,13 @@ namespace Dosirak.Orders
 
         public Item Unload() => null;
 
-        // 배달할 곳에 들고 들어갈 봉투 하나. 마지막에 실은 것을 꺼낸다.
-        public Item TakeLast()
+        // 배달할 곳에 들고 들어갈 것 하나. 주문한 메뉴가 가장 많이 든 것(가득 찬 단체 도시락 박스)을 꺼낸다.
+        public Item TakeFullest(MenuData menu)
         {
+            Item best = null;
             for (var i = Loads.Length - 1; i >= 0; i--)
-                if (IsLoaded(i)) return Loads[i];
-            return null;
+                if (IsLoaded(i) && (best == null || CountIn(Loads[i], menu) > CountIn(best, menu))) best = Loads[i];
+            return best;
         }
 
         // 배달을 마치면 실었던 봉투를 모두 없앤다.

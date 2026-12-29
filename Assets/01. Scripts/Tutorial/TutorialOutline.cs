@@ -32,13 +32,17 @@ namespace Dosirak.Tutorial
             for (var i = 0; i < blocks.Length; i++) blocks[i] = new MaterialPropertyBlock();
         }
 
-        // 물건 자신의 메시만 모은다. 안에 담긴 물건(Item)은 뺀다.
-        public void Add(GameObject target, bool pulse = false)
+        // 물건 자신의 메시만 모은다. 안에 담긴 물건(Item)은 뺀다. pile이면 위에 겹친 것까지 더미 전체를 모은다.
+        public void Add(GameObject target, bool pulse = false, bool pile = false)
         {
             pulsing = pulse;
             var filters = new List<MeshFilter>(target.GetComponentsInChildren<MeshFilter>());
             var own = target.GetComponent<Item>();
-            filters.RemoveAll(f => f.GetComponentInParent<Item>(true) != own);
+            filters.RemoveAll(f =>
+            {
+                var item = f.GetComponentInParent<Item>(true);
+                return item != own && !(pile && item.TryGetComponent<TrayNest>(out var nest) && nest.BottomItem == own);
+            });
             targets[target] = filters;
             foreach (var skin in target.GetComponentsInChildren<SkinnedMeshRenderer>()) skins.Add((skin, new Mesh()));
         }

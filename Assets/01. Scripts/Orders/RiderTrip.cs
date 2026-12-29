@@ -49,6 +49,8 @@ namespace Dosirak.Orders
         // 봉투를 받은 뒤 걸어갈 자리.
         public Vector3 ReturnSpot => hand != null && hand.HasBag ? LoadSpot : MountSpot;
 
+        public RiderScooter ScooterPrefab => scooterPrefab;
+
         public bool WorksFor(int appIndex) => app < 0 || app == appIndex;
 
         // 스쿠터는 늘 도로를 따라(+z가 가는 쪽) 서고, 오른쪽이 인도다.

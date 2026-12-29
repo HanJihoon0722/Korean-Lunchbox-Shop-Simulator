@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5903637709067919702}
   - component: {fileID: 8251433425385468304}
   - component: {fileID: 5223408109113234751}
+  - component: {fileID: 7720919318154425732}
   m_Layer: 0
   m_Name: P_Pack_GroupBox
   m_TagString: Untagged
@@ -71,7 +72,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: a193377f31a0bc7418cb185ed99e84f0, type: 2}
   visual: {fileID: 4521306982137825005}
   keepBox: 0
-  holdOffset: {x: -0.2, y: -0.2, z: 0.2}
+  holdOffset: {x: -0.2, y: -0.35, z: 0.2}
   holdYaw: 0
   holdPitch: 0
   single: 1
@@ -100,6 +101,24 @@ MonoBehaviour:
   cells: {x: 5, y: 2, z: 2}
   cellSize: {x: 0.136, y: 0.092, z: 0.136}
   floorY: 0.006
+--- !u!114 &7720919318154425732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2686004014739303183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bae41be25dc2d944da83a52f1389df54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.StackTop
+  riderHeight: 1.5
+  riderTolerance: 0.01
+  holdOffset: {x: -0.2, y: -0.56, z: 0.25}
+  surface: {fileID: 0}
+  group: 3
+  snapShare: 1
 --- !u!1 &6203716521447670316
 GameObject:
   m_ObjectHideFlags: 0

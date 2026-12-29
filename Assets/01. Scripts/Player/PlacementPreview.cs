@@ -193,6 +193,8 @@ namespace Dosirak.Player
             m.SetFloat("_AlphaClip", 0f);
             m.SetFloat("_AlphaToMask", 0f);
             m.DisableKeyword("_ALPHATEST_ON");
+            // 투명 재질에서는 텍스처 알파가 투명도라 매끄러움으로 읽지 않는다(URP의 규칙과 같다).
+            m.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent;
             m.SetShaderPassEnabled("DepthOnly", false);

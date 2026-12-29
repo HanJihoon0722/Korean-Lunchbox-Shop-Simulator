@@ -21,9 +21,11 @@ namespace Dosirak.Tutorial
         [SerializeField] private float potHeight = 0.2f;
 
         private readonly Goal[] goals = new Goal[4];
+        // 내솥을 가득 채우도록 이끄는지(단체 배달날).
+        private bool full;
 
         // 물을 받기 시작하면 쌀을 더 넣지 못하므로, 적게 부었어도 부은 것으로 보고 넘어간다.
-        private bool Poured => pot.Grams >= goalGrams || pot.Water > 0f || pot.Cooked;
+        private bool Poured => (full ? pot.Room <= 0 : pot.Grams >= goalGrams) || pot.Water > 0f || pot.Cooked;
         private bool Watered => pot.ReadyToCook || pot.Cooked;
         private bool InCooker => pot.transform.IsChildOf(cooker.transform);
 
@@ -50,6 +52,14 @@ namespace Dosirak.Tutorial
             else GuideCook();
         }
 
+        // 단체 배달날. 내솥이 가득 찰 때까지 쌀을 더 부으라고 한다.
+        public void CheckFull()
+        {
+            full = true;
+            Check();
+            full = false;
+        }
+
         // 든 쌀(포대나 쌀이 담긴 되박)이 있으면 내솥을, 없으면 가져올 포대를 가리킨다.
         private void GuidePour()
         {
@@ -60,7 +70,7 @@ namespace Dosirak.Tutorial
             {
                 var stock = FindRice(out var scooping);
                 if (stock == null) MarkBuy(sackItem);
-                else if (Held(stock)) Mark(pot.transform, Loc.Get("tutorial.rice.pour"), potHeight);
+                else if (Held(stock)) Mark(pot.transform, full ? Loc.Get("story.guide.pour", pot.Grams.ToString("N0"), (pot.Grams + pot.Room).ToString("N0")) : Loc.Get("tutorial.rice.pour"), potHeight);
                 else
                 {
                     Mark(stock.transform, Loc.Get(scooping ? "tutorial.rice.scoop" : "tutorial.rice.bringSack"), potHeight);

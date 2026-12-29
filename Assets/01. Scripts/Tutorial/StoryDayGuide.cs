@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Orders;
+using Dosirak.Placement;
 using Dosirak.Player;
 using Dosirak.Shop;
 using Dosirak.Texts;
@@ -67,6 +68,8 @@ namespace Dosirak.Tutorial
         private Transform shownMark;
         private string shownText;
         private GameObject shownFetch;
+        // 외곽선을 그린 더미의 개수. 하나씩 집어 가면 다시 그린다.
+        private int shownPile;
         private int shownState;
 
         private ItemData SlicedKind => chickenItem.FillKind.SlicedResult;
@@ -136,11 +139,13 @@ namespace Dosirak.Tutorial
                 if (shownMark != null) marker.Show(shownMark, shownText, MarkHeight);
                 else marker.Hide();
             }
-            if (Fetch != shownFetch)
+            var pile = Fetch != null && Fetch.TryGetComponent<TrayNest>(out var nest) ? nest.StackCount : 0;
+            if (Fetch != shownFetch || pile != shownPile)
             {
                 outline.Clear();
                 shownFetch = Fetch;
-                if (shownFetch != null) outline.Add(shownFetch);
+                shownPile = pile;
+                if (shownFetch != null) outline.Add(shownFetch, false, true);
             }
             var left = new Dictionary<ShopItemData, int>();
             if (ToBuy != null) left[ToBuy] = ToBuy == boxItem ? BoxesNeeded - boxesHad : 1;
@@ -180,8 +185,8 @@ namespace Dosirak.Tutorial
             {
                 if (!b.HasRice)
                 {
-                    // 손에 든 것, 밖에 놓인 것, 상자 안의 것 순으로 고른다.
-                    if (empty == null || Rank(b) > Rank(empty)) empty = b;
+                    // 밖에 놓인 것, 상자 안의 것, 손에 든 것 순으로, 그중 가장 높은 더미를 고른다.
+                    if (empty == null || Rank(b) > Rank(empty) || (Rank(b) == Rank(empty) && Piled(b) > Piled(empty))) empty = b;
                     continue;
                 }
                 riced++;
@@ -198,7 +203,9 @@ namespace Dosirak.Tutorial
             }
         }
 
-        private int Rank(RiceBowl b) => Held(b) ? 2 : b.GetComponentInParent<CardboardBox>() == null ? 1 : 0;
+        private int Rank(RiceBowl b) => Held(b) ? 0 : b.GetComponentInParent<CardboardBox>() == null ? 2 : 1;
+
+        private static int Piled(RiceBowl b) => b.TryGetComponent<TrayNest>(out var nest) ? nest.StackCount : 1;
 
         // 아직 싣지 않은 박스 중 가득 찼거나, 남은 것을 모두 담아 이제 실으면 되는 것.
         private GroupBox ReadyBox()
@@ -223,10 +230,12 @@ namespace Dosirak.Tutorial
         private void GuideRice()
         {
             var held = interactor.HeldWhole != null && interactor.HeldWhole.TryGetComponent<TrayNest>(out var nest) ? nest.TopItem.GetComponent<RiceBowl>() : null;
+            // 하나만 들었으면 아직 더미를 든 것이 아니다. 놓인 더미가 있으면 그것을 계속 가리킨다.
+            if (held != null && !held.HasRice && Piled(held) < 2 && empty != null && !Held(empty) && Piled(empty) > 1) held = null;
             if (held != null && held.HasRice) Mark(table, Loc.Get("story.guide.putBowl"), tableHeight);
             else if (!pot.Cooked)
             {
-                rice.Check();
+                rice.CheckFull();
                 MarkLike(rice);
             }
             else if (held != null) Mark(cooker.transform, Loc.Get(cooker.LidOpen ? "story.guide.scoop" : "tutorial.rice.openLid"), cookerHeight);
@@ -234,7 +243,9 @@ namespace Dosirak.Tutorial
             else
             {
                 var stack = empty.TryGetComponent<TrayNest>(out var pile) ? pile.BottomItem : empty.GetComponent<Item>();
-                var place = Place(stack);
+                // 열린 상자에 든 더미는 상자가 아니라 더미를 가리킨다.
+                var box = stack.GetComponentInParent<CardboardBox>();
+                var place = box != null && box.IsOpen ? stack.gameObject : Place(stack);
                 Mark(place.transform, Loc.Get("story.guide.takeBowls"), itemHeight);
                 SetFetch(place);
             }
@@ -264,10 +275,12 @@ namespace Dosirak.Tutorial
         // 박스를 통째로 든 채 완성한 도시락을 왼쪽 클릭하면 하나씩 담긴다.
         private void GuidePack()
         {
-            var box = boxes.Find(b => !b.IsFull && !b.transform.IsChildOf(van));
+            // 위에 다른 박스가 얹힌 것은 채울 수 없다.
+            var open = boxes.FindAll(b => !b.IsFull && !b.transform.IsChildOf(van) && !b.GetComponent<StackTop>().Loaded);
+            var box = open.Find(b => Held(b)) ?? open.Find(b => true);
             if (box == null) return;
             if (Held(loose)) Mark(box.transform, Loc.Get("story.guide.putBox"), boxHeight);
-            else if (boxes.Exists(b => Held(b)))
+            else if (Held(box))
             {
                 Mark(loose.transform, Loc.Get("story.guide.fillBox"), itemHeight);
                 SetFetch(loose.gameObject);

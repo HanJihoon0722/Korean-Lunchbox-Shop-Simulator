@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ef425d106ff4ed499ef04b03cbd099b, type: 3}
   m_Name: SD_Fire_Loop
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.SoundData
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 4b5a9d7fb372da045b70fcab4fcf7117, type: 3}
   volume: 0.8
   pitch: {x: 1, y: 1}
+  delay: 0
   group: {fileID: 4282059970144892743, guid: d33d189b51ca0ed46a8a9c22fbff7372, type: 2}
   distance: {x: 2, y: 20}

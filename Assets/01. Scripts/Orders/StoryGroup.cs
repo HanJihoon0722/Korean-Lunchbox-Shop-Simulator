@@ -106,11 +106,11 @@ namespace Dosirak.Orders
             if (!IsDeliveryDay || settlement.Busy || trip.Away || Loaded == 0 || !HandsFree) return;
             if (Missing == 0)
             {
-                Arrive(van, Loaded, cargo.TakeLast());
+                Arrive(van, Loaded, cargo.TakeFullest(Active.Menu));
                 return;
             }
             settlement.Ask(Loc.Get("story.shortWarning", Active.Menu.DisplayName, Active.Count, Loaded, Missing, Active.FailPenalty.ToString("0.0")),
-                Loc.Get("story.departAnyway"), () => Arrive(van, Loaded, cargo.TakeLast()));
+                Loc.Get("story.departAnyway"), () => Arrive(van, Loaded, cargo.TakeFullest(Active.Menu)));
         }
 
         // 개발자 패널용. 다 실은 것으로 치고 bag을 들려 바로 건물로 보낸다. 받은 주문이 없으면 다음 스토리를, 다 끝났으면 마지막 스토리를 다시 받는다.
@@ -149,6 +149,7 @@ namespace Dosirak.Orders
             var story = Active;
             var missing = Mathf.Max(0, story.Count - loaded);
             var delivered = Mathf.Min(loaded, story.Count);
+            van.PlayDepart();
             trip.Go(story, bag, () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
             {
                 Finish(story, delivered, missing);
