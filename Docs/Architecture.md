@@ -551,7 +551,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 
 ## 7. 폰트
 
-- 모든 글씨는 배민 주아체(`Assets/08. Fonts/BMJUA_ttf.ttf`)를 쓴다. 가게 앞 거리와 학원 상가의 간판만 예외로 검은고딕, 도현체, 나눔붓, 나눔명조를 섞는다. 학원 상가에는 구기, 연성, 독도, 송명, 큐트폰트, 개구도 쓴다. 이 글꼴들은 `ArtSource/Fonts`에 라이선스(OFL)와 함께 두고, 게임에는 그림과 모델로만 들어간다. 전화 예약 메모지의 손글씨와 정산 영수증의 흑자, 적자 도장도 예외로 나눔붓(`Assets/08. Fonts/NanumBrushScript_SDF.asset`)을 쓴다.
+- 모든 글씨는 배민 주아체(`Assets/08. Fonts/BMJUA_ttf.ttf`)를 쓴다. 가게 앞 거리와 학원 상가의 간판만 예외로 검은고딕, 도현체, 나눔붓, 나눔명조를 섞는다. 학원 상가에는 구기, 연성, 독도, 송명, 큐트폰트, 개구도 쓴다. 이 글꼴들은 `ArtSource/Fonts`에 라이선스(OFL)와 함께 두고, 게임에는 그림과 모델로만 들어간다. 전화 예약 메모지의 손글씨와 정산 영수증의 흑자, 적자 도장도 예외로 나눔붓(`Assets/08. Fonts/NanumBrushScript_SDF.asset`)을 쓴다. 메인 화면 로고도 예외로 개구체를 쓴다.
 - TextMeshPro용 동적 폰트 에셋은 `Assets/08. Fonts/BMJUA_SDF.asset`이다. 아틀라스 채우기 모드는 Dynamic이라 처음 쓰는 글자를 그때 아틀라스에 추가한다. 빌드할 때는 동적으로 추가된 글자를 비운다.
 - `TMP Settings`의 기본 폰트를 이 에셋으로 지정했다. 새 TMP 텍스트는 따로 고르지 않아도 이 폰트가 된다.
 - IMGUI는 TMP 에셋을 쓸 수 없어서, PoC HUD는 같은 TTF를 `Font`로 직접 받는다.
@@ -670,7 +670,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **되묻는 버튼.** 한 번 더 눌러야 하는 버튼(저장 삭제, 메인 메뉴, 게임 종료)에는 `AskButton`을 붙인다. `Asked`를 켜면 빨간색 한 벌(평소, 마우스 올림, 누름)로 바뀐다. 메뉴의 버튼은 `Navigation`을 `None`으로 둔다. 그러지 않으면 한 번 누른 버튼이 선택된 채로 남아 마우스를 올려도 색이 바뀌지 않는다.
 
-**로고.** `ArtSource/UI/_title_logo.py`가 `T_UI_TitleLogo`를 만든다.
+**로고.** `ArtSource/UI/_title_logo.py`가 `T_UI_TitleLogo`를 만든다. 글꼴은 `ArtSource/Fonts/Gaegu-Bold.ttf`이고, 글자가 그림에 구워지므로 게임에 글꼴을 넣지 않는다.
 
 ---
 

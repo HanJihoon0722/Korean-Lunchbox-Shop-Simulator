@@ -1,11 +1,11 @@
-# 메인 화면 게임 로고(Korean Lunchbox Shop Simulator)를 주아체 글자와 게임 안 도시락 그림(TitleLunchbox.png)으로 만드는 스크립트. 첫 인자는 저장할 파일이다
+# 메인 화면 게임 로고(Korean Lunchbox Shop Simulator)를 개구체 손글씨와 게임 안 도시락 그림(TitleLunchbox.png)으로 만드는 스크립트. 첫 인자는 저장할 파일이다
 import math, os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../..")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Assets/05. Art/UI/T_UI_TitleLogo.png")
 W, H = 2700, 1360
-INK, CREAM, YELLOW, ORANGE = (58, 30, 18), (255, 249, 232), (255, 212, 58), (244, 138, 40)
-FONT = os.path.join(ROOT, "Assets/08. Fonts/BMJUA_ttf.ttf")
+NAVY, SIDE, CREAM, ORANGE = (28, 40, 78), (14, 21, 46), (252, 244, 226), (255, 170, 60)
+FONT = os.path.join(ROOT, "ArtSource/Fonts/Gaegu-Bold.ttf")
 
 def letters(text, size, center, spacing, arc, tilt):
     """글자마다 자리와 기울기를 조금씩 달리해 통통 튀게 놓은 글자 모양(마스크)"""
@@ -29,19 +29,19 @@ def grow(mask, r):
             a = math.radians(i * 5); out = ImageChops.lighter(out, shift(mask, round(k * math.cos(a)), round(k * math.sin(a))))
     return out
 
-def gradient(top, bottom, y0, y1):
-    g = Image.new("RGB", (1, H)); px = g.load()
-    for y in range(H):
-        t = min(1, max(0, (y - y0) / (y1 - y0))); px[0, y] = tuple(round(a + (b - a) * t) for a, b in zip(top, bottom))
-    return g.resize((W, H))
-
 def shift(mask, dx, dy):
     out = Image.new("L", mask.size, 0); out.paste(mask, (dx, dy)); return out
 
+def row(text, width, center, gap, arc, tilt, bold):
+    """줄 너비에 맞춰 글자 크기를 정하고, 가는 손글씨를 bold픽셀만큼 굵게 한다"""
+    font = ImageFont.truetype(FONT, 400); size = round(400 * (width - gap * len(text)) / sum(font.getlength(c) for c in text))
+    m = letters(text, size, center, gap, arc, tilt); b = m.getbbox()
+    return grow(shift(m, 0, round(center[1] + arc * .35 - (b[1] + b[3]) / 2)), bold)
+
 rows = [
-    (letters("KOREAN", 330, (900, 320), 6, 26, 5), gradient(CREAM, (255, 236, 196), 150, 440)),
-    (letters("LUNCHBOX", 500, (1350, 715), 2, 40, 7), gradient((255, 226, 92), ORANGE, 500, 960)),
-    (letters("SHOP SIMULATOR", 236, (1350, 1085), 8, 34, 6), gradient(CREAM, (255, 236, 196), 985, 1195)),
+    (row("KOREAN", 1290, (900, 320), 10, 26, 2, 10), CREAM),
+    (row("LUNCHBOX", 2470, (1350, 715), 8, 40, 2.8, 15), ORANGE),
+    (row("SHOP SIMULATOR", 2080, (1350, 1085), 12, 34, 2.4, 7), CREAM),
 ]
 box = Image.open(os.path.join(HERE, "TitleLunchbox.png")).convert("RGBA")
 a = box.split()[3]; tone = [round(255 * min(.95, (v / 255) ** .8 * .95)) for v in range(256)]  # 밥이 하얗게 날아가지 않게 밝은 곳을 누르고 어두운 곳을 올린다
@@ -57,20 +57,13 @@ for x0, y0, x1, y1 in ((1970, 340, 2370, 50), (2010, 380, 2415, 115)):
 
 whole = ImageChops.lighter(plate.split()[3], sticks)
 for mask, _ in rows: whole = ImageChops.lighter(whole, mask)
-outline = grow(whole, 40); side = outline
-for i in range(1, 6): side = ImageChops.lighter(side, shift(outline, 0, i * 5))  # 아래로 두툼한 두께
-out = Image.new("RGBA", (W, H), INK + (0,))
-shadow = shift(side, 0, 20).filter(ImageFilter.GaussianBlur(16)).point(lambda v: v * .45)
-out.putalpha(shadow)
+outline = grow(whole, 32); side = outline
+for i in range(1, 6): side = ImageChops.lighter(side, shift(outline, 0, i * 4))  # 아래로 두툼한 두께
+out = Image.new("RGBA", (W, H), NAVY + (0,))
 def paint(color, mask):
-    layer = color.convert("RGBA") if isinstance(color, Image.Image) else Image.new("RGBA", (W, H), color + (255,))
-    layer.putalpha(mask); out.alpha_composite(layer)
-paint((34, 16, 10), side); paint(INK, outline)
+    layer = Image.new("RGBA", (W, H), color + (255,)); layer.putalpha(mask); out.alpha_composite(layer)
+paint(SIDE, side); paint(NAVY, outline)
 paint((214, 160, 96), sticks); out.alpha_composite(plate)
 for mask, color in rows:
-    paint(INK, grow(mask, 22))
-    paint((176, 82, 20) if color is rows[1][1] else (206, 160, 104), shift(mask, 0, 10))
-    paint(color, mask)
-    shine = ImageChops.subtract(mask, shift(mask, 0, 12)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: v * .75)
-    paint((255, 255, 255), shine)
+    paint(NAVY, grow(mask, 20)); paint(color, mask)
 box = out.getbbox(); out = out.crop(box); out = out.resize((1600, round(1600 * out.height / out.width)), Image.LANCZOS); out.save(OUT); print(out.size)
