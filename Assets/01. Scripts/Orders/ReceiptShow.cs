@@ -45,11 +45,16 @@ namespace Dosirak.Orders
         [SerializeField] private float stampSeconds = 0.18f;
         [Tooltip("찍히기 직전의 크기 배율. 여기서 1로 줄며 찍힌다.")]
         [SerializeField] private float stampFrom = 2.2f;
+        [SerializeField] private SoundData stampSound;
+        [Tooltip("도장이 닿기 몇 초 전에 소리를 트는지. 소리가 스피커로 나오기까지 걸리는 시간을 메운다.")]
+        [SerializeField] private float stampSoundLead = 0.03f;
 
         [Header("그다음")]
         [SerializeField] private UnlockBoard unlocks;
         [Tooltip("영수증 맨 아래에 인쇄된 \"다음 날로\" 버튼. 영수증과 함께 뽑혀 나오고, 도장까지 찍힌 뒤에 눌린다.")]
         [SerializeField] private CanvasGroup next;
+
+        private AudioSource stampSource;
 
         // 정산 창이 켜진 다음에 부른다. story는 그날 배달한 스토리 단체이고 없으면 null이다.
         public void Play(int profit, StoryOrderData story, int missing)
@@ -89,6 +94,17 @@ namespace Dosirak.Orders
             foreach (var group in hidden) group.alpha = 1f - amount;
         }
 
+        // 화면에서 나는 소리라 거리와 상관없이 들린다.
+        private void PlayStamp()
+        {
+            if (stampSound == null || stampSound.IsEmpty) return;
+            if (stampSource == null) stampSource = gameObject.AddComponent<AudioSource>();
+            stampSound.Setup(stampSource);
+            stampSource.spatialBlend = 0f;
+            stampSource.volume = stampSound.Volume;
+            stampSource.Play();
+        }
+
         // 배속과 상관없이 같은 빠르기로 움직인다.
         private IEnumerator Run(bool stamped)
         {
@@ -116,14 +132,21 @@ namespace Dosirak.Orders
             paper.anchoredPosition = Vector2.zero;
             if (stamped)
             {
+                var sounded = false;
                 for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime / stampSeconds)
                 {
+                    if (!sounded && (1f - t) * stampSeconds <= stampSoundLead)
+                    {
+                        sounded = true;
+                        PlayStamp();
+                    }
                     stamp.alpha = t;
                     stamp.transform.localScale = Vector3.one * Mathf.Lerp(stampFrom, 1f, t * t);
                     yield return null;
                 }
                 stamp.alpha = 1f;
                 stamp.transform.localScale = Vector3.one;
+                if (!sounded) PlayStamp();
             }
             next.interactable = true;
             yield return unlocks.Reveal();
