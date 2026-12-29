@@ -286,6 +286,10 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 
 - 바르는 단위는 벽 한쪽 면 전체, 또는 바닥 전체다(GDD 7장).
 - 바를 수 있는 바닥과 벽 상자에 `FinishSurface`(MonoBehaviour)를 붙인다. `FinishTarget`(바닥, 벽)을 가진다.
+- 처음 마감은 셰이더 `Dosirak/RoomFinish`(`SH_RoomFinish`)를 쓰는 재질 셋(`M_Room_Floor`, `M_Room_Wall`, `M_Room_Ceiling`)이다. 바닥, 왼 벽, 오른 벽, 천장은 주방과 카운터가 한 상자로 이어져 있어, 셰이더가 월드 z(`_Boundary`의 x, 칸막이 벽 가운데인 5m)를 경계로 주방 무늬(`_MapA`)와 카운터 무늬(`_MapB`)를 나눠 그린다. 그래서 상자와 충돌체를 쪼개지 않는다.
+  - 무늬는 월드 좌표(m)로 이어지고, 한 장의 크기는 `_SizeA`, `_SizeB`다. 칸막이 벽 두께만큼의 바닥은 문턱 색(`_SillColor`)으로 칠한다. 칸막이 벽을 옮기면 `_Boundary`도 함께 맞춘다. 나무 살처럼 촘촘한 줄무늬는 비스듬히 볼 때 물결무늬가 생겨 `_SoftB`(지금 2)로 멀리서 흐린다.
+  - 무늬 그림(`Assets/05. Art/Models/Shell/T_Room_*`)은 `ArtSource/Blend/Environment/_room_textures.py`가 그린다. 색 그림의 알파는 매끄러움이다.
+  - 문틀은 `SM_Env_ShopDoorFrame`(`build_shop_doorframe.py`)이고 충돌체가 없다. 씬의 `가게/주방 문틀`이다.
   - 메시는 면마다 머티리얼 슬롯이 나뉜 상자 `SM_Shell_FaceCube`(`Assets/05. Art/Models/Shell/`)다. 슬롯 순서는 +X, -X, +Y, -Y, +Z, -Z이고, 바르면 그 면의 슬롯만 `FinishData.Material`로 바꾼다.
   - 바닥은 윗면만, 벽은 옆면(앞뒤좌우)만 바른다. 벽의 바깥 면도 바를 수 있다.
 - 한 면은 같은 종류의 `FinishSurface` 면 중 법선이 같고 같은 평면(오차 `planeTolerance`)에 있는 면을 모두 모은 것이다. 문과 창구로 나뉜 벽 조각도 한 면이 된다. 나중에 가벽도 `FinishSurface`를 붙이면 따로 손대지 않아도 바를 수 있는 면이 된다.
