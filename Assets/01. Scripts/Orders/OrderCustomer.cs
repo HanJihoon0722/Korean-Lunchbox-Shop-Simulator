@@ -296,6 +296,8 @@ namespace Dosirak.Orders
                 case Phase.Turning:
                     if (TurnTo(counterFacing))
                     {
+                        // 앞 자리로 옮겨 다시 설 때는 울리지 않는다.
+                        if (!counting && !IsDelivery && flow.ArriveSound != null) flow.ArriveSound.Play(transform.position);
                         counting = true;
                         phase = Phase.Waiting;
                         SetMoving(false);

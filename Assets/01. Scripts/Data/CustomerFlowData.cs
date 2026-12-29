@@ -126,6 +126,8 @@ namespace Dosirak.Data
         [SerializeField] private float approachDepth = 2.5f;
         [Tooltip("떠날 때 곡선 조절점을 나가는 쪽으로 이만큼(m) 비킨다. 뒷줄 손님을 뚫고 지나가지 않게 한다.")]
         [SerializeField] private float leaveSideStep = 1f;
+        [Tooltip("포장 손님이 처음 카운터에 서서 주문할 때 한 번 나는 소리. 배달 기사는 내지 않는다. 비우면 없다.")]
+        [SerializeField] private SoundData arriveSound;
 
         [Header("몸")]
         [Tooltip("봉투를 건넬 때 조준되는 충돌 캡슐 높이(m).")]
@@ -158,6 +160,7 @@ namespace Dosirak.Data
         public float BodyHeight => bodyHeight;
         public float BodyRadius => bodyRadius;
         public float PanelHeight => panelHeight;
+        public SoundData ArriveSound => arriveSound;
 
         public float GroupChance => groupChance;
         public float GroupChanceStep => groupChanceStep;
