@@ -141,8 +141,10 @@ def floorwin(M, L, z, st, fr, rng, stripe=None, seg=False):  # 한 층의 창. �
             e = a + rng.random() * max(.05, b - a - .9)
             if not any(e < u1 and e + .9 > u0 and z0 - .95 < v1 and z0 - .15 > v0 for u0, u1, v0, v1 in M.busy): aircon(M, e, z0 - .83)
 
-def sidewall(M, L, T, floors, rng, win=True, signs=(), pipe=True):
-    M.wall(0, L, 0, T); M.grime(0, L, 0, 1.1, "splash"); M.grime(0, L * .5, T - 2.6, T, "long"); M.grime(L * .5, L, T - 2.2, T, "long")
+def sidewall(M, L, T, floors, rng, win=True, signs=(), pipe=True, door=None):  # door는 문 구멍 (시작, 끝, 높이). 문과 안쪽 방은 build_den.py가 만든다
+    if door: a, b, h = door; M.wall(0, a, 0, T); M.wall(b, L, 0, T); M.wall(a, b, h, T); M.grime(0, a - .08, 0, 1.1, "splash"); M.grime(b + .08, L, 0, 1.1, "splash")
+    else: M.wall(0, L, 0, T); M.grime(0, L, 0, 1.1, "splash")
+    M.grime(0, L * .5, T - 2.6, T, "long"); M.grime(L * .5, L, T - 2.2, T, "long")
     if win:
         for f in range(floors):
             z = (G + (f - 1) * FL if f else 0) + 1.1
@@ -212,7 +214,7 @@ def building(b, mats, scene):
         M.at(); cornersign(M, b["shops"][-1], W, r); L = D - r; M.at(w, r, 0, 1); M.wall(0, L, 0, G); M.grime(0, L, 0, 1.1, "splash"); M.box(1, 2.1, -.04, 0, 0, 2.2, FRAME, "bd")
         for f in range(floors - 1): floorwin(M, L, G + f * FL, st, fr, rng, stripe)
         M.wall(0, L, H, T); M.box(0, L, -.07, .2, T, T + .1, CONC, "bd")
-    else: L = bk(sr, D); M.at(w, 0, sr / L, D / L); sidewall(M, L, T, floors, rng, bool(b.get("sideR")), b.get("sgR", ()), bool(b.get("sideR"))); M.box(.02, L - .02, -.05, .2, T, T + .096, CONC, "bd")
+    else: L = bk(sr, D); M.at(w, 0, sr / L, D / L); sidewall(M, L, T, floors, rng, bool(b.get("sideR")), b.get("sgR", ()), bool(b.get("sideR")), b.get("doorR")); M.box(.02, L - .02, -.05, .2, T, T + .096, CONC, "bd")
     L = bk(sl, D); M.at(*bl, -sl / L, -D / L); sidewall(M, L, T, floors, rng, bool(b.get("sideL")), b.get("sgL", ()), bool(b.get("sideL"))); M.box(.02, L - .02, -.05, .2, T, T + .096, CONC, "bd"); M.at()
     M.quad([(*br, 0), (*bl, 0), (*bl, T), (*br, T)], [(p / 4, q / 4) for p, q in ((0, 0), (w, 0), (w, T), (0, T))], WALL); M.quad([(0, 0, T), (W, 0, T), (w, r, T), (*br, T), (*bl, T)] if r else [(0, 0, T), (w, 0, T), (*br, T), (*bl, T)], swatch(ROOF) * 2)
     if floors > 1: c = (w + sl * .5 + sr * .5) / 2; q = min(1.5, w * .18); M.box(c, c + 2 * q, 4.5, 7.5, T, T + 2.6, None, "d"); M.box(c - .1, c + 2 * q + .1, 4.4, 7.6, T + 2.6, T + 2.72, CONC); M.tube(c - 1.4, 5.5, T, T + 1.7, .8, .8, 10, swatch(TANKY if b["seed"] % 2 else TANKB)); M.tube(c - 1.4, 5.5, T + 1.7, T + 2.0, .8, .05, 10, swatch(TANKY if b["seed"] % 2 else TANKB), cap=False)
@@ -437,10 +439,8 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     for r in range(2):
         for k in range(4): M.paint(1.44 + k * .12, 1.52 + k * .12, 23.0, 23.03, 1.05 + r * .34, 1.27 + r * .34, ["YEL", "BLUE", "GREEN", "ORG"][(k + r) % 4], "b")
     M.box(1.5, 1.8, 23.02, 23.05, .3, .5, DARKC, "b")
-    for k in range(3): bike(M, -14.95 + k * .55, 22.2, .12, .993, ["TEAL", "RED", "INK"][k])
-    M.box(-15.2, -13.4, 22.45, 22.49, .55, .59, ALU); [M.box(x, x + .04, 22.45, 22.49, 0, .55, ALU, "d") for x in (-15.2, -13.44)]
     L = math.hypot(6, 10); c, s = 6 / L, 10 / L; M.at(11.0, 23.7, c, s)  # 골목 왼쪽 벽
-    for q in (3.55, 3.95): fx.lpg(M, q, -.25)
+    for q in (.45, .85): fx.lpg(M, q, -.25)
     M.at(21.4, 33.7, -c, -s)  # 골목 오른쪽 벽. 입구가 11.66이다
     for q, z in ((9.6, 2.3), (7.9, 2.3)): aircon(M, q, z)
     for q, h in ((10.2, 2), (9.65, 1)): [M.paint(q, q + .5, -.45, -.05, k * .3, k * .3 + .27, ["YEL", "BLUE"][k % 2], "d") for k in range(h)]
