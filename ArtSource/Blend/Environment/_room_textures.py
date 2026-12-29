@@ -36,7 +36,6 @@ def planks(name,n,size,w,cols,sm,lens,gap,var=.05,vert=False,depth=.0012):
     if vert: c=np.rot90(c).copy(); s=np.rot90(s).copy(); h=np.rot90(h).copy()
     save(name,c,s,h,k)
 jobs={
- 'WhiteTile':lambda:tiles('WhiteTile',1024,1.2,.15,.15,.003,'#E9E6DD','#B9B4AA',.012,.48,mott=.006),
  'GrayFloor':lambda:tiles('GrayFloor',1024,1.6,.2,.2,.004,'#9A958C','#6F6B64',.03,.36,mott=.03,rough=.00005,fleck=.03),
  'PaleWoodPanel':lambda:planks('PaleWoodPanel',1024,1.2,.06,('#D2AE7E','#D8B686'),.4,9,.012,vert=True,depth=.006),
  'DarkWood':lambda:planks('DarkWood',512,.6,.6,('#6B4A33','#6B4A33'),.42,9,0,var=0,vert=True,depth=0),
@@ -52,5 +51,11 @@ def terr():
     save('Terrazzo',c,np.full((n,n),.42),np.zeros((n,n)),k)
 def paint():
     n=512; save('Paint',np.ones((n,n,3))*hexc('#EFE8D8')*(1+.008*noise(n,1,8))[...,None],np.full((n,n),.12),.00006*noise(n,20,90),1.0/n)
-jobs.update(CeilingTex=ceil,Terrazzo=terr,Paint=paint)
+def plaster():  # 줄눈 없는 평평한 벽. 구름 같은 밝기 차이, 가로로 흐르는 물결, 잔점이 섞인다
+    n,size=2048,4.0; y,x=np.mgrid[0:n,0:n]; cloud=noise(n,2,9)+.6*noise(n,8,40)
+    wx,wy=(16*noise(n,2,7)).astype(int),(22*noise(n,2,7)).astype(int); wave=noise(n,3,34,2.6,.8)[(y+wy)%n,(x+wx)%n]
+    dark=np.clip((noise(n,60,330)-2.35)*3,0,1); light=np.clip((noise(n,60,300)-2.3)*3,0,1); fine=noise(n,60,500)
+    b=1+.011*cloud+.0075*wave+.006*fine-.13*dark+.05*light; w=(.002*cloud)[...,None]*np.array([1,0,-1.4])
+    save('Plaster',hexc('#EAE5DA')*b[...,None]+w,.2+.01*wave,.0001*wave+.00003*fine-.0001*dark,size/n)
+jobs.update(CeilingTex=ceil,Terrazzo=terr,Paint=paint,Plaster=plaster)
 for a in (sys.argv[2:] or jobs): rng=np.random.default_rng(7); jobs[a]()
