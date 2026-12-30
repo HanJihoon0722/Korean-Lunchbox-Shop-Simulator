@@ -34,6 +34,11 @@ namespace Dosirak.Sutda
         [SerializeField] private Transform myPile;
         [SerializeField] private Transform theirPile;
         [SerializeField] private float noteSeconds = 0.25f;
+        [Tooltip("받은 돈이 들어오는 내 품. 카메라에서 본 자리(m)이고 화면 아래로 벗어난 곳이다.")]
+        [SerializeField] private Vector3 lap = new Vector3(0f, -0.24f, 0.14f);
+        [Tooltip("지폐 한 장이 품으로 들어오는 시간과, 첫 장과 마지막 장이 떠나는 시간의 차이(초).")]
+        [SerializeField] private float gatherSeconds = 0.55f;
+        [SerializeField] private float gatherSpread = 0.2f;
         [Tooltip("하루에 칠 수 있는 판 수. 섯다가 장사보다 벌이가 되지 않게 묶는다.")]
         [SerializeField] private int handsPerDay = 5;
 
@@ -55,6 +60,8 @@ namespace Dosirak.Sutda
         [SerializeField] private float arc = 0.09f;
         [Tooltip("상대가 패를 보거나 결과가 나온 뒤 잠깐 쉬는 시간(초).")]
         [SerializeField] private float pause = 0.7f;
+        [Tooltip("상대가 자기 패를 보고 한마디 하는 동안 멈춰 있는 시간(초).")]
+        [SerializeField] private float readSeconds = 1.8f;
         [Tooltip("패를 돌리고 뒤집고 지폐를 얹는 소리.")]
         [SerializeField] private SoundData cardSound;
         [Tooltip("패를 모포에 내리치는 소리.")]
@@ -98,8 +105,6 @@ namespace Dosirak.Sutda
         [Tooltip("판돈을 정하는 단추 판. 판이 도는 동안 숨긴다.")]
         [SerializeField] private GameObject bar;
         [SerializeField] private TMP_Text line;
-        [Tooltip("상황마다 준비된 상대 대사의 수. 문자열 표의 sutda.line.상황1부터 이 번호까지 쓴다.")]
-        [SerializeField] private int lineCount = 6;
         [Tooltip("왼쪽 위 가진 돈 아래에 뜨는 딴 돈과 잃은 돈.")]
         [SerializeField] private MoneyFloat moneyFloat;
         [SerializeField] private TMP_Text myHand;
@@ -122,7 +127,8 @@ namespace Dosirak.Sutda
         private bool open;
         private int playedDay;
         private int played;
-        private int lastLine = 1;
+        private int streak;
+        private readonly Dictionary<string, int> lastLines = new Dictionary<string, int>();
 
         private int Limit => Mathf.Min(maxStake, wallet.Money);
         private int Left => handsPerDay - (playedDay == day.Day ? played : 0);
@@ -246,7 +252,7 @@ namespace Dosirak.Sutda
             played++;
             Pay(-stake);
             bar.SetActive(false);
-            Say("deal");
+            Say(stake >= maxStake ? "dealMax" : Left == 0 ? "dealLast" : stake <= notes[0] ? "dealMin" : "deal");
             yield return Move(At(viewPoint));
             Stack(theirPile, theirNotes, stake);
             if (cardSound != null) cardSound.Play(theirPile.position);
@@ -265,16 +271,18 @@ namespace Dosirak.Sutda
             yield return TheirSlaps(theirsA, theirsB);
             yield return Move(At(theirPoint));
             Show(theirHand, SutdaRules.Name(theirs));
-            yield return new WaitForSeconds(pause * 2f);
+            Say(SutdaTalk.Reveal(theirs));
+            yield return new WaitForSeconds(readSeconds);
             yield return Move(At(viewPoint));
 
             // 내 두 장을 뒷면으로 나란히 들고, 한 장씩 직접 뒤집은 뒤 내리친다.
-            Say("wait");
             StartCoroutine(mineB.Fly(myHold, Side(-1f), mySize, liftSeconds, 0f));
             yield return mineA.Fly(myHold, Side(1f), mySize, liftSeconds, 0f);
+            Say("wait");
             while (guide.IsOpen || !hand.WasPressedThisFrame()) yield return null;
             PlayCard(mineA);
             yield return mineA.Turn(180f, turnSeconds);
+            if (SutdaRules.Bright(mineA.Value)) Say("bright");
             yield return Peek(mineB);
             Show(myHand, SutdaRules.Name(mine));
             yield return new WaitForSeconds(pause);
@@ -286,19 +294,25 @@ namespace Dosirak.Sutda
             }
             yield return Move(At(closePoint));
             yield return new WaitForSeconds(pause * 0.5f);
-            Say(mine > theirs ? "lose" : mine < theirs ? "win" : "draw");
+            streak = mine == theirs ? 0 : mine > theirs ? Mathf.Max(streak, 0) + 1 : Mathf.Min(streak, 0) - 1;
+            Say(SutdaTalk.Result(mine, theirs, streak));
             yield return Take(mine.CompareTo(theirs));
+            if (mine >= theirs) yield return Gather();
             // 판돈은 걸 때 냈다. 이기면 두 배, 비기면 낸 만큼 받는다.
             Pay(mine > theirs ? stake * 2 : mine < theirs ? 0 : stake);
         }
 
-        // 상황에 맞는 대사 하나를 고른다. 바로 앞에서 쓴 번호는 피한다.
+        // 문자열 표에 있는 sutda.line.상황1, 2, 3...에서 하나를 고른다. 그 상황에서 바로 앞에 쓴 것은 피한다.
         private void Say(string situation)
         {
-            var pick = Random.Range(1, lineCount);
-            if (pick >= lastLine) pick++;
-            lastLine = pick;
-            line.text = Loc.Get("sutda.line." + situation + pick);
+            var key = "sutda.line." + situation;
+            var count = 0;
+            while (Loc.Has(key + (count + 1))) count++;
+            lastLines.TryGetValue(situation, out var last);
+            var pick = Random.Range(1, last > 0 ? count : count + 1);
+            if (last > 0 && pick >= last) pick++;
+            lastLines[situation] = pick;
+            line.text = Loc.Get(key + pick);
         }
 
         private static Quaternion Down => Quaternion.AngleAxis(180f, Vector3.forward);
@@ -367,6 +381,23 @@ namespace Dosirak.Sutda
             }
             loser.Clear();
             yield return new WaitForSeconds(noteSeconds);
+        }
+
+        // 내 더미의 돈을 다발째 내 품으로 쓸어 담는다. 위에 놓인 장이 조금 먼저 떠난다.
+        private IEnumerator Gather()
+        {
+            yield return new WaitForSeconds(pause * 0.5f);
+            var eye = cam.transform;
+            var to = eye.TransformPoint(lap);
+            var mid = Vector3.Lerp(myPile.position, to, 0.55f);
+            if (cardSound != null) cardSound.Play(myPile.position);
+            for (var i = myNotes.Count - 1; i >= 0; i--)
+            {
+                StartCoroutine(myNotes[i].Gather(mid, to, eye, gatherSeconds));
+                yield return new WaitForSeconds(gatherSpread / myNotes.Count);
+            }
+            yield return new WaitForSeconds(gatherSeconds);
+            ClearNotes(myNotes);
         }
 
         // 화면 아래에서 지폐 한 장을 던져 얹는다. 중간에 비워도 멈추게 지폐가 스스로 난다.

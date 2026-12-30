@@ -32901,9 +32901,9 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.3
+      value: 0.45
       inSlope: 0
-      outSlope: -0.24999997
+      outSlope: -0.37499994
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -32911,7 +32911,7 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1.2
       value: 0
-      inSlope: -0.24999997
+      inSlope: -0.37499994
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -69192,6 +69192,9 @@ MonoBehaviour:
   myPile: {fileID: 1514958445}
   theirPile: {fileID: 16445123}
   noteSeconds: 0.25
+  lap: {x: 0, y: -0.24, z: 0.14}
+  gatherSeconds: 0.55
+  gatherSpread: 0.2
   handsPerDay: 5
   viewPoint: {fileID: 765113076}
   closePoint: {fileID: 1382565754}

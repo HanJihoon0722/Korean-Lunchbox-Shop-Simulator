@@ -10,10 +10,11 @@ namespace Dosirak.Sutda
         public const int BackCell = 20;
 
         private const int Gwang38 = 1000, Gwang18 = 910, Gwang13 = 900, Pair = 800;
-        private const int Ali = 700, Doksa = 690, GuPing = 680, JangPing = 670, JangSa = 660, Seryuk = 650;
+        public const int Doksa = 690, Seryuk = 650;
+        private const int Ali = 700, GuPing = 680, JangPing = 670, JangSa = 660;
 
         public static int Month(int card) => card / 2 + 1;
-        private static bool Bright(int card) => card % 2 == 0 && (Month(card) == 1 || Month(card) == 3 || Month(card) == 8);
+        public static bool Bright(int card) => card % 2 == 0 && (Month(card) == 1 || Month(card) == 3 || Month(card) == 8);
 
         // 두 장의 순위. 클수록 세고 같으면 비긴다. 10보다 작으면 끝수(끗)다.
         public static int Rank(int a, int b)
@@ -29,6 +30,18 @@ namespace Dosirak.Sutda
             if (low == 4 && high == 10) return JangSa;
             if (low == 4 && high == 6) return Seryuk;
             return (low + high) % 10;
+        }
+
+        public static bool IsGwang(int rank) => rank >= Gwang13;
+        public static bool IsTtaeng(int rank) => rank > Pair && rank < Gwang13;
+
+        // 약한 것부터 차례로 매긴 번호. 1 차이면 족보에서 바로 위아래다.
+        public static int Step(int rank)
+        {
+            if (rank < 10) return rank;
+            if (rank < Pair) return 10 + (rank - Seryuk) / 10;
+            if (rank < Gwang13) return 15 + rank - Pair;
+            return rank == Gwang13 ? 26 : rank == Gwang18 ? 27 : 28;
         }
 
         public static string Name(int rank)

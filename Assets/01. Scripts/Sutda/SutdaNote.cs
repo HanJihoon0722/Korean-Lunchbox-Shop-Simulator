@@ -42,6 +42,22 @@ namespace Dosirak.Sutda
             transform.SetPositionAndRotation(to.position, to.rotation);
         }
 
+        // 보는 사람(eye) 쪽으로 떠오르며 눈앞을 스쳐 품(lap)으로 빨려 들어간다. mid는 그 사이에 지나는 자리다.
+        public IEnumerator Gather(Vector3 mid, Vector3 lap, Transform eye, float seconds)
+        {
+            var from = new Pose(transform.position, transform.rotation);
+            var side = eye.right * Random.Range(-scatter, scatter);
+            var tilt = Quaternion.AngleAxis(Random.Range(-35f, -15f), eye.right) * Quaternion.AngleAxis(Random.Range(-turn, turn), Vector3.up) * from.rotation;
+            for (var t = 0f; t < 1f; t += Time.deltaTime / seconds)
+            {
+                var s = t * t * (2f - t);
+                var a = Vector3.Lerp(from.position, mid + side, s);
+                transform.SetPositionAndRotation(Vector3.Lerp(a, Vector3.Lerp(mid + side, lap + side, s), s), Quaternion.Slerp(from.rotation, tilt, s));
+                yield return null;
+            }
+            gameObject.SetActive(false);
+        }
+
         private Pose Spot(Transform pile, int order)
         {
             var side = Random.insideUnitCircle * scatter;
