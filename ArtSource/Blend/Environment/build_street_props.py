@@ -19,13 +19,30 @@ def tube(M, pts, rad, n, sw, mat=1, cap=False):  # 점들을 잇는 관
         for q in range(n): M.quad([rings[i][(q + 1) % n], rings[i][q], rings[i + 1][q], rings[i + 1][(q + 1) % n]], swatch(c), mat)
     if cap: M.quad(rings[-1][::-1], swatch(sw(len(pts) - 2) if callable(sw) else sw) * 4, mat)
 
-def tree(name, seed, atlas, leaf, sc):
+def limb(M, ctrl, rad, n, steps, seed, foot=0, mat=2):  # 둥글고 매끈한 나무 줄기. 점 사이를 곡선으로 잇고, 굵기를 울퉁불퉁하게 하고, foot만큼 밑동을 뿌리처럼 벌린다
+    from mathutils import Vector as V; g = random.Random(seed); P = [V(p) for p in ctrl]; E = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]; C = []
+    for i in range(len(P) - 1):
+        a, b, c, d = E[i:i + 4]; k = steps if i or not foot else steps + 3
+        for j in range(k): t = j / k; t = t ** 1.7 if foot and i == 0 else t; C.append((.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3), rad[i] + (rad[i + 1] - rad[i]) * t))
+    C.append((P[-1], rad[-1])); w = [g.uniform(0, 6.283) for _ in range(5)]; R, D, L = [], [], [0]; s = None
+    for i, (p, r) in enumerate(C):
+        t = (C[min(i + 1, len(C) - 1)][0] - C[max(i - 1, 0)][0]).normalized(); s = (V((1, 0, 0)) if s is None else s); s = (s - t * s.dot(t)).normalized(); u = t.cross(s); ring = []; f = foot * math.exp(-max(p.z, 0) / .16)
+        if i: L.append(L[-1] + (p - C[i - 1][0]).length)
+        for q in range(n):
+            a = q * 2 * math.pi / n; k = 1 + .05 * math.sin(2 * a + w[0] + L[i] * 1.1) + .035 * math.sin(3 * a + w[1] - L[i] * 1.7) + f * (1 + .45 * math.sin(5 * a + w[2]) + .2 * math.sin(3 * a + w[3])); ring.append(p + (s * math.cos(a) + u * math.sin(a)) * r * k)
+        R.append(ring)
+    for i in range(len(R)): j, k = min(i + 1, len(R) - 1), max(i - 1, 0); D.append([(R[i][(q + 1) % n] - R[i][q - 1]).cross(R[j][q] - R[k][q]).normalized() for q in range(n)])
+    m = max(1, round(rad[0] * 6)); S = 2 * math.pi * rad[0] / m
+    for i in range(len(R) - 1):
+        for q in range(n): e = (q + 1) % n; M.quad([tuple(R[i][q]), tuple(R[i][e]), tuple(R[i + 1][e]), tuple(R[i + 1][q])], [(q * m / n, L[i] / S), ((q + 1) * m / n, L[i] / S), ((q + 1) * m / n, L[i + 1] / S), (q * m / n, L[i + 1] / S)], mat, [tuple(v) for v in (D[i][q], D[i][e], D[i + 1][e], D[i + 1][q])])
+
+def tree(name, seed, atlas, leaf, bark, sc):
     M, rng = Mesh(), random.Random(seed); bend = [rng.uniform(-.12, .12) for _ in range(4)]
     M.box(-.6, .6, -.6, .6, -.05, .02, CURB, "d"); M.box(-.5, .5, -.5, .5, 0, .03, BROWN, "d")
-    trunk = [(0, 0, 0), (bend[0], bend[1], 1.6), (bend[0] + bend[2], bend[1] + bend[3], 3.4), (bend[0], bend[1], 5.2)]; tube(M, trunk, [.17, .13, .11, .05], 8, BROWN)
+    trunk = [(0, 0, 0), (bend[0], bend[1], 1.6), (bend[0] + bend[2], bend[1] + bend[3], 3.4), (bend[0], bend[1], 5.2)]; limb(M, [(0, 0, -.02)] + trunk[1:], [.165, .13, .105, .045], 14, 4, seed, .5)
     for k in range(5):
-        a = k * 1.26 + rng.random(); z = 3.1 + k * .25; tube(M, [(bend[0], bend[1], z), (.7 * math.cos(a), .7 * math.sin(a), z + .8), (1.3 * math.cos(a), 1.3 * math.sin(a), z + 1.6)], [.06, .045, .02], 5, BROWN)
-    cut = len(M.f); C = (0, 0, 5.6); cards = []
+        a = k * 1.26 + rng.random(); z = 3.1 + k * .25; limb(M, [(bend[0], bend[1], z - .12), (.28 * math.cos(a) + bend[0] * .6, .28 * math.sin(a) + bend[1] * .6, z + .2), (.74 * math.cos(a), .74 * math.sin(a), z + .8), (1.3 * math.cos(a), 1.3 * math.sin(a), z + 1.6)], [.078, .06, .043, .018], 8, 3, seed * 10 + k)
+    C = (0, 0, 5.6); cards = []
     for k in range(170):
         while True:
             p = [rng.uniform(-1, 1) for _ in range(3)]; l = math.sqrt(sum(q * q for q in p))
@@ -34,11 +51,12 @@ def tree(name, seed, atlas, leaf, sc):
         n = [p[i] / rad + rng.uniform(-.7, .7) for i in range(3)]; l = math.sqrt(sum(q * q for q in n)); n = [q / l for q in n]; h = (0, 0, 1) if abs(n[2]) < .9 else (1, 0, 0)
         a = [h[1] * n[2] - h[2] * n[1], h[2] * n[0] - h[0] * n[2], h[0] * n[1] - h[1] * n[0]]; l = math.sqrt(sum(q * q for q in a)); a = [q / l for q in a]; b = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]]
         M.quad([tuple(c[i] + s * (x * a[i] + y * b[i]) for i in range(3)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 0), (1, 0), (1, 1), (0, 1)], 0)
-    ob = M.build(name, [leaf, atlas], sc); me = ob.data; N = []
+    M.tail = (2,)  # 거리 프리팹이 단색, 잎 순서를 기억하므로 껍질을 마지막 칸에 둔다
+    ob = M.build(name, [leaf, atlas, bark], sc); me = ob.data; N = []
     for f in me.polygons:  # 잎은 둥근 덩어리처럼 빛을 받게 가운데에서 바깥으로 노멀을 준다
         for v in f.vertices:
-            if f.index >= cut: q = [me.vertices[v].co[i] - C[i] for i in range(3)]; q[2] += .5; l = math.sqrt(sum(x * x for x in q)); N.append([x / l for x in q])
-            else: N.append(tuple(f.normal))
+            if M.m[f.index] == 0: q = [me.vertices[v].co[i] - C[i] for i in range(3)]; q[2] += .5; l = math.sqrt(sum(x * x for x in q)); N.append([x / l for x in q])
+            else: q = M.n[f.index]; N.append(q[list(f.vertices).index(v)] if q else tuple(f.normal))
     me.normals_split_custom_set(N); return ob
 
 def pole(atlas, sc):
@@ -172,12 +190,12 @@ def single(M):  # 재질 칸이 하나뿐인 모델
 def main():
     sc = bpy.data.scenes.get("거리 소품") or bpy.data.scenes.new("거리 소품")
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
-    at = material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"); lf = material("M_Env_Leaf", "T_Env_Leaf_BC.png"); pt = bpy.data.materials.get("M_Veh_Paint") or bpy.data.materials.new("M_Veh_Paint")
+    at = material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"); lf = material("M_Env_Leaf", "T_Env_Leaf_BC.png"); bk = material("M_Env_Bark", "T_Env_Bark_BC.png", "T_Env_Bark_N.png"); pt = bpy.data.materials.get("M_Veh_Paint") or bpy.data.materials.new("M_Veh_Paint")
     b = next(n for n in lf.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); t = next(n for n in lf.node_tree.nodes if n.type == "TEX_IMAGE"); lf.node_tree.links.new(t.outputs[1], b.inputs["Alpha"])
     b = next(n for n in pt.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (.7, .7, .68, 1); b.inputs["Roughness"].default_value = .35; pt.diffuse_color = (.7, .7, .68, 1)
     def cap(M): M.box(-.2, .2, .0, .16, 1.47, 1.6, AW1, "d"); q = LAMP; M.quad([(-.17, -.004, 1.5), (.17, -.004, 1.5), (.17, -.004, 1.58), (-.17, -.004, 1.58)], q); M.quad([(.17, .164, 1.5), (-.17, .164, 1.5), (-.17, .164, 1.58), (.17, .164, 1.58)], q)
     st, sc1 = [(-2.35, .7), (-2.2, .78), (-1.05, .93), (1.35, .98), (2.1, .96), (2.35, .86)], [(-1.15, .93), (-.35, 1.44), (.75, 1.45), (1.65, .99)]
-    out = [tree("SM_Env_Tree01", 1, at, lf, sc), tree("SM_Env_Tree02", 8, at, lf, sc), pole(at, sc), wires(at, sc), lamp(at, sc),
+    out = [tree("SM_Env_Tree01", 1, at, lf, bk, sc), tree("SM_Env_Tree02", 8, at, lf, bk, sc), pole(at, sc), wires(at, sc), lamp(at, sc),
            car("SM_Veh_Sedan", 4.7, 1.82, st, sc1, [.12, .2], (-1.42, 1.4), [pt, at], sc), car("SM_Veh_Taxi", 4.7, 1.82, st, sc1, [.12, .2], (-1.42, 1.4), [pt, at], sc, cap),
            car("SM_Veh_Suv", 4.5, 1.86, [(-2.25, .82), (-2.1, .92), (-1.0, 1.06), (1.6, 1.12), (2.1, 1.1), (2.25, 1.0)], [(-1.2, 1.05), (-.55, 1.64), (1.75, 1.66), (2.12, 1.1)], [.1, .19, 1.0, 1.1], (-1.38, 1.36), [pt, at], sc, r=.35, low=.26), truck([pt, at], sc), wheel_model([at], sc)]
     x = 0

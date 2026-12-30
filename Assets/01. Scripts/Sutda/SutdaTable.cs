@@ -74,11 +74,11 @@ namespace Dosirak.Sutda
         [Tooltip("패가 휙 뒤집히는 시간(초).")]
         [SerializeField] private float turnSeconds = 0.22f;
         [Tooltip("둘째 장을 끝까지 누르고 있어야 하는 시간(초). 떼면 두 배 빠르게 도로 덮인다.")]
-        [SerializeField] private float peekSeconds = 1.8f;
+        [SerializeField] private float peekSeconds = 1.7f;
         [Tooltip("누르고 있으면 x도까지 빠르게 돌고, 앞면이 보일락 말락 하는 x~y도에서 늦춰졌다가, y도를 넘으면 확 뒤집힌다.")]
-        [SerializeField] private Vector2 peekSlow = new Vector2(84f, 110f);
+        [SerializeField] private Vector2 peekSlow = new Vector2(80f, 95f);
         [Tooltip("누르는 시간 가운데 빠르게 도는 몫(0~1).")]
-        [SerializeField, Range(0.05f, 0.95f)] private float peekRush = 0.2f;
+        [SerializeField, Range(0.05f, 0.95f)] private float peekRush = 0.26f;
         [Tooltip("내 패를 치켜드는 높이(m)와 시간(초), 내리치는 시간(초).")]
         [SerializeField] private float raise = 0.16f;
         [SerializeField] private float raiseSeconds = 0.32f;

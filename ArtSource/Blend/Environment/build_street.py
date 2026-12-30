@@ -404,19 +404,21 @@ def backlane(mats, scene):  # 뒷마당 담 너머 길에 놓인 통과 화분. 
     for x, c in ((-6.5, "GREEN"), (7.9, "BLUE")): M.paint(x, x + 1.1, -10.35, -9.75, 0, .95, c, "d"); M.paint(x - .04, x + 1.14, -10.4, -9.7, .95, 1.03, "INK")
     for x, r in ((3.2, .3), (3.75, .24), (9.4, .32)): gear.bin(M, x, -10.1, r * .8, r * 1.8, "Cream" if x < 3.5 else "Blue", x)
     return M.build("SM_Env_BackLane", mats, scene)
+def hung(M, y, z):  # 틈 안의 벽걸이 실외기. 왼쪽 벽에 박은 받침에 올리고, 0.7m로 좁은 틈에서도 양쪽 벽에 닿지 않는다
+    fx.unit(M, -.24, .18, y, y + .3, z, z + .5, -.03); [(M.box(-.4, .2, y + q, y + q + .03, z - .035, z, DARKC), M.box(-.4, -.37, y + q, y + q + .03, z - .3, z - .035, DARKC, "lt")) for q in (.04, .23)]
 def gap(mats, scene, n):  # 건물 사이의 0.8m 틈. 가운데가 원점이고 앞이 -Y다
     M = Mesh(); a = .39; M.flat(-a, a, .02, 9, .006, swatch(DARKC)); M.at(0, 8.6); M.wall(-a, a, 0, 9); M.at()
     for z, y in ((3.4, .7), (4.9, 1.6), (6.6, 1.0)): M.box(-a, a, y, y + .05, z, z + .05, FAN); M.box(-a, a, y + .5, y + .54, z - .3, z - .26, STONE)
     fx.pipe(M, [(-.32, 1.49, 0), (-.32, 1.49, 7), (-.42, 1.49, 7)], .045, swatch(ALU)); [fx.socket(M, (-.32, 1.49, z), (0, 0, 1), .045, swatch(ALU)) for z in (1.6, 4.4)]; fx.pipe(M, [(.34, .92, 0), (.34, .92, 6), (.42, .92, 6)], .02, col("YEL"), SIGN)
     if n == 0:  # 철문
         M.paint(-a, a, .3, .34, .06, 2.01, "GREEN", ""); [M.box(x - .012, x + .012, .28, .3, .06, 2.0, DARKC, "bd") for x in (-.2, 0, .2)]; M.box(.22, .28, .24, .28, .95, 1.1, ALU); [M.box(x - .01, x + .01, .31, .33, 2.0, 2.22, DARKC, "d") for x in (-.33, -.2, -.07, .06, .19, .32)]
-        fx.unit(M, -.3, .3, 1.9, 2.3, 2.6, 3.15, .03); fx.unit(M, -.3, .3, 1.9, 2.3, 4.0, 4.55, .03)
+        hung(M, 1.9, 2.6); hung(M, 1.9, 4.0)
     if n == 1:  # 실외기와 가스통
         for z in (.08, .78): fx.unit(M, -.36, .26, 1.0, 1.36, z, z + .6, -.05)
         for x in (-.18, .18): fx.lpg(M, x, .6)
         M.box(-a, a, .75, .79, 1.25, 1.29, ALU)
     if n == 2:  # 낮은 담과 화분
-        M.box(-a, a, .5, .64, 0, 1.5, None, "d"); M.box(-a, a, .47, .67, 1.5, 1.57, CONC); M.grime(-a, a, 0, 1.2, "splash", .485); fx.unit(M, -.3, .3, 1.5, 1.9, 2.3, 2.85, .03)
+        M.box(-a, a, .5, .64, 0, 1.5, None, "d"); M.box(-a, a, .47, .67, 1.5, 1.57, CONC); M.grime(-a, a, 0, 1.2, "splash", .485); hung(M, 1.6, 2.3)
         for x, c, h in ((-.2, RED, .3), (.17, STONE, .42)): fx.pot(M, x, .26, .14, .25, c); fx.plant(M, x, .26, .2, .18, h + .06)
     return M.build("SM_Env_Gap" + "ABC"[n], mats, scene)
 def bench(M, x, y, w=1.6):
