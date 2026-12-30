@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -12,7 +13,7 @@ namespace Dosirak.Player
 {
     public class GraphicsOptions : MonoBehaviour
     {
-        // 화면에 보이는 줄의 순서. rows 배열의 순서와 같다.
+        // rows, defaults 배열의 순서와 같다. 화면에 보이는 순서는 씬에서 줄을 놓은 자리로 정한다.
         private enum Option { Display, Resolution, VSync, FrameLimit, AntiAliasing, RenderScale, Shadows, Occlusion, MotionBlur }
 
         [Serializable]
@@ -43,18 +44,21 @@ namespace Dosirak.Player
         [SerializeField] private Row[] rows;
         [SerializeField] private Button applyButton;
         [SerializeField] private TMP_Text applyText;
+        [Tooltip("설정 이름에 마우스를 올리면 창 아래쪽에 뜨는 설명.")]
+        [SerializeField] private GameObject tip;
+        [SerializeField] private TMP_Text tipText;
         [SerializeField] private Color normalColor = new Color(0.169f, 0.129f, 0.09f);
         [Tooltip("골랐지만 아직 적용하지 않은 값의 글자색.")]
         [SerializeField] private Color pickedColor = new Color(0.8f, 0.4f, 0.05f);
         [Tooltip("고를 수 없는 줄의 글자색.")]
         [SerializeField] private Color lockedColor = new Color(0.169f, 0.129f, 0.09f, 0.3f);
         [Tooltip("저장한 값이 없을 때의 칸 번호. rows와 같은 순서이고, 화면 모드와 해상도는 쓰지 않는다.")]
-        [SerializeField] private int[] defaults = { 0, 0, 1, 1, 2, 0, 1, 1, 0 };
+        [SerializeField] private int[] defaults = { 0, 0, 1, 1, 2, 3, 1, 1, 0 };
 
         [Header("고를 수 있는 값")]
         [Tooltip("0은 제한 없음이다.")]
         [SerializeField] private int[] frameLimits = { 30, 60, 120, 144, 240, 0 };
-        [SerializeField] private float[] renderScales = { 1f, 0.85f, 0.7f, 0.5f };
+        [SerializeField] private float[] renderScales = { 0.5f, 0.7f, 0.85f, 1f };
         [Tooltip("낮음, 보통, 높음.")]
         [SerializeField] private ShadowLevel[] shadowLevels;
         [Tooltip("주변 음영 끔, 보통, 높음에 쓸 렌더러의 번호(URP 에셋의 Renderer List).")]
@@ -84,6 +88,7 @@ namespace Dosirak.Player
                 var option = (Option)i;
                 rows[i].previous.onClick.AddListener(() => Step(option, -1));
                 rows[i].next.onClick.AddListener(() => Step(option, 1));
+                AddTip(rows[i].label, Names[i]);
                 // 화면 모드와 해상도는 유니티가 스스로 기억한다.
                 if (option <= Option.Resolution) continue;
                 current[i] = Mathf.Clamp(PlayerPrefs.GetInt(SaveName(i), defaults[i]), 0, Count(option) - 1);
@@ -96,9 +101,29 @@ namespace Dosirak.Player
         {
             ReadScreen();
             Array.Copy(current, picked, current.Length);
+            tip.SetActive(false);
             applyText.text = Loc.Get("graphics.apply");
             for (var i = 0; i < rows.Length; i++) rows[i].label.text = Loc.Get("graphics." + Names[i]);
             Refresh();
+        }
+
+        // 문자열 표에 설명(graphics.이름.tip)이 있는 설정만 뜬다.
+        private void AddTip(TMP_Text label, string option)
+        {
+            label.raycastTarget = true;
+            var trigger = label.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ =>
+            {
+                var key = $"graphics.{option}.tip";
+                if (!Loc.Has(key)) return;
+                tipText.text = Loc.Get(key);
+                tip.SetActive(true);
+            });
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => tip.SetActive(false));
+            trigger.triggers.Add(enter);
+            trigger.triggers.Add(exit);
         }
 
         private static string SaveName(int index) => "Graphics." + Names[index];
