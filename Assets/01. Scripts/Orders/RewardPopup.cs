@@ -1,5 +1,6 @@
 // 손님 결과가 정해지면 손님 얼굴 옆에 받은 돈과 바뀐 별점을 띄워 위로 떠오르며(이즈인) 흐려져 사라지게 하는 HUD 표시
 using System.Collections.Generic;
+using Dosirak.Data;
 using Dosirak.Shop;
 using Dosirak.Texts;
 using TMPro;
@@ -25,6 +26,9 @@ namespace Dosirak.Orders
         [SerializeField, Range(0f, 1f)] private float fadeFrom = 0.45f;
         [SerializeField] private Color gainColor = new Color(1f, 0.86f, 0.3f);
         [SerializeField] private Color lossColor = new Color(1f, 0.38f, 0.32f);
+
+        [Tooltip("주문을 제대로 받은 손님이 돈을 낼 때 나는 소리. 주방 안에서도 들리게 카메라 자리에서 튼다.")]
+        [SerializeField] private SoundData moneySound;
 
         private class Popup
         {
@@ -54,6 +58,7 @@ namespace Dosirak.Orders
             var won = 0;
             if (paid)
                 foreach (var menu in customer.Order) won += menu.Price;
+            if (result == ServeResult.Success && moneySound != null) moneySound.Play(cam.transform.position);
             ShowAt(customer.transform.position + Vector3.up * faceHeight + cam.transform.right * sideOffset, won);
         }
 

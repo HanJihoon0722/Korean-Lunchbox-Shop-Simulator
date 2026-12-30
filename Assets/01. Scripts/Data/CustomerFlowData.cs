@@ -29,7 +29,7 @@ namespace Dosirak.Data
     public class CustomerFlowData : ScriptableObject
     {
         [Header("하루 주문")]
-        [Tooltip("하루 주문 건수(방문 손님과 배달 합쳐, 최소, 최대). 영업을 시작할 때 뽑는다.")]
+        [Tooltip("하루 주문 건수(최소, 최대). 영업을 시작할 때 뽑는다. overlapFromDay일차 전에는 방문 손님과 배달을 합친 수이고, 그날부터는 방문 손님만의 수다.")]
         [SerializeField] private Vector2Int dailyOrders = new Vector2Int(10, 12);
         [Tooltip("2일차 주문 건수. 무작위로 뽑지 않고 늘 이만큼 온다. 단체 전화까지 받으면 두 번쯤 실수해도 2일차에 레벨 2가 된다. 0이면 다른 날처럼 뽑는다.")]
         [SerializeField] private int secondDayOrders = 8;
@@ -37,8 +37,14 @@ namespace Dosirak.Data
         [SerializeField] private int secondDayFoods = 20;
         [Tooltip("주문 한 건의 메뉴 개수 확률 가중치. [0]이 1개, [1]이 2개, [2]가 3개다. 건마다 따로 뽑는다. 난이도별로 바꿀 수 있다.")]
         [SerializeField] private float[] menuCountWeights = { 66f, 24f, 10f };
-        [Tooltip("하루 주문 건수 중 배달 주문 비율.")]
+        [Tooltip("overlapFromDay일차 전 하루 주문 건수 중 배달 주문 비율.")]
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
+        [Tooltip("이 날부터는 배달이 방문 손님과 따로 정해져 서로 겹칠 수 있다.")]
+        [SerializeField] private int overlapFromDay = 3;
+        [Tooltip("overlapFromDay일차부터의 하루 배달 건수(최소, 최대).")]
+        [SerializeField] private Vector2Int dailyDeliveries = new Vector2Int(3, 4);
+        [Tooltip("overlapFromDay일차부터 배달과 배달 사이의 최소 간격(현실 초).")]
+        [SerializeField] private float deliveryGapSeconds = 30f;
         [Tooltip("첫 주문은 늘 방문 손님이고, 문을 연 뒤 이 분(게임 분) 안에 온다. 열었는데 아무도 안 오면 답답해서다.")]
         [SerializeField] private float firstGuestWithinMinutes = 40f;
         [Tooltip("방문 손님 사이 최소 간격. 그날 방문 손님 평균 간격(문 연 시각부터 lastOrderHour까지를 방문 손님 수로 나눈 것)의 이 비율이다. 칸 경계에 두 명이 붙거나 줄이 막혀 밀려도 이 간격보다 붙어 들어오지 않는다.")]
@@ -214,6 +220,7 @@ namespace Dosirak.Data
 
         // 그날 주문 계획. openMinutes부터 마지막 주문 시각까지를 건수만큼 똑같은 칸으로 나누고, 칸마다 한 건을 가운데쯤에 둬서 한꺼번에 몰리지 않게 한다.
         // 첫 건은 방문 손님이고, 나머지 중 무작위 건이 배달이다. 기사가 문 닫은 뒤에 도착할 늦은 건은 배달로 뽑지 않는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
+        // overlapFromDay일차부터는 이렇게 나눈 건이 모두 방문 손님이고, 배달은 따로 정해 방문 손님과 겹칠 수 있다.
         public List<PlannedOrder> PlanDay(int day, float openMinutes, int level, float closeMinutes, float secondsLeft)
         {
             var orderCount = day == 2 && secondDayOrders > 0 ? secondDayOrders : Mathf.Max(1, UnityEngine.Random.Range(dailyOrders.x, dailyOrders.y + 1));
@@ -229,6 +236,11 @@ namespace Dosirak.Data
                 var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(order.Menus.Count) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
                 if (i > 0 && order.Minutes <= latest) canDeliver.Add(order);
             }
+            if (day >= overlapFromDay)
+            {
+                AddDeliveries(plan, openMinutes, level, closeMinutes, secondsLeft);
+                return plan;
+            }
             if (day == 2 && secondDayOrders > 0) TrimFoods(plan, secondDayFoods - groupCount.y);
             for (var left = Mathf.RoundToInt(orderCount * deliveryShare); left > 0 && canDeliver.Count > 0; left--)
             {
@@ -237,6 +249,29 @@ namespace Dosirak.Data
                 canDeliver.RemoveAt(pick);
             }
             return plan;
+        }
+
+        // 배달 건을 방문 손님과 상관없이 하루에 고루 흩어 넣는다. 배달끼리는 deliveryGapSeconds 넘게 떨어진다.
+        private void AddDeliveries(List<PlannedOrder> plan, float openMinutes, int level, float closeMinutes, float secondsLeft)
+        {
+            var perSecond = (closeMinutes - openMinutes) / Mathf.Max(1f, secondsLeft);
+            var gap = deliveryGapSeconds * perSecond;
+            // 메뉴가 가장 많은 건도 문 닫기 전에 기사가 올 수 있는 시각까지만 띄운다.
+            var last = Mathf.Min(lastOrderHour * 60f, closeMinutes - (RiderDispatchSeconds(MaxMenusPerOrder) + riderWalkSeconds) * perSecond);
+            var room = last - openMinutes;
+            if (room <= 0f) return;
+            var count = Mathf.Min(UnityEngine.Random.Range(dailyDeliveries.x, dailyDeliveries.y + 1), 1 + Mathf.FloorToInt(room / gap));
+            // 간격을 뺀 나머지 시간에서 자리를 고른 뒤 순서대로 간격만큼씩 벌린다.
+            var spots = new List<float>();
+            for (var i = 0; i < count; i++) spots.Add(UnityEngine.Random.value * (room - gap * (count - 1)));
+            spots.Sort();
+            for (var i = 0; i < count; i++)
+            {
+                var order = new PlannedOrder { Minutes = openMinutes + spots[i] + gap * i, Delivery = true };
+                order.Menus.AddRange(RollMenus(RollMenuCount(), level));
+                plan.Add(order);
+            }
+            plan.Sort((a, b) => a.Minutes.CompareTo(b.Minutes));
         }
 
         // 음식 수 합이 limit를 넘지 않을 때까지 메뉴가 가장 많은 건에서 하나씩 뺀다. 건마다 하나는 남긴다.

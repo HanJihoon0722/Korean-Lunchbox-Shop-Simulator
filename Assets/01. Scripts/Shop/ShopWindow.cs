@@ -44,6 +44,10 @@ namespace Dosirak.Shop
         [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 상품 카드와 탭 위에 복제해 씌운다. 자식 \"구매 수\"(살 개수 표, 자식 TMP)를 가진다.")]
         [SerializeField] private GameObject highlightTemplate;
 
+        [Tooltip("새로 열린 메뉴의 재료와 기구에 씌우는 테두리와 표의 색, 표의 글자 색.")]
+        [SerializeField] private Color newColor = new Color(0.93f, 0.26f, 0.2f);
+        [SerializeField] private Color newTextColor = Color.white;
+
         private class CartLine
         {
             public ShopItemData Item;
@@ -67,6 +71,20 @@ namespace Dosirak.Shop
         private readonly Dictionary<GameObject, ShopItemData> cardItems = new Dictionary<GameObject, ShopItemData>();
         private readonly Dictionary<GameObject, GameObject> cardFrames = new Dictionary<GameObject, GameObject>();
         private readonly Dictionary<ShopCategory, GameObject> tabFrames = new Dictionary<ShopCategory, GameObject>();
+
+        // 새로 열린 상품 카드와 그 분류 탭 위의 빨간 테두리.
+        private readonly Dictionary<GameObject, GameObject> cardNews = new Dictionary<GameObject, GameObject>();
+        private readonly Dictionary<ShopCategory, GameObject> tabNews = new Dictionary<ShopCategory, GameObject>();
+        // 레벨이 올라 열린 상품 가운데 상점에서 이미 본 것. 사지 않아도 상점을 나가면 들어간다. 새 상품으로 보이지 않는다.
+        private readonly HashSet<ShopItemData> seen = new HashSet<ShopItemData>();
+
+        // 저장할 때 읽고, 이어할 때 되돌린다.
+        public IEnumerable<ShopItemData> Seen => seen;
+        public void RestoreSeen(IEnumerable<ShopItemData> saved)
+        {
+            seen.Clear();
+            seen.UnionWith(saved);
+        }
 
         // 구매가 끝나면 장바구니 줄마다 상품과 개수를 알린다.
         public event System.Action<ShopItemData, int> Purchased;
@@ -121,6 +139,8 @@ namespace Dosirak.Shop
             var index = cardTemplate.transform.GetSiblingIndex() + 1;
             foreach (var item in needed.Keys)
                 if (StillNeeded(item) > 0) raised.Add(item);
+            foreach (var item in cardItems.Values)
+                if (IsNew(item)) raised.Add(item);
             foreach (var card in cards.OrderBy(c => raised.Contains(cardItems[c]) ? 0 : 1)) card.transform.SetSiblingIndex(index++);
         }
 
@@ -140,6 +160,43 @@ namespace Dosirak.Shop
                 frame.SetActive(left > 0);
                 SetFrameCount(frame, left);
             }
+            foreach (var pair in cardItems) ShowNew(cardNews, pair.Key, pair.Key.transform, ShowsNew(pair.Value));
+            foreach (var pair in tabs) ShowNew(tabNews, pair.Key, pair.Value.transform, items.Exists(i => i.Category == pair.Key && ShowsNew(i)), false);
+        }
+
+        // 레벨이 올라 새로 열렸고 아직 보고 나가지 않은 상품인지.
+        private bool IsNew(ShopItemData item) => item.UnlockLevel > 1 && !IsLocked(item) && !seen.Contains(item);
+
+        // 새 상품 표시를 띄울지. 장바구니에 담았거나 할 일로 이미 강조한 것은 빼, 튜토리얼 강조와 같은 규칙을 따른다.
+        private bool ShowsNew(ShopItemData item) => IsNew(item) && StillNeeded(item) == 0 && !cart.Exists(l => l.Item == item);
+
+        // 바탕화면 앱 아이콘에 새 상품 표시를 띄울지.
+        public bool HasNew(IReadOnlyList<ShopCategory> categories) => items.Exists(i => categories.Contains(i.Category) && IsNew(i));
+
+        private void ShowNew<T>(Dictionary<T, GameObject> frames, T key, Transform target, bool on, bool badge = true)
+        {
+            if (!frames.TryGetValue(key, out var frame))
+            {
+                if (!on) return;
+                frame = AddNewFrame(highlightTemplate, target);
+                // 탭은 좁아 표가 글자를 가리므로 테두리만 씌운다.
+                frame.transform.Find("구매 수").gameObject.SetActive(badge);
+                frames[key] = frame;
+            }
+            frame.SetActive(on);
+        }
+
+        // 강조 테두리 본을 빨갛게 바꾸고 표에 NEW를 적어 씌운다.
+        public GameObject AddNewFrame(GameObject template, Transform target)
+        {
+            var frame = AddFrame(template, target);
+            foreach (var image in frame.GetComponentsInChildren<Image>(true)) image.color = newColor;
+            var badge = frame.transform.Find("구매 수");
+            badge.gameObject.SetActive(true);
+            var text = badge.GetComponentInChildren<TMP_Text>(true);
+            text.text = Loc.Get("shop.new");
+            text.color = newTextColor;
+            return frame;
         }
 
         // 대상 위에 강조 테두리 본을 복제해 씌운다. 배치(Layout Group)에서는 빠진다.
@@ -215,7 +272,12 @@ namespace Dosirak.Shop
         }
 
         // 닫으면 PC 바탕화면으로 돌아간다.
-        public void Close() => panel.SetActive(false);
+        public void Close()
+        {
+            // 나가면 이 앱의 새 상품은 모두 본 것으로 쳐, 다음에 들어올 때 원래 자리로 돌아간다.
+            seen.UnionWith(items.Where(i => tabs[i.Category].gameObject.activeSelf && IsNew(i)));
+            panel.SetActive(false);
+        }
 
         private void Show(ShopCategory category)
         {
@@ -227,6 +289,7 @@ namespace Dosirak.Shop
             cards.Clear();
             cardItems.Clear();
             cardFrames.Clear();
+            cardNews.Clear();
             // 해금 레벨이 낮은 것부터 놓는다. 레벨이 같으면 상품 목록 순서다.
             foreach (var item in items.Where(i => i.Category == category).OrderBy(i => i.UnlockLevel))
             {
@@ -333,6 +396,7 @@ namespace Dosirak.Shop
         {
             if (cart.Count == 0 || !wallet.TrySpend(Total())) return;
             foreach (var line in cart) Order(line.Item, line.Count);
+            foreach (var line in cart) seen.Add(line.Item);
             var bought = new List<CartLine>(cart);
             cart.Clear();
             ShowCart();
@@ -351,6 +415,7 @@ namespace Dosirak.Shop
         {
             wallet.TrySpend(item.Price * count);
             Order(item, count);
+            seen.Add(item);
             Purchased?.Invoke(item, count);
         }
 

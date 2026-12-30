@@ -14026,28 +14026,36 @@ MonoBehaviour:
   - {x: -7, y: -0.15, z: 13.65}
   - {x: -9.4, y: -0.15, z: 13.65}
   sidewalkSpots:
-  - spot: {x: 1.2, y: 0, z: 12.68}
+  - spot: {x: 1.2, y: 0, z: 11.95}
     up:
-    - {x: -2.3999999, y: -0.15, z: 13.65}
-    - {x: -1, y: -0.15, z: 13.27}
-    - {x: -0.75, y: 0, z: 13.15}
-    - {x: 0.20000005, y: 0, z: 12.7}
+    - {x: -3.6, y: -0.15, z: 13.65}
+    - {x: -2.2, y: -0.15, z: 13.27}
+    - {x: -1.95, y: 0, z: 13.13}
+    - {x: -0.8, y: 0, z: 12.25}
+    - {x: 0.2, y: 0, z: 11.95}
     down:
-    - {x: 2.2, y: 0, z: 12.7}
-    - {x: 3.15, y: 0, z: 13.1}
-    - {x: 3.4, y: -0.15, z: 13.25}
-    - {x: 4.5, y: -0.15, z: 13.75}
-  - spot: {x: -2.6, y: 0, z: 12.68}
+    - {x: 6.6, y: 0, z: 11.95}
+    - {x: 7.4, y: 0, z: 12.2}
+    - {x: 8, y: 0, z: 12.6}
+    - {x: 8.7, y: 0, z: 13.05}
+    - {x: 8.95, y: -0.15, z: 13.2}
+    - {x: 10, y: -0.15, z: 13.8}
+    - {x: 12.5, y: -0.15, z: 14.95}
+  - spot: {x: -2.6, y: 0, z: 11.95}
     up:
-    - {x: -6.2, y: -0.15, z: 13.65}
-    - {x: -4.8, y: -0.15, z: 13.27}
-    - {x: -4.55, y: 0, z: 13.15}
-    - {x: -3.6, y: 0, z: 12.7}
+    - {x: -7.3999996, y: -0.15, z: 13.65}
+    - {x: -6, y: -0.15, z: 13.27}
+    - {x: -5.75, y: 0, z: 13.13}
+    - {x: -4.6, y: 0, z: 12.25}
+    - {x: -3.6, y: 0, z: 11.95}
     down:
-    - {x: -1.5999999, y: 0, z: 12.7}
-    - {x: -0.64999986, y: 0, z: 13.1}
-    - {x: -0.39999986, y: -0.15, z: 13.25}
-    - {x: 0.70000005, y: -0.15, z: 13.75}
+    - {x: 6.6, y: 0, z: 11.95}
+    - {x: 7.4, y: 0, z: 12.2}
+    - {x: 8, y: 0, z: 12.6}
+    - {x: 8.7, y: 0, z: 13.05}
+    - {x: 8.95, y: -0.15, z: 13.2}
+    - {x: 10, y: -0.15, z: 13.8}
+    - {x: 12.5, y: -0.15, z: 14.95}
   sidewalkShare: 0.4
   sidewalkSpeed: 2.2
   sidewalkClear: 2.6
@@ -14058,6 +14066,7 @@ MonoBehaviour:
   signal: {fileID: 63638697537731800}
   traffic: {fileID: 63638697537731799}
   clearRange: {x: 16, y: 7}
+  clearBehindRed: 8
   maxWait: 25
   nearestStart: 4
   hiddenMargin: 0.1
@@ -22505,6 +22514,7 @@ MonoBehaviour:
   phone: {fileID: 761804917}
   sign: {fileID: 1367668857}
   delivery: {fileID: 1823918267}
+  shop: {fileID: 696294298}
   groupGuide: {fileID: 2101759161}
   music: {fileID: 1593277732}
   interactor: {fileID: 1066987580}
@@ -31719,6 +31729,8 @@ MonoBehaviour:
   selectedTabColor: {r: 1, g: 0.78, b: 0.35, a: 1}
   lockedIconColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   highlightTemplate: {fileID: 1601229844}
+  newColor: {r: 0.93, g: 0.26, b: 0.2, a: 1}
+  newTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &696294299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42714,6 +42726,7 @@ MonoBehaviour:
   fadeFrom: 0.45
   gainColor: {r: 1, g: 0.86, b: 0.3, a: 1}
   lossColor: {r: 1, g: 0.38, b: 0.32, a: 1}
+  moneySound: {fileID: 11400000, guid: 6a481f8480fcbad4b9cbaa6b6d6eb5ae, type: 2}
 --- !u!1 &901662180
 GameObject:
   m_ObjectHideFlags: 0
@@ -44329,6 +44342,7 @@ MonoBehaviour:
   groupLatePenalty: 0.4
   groupExp: 3
   firstLevelCustomers: 10
+  secondLevelCustomers: 35
   levelStep: 5
 --- !u!1 &925609858
 GameObject:
@@ -64767,11 +64781,19 @@ MonoBehaviour:
       - {x: -19, y: 0, z: 10.25}
       - {x: -13.6, y: 0, z: 10.25}
       - {x: -12.1, y: 0, z: 11}
+      - {x: -8, y: 0, z: 11}
+      - {x: -6.5, y: 0, z: 10.55}
+      - {x: 6.2, y: 0, z: 10.55}
+      - {x: 7.6, y: 0, z: 11}
       - {x: 24.1, y: 0, z: 11}
       - {x: 24.1, y: 0, z: -8}
     - points:
       - {x: 24.8, y: 0, z: -8}
       - {x: 24.8, y: 0, z: 11.7}
+      - {x: 7.6, y: 0, z: 11.7}
+      - {x: 6.2, y: 0, z: 11.15}
+      - {x: -6.5, y: 0, z: 11.15}
+      - {x: -8, y: 0, z: 11.7}
       - {x: -12.1, y: 0, z: 11.7}
       - {x: -13.6, y: 0, z: 10.95}
       - {x: -19, y: 0, z: 10.95}

@@ -24,6 +24,8 @@ namespace Dosirak.Save
         public float phoneChance;
         public bool phoneCalled;
         public bool groupTaught;
+        // 레벨이 올라 열린 뒤 상점에서 이미 본 상품. 상점에서 NEW로 보이지 않는다.
+        public List<string> seenProducts = new List<string>();
 
         // 워터멜론 앱에서 고른 곡의 이름 키. 고르지 않았으면 비어 있다.
         public string music;

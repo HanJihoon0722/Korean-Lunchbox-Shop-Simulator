@@ -91,6 +91,7 @@ namespace Dosirak.Orders
             StopAllCoroutines();
             if (scooter == null) Prepare();
             scooter.Place(path, path.Length, 0f);
+            scooter.SetEngine(false);
             sit = lean = 0f;
             AtShop = true;
         }
@@ -114,6 +115,7 @@ namespace Dosirak.Orders
         {
             sit = 1f;
             lean = rideLean;
+            scooter.SetEngine(true);
             var speed = road.Speed;
             for (var distance = from; distance < path.Length - 0.01f;)
             {
@@ -123,6 +125,7 @@ namespace Dosirak.Orders
                 SitDown(1f);
                 yield return null;
             }
+            scooter.SetEngine(false);
             yield return Mount(false);
             AtShop = true;
         }
@@ -171,25 +174,54 @@ namespace Dosirak.Orders
             }
             yield return Turn(scooter.transform.forward);
             yield return Mount(true);
-            for (var waited = 0f; waited < road.MaxWait && !road.MayGo(spot); waited += Time.deltaTime)
+            scooter.PlayStart();
+            yield return Sit(scooter.StartSeconds);
+            scooter.SetEngine(true);
+            // 인도에서는 신호를 보지 않고 바로 인도를 따라가다가, 횡단보도를 지나 도로로 내려갈 때만 지나가는 차를 본다.
+            var walkway = road.OnSidewalk(spot);
+            for (var waited = 0f; !walkway && waited < road.MaxWait && !road.MayGo(spot); waited += Time.deltaTime)
             {
                 SitDown(1f);
                 yield return null;
             }
             path = road.PathOut(spot);
             var slowUntil = road.SlowOutLength(spot, path);
+            var curb = road.CurbLength(spot, path);
+            var merged = !walkway;
+            var held = 0f;
             road.ReleaseSpot(spot);
             spot = -1;
             var speed = 0f;
             for (var distance = 0f; distance < path.Length;)
             {
                 speed = Mathf.Min(distance < slowUntil ? road.SidewalkSpeed : road.Speed, speed + road.Acceleration * Time.deltaTime);
+                if (!merged)
+                {
+                    var left = Mathf.Max(0f, curb - distance);
+                    var stop = Mathf.Sqrt(2f * road.Acceleration * left);
+                    if (stop <= road.SidewalkSpeed)
+                    {
+                        held += Time.deltaTime;
+                        merged = held > road.MaxWait || road.MayMerge();
+                        if (!merged) speed = left < 0.03f ? 0f : Mathf.Min(speed, stop);
+                    }
+                }
                 distance += speed * Time.deltaTime;
                 scooter.Place(path, distance, speed);
                 SitDown(1f);
                 yield return null;
             }
             Gone = true;
+        }
+
+        // 안장에 앉은 채 seconds초 기다린다.
+        private IEnumerator Sit(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                SitDown(1f);
+                yield return null;
+            }
         }
 
         private IEnumerator Turn(Vector3 toward)

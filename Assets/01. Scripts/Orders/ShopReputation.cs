@@ -20,7 +20,9 @@ namespace Dosirak.Orders
         [SerializeField] private int groupExp = 3;
         [Tooltip("레벨 1에서 2로 오르는 데 필요한 판매 손님 수.")]
         [SerializeField] private int firstLevelCustomers = 10;
-        [Tooltip("레벨이 하나 오를 때마다 다음 레벨에 더 필요한 판매 손님 수.")]
+        [Tooltip("레벨 2에서 3으로 오르는 데 필요한 판매 손님 수. 태권도장에 배달하기(4일차) 전에는 레벨 3이 되지 않게 크게 둔다.")]
+        [SerializeField] private int secondLevelCustomers = 35;
+        [Tooltip("레벨 3부터 레벨이 하나 오를 때마다 다음 레벨에 더 필요한 판매 손님 수.")]
         [SerializeField] private int levelStep = 5;
 
         public float Rating { get; private set; }
@@ -28,7 +30,7 @@ namespace Dosirak.Orders
         public int Level { get; private set; } = 1;
         // 지금 레벨에서 모은 경험치(판매 손님 수)와 다음 레벨까지 필요한 양.
         public int Exp { get; private set; }
-        public int ExpToNext => firstLevelCustomers + levelStep * (Level - 1);
+        public int ExpToNext => Level <= 1 ? firstLevelCustomers : secondLevelCustomers + levelStep * (Level - 2);
         public float LevelProgress => ExpToNext > 0 ? (float)Exp / ExpToNext : 0f;
         // 마지막 Record로 바뀐 별점(올랐으면 양수).
         public float LastChange { get; private set; }

@@ -1044,8 +1044,8 @@ namespace Dosirak.Player
         {
             label = "";
             var last = heldPieces[heldPieces.Count - 1];
-            // 꺼낸 곳을 다시 보고 있으면 더 꺼낸다.
-            if (look.Source != null && ReferenceEquals(look.Source, pieceOrigin) && heldPieces.Count < maxPieces && look.Source.CanTake(null))
+            // 꺼낸 곳을 다시 보고 있으면 더 꺼낸다. 놓여 있던 것을 들어 꺼낸 곳이 없으면 같은 재료가 든 아무 곳에서나 더 꺼낸다.
+            if (look.Source != null && (ReferenceEquals(look.Source, pieceOrigin) || (pieceOrigin == null && look.Source.NextKind == last.Data)) && heldPieces.Count < maxPieces && look.Source.CanTake(null))
             {
                 label = Loc.Get("hint.takeOneMore");
                 var source = look.Source;

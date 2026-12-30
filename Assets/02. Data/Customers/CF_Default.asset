@@ -20,6 +20,9 @@ MonoBehaviour:
   - 24
   - 10
   deliveryShare: 0.3
+  overlapFromDay: 3
+  dailyDeliveries: {x: 3, y: 4}
+  deliveryGapSeconds: 30
   firstGuestWithinMinutes: 40
   walkInGapShare: 0.3
   lastOrderHour: 20.5
@@ -111,6 +114,9 @@ MonoBehaviour:
     curl: {x: 45, y: 70, z: 40}
     gather: 0.45
     carrySpread: 11
+    handOverSeconds: 0.4
+    stackAngle: 30
+    stackShift: 0.05
     swing: 12
   coldLimit: 0.3
   walkStartTurnRatio: 0.45

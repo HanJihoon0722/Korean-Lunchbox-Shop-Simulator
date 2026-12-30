@@ -177,11 +177,14 @@ namespace Dosirak.Street
             return true;
         }
 
-        // 앞에 있는 플레이어를 먼 쪽 옆으로 비킨다. 그래도 코앞이 막혀 있으면 true다.
+        // 앞에 있는 플레이어나 인도를 달리는 스쿠터를 먼 쪽 옆으로 비킨다. 그래도 코앞이 막혀 있으면 true다.
         private bool Dodge(Walker walker)
         {
             if (player == null) return false;
-            var to = Quaternion.Inverse(walker.body.rotation) * (player.position - walker.body.position);
+            var from = player.position;
+            foreach (var scooter in RiderScooter.Running)
+                if ((scooter.transform.position - walker.body.position).sqrMagnitude < (from - walker.body.position).sqrMagnitude) from = scooter.transform.position;
+            var to = Quaternion.Inverse(walker.body.rotation) * (from - walker.body.position);
             // 길 가운데에서 잰 플레이어의 옆 자리. 비킨 만큼을 되돌려 잰다.
             var side = to.x + walker.dodge;
             var near = to.z > -playerGap && to.z < dodgeAhead && Mathf.Abs(side) < playerGap && Mathf.Abs(to.y) < 1f;

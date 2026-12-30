@@ -47,6 +47,8 @@ namespace Dosirak.Orders
         // 상판에서 봉투를 집는 중인지와, 봉투를 든 손.
         private bool reaching;
         private BagHand hand;
+        // 단체 손님이 건네받은 봉투들. 오른손부터 번갈아 든다.
+        private readonly List<BagHand> groupHands = new List<BagHand>();
         // 봉투 앞으로 자리를 옮겼는지. 줄이 줄어도 그 자리에서 봉투를 집는다.
         private bool stepped;
         private TakeoutBag readyBag;
@@ -152,6 +154,9 @@ namespace Dosirak.Orders
                 handed.Add(menu);
                 handedCold |= hot && temperature < flow.ColdLimit;
             }
+            var bagHand = animator.gameObject.AddComponent<BagHand>();
+            bagHand.Accept(bag, flow.BagGrab, groupHands.Count % 2 == 1, groupHands.Count >= 2 ? groupHands[groupHands.Count % 2] : null);
+            groupHands.Add(bagHand);
             Destroy(bag.gameObject);
             if (order.Count > 0)
             {

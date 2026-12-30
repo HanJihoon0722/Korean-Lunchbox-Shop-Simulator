@@ -23,6 +23,8 @@ namespace Dosirak.Shop
             public List<ShopCategory> categories = new List<ShopCategory>();
             [System.NonSerialized] public GameObject Frame;
             [System.NonSerialized] public bool Lit;
+            // 새로 열린 상품이 있을 때의 빨간 테두리.
+            [System.NonSerialized] public GameObject New;
         }
 
         [SerializeField] private InputActionAsset actions;
@@ -109,6 +111,9 @@ namespace Dosirak.Shop
             holes.Clear();
             foreach (var app in apps)
             {
+                var fresh = show && !app.Lit && highlightTemplate != null && window.HasNew(app.categories);
+                if (fresh && app.New == null) app.New = window.AddNewFrame(highlightTemplate, app.button.transform);
+                if (app.New != null && app.New.activeSelf != fresh) app.New.SetActive(fresh);
                 var on = show && app.Lit;
                 if (app.Frame != null && app.Frame.activeSelf != on) app.Frame.SetActive(on);
                 if (!on) continue;

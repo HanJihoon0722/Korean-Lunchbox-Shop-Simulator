@@ -35,6 +35,11 @@ namespace Dosirak.Data
         [Range(0f, 1f)] public float gather = 0.45f;
         [Tooltip("봉투를 늘어뜨려 들었을 때 팔을 옆으로 벌리는 각도(도).")]
         public float carrySpread = 11f;
+        [Tooltip("플레이어가 단체 손님에게 봉투를 건넬 때 손으로 옮겨 가는 시간(초).")]
+        public float handOverSeconds = 0.4f;
+        [Tooltip("한 손에 봉투를 여럿 들 때 이웃한 봉투 사이가 앞뒤로 벌어지는 각도(도)와, 손잡이가 떨어지는 거리(m).")]
+        public float stackAngle = 30f;
+        public float stackShift = 0.05f;
         [Tooltip("걸을 때 봉투가 손을 따라오는 빠르기. 작을수록 크게 흔들린다.")]
         public float swing = 12f;
     }

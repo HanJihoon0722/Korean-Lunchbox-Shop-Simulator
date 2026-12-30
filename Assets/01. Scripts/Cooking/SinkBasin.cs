@@ -1,4 +1,5 @@
 // 싱크대 개수대. 쌀이 든 내솥을 끼우면 저절로 물이 나와 쌀 양에 맞는 시간 동안 차고 멈춘다. 빈 내솥을 끼운 채 쌀을 부었으면 E나 왼쪽 클릭으로 튼다
+using Dosirak.Audio;
 using Dosirak.Interaction;
 using Dosirak.Texts;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform stream;
         [Tooltip("쌀 1kg당 물 받는 시간(초). 3kg이면 3초, 1.5kg이면 1.5초.")]
         [SerializeField] private float secondsPerKg = 1f;
+        [Tooltip("물이 나오는 동안 나는 소리.")]
+        [SerializeField] private SoundLoop flowLoop;
 
         private RicePot pot;
         private bool filling;
@@ -35,6 +38,7 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (pot != null && pot.transform.parent != socket) pot = null;
+            if (flowLoop != null) flowLoop.Amount = filling ? 1f : 0f;
             if (!filling) return;
             pot.SetWater(fillSeconds > 0f ? pot.Water + Time.deltaTime / fillSeconds : 1f);
             if (pot.Water >= 1f)

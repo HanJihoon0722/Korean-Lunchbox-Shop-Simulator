@@ -27,6 +27,7 @@ namespace Dosirak.Save
         [SerializeField] private GroupPhone phone;
         [SerializeField] private ShopSign sign;
         [SerializeField] private DeliveryZone delivery;
+        [SerializeField] private ShopWindow shop;
         [SerializeField] private GroupHandGuide groupGuide;
         [SerializeField] private MusicPlayer music;
         [SerializeField] private PlayerInteractor interactor;
@@ -117,6 +118,8 @@ namespace Dosirak.Save
                 music = music.Current < 0 ? "" : music.Tracks[music.Current].titleKey,
                 musicPlaying = music.IsPlaying,
             };
+            foreach (var item in shop.Seen)
+                if (item.UnlockLevel > 1) data.seenProducts.Add(catalog.IdOf(item));
             var done = new HashSet<Item>();
             foreach (var movable in FindObjectsByType<Movable>())
                 if (!movable.TryGetComponent<CardboardBox>(out _) && !movable.TryGetComponent<DeliveryBox>(out _)) CaptureFixture(data, movable, done);
@@ -269,6 +272,7 @@ namespace Dosirak.Save
             story.Restore(data.storiesTaken, data.storyActive, data.storyDeliveryDay);
             phone.Restore(data.phoneChance, data.phoneCalled);
             groupGuide.Taught = data.groupTaught;
+            shop.RestoreSeen(data.seenProducts.ConvertAll(id => catalog.Find<ShopItemData>(id)));
             music.Restore(data.music, data.musicPlaying);
             sign.SetName(data.shopName);
             var fixtures = data.fixtures.ConvertAll(RestoreFixture);

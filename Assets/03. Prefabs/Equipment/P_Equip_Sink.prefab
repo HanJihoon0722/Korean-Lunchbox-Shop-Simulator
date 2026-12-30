@@ -392,6 +392,7 @@ GameObject:
   - component: {fileID: 6763930576263208344}
   - component: {fileID: 84567091407026820}
   - component: {fileID: 6163489420823423818}
+  - component: {fileID: 7949030369766709520}
   m_Layer: 0
   m_Name: P_Equip_Sink
   m_TagString: Untagged
@@ -472,6 +473,22 @@ MonoBehaviour:
   socket: {fileID: 2368552625344030851}
   stream: {fileID: 926350704853649702}
   secondsPerKg: 1
+  flowLoop: {fileID: 7949030369766709520}
+--- !u!114 &7949030369766709520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4717215513469878989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: dc37656dada1152438e5a31b0921e23f, type: 2}
+  fadeSeconds: 0.25
+  startAmount: 0
 --- !u!1 &5427532841179682334
 GameObject:
   m_ObjectHideFlags: 0

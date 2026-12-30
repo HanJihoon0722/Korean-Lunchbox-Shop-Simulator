@@ -1,6 +1,7 @@
 // 손님과 배달 기사가 선 자리에서 팔과 윗몸만 써서 카운터의 봉투 손잡이를 손가락에 걸고, 옆에 늘어뜨려 들고 가게 하는 컴포넌트. 봉투를 받을 때 애니메이터가 있는 몸에 붙는다
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace Dosirak.Orders
             HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal,
             HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal,
         };
+
+        private static readonly HumanBodyBones[] LeftFingerBones = Array.ConvertAll(FingerBones, b => (HumanBodyBones)Enum.Parse(typeof(HumanBodyBones), b.ToString().Replace("Right", "Left")));
 
         private Animator animator;
         private BagGrabSettings settings;
@@ -43,6 +46,14 @@ namespace Dosirak.Orders
         private Mesh gathered;
         private Vector3[] spread;
 
+        // 단체 손님이 왼손으로 드는지. 뻗어 집는 것은 오른손만 한다.
+        private bool left;
+        // 같은 손에 함께 든 다른 봉투들. 손은 첫 봉투가 맡고, 나머지는 그 손에 걸리기만 한다.
+        private readonly List<BagHand> stacked = new List<BagHand>();
+        private BagHand lead;
+        // 한 손에 여럿 들었을 때 앞뒤로 벌어지는 자리. 하나면 0이다.
+        private float slot, slotGoal;
+
         public bool Busy { get; private set; }
         public bool HasBag => bag != null;
         public bool Reaching => reach > 0f;
@@ -55,9 +66,9 @@ namespace Dosirak.Orders
         {
             settings = grab;
             animator = GetComponent<Animator>();
-            upperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
-            wrist = animator.GetBoneTransform(HumanBodyBones.RightHand);
-            fingers = Array.ConvertAll(FingerBones, b => animator.GetBoneTransform(b));
+            upperArm = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            wrist = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            fingers = Array.ConvertAll(left ? LeftFingerBones : FingerBones, b => animator.GetBoneTransform(b));
             open = Array.ConvertAll(fingers, f => f.localRotation);
             // 팔 모델의 경계 상자가 뻗은 손을 덮지 않아, 카운터만 가까이 보면 손이 그려지지 않는다. 자세에 맞춰 경계를 다시 재게 한다.
             foreach (var skin in GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -93,6 +104,34 @@ namespace Dosirak.Orders
             grip = hang = 1f;
             Gather(1f);
             weight = bag.position;
+        }
+
+        // 플레이어가 건넨 봉투를 손에 옮겨 건다. with가 있으면 그 손에 함께 건다.
+        public void Accept(TakeoutBag from, BagGrabSettings grab, bool leftHand, BagHand with)
+        {
+            left = leftHand;
+            lead = with;
+            Copy(from, grab);
+            weight = wrist.position + Vector3.down * handle;
+            if (lead != null)
+            {
+                lead.stacked.Add(this);
+                lead.Spread();
+                slot = slotGoal;
+            }
+            StartCoroutine(Over(settings.handOverSeconds, t =>
+            {
+                hang = t;
+                if (lead == null) grip = t;
+                Gather(t);
+            }));
+        }
+
+        // 한 손에 든 봉투들을 가운데를 기준으로 앞뒤로 벌린다.
+        private void Spread()
+        {
+            slotGoal = -stacked.Count * 0.5f;
+            for (var i = 0; i < stacked.Count; i++) stacked[i].slotGoal = slotGoal + i + 1;
         }
 
         // 선 자리에서 카운터의 봉투로 팔을 뻗어 손잡이를 잡아 든다. 발은 움직이지 않는다.
@@ -218,9 +257,10 @@ namespace Dosirak.Orders
 
         private void LateUpdate()
         {
-            if (fingers == null) return;
+            if (fingers == null || lead != null) return;
+            var mirror = left ? -1f : 1f;
             // 봉투가 다리에 파묻히지 않게 팔을 조금 벌린다.
-            if (bag != null) upperArm.rotation = Quaternion.AngleAxis(settings.carrySpread * hang * (1f - reach), transform.forward) * upperArm.rotation;
+            if (bag != null) upperArm.rotation = Quaternion.AngleAxis(settings.carrySpread * mirror * hang * (1f - reach), transform.forward) * upperArm.rotation;
             if (reach > 0f)
             {
                 var along = fingers[3].position - wrist.position;
@@ -230,7 +270,7 @@ namespace Dosirak.Orders
             }
             for (var i = 0; i < fingers.Length; i++) fingers[i].localRotation = open[i];
             var across = Across();
-            for (var i = 0; i < fingers.Length; i++) fingers[i].rotation = Quaternion.AngleAxis(settings.curl[i % 3] * grip, across) * fingers[i].rotation;
+            for (var i = 0; i < fingers.Length; i++) fingers[i].rotation = Quaternion.AngleAxis(settings.curl[i % 3] * mirror * grip, across) * fingers[i].rotation;
             // 가운뎃손가락과 약손가락 마디들의 가운데가 손잡이가 걸리는 곳이다.
             var sum = Vector3.zero;
             for (var i = 3; i < 9; i++) sum += fingers[i].position;
@@ -238,11 +278,19 @@ namespace Dosirak.Orders
             hookOffset = Hook - wrist.position;
             if (bag == null) return;
 
-            weight = Vector3.Lerp(weight, Hook + Vector3.down * handle, settings.swing * Time.deltaTime);
+            Hang(Hook, across);
+            foreach (var other in stacked) other.Hang(Hook, across);
+        }
+
+        // 손가락 걸이(hook)에 봉투를 늘어뜨린다. 여럿이면 자리만큼 앞뒤로 비껴 벌어진다.
+        private void Hang(Vector3 hook, Vector3 across)
+        {
+            slot = Mathf.MoveTowards(slot, slotGoal, Time.deltaTime * 4f);
+            weight = Vector3.Lerp(weight, hook + Vector3.down * handle, settings.swing * Time.deltaTime);
             var flat = Vector3.ProjectOnPlane(across * side, Vector3.up);
             var turn = flat.sqrMagnitude > 0.1f ? Quaternion.LookRotation(flat) : Quaternion.Euler(0f, bag.eulerAngles.y, 0f);
-            var rotation = Quaternion.FromToRotation(Vector3.up, Hook - weight) * turn;
-            var position = Hook - rotation * Vector3.up * handle;
+            var rotation = Quaternion.FromToRotation(Vector3.up, hook - weight) * turn * Quaternion.Euler(-slot * settings.stackAngle, 0f, 0f);
+            var position = hook + turn * Vector3.forward * (slot * settings.stackShift) - rotation * Vector3.up * handle;
             bag.SetPositionAndRotation(Vector3.Lerp(rest.position, position, hang), Quaternion.Slerp(rest.rotation, rotation, hang));
         }
 

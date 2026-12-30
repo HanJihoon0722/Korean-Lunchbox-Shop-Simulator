@@ -13,7 +13,7 @@ namespace Dosirak.Street
             public Vector3 spot;
             [Tooltip("도로에서 턱을 넘어 자리로 올라오는 점들. 첫 점은 도로변을 벗어나는 곳이다.")]
             public Vector3[] up;
-            [Tooltip("자리에서 턱을 넘어 도로로 내려가는 점들.")]
+            [Tooltip("자리에서 인도를 따라가다 횡단보도를 지나 도로로 합류하는 점들. 끝에서 다섯째 점이 턱을 내려가기 전에 멈춰 볼 곳, 둘째 점이 도로에 내려선 곳, 끝 점이 차로다. 차로부터는 나가는 길의 둘째 점으로 이어진다.")]
             public Vector3[] down;
         }
 
@@ -43,6 +43,8 @@ namespace Dosirak.Street
         [SerializeField] private StreetTraffic traffic;
         [Tooltip("출발할 때 비어 있어야 하는 차도의 뒤쪽과 앞쪽 거리(m).")]
         [SerializeField] private Vector2 clearRange = new Vector2(16f, 7f);
+        [Tooltip("빨간불일 때 인도에서 내려오며 볼 뒤쪽 거리(m). 정지선에 서 있는 차는 기다리지 않게 clearRange보다 짧다.")]
+        [SerializeField] private float clearBehindRed = 8f;
         [Tooltip("차가 끊이지 않아도 이만큼(초) 기다리면 출발한다.")]
         [SerializeField] private float maxWait = 25f;
 
@@ -74,12 +76,14 @@ namespace Dosirak.Street
 
         public void ReleaseSpot(int index) => taken[index] = false;
 
-        // 비어 있고, 올라가는 길을 도로변에 세운 스쿠터가 막지 않는 인도 자리. 없으면 -1이다.
+        // 올라가는 길을 도로변에 세운 스쿠터가 막지 않는 인도 자리. 인도를 따라 지나가다 부딪히지 않게 인도에는 한 대만 세운다. 없으면 -1이다.
         private int FreeSidewalk()
         {
-            for (var i = 0; i < sidewalkSpots.Length; i++)
+            if (System.Array.IndexOf(taken, true, spots.Length) >= 0) return -1;
+            var first = Random.Range(0, sidewalkSpots.Length);
+            for (var n = 0; n < sidewalkSpots.Length; n++)
             {
-                if (taken[spots.Length + i]) continue;
+                var i = (first + n) % sidewalkSpots.Length;
                 var blocked = false;
                 for (var j = 0; j < spots.Length; j++) blocked |= taken[j] && spots[j].x < sidewalkSpots[i].up[0].x + sidewalkClear;
                 if (!blocked) return spots.Length + i;
@@ -88,6 +92,8 @@ namespace Dosirak.Street
         }
 
         private SidewalkSpot Sidewalk(int index) => index >= spots.Length ? sidewalkSpots[index - spots.Length] : null;
+
+        public bool OnSidewalk(int index) => index >= spots.Length;
 
         public Vector3 Spot(int index) => Sidewalk(index)?.spot ?? spots[index];
 
@@ -144,7 +150,10 @@ namespace Dosirak.Street
         }
 
         // 나가는 길에서 인도를 다 내려갈 때까지의 거리. 도로변에서 떠나면 0이다.
-        public float SlowOutLength(int index, StreetPath path) => Sidewalk(index) is SidewalkSpot walk ? path.DistanceTo(walk.down[walk.down.Length - 1]) : 0f;
+        public float SlowOutLength(int index, StreetPath path) => Sidewalk(index) is SidewalkSpot walk ? path.DistanceTo(walk.down[walk.down.Length - 2]) : 0f;
+
+        // 나가는 길에서 턱을 내려가기 전에 차를 볼 곳까지의 거리. 도로변에서 떠나면 0이다.
+        public float CurbLength(int index, StreetPath path) => Sidewalk(index) is SidewalkSpot walk ? path.DistanceTo(walk.down[walk.down.Length - 5]) : 0f;
 
         public StreetPath PathOut(int index)
         {
@@ -152,7 +161,7 @@ namespace Dosirak.Street
             {
                 var off = new List<Vector3> { walk.spot };
                 off.AddRange(walk.down);
-                off.AddRange(outPoints);
+                for (var i = 1; i < outPoints.Length; i++) off.Add(outPoints[i]);
                 return new StreetPath(off, cornerDistance);
             }
             var first = (outPoints[0] - spots[index]).normalized;
@@ -170,8 +179,15 @@ namespace Dosirak.Street
         // 초록불이고 지나가는 차가 없어 차도로 나가도 되는지.
         public bool MayGo(int index)
         {
-            var from = Sidewalk(index) is SidewalkSpot walk ? walk.down[walk.down.Length - 1] : spots[index];
+            var from = spots[index];
             return signal.CarsMayGo && traffic.Clear(from, outPoints[0] - from, clearRange.x, clearRange.y);
+        }
+
+        // 인도에서 횡단보도 너머 도로로 내려가도 되는지. 신호는 보지 않고 지나가는 차만 본다.
+        public bool MayMerge()
+        {
+            var down = sidewalkSpots[0].down;
+            return traffic.Clear(down[down.Length - 1], Vector3.right, signal.CarsMayGo ? clearRange.x : clearBehindRed, clearRange.y);
         }
     }
 }
