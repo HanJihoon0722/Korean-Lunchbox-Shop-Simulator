@@ -38,14 +38,16 @@ namespace Dosirak.Orders
         }
 
         // 소리가 나는 동안 플레이어가 배달할 건물로 옮겨지므로 거리와 상관없이 들리게 한다.
-        public void PlayDepart()
+        // 소리의 길이(초)를 돌려준다.
+        public float PlayDepart()
         {
-            if (departSound == null || departSound.IsEmpty) return;
+            if (departSound == null || departSound.IsEmpty) return 0f;
             if (departSource == null) departSource = gameObject.AddComponent<AudioSource>();
             departSound.Setup(departSource);
             departSource.spatialBlend = 0f;
             departSource.volume = departSound.Volume;
             departSource.Play();
+            return departSource.clip.length;
         }
 
         public bool CanReceive(Item item) => Delivering && cargo.CanReceive(item);
