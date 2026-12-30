@@ -82,7 +82,7 @@ namespace Dosirak.Sutda
         [Tooltip("내 패를 치켜드는 높이(m)와 시간(초), 내리치는 시간(초).")]
         [SerializeField] private float raise = 0.16f;
         [SerializeField] private float raiseSeconds = 0.32f;
-        [SerializeField] private float slapSeconds = 0.11f;
+        [SerializeField] private float slapSeconds = 0.213f;
 
         [Header("상대의 손")]
         [SerializeField] private Animator dealer;
@@ -90,8 +90,8 @@ namespace Dosirak.Sutda
         [Tooltip("상대의 오른손에 붙은, 손가락으로 패를 잡는 자리.")]
         [SerializeField] private Transform theirPinch;
         [Tooltip("내리치는 동작(AN_Den_Slap)이 시작되고 두 장을 차례로 뽑는 때와 모포에 닿는 때(초).")]
-        [SerializeField] private float[] pickTimes = { 0.36f, 2.25f };
-        [SerializeField] private float[] hitTimes = { 1.55f, 3.35f };
+        [SerializeField] private float[] pickTimes = { 0.36f, 2.293f };
+        [SerializeField] private float[] hitTimes = { 1.593f, 3.436f };
 
         [Header("화면")]
         [SerializeField] private GameObject root;
