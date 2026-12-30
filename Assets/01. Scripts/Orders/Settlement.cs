@@ -32,7 +32,7 @@ namespace Dosirak.Orders
         [SerializeField] private TMP_Text summaryTitle;
         [Tooltip("메뉴 줄 견본. 아이콘(RawImage)과 글자 셋(이름, 개수, 금액)을 차례로 가진다.")]
         [SerializeField] private GameObject rowTemplate;
-        [Tooltip("팔린 메뉴가 없을 때 보이는 글자.")]
+        [Tooltip("팔린 메뉴가 없을 때 메뉴 자리를 비워 두는 빈 줄. 글자는 넣지 않는다.")]
         [SerializeField] private TMP_Text emptyText;
         [SerializeField] private TMP_Text earnedLabel;
         [SerializeField] private TMP_Text earnedText;
@@ -159,7 +159,6 @@ namespace Dosirak.Orders
                 rows.Add(row);
             }
             emptyText.gameObject.SetActive(rows.Count == 0);
-            emptyText.text = Loc.Get("settle.empty");
             earnedLabel.text = Loc.Get("settle.earned");
             spentLabel.text = Loc.Get("settle.spent");
             profitLabel.text = Loc.Get("settle.profit");

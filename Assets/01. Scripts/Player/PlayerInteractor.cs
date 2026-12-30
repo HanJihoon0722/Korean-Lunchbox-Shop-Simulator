@@ -1570,7 +1570,8 @@ namespace Dosirak.Player
 
         private void Put(IItemReceiver receiver, Item item)
         {
-            PlaySet(item);
+            // 완성 음식을 비닐봉투에 담을 때는 음식 용기 대신 봉투 소리를 낸다.
+            PlaySet(receiver is TakeoutBag bag && TakeoutBag.TryGetMenu(item, out _, out _, out _) ? bag.GetComponent<Item>() : item);
             receiver.Receive(item);
         }
 
