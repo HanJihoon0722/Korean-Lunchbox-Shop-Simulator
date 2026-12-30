@@ -176,9 +176,15 @@ def door():  # 원점은 경첩(골목 안쪽 끝). 문은 -x로 뻗고, 골목(
     m.q([(-w, -.022, .022), (0, -.022, .022), (0, -.022, DH - .006), (-w, -.022, DH - .006)], u); m.q([(0, .022, .022), (-w, .022, .022), (-w, .022, DH - .006), (0, .022, DH - .006)], [u[1], u[0], u[3], u[2]])
     for s in (-1, 1): m.rod((-w + .07, s * .02, 1.0), (-w + .07, s * .06, 1.0), .012, "steel"); m.rod((-w + .07, s * .058, 1.0), (-w + .07, s * .085, 1.0), .027, "steel", 14); m.box(-w + .035, -w + .105, *sorted((s * .022, s * .027)), .92, 1.08, "steel")
     return m.build("SM_Den_Door")
-def card():  # 화투 한 장. 앞면은 위(+z), 그림 칸은 재질의 타일 값으로 고른다
-    m = M(); a, b = .038, .059; m.box(-a, a, -b, b, 0, .0022, "red", "td")
-    m.q([(-a, -b, .0022), (a, -b, .0022), (a, b, .0022), (-a, b, .0022)], [(0, 0), (1, 0), (1, 1), (0, 1)], HWATU); m.q([(-a, b, 0), (a, b, 0), (a, -b, 0), (-a, -b, 0)], hw(20), BACK); return m.build("SM_Den_Card")
+def card():  # 화투 한 장. 앞면은 위(+z), 그림 칸은 재질의 타일 값으로 고른다. 모서리를 말 수 있게 잘게 나눈다
+    m = M(); a, b, t, nx, ny = .038, .059, .0022, 8, 12; X = lambda i: -a + 2 * a * i / nx; Y = lambda j: -b + 2 * b * j / ny; B = hw(20); red = rc("red")
+    rim = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(ny)] + [(i, ny) for i in range(nx, 0, -1)] + [(0, j) for j in range(ny, 0, -1)]
+    for p, q in zip(rim, rim[1:] + rim[:1]): m.q([(X(p[0]), Y(p[1]), 0), (X(q[0]), Y(q[1]), 0), (X(q[0]), Y(q[1]), t), (X(p[0]), Y(p[1]), t)], red)
+    for i in range(nx):
+        for j in range(ny):
+            c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; m.q([(X(p), Y(q), t) for p, q in c], [(p / nx, q / ny) for p, q in c], HWATU, True)
+            m.q([(X(p), Y(q), 0) for p, q in c[::-1]], [(B[0][0] + (B[1][0] - B[0][0]) * p / nx, B[0][1] + (B[2][1] - B[0][1]) * q / ny) for p, q in c[::-1]], BACK, True)
+    return m.build("SM_Den_Card")
 def fan():  # 손에 부채꼴로 쥔 패 다섯 장. 원점은 쥐는 자리, 앞면은 +z, 패는 +y로 뻗는다
     m = M(); w, h = .021, .0326
     for i, n in enumerate((3, 15, 21, 10, 26)):

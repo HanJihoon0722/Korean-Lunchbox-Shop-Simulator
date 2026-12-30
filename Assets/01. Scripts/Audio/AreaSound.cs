@@ -1,4 +1,4 @@
-// 듣는 사람이 정해 둔 구역(가게 안 등)에서 얼마나 떨어졌는지에 따라 소리 크기와 먹먹함을 바꾸는 컴포넌트. 음악과 야외 소리가 쓴다
+// 듣는 사람이 정해 둔 구역(가게 안 등)에서 얼마나 떨어졌는지에 따라 소리 크기와 먹먹함을 바꾸는 컴포넌트. 음악과 야외 소리, 화투방 음악이 쓴다
 using UnityEngine;
 
 namespace Dosirak.Audio
@@ -10,6 +10,10 @@ namespace Dosirak.Audio
         [SerializeField] private Transform listener;
         [Tooltip("월드 좌표 구역. 가장 가까운 구역까지의 거리로 크기를 정한다. 구역 안은 거리 0이다.")]
         [SerializeField] private Bounds[] areas;
+        [Tooltip("돌아앉은 방의 상자. 넣으면 areas 대신 이 상자까지의 거리를 쓰고, 들리기 시작할 때 처음부터 튼다.")]
+        [SerializeField] private BoxCollider room;
+        [Tooltip("이 소리가 들리는 만큼 제 소리를 줄인다. 전용 음악이 있는 방에 들어가면 바깥 소리가 사라지게 한다.")]
+        [SerializeField] private AreaSound duckedBy;
         [Tooltip("구역까지의 거리(m)에 따른 소리 크기(0~1).")]
         [SerializeField] private AnimationCurve volume = AnimationCurve.Constant(0f, 1f, 1f);
         [Tooltip("구역까지의 거리(m)에 따라 남기는 높은 소리(Hz). 낮을수록 벽 너머처럼 먹먹하다.")]
@@ -23,6 +27,9 @@ namespace Dosirak.Audio
         private AudioLowPassFilter filter;
         private float distance;
         private float speed;
+
+        // 가장 크게 들릴 때를 1로 본 지금 크기.
+        private float Share => source != null && source.isPlaying ? source.volume / volume.Evaluate(0f) : 0f;
 
         private void Awake()
         {
@@ -40,6 +47,11 @@ namespace Dosirak.Audio
 
         private float Distance()
         {
+            if (room != null)
+            {
+                var local = room.transform.InverseTransformPoint(listener.position);
+                return Mathf.Sqrt(new Bounds(room.center, room.size).SqrDistance(local));
+            }
             var nearest = float.MaxValue;
             foreach (var area in areas) nearest = Mathf.Min(nearest, area.SqrDistance(listener.position));
             return Mathf.Sqrt(nearest);
@@ -47,7 +59,12 @@ namespace Dosirak.Audio
 
         private void Apply()
         {
-            source.volume = volume.Evaluate(distance);
+            source.volume = volume.Evaluate(distance) * (duckedBy != null ? 1f - duckedBy.Share : 1f);
+            if (room != null && source.clip != null && source.isPlaying != source.volume > 0f)
+            {
+                if (source.isPlaying) source.Stop();
+                else source.Play();
+            }
             source.spatialBlend = direction.Evaluate(distance);
             filter.cutoffFrequency = cutoff.Evaluate(distance);
         }
