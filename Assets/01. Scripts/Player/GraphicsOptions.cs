@@ -44,9 +44,11 @@ namespace Dosirak.Player
         [SerializeField] private Row[] rows;
         [SerializeField] private Button applyButton;
         [SerializeField] private TMP_Text applyText;
-        [Tooltip("설정 이름에 마우스를 올리면 창 아래쪽에 뜨는 설명.")]
-        [SerializeField] private GameObject tip;
+        [Tooltip("설정 이름에 마우스를 올리면 그 줄 아래에 뜨는 설명.")]
+        [SerializeField] private RectTransform tip;
         [SerializeField] private TMP_Text tipText;
+        [Tooltip("줄 가운데에서 설명 패널 위쪽 끝까지의 거리.")]
+        [SerializeField] private float tipGap = 30f;
         [SerializeField] private Color normalColor = new Color(0.169f, 0.129f, 0.09f);
         [Tooltip("골랐지만 아직 적용하지 않은 값의 글자색.")]
         [SerializeField] private Color pickedColor = new Color(0.8f, 0.4f, 0.05f);
@@ -101,7 +103,7 @@ namespace Dosirak.Player
         {
             ReadScreen();
             Array.Copy(current, picked, current.Length);
-            tip.SetActive(false);
+            tip.gameObject.SetActive(false);
             applyText.text = Loc.Get("graphics.apply");
             for (var i = 0; i < rows.Length; i++) rows[i].label.text = Loc.Get("graphics." + Names[i]);
             Refresh();
@@ -118,10 +120,11 @@ namespace Dosirak.Player
                 var key = $"graphics.{option}.tip";
                 if (!Loc.Has(key)) return;
                 tipText.text = Loc.Get(key);
-                tip.SetActive(true);
+                tip.anchoredPosition = new Vector2(tip.anchoredPosition.x, label.rectTransform.anchoredPosition.y - tipGap);
+                tip.gameObject.SetActive(true);
             });
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => tip.SetActive(false));
+            exit.callback.AddListener(_ => tip.gameObject.SetActive(false));
             trigger.triggers.Add(enter);
             trigger.triggers.Add(exit);
         }
