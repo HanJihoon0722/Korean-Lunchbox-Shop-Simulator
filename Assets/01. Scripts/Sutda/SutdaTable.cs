@@ -26,7 +26,7 @@ namespace Dosirak.Sutda
         [Tooltip("얹을 수 있는 지폐(원). 버튼 순서와 같고, 작은 것부터 적는다.")]
         [SerializeField] private int[] notes = { 1000, 5000, 10000, 50000 };
         [Tooltip("한 판에 걸 수 있는 가장 큰 판돈(원).")]
-        [SerializeField] private int maxStake = 300000;
+        [SerializeField] private int maxStake = 100000;
         [Tooltip("모포에 놓이는 지폐의 최대 장수. 넘으면 큰 지폐로 바꿔 놓는다.")]
         [SerializeField] private int maxNotes = 30;
         [SerializeField] private SutdaNote notePrefab;
@@ -220,7 +220,7 @@ namespace Dosirak.Sutda
         {
             for (var i = 0; i < noteButtons.Length; i++) noteButtons[i].interactable = Left > 0 && bet + notes[i] <= Limit;
             clearButton.interactable = betButton.interactable = bet > 0;
-            prompt.text = Left <= 0 ? Loc.Get("sutda.noMore") : bet == 0 ? Loc.Get("sutda.pickStake", Wallet.Format(maxStake), Left) : Loc.Get("sutda.staked", Wallet.Format(bet));
+            prompt.text = Left <= 0 ? Loc.Get("sutda.noMore") : bet == 0 ? Loc.Get("sutda.pickStake", Left) : Loc.Get("sutda.staked", Wallet.Format(bet));
         }
 
         private void ResetTable()
