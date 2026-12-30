@@ -307,8 +307,6 @@ def smalllot(mats, scene):  # x -34~-25, y 23.7~38. 오른쪽으로 뒷길이 �
 
 def alley(mats, scene):  # 비스듬한 골목. 왼쪽 벽은 (11, 23.7)에서 (17, 33.7)이고 그 뒤는 AlleyHouse가 잇는다. 오른쪽은 (15.4, 23.7)에서 (21.4, 33.7)
     M = Mesh(); L = math.hypot(6, 10); c, s = 6 / L, 10 / L; blockwall(M, 21.4, 33.7, 23, 36.4, 2.3); M.at(11.0, 23.7, c, s)
-    M.flat(0, L * 2, -2.0, -1.75, .006, swatch(DARKC))  # 가운데 배수로
-    for k in range(9): M.flat(.6 + k * 2.4, 1.5 + k * 2.4, -1.98, -1.77, .009, swatch(FAN))
     fx.pipe(M, [(1.35, -.05, 1.95), (3.15, -.05, 1.95), (3.15, .02, 1.95)], .024, col("YEL"), SIGN)
     for q in (1.5, 2.1, 2.7): gear.meter(M, q, 1.2, 1.95)  # 계량기
     for k, q in enumerate((4.6, 5.2, 5.75)): fx.pot(M, q + .21, -.33, .2, .34, [RED, DARKC, STONE][k]); fx.plant(M, q + .21, -.33, .28, .27, .42 + k * .14, ["PINK", None, "YEL"][k])
