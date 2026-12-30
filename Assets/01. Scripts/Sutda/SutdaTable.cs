@@ -1,4 +1,4 @@
-// 섯다 한 자리의 진행. 지폐를 얹어 판돈을 정하면 두 장씩 돌리고, 첫 장과 상대의 눈치를 본 뒤 갈지 죽을지 정해 돈을 주고받는다
+// 섯다 한 자리의 진행. 지폐를 얹어 걸면 두 장씩 돌리고, 패를 쪼아 본 뒤 서로 까서 돈을 주고받는다
 using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Data;
@@ -15,8 +15,6 @@ namespace Dosirak.Sutda
 {
     public class SutdaTable : MonoBehaviour
     {
-        private enum Choice { None, Go, Fold }
-
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private PlayerController controller;
         [SerializeField] private Camera cam;
@@ -39,19 +37,11 @@ namespace Dosirak.Sutda
         [Tooltip("하루에 칠 수 있는 판 수. 섯다가 장사보다 벌이가 되지 않게 묶는다.")]
         [SerializeField] private int handsPerDay = 5;
 
-        [Header("상대의 눈치")]
-        [Tooltip("상대 패가 이 순위 이상이면 센 패로 본다. 10보다 작은 값은 끝수다.")]
-        [SerializeField] private int strongRank = 8;
-        [Tooltip("센 패일 때 자신 있는 말을 할 확률.")]
-        [SerializeField, Range(0f, 1f)] private float strongShown = 0.75f;
-        [Tooltip("약한 패일 때 허세로 자신 있는 말을 할 확률.")]
-        [SerializeField, Range(0f, 1f)] private float bluff = 0.12f;
-        [Tooltip("약한 패일 때 앓는 소리를 할 확률.")]
-        [SerializeField, Range(0f, 1f)] private float weakShown = 0.6f;
-
         [Header("자리")]
         [Tooltip("치는 동안 카메라가 서는 자리. 앞 방향으로 모포를 본다.")]
         [SerializeField] private Transform viewPoint;
+        [Tooltip("패를 깔 때 고개를 숙여 모포를 가까이 보는 자리.")]
+        [SerializeField] private Transform closePoint;
         [SerializeField] private float moveSeconds = 0.6f;
         [Tooltip("나눠 주기 전 패가 쌓인 자리.")]
         [SerializeField] private Transform deck;
@@ -85,6 +75,8 @@ namespace Dosirak.Sutda
 
         [Header("화면")]
         [SerializeField] private GameObject root;
+        [Tooltip("판돈을 정하는 단추 판. 판이 도는 동안 숨긴다.")]
+        [SerializeField] private GameObject bar;
         [SerializeField] private TMP_Text line;
         [SerializeField] private GameObject resultPlate;
         [SerializeField] private TMP_Text result;
@@ -94,8 +86,6 @@ namespace Dosirak.Sutda
         [SerializeField] private Button[] noteButtons;
         [SerializeField] private Button clearButton;
         [SerializeField] private Button betButton;
-        [SerializeField] private Button goButton;
-        [SerializeField] private Button foldButton;
         [SerializeField] private Button guideButton;
         [SerializeField] private Button leaveButton;
         [SerializeField] private Color winColor = new Color(0.18f, 0.45f, 0.24f);
@@ -108,7 +98,6 @@ namespace Dosirak.Sutda
         private InputAction closeMenu;
         private int bet;
         private bool placed;
-        private Choice choice;
         private bool leaving;
         private bool open;
         private int playedDay;
@@ -127,8 +116,6 @@ namespace Dosirak.Sutda
             }
             clearButton.onClick.AddListener(ClearBet);
             betButton.onClick.AddListener(() => placed = true);
-            goButton.onClick.AddListener(() => choice = Choice.Go);
-            foldButton.onClick.AddListener(() => choice = Choice.Fold);
             guideButton.onClick.AddListener(guide.Open);
             leaveButton.onClick.AddListener(() => leaving = true);
             root.SetActive(false);
@@ -148,17 +135,14 @@ namespace Dosirak.Sutda
             var localPosition = eye.localPosition;
             var localRotation = eye.localRotation;
             var home = new Pose(eye.position, eye.rotation);
-            var view = new Pose(viewPoint.position, viewPoint.rotation);
             // 손에 든 것이 모포를 가리지 않게 치는 동안만 그리지 않는다.
             var mask = cam.cullingMask;
             cam.cullingMask = mask & ~(1 << LayerMask.NameToLayer(FixtureCarrier.HeldLayer));
-            yield return Move(home, view);
+            yield return Move(At(viewPoint));
 
             for (var i = 0; i < noteButtons.Length; i++) Label(noteButtons[i], Wallet.Format(notes[i]));
             Label(clearButton, Loc.Get("sutda.clear"));
             Label(betButton, Loc.Get("sutda.bet"));
-            Label(goButton, Loc.Get("sutda.go"));
-            Label(foldButton, Loc.Get("sutda.fold"));
             Label(guideButton, Loc.Get("sutda.guide"));
             Label(leaveButton, Loc.Get("sutda.leave"));
             resultPlate.SetActive(false);
@@ -178,7 +162,7 @@ namespace Dosirak.Sutda
             Clear();
             ClearNotes(myNotes);
             ClearNotes(theirNotes);
-            yield return Move(view, home);
+            yield return Move(home);
             eye.localPosition = localPosition;
             eye.localRotation = localRotation;
             cam.cullingMask = mask;
@@ -191,7 +175,7 @@ namespace Dosirak.Sutda
             bet = 0;
             placed = false;
             leaving = false;
-            ShowButtons(true, false);
+            bar.SetActive(true);
             RefreshBet();
             while (!placed && !leaving)
             {
@@ -239,8 +223,9 @@ namespace Dosirak.Sutda
             if (playedDay != day.Day) played = 0;
             playedDay = day.Day;
             played++;
-            ShowButtons(false, false);
+            bar.SetActive(false);
             line.text = Loc.Get("sutda.line.deal");
+            yield return Move(At(viewPoint));
             Stack(theirPile, theirNotes, stake);
             if (cardSound != null) cardSound.Play(theirPile.position);
 
@@ -258,41 +243,19 @@ namespace Dosirak.Sutda
             yield return mineA.Fly(myHold, Pose.identity, mySize, liftSeconds, 0f);
             Show(myHand, Loc.Get("sutda.firstCard", SutdaRules.Month(mineA.Value)));
             yield return new WaitForSeconds(pause);
-            line.text = Loc.Get(Tell(theirs));
-
-            choice = Choice.None;
-            ShowButtons(false, true);
-            prompt.text = Loc.Get("sutda.choose", Wallet.Format(stake / 2));
-            while (choice == Choice.None) yield return null;
-            ShowButtons(false, false);
-            prompt.text = Loc.Get("sutda.staked", Wallet.Format(stake));
-
-            if (choice == Choice.Fold)
-            {
-                StartCoroutine(mineB.Fly(mySpots[1], new Pose(Vector3.zero, Down), 1f, dealSeconds, arc));
-                yield return mineA.Fly(mySpots[0], new Pose(Vector3.zero, Down), 1f, dealSeconds, arc);
-                dealer.SetBool(holdParameter, false);
-                StartCoroutine(theirsA.Fly(theirSpots[0], new Pose(Vector3.zero, Down), 1f, dealSeconds, arc));
-                yield return theirsB.Fly(theirSpots[1], new Pose(Vector3.zero, Down), 1f, dealSeconds, arc);
-                line.text = Loc.Get("sutda.line.fold");
-                yield return Take(-1, stake / 2);
-                Settle(stake / 2 - stake);
-                yield break;
-            }
-
             yield return Peek(mineA, mineB);
             Show(myHand, SutdaRules.Name(mine));
             yield return new WaitForSeconds(pause);
             yield return Slap(mineA, mySpots[0]);
             yield return Slap(mineB, mySpots[1]);
-            yield return new WaitForSeconds(pause);
+            yield return Move(At(closePoint));
             dealer.SetBool(holdParameter, false);
             yield return Slap(theirsA, theirSpots[0]);
             yield return Slap(theirsB, theirSpots[1]);
             Show(theirHand, SutdaRules.Name(theirs));
             yield return new WaitForSeconds(pause * 0.5f);
             line.text = Loc.Get(mine > theirs ? "sutda.line.lose" : mine < theirs ? "sutda.line.win" : "sutda.line.draw");
-            yield return Take(mine.CompareTo(theirs), stake);
+            yield return Take(mine.CompareTo(theirs));
             Settle(mine > theirs ? stake : mine < theirs ? -stake : 0);
         }
 
@@ -330,18 +293,11 @@ namespace Dosirak.Sutda
             if (cardSound != null) cardSound.Play(spot.position);
         }
 
-        // 이긴 쪽으로 돈을 옮긴다. winner가 1이면 나, -1이면 상대, 0이면 그대로 둔다. amount는 넘어가는 돈이다.
-        private IEnumerator Take(int winner, int amount)
+        // 이긴 쪽으로 돈을 옮긴다. winner가 1이면 나, -1이면 상대, 0이면 그대로 둔다.
+        private IEnumerator Take(int winner)
         {
             if (winner == 0) yield break;
             var loser = winner > 0 ? theirNotes : myNotes;
-            if (amount < bet)
-            {
-                // 절반만 잃을 때는 넘어갈 돈과 남을 돈을 나눠 놓는다.
-                Stack(myPile, myNotes, bet - amount);
-                loser = new List<SutdaNote>();
-                Stack(myPile, loser, Mathf.Max(amount, notes[0]));
-            }
             var pile = winner > 0 ? myPile : theirPile;
             var target = winner > 0 ? myNotes : theirNotes;
             foreach (var note in loser)
@@ -396,16 +352,6 @@ namespace Dosirak.Sutda
             resultPlate.SetActive(true);
         }
 
-        // 상대가 두 장을 다 보고 하는 말. 센 패는 대체로 티가 나고 약한 패는 가끔 허세를 부린다.
-        private string Tell(int rank)
-        {
-            var roll = Random.value;
-            var strong = rank >= strongRank;
-            if (roll < (strong ? strongShown : bluff)) return "sutda.line.strong" + Random.Range(1, 3);
-            if (!strong && roll < bluff + weakShown) return "sutda.line.weak" + Random.Range(1, 3);
-            return "sutda.line.calm";
-        }
-
         private static List<int> Draw(int count)
         {
             var pile = new List<int>();
@@ -436,17 +382,6 @@ namespace Dosirak.Sutda
             cards.Clear();
         }
 
-        private void ShowButtons(bool betting, bool choosing)
-        {
-            foreach (var button in noteButtons) button.gameObject.SetActive(betting);
-            clearButton.gameObject.SetActive(betting);
-            betButton.gameObject.SetActive(betting);
-            guideButton.gameObject.SetActive(betting || choosing);
-            leaveButton.gameObject.SetActive(betting);
-            goButton.gameObject.SetActive(choosing);
-            foldButton.gameObject.SetActive(choosing);
-        }
-
         // 글자가 없으면 글자를 받치는 종이도 숨긴다.
         private static void Show(TMP_Text text, string value)
         {
@@ -456,8 +391,11 @@ namespace Dosirak.Sutda
 
         private static void Label(Button button, string text) => button.GetComponentInChildren<TMP_Text>(true).text = text;
 
-        private IEnumerator Move(Pose from, Pose to)
+        private static Pose At(Transform point) => new Pose(point.position, point.rotation);
+
+        private IEnumerator Move(Pose to)
         {
+            var from = At(cam.transform);
             for (var t = 0f; t < 1f; t += Time.deltaTime / moveSeconds)
             {
                 var s = Mathf.SmoothStep(0f, 1f, t);
