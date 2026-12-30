@@ -57,30 +57,53 @@ def atlas():
     # 방석 두 가지
     for k, x, c, e in (("cushR", 1280, (164, 34, 44), (232, 190, 80)), ("cushB", 1664, (36, 66, 118), (222, 200, 150))):
         cell(k, x, 0, 384, 384); im = grainy(384, 384, c, .09); d = ImageDraw.Draw(im, "RGBA"); d.rounded_rectangle([18, 18, 365, 365], 26, outline=(*e, 220), width=6); flower(d, 192, 192, 92, (238, 222, 196, 235), (*e, 255), 6); [flower(d, a, b, 34, (*e, 220), (*c, 255)) for a in (72, 312) for b in (72, 312)]; put(k, im)
-    # 자개장. 검은 옻칠에 자개 소나무, 학, 산, 해
-    cell("jagae", 0, 512, 1024, 1024); im = grainy(1024, 1024, (24, 16, 15), .2); mask = Image.new("L", (1024, 1024), 0); d = ImageDraw.Draw(mask)
-    for i in range(3):
-        x = i * 341; d.rectangle([x + 14, 16, x + 327, 1006], outline=255, width=4); d.rectangle([x + 26, 28, x + 315, 760], outline=190, width=2); d.rectangle([x + 26, 780, x + 315, 994], outline=190, width=2)
-        for q in range(3): d.polygon([(x + 30 + q * 80, 756), (x + 90 + q * 74, 620 - q % 2 * 60), (x + 160 + q * 70, 756)], fill=150)
-        for q in range(4): X, Y = x + 80 + q * 56, 420 + (q % 2) * 70 - i * 30; d.pieslice([X - 54, Y - 46, X + 54, Y + 46], 180, 360, fill=230); d.line([(X, Y), (x + 170, 700)], fill=170, width=7)
-        X, Y = x + 170 + (i - 1) * 40, 170 + i * 46; d.ellipse([X - 60 + i * 60, Y - 90, X + i * 60, Y - 30], outline=255, width=5)
-        for s in (-1, 1): d.polygon([(X, Y + 20), (X + s * 84, Y - 22), (X + s * 96, Y + 10), (X + s * 24, Y + 44)], fill=235)
-        d.line([(X, Y + 30), (X - 46, Y + 76)], fill=235, width=9); d.line([(X, Y + 30), (X + 40, Y + 96)], fill=200, width=5); [flower(d, x + 70 + q * 68, 890 + q % 2 * 30, 40, 235, 0, 6) for q in range(4)]
-    g = np.linspace(0, 9, 1024)[None] + np.linspace(0, 7, 1024)[:, None] + noise(1024, (9, 9), (40, 3)); nac = np.stack([196 + 46 * np.sin(g), 214 + 30 * np.sin(g + 2.1), 206 + 44 * np.sin(g + 4.2)], -1).clip(0, 255).astype("uint8"); im.paste(Image.fromarray(nac), (0, 0), mask); put("jagae", im)
+    # 은행에서 나눠 주는 큰 숫자 달력. 2026년 3월이고 새싹은행은 지어낸 은행이다
+    k = 3; cell("cal", 0, 512, 440, 640); im = Image.new("RGB", (440 * k, 640 * k), (250, 248, 240)); d = ImageDraw.Draw(im); RED, BLUE, INK = (214, 36, 34), (46, 40, 128), (24, 22, 24); BHS = F + "BlackHanSans-Regular.ttf"; MJ = "C:/Windows/Fonts/malgunbd.ttf"
+    T = lambda x, y, t, f, n, c, an="mm": d.text((x * k, y * k), t, font=font(f, int(n * k)), fill=c, anchor=an)
+    T(220, 60, "3", BHS, 104, RED); T(150, 104, "2026", BHS, 17, INK); T(292, 104, "병오년", JUA, 15, INK)
+    for x0, m, first, n in ((24, "2", 0, 28), (306, "4", 3, 30)):
+        d.rounded_rectangle((x0 * k, 22 * k, (x0 + 110) * k, 96 * k), 8 * k, outline=INK, width=k); T(x0 + 55, 14, m, BHS, 16, RED)
+        for i in range(n): q = first + i; T(x0 + 12 + q % 7 * 14.4, 32 + q // 7 * 13, str(i + 1), JUA, 9, RED if q % 7 == 0 else BLUE if q % 7 == 6 else INK)
+    d.rounded_rectangle((20 * k, 118 * k, 420 * k, 150 * k), 8 * k, outline=INK, width=2 * k)
+    for i, t in enumerate("日月火水木金土"): T(48.5 + i * 57.1, 133, t, MJ, 23, RED if i == 0 else BLUE if i == 6 else INK)
+    note = {1: "삼일절", 2: "대체휴일", 5: "경칩", 14: "월급날", 20: "춘분", 25: "조합 모임"}; d.rounded_rectangle((20 * k, 154 * k, 420 * k, 524 * k), 8 * k, outline=INK, width=2 * k)
+    for i in range(1, 7): d.line(((20 + i * 57.1) * k, 154 * k, (20 + i * 57.1) * k, 524 * k), fill=(150, 146, 140), width=k)
+    for i in range(1, 5): d.line((20 * k, (154 + i * 74) * k, 420 * k, (154 + i * 74) * k), fill=(110, 106, 100), width=k)
+    for n in range(1, 32):
+        q = n - 1; x, y = 48.5 + q % 7 * 57.1, 154 + q // 7 * 74; c = RED if q % 7 == 0 or n == 2 else BLUE if q % 7 == 6 else INK; T(x, y + 27, str(n), BHS, 38, c); l = "음 1.%d" % (n + 12) if n < 19 else "음 2.%d" % (n - 18); T(x, y + 58, note.get(n, l), JUA, 11, c if n in note else (110, 106, 100))
+    d.ellipse((190 * k, 379 * k, 250 * k, 425 * k), outline=(214, 36, 34), width=3 * k)  # 누가 쳐 둔 동그라미
+    T(220, 544, "\"텃밭처럼 가꾸는 우리 동네 살림\"", BRUSH, 24, (70, 60, 50)); g = (44, 128, 66)
+    for sx in (-1, 1): d.ellipse(((54 + sx * 13 - 13) * k, 570 * k, (54 + sx * 13 + 13) * k, 590 * k), fill=g)
+    d.rectangle((52 * k, 584 * k, 56 * k, 612 * k), fill=g); T(240, 584, "별마루 새싹은행", BHS, 42, g); T(240, 618, "별마루로 204, 시장 입구 신호등 앞", JUA, 17, INK); put("cal", im.resize((440, 640), Image.LANCZOS))
+    # 밍크 이불 무늬. 큰 모란과 잎을 겹쳐 그린다
+    def peony(d, x, y, r, c, a0=0):
+        for q, n in ((1, 9), (.76, 8), (.52, 6), (.3, 5)):
+            for i in range(n):
+                t = a0 + i * 2 * math.pi / n + q * 2; X, Y = x + math.cos(t) * r * q * .62, y + math.sin(t) * r * q * .62; e = r * .42 * (.55 + q * .5); v = 1.28 - q * .42; col = tuple(min(255, int(z * v)) for z in c); d.ellipse((X - e, Y - e, X + e, Y + e), fill=(*col, 255), outline=tuple(int(z * .62) for z in c), width=2)
+        d.ellipse((x - r * .13, y - r * .13, x + r * .13, y + r * .13), fill=(244, 206, 96))
+    def leaf(d, x, y, t, L, c): P = [(x + math.cos(t) * u * L - math.sin(t) * math.sin(u * 3.14) * L * s * .28, y + math.sin(t) * u * L + math.cos(t) * math.sin(u * 3.14) * L * s * .28) for s in (1, -1) for u in ([i / 10 for i in range(11)] if s > 0 else [1 - i / 10 for i in range(11)])]; d.polygon(P, fill=(*c, 255)); d.line((x, y, x + math.cos(t) * L * .9, y + math.sin(t) * L * .9), fill=tuple(int(z * .7) for z in c), width=2)
+    for key, x0, y0, w, h, c, f, l in (("qR", 448, 512, 512, 512, (142, 26, 40), (226, 96, 116), (76, 112, 66)), ("qB", 448, 1024, 512, 512, (34, 56, 106), (226, 196, 172), (86, 130, 134)), ("qG", 1444, 512, 300, 420, (58, 108, 88), (238, 214, 160), (120, 158, 96))):
+        cell(key, x0, y0, w, h); im = grainy(w, h, c, .14); d = ImageDraw.Draw(im, "RGBA"); RR = random.Random(len(key) + x0)
+        for i, (u, v, r) in enumerate(((.26, .3, .17), (.74, .62, .19), (.3, .84, .12), (.8, .16, .11))):
+            x, y, r = u * w, v * h, r * w * 1.1; [leaf(d, x + math.cos(t) * r * .7, y + math.sin(t) * r * .7, t, r * .95, l) for t in [i + j * 1.05 for j in range(6)]]; peony(d, x, y, r, f if i % 2 == 0 else tuple(min(255, int(z * .8 + 50)) for z in f), i)
+        for _ in range(26): x, y, r = RR.random() * w, RR.random() * h, RR.uniform(3, 7); d.ellipse((x - r, y - r, x + r, y + r), fill=(*f, 170))
+        n = np.asarray(Image.fromarray(rng.random((h // 2, w // 2), np.float32)).resize((w, h))) - .5; im = Image.fromarray((np.asarray(im, np.float32) * (1 + n[..., None] * .16)).clip(0, 255).astype("uint8")); put(key, im)
+    # 옷감. 남색 패딩 천과 밤색 뜨개
+    cell("nylon", 0, 1152, 224, 384); im = grainy(224, 384, (44, 56, 96), .16); d = ImageDraw.Draw(im, "RGBA")
+    for i in range(8): y = i * 48; d.line((0, y, 224, y), fill=(16, 20, 40, 230), width=4); d.line((0, y + 16, 224, y + 16), fill=(120, 134, 180, 90), width=10); [d.line((x, y, x + R.uniform(-5, 5), y + R.uniform(6, 16)), fill=(18, 24, 48, 130), width=2) for x in range(0, 224, 13)]
+    put("nylon", im); cell("knit", 224, 1152, 224, 384); im = grainy(224, 384, (122, 82, 52), .12); d = ImageDraw.Draw(im, "RGBA")
+    for x in range(0, 224, 14): d.line((x, 0, x, 384), fill=(64, 40, 24, 170), width=3); [d.line((x + 2, y, x + 7, y + 6, x + 12, y), fill=(172, 124, 84, 130), width=2) for y in range(0, 384, 9)]
+    put("knit", im)
     # 녹슨 철문. 안팎이 같다
     cell("door", 1024, 512, 420, 900); im = grainy(420, 900, (74, 104, 92), .12); d = ImageDraw.Draw(im, "RGBA"); [d.rectangle([44, a, 375, b], outline=(40, 62, 54, 220), width=8) for a, b in ((60, 400), (450, 840))]; [d.rectangle([54, a, 365, b], outline=(120, 150, 136, 120), width=3) for a, b in ((70, 390), (460, 830))]
     rust = np.asarray(Image.fromarray(noise(1024, (7, 1), (22, .8), (70, .5))).resize((420, 900))) + np.linspace(-.75, .32, 900)[:, None] ** 3 * 2.2; im.paste(Image.new("RGB", (420, 900), (128, 70, 40)), (0, 0), Image.fromarray(((rust - .34) * 900).clip(0, 225).astype("uint8")))
     ImageDraw.Draw(im, "RGBA").text((210, 210), "관계자외\n출입금지", font=font(F + "DoHyeon-Regular.ttf", 66), fill=(226, 220, 200, 200), anchor="mm", align="center"); put("door", im)
-    # 달력. 큰 날짜 한 장짜리
-    cell("cal", 1444, 512, 300, 420); im = Image.new("RGB", (300, 420), (246, 242, 230)); d = ImageDraw.Draw(im); d.rectangle([0, 0, 300, 54], fill=(186, 34, 38)); d.text((150, 27), "황금들녘쌀상회", font=font(JUA, 32), fill="white", anchor="mm"); d.text((150, 205), "8", font=font(JUA, 260), fill=(30, 30, 34), anchor="mm"); d.text((150, 345), "음력 칠월 보름", font=font(JUA, 30), fill=(90, 80, 70), anchor="mm"); d.text((150, 388), "쌀 잡곡 도소매", font=font(JUA, 26), fill=(186, 34, 38), anchor="mm"); put("cal", im)
     # 벽시계
     cell("clock", 1744, 512, 300, 300); im = Image.new("RGB", (300, 300), (96, 58, 32)); d = ImageDraw.Draw(im); d.ellipse([8, 8, 291, 291], fill=(240, 234, 216), outline=(60, 34, 18), width=10); [d.text((150 + 108 * math.sin(k * math.pi / 6), 150 - 108 * math.cos(k * math.pi / 6)), str(k), font=font(JUA, 34), fill=(40, 34, 30), anchor="mm") for k in range(1, 13)]; d.line([(150, 150), (98, 112)], fill=(30, 26, 24), width=11); d.line([(150, 150), (166, 56)], fill=(30, 26, 24), width=7); d.ellipse([140, 140, 160, 160], fill=(180, 30, 30)); put("clock", im)
     # 책자 겉장
     cell("book", 1744, 812, 300, 420); im = grainy(300, 420, (196, 164, 104), .1); d = ImageDraw.Draw(im); [d.line([(26, 40 + q * 85), (0, 40 + q * 85)], fill=(120, 30, 30), width=5) for q in range(5)]; d.line([(26, 0), (26, 420)], fill=(120, 30, 30), width=5); d.rectangle([92, 46, 236, 350], fill=(240, 230, 204), outline=(70, 50, 30), width=4); [d.text((164, 98 + i * 66), c, font=font(BRUSH, 88), fill=(30, 26, 24), anchor="mm") for i, c in enumerate("섯다족보")]; put("book", im)
     # 손글씨 종이
     cell("note", 1444, 932, 300, 300); im = Image.new("RGB", (300, 300), (238, 230, 206)); d = ImageDraw.Draw(im); [d.text((150, 62 + i * 84), t, font=font(BRUSH, 78), fill=(176, 28, 30) if i == 0 else (34, 30, 28), anchor="mm") for i, t in enumerate(("외상 사절", "신발은 벗고", "싸우지 말 것"))]; put("note", im)
-    # 옛 텔레비전 화면
-    cell("tv", 1024, 1412, 320, 240); im = Image.new("RGB", (320, 240)); y, x = np.mgrid[0:240, 0:320]; b = np.stack([90 + 60 * np.sin(x / 50.), 130 + 40 * np.cos(y / 40.), 150 + 40 * np.sin((x + y) / 60.)], -1); b *= (.82 + .18 * (y % 4 < 2))[..., None]; im = Image.fromarray(b.clip(0, 255).astype("uint8")); d = ImageDraw.Draw(im); d.ellipse([120, 60, 200, 150], fill=(222, 180, 150)); d.rectangle([90, 145, 230, 240], fill=(60, 60, 110)); d.rectangle([0, 200, 320, 232], fill=(30, 40, 90)); d.text((160, 216), "저녁 뉴스", font=font(JUA, 24), fill="white", anchor="mm"); put("tv", im)
     # 지폐. 실제 돈의 그림은 쓰지 않는다
     cell("bill", 1344, 1412, 300, 140); im = grainy(300, 140, (126, 156, 116), .06); d = ImageDraw.Draw(im, "RGBA"); d.rectangle([8, 8, 291, 131], outline=(60, 90, 60, 255), width=4); d.ellipse([190, 24, 270, 116], outline=(60, 90, 60, 255), width=4); flower(d, 230, 70, 32, (90, 124, 84, 255), (180, 190, 140, 255), 6); d.text((96, 70), "1000", font=font(JUA, 58), fill=(44, 72, 48), anchor="mm"); put("bill", im)
     # 나뭇결과 단색
@@ -89,6 +112,21 @@ def atlas():
     pal = dict(white=(238, 234, 224), cream=(222, 208, 176), black=(30, 28, 30), steel=(170, 172, 170), gold=(206, 160, 60), red=(180, 36, 36), brown=(92, 58, 34), sky=(112, 168, 190), mint=(134, 184, 160), grey=(120, 118, 114), lamp=(255, 250, 232), conc=(150, 146, 138), rubber=(58, 60, 62), pink=(214, 130, 140), navy=(40, 50, 84), paper=(246, 242, 230))
     for i, (k, c) in enumerate(pal.items()): RECT[k] = (512 + i % 8 * 64, 1920 + i // 8 * 64, 64, 64); D.rectangle([512 + i % 8 * 64, 1920 + i // 8 * 64, 575 + i % 8 * 64, 1983 + i // 8 * 64], fill=c)
     A.save(ENV + "T_Den_Atlas_BC.png"); json.dump(RECT, open(ROOT + "ArtSource/Blend/Environment/_den_atlas.json", "w"))
-floor(); wall(); atlas()
-if len(sys.argv) > 1:
-    o = Image.new("RGB", (1800, 1200)); o.paste(A.resize((1200, 1200)), (0, 0)); o.paste(Image.open(ENV + "T_Den_Floor_BC.png").resize((600, 600)), (1200, 0)); o.paste(Image.open(ENV + "T_Den_Wall_BC.png").resize((600, 600)), (1200, 600)); o.save(sys.argv[1])
+def tv():  # 뉴스 네 장면. 생성한 그림(ArtSource/VARCO/DenTV)에 자막을 넣고 브라운관 줄무늬를 준다. 방송국 이름은 지어냈다
+    o = Image.new("RGB", (1024, 768)); BHS = F + "BlackHanSans-Regular.ttf"
+    for i, (a, b, c) in enumerate((("도시락값 다시 들썩", "쌀값과 달걀값 함께 올라", (190, 28, 34)), ("장바구니 물가 비상", "별마루시장 대파 한 단 4천 원", (190, 28, 34)), ("오후부터 비", "내일 나갈 때 우산 챙기십시오", (24, 92, 176)), ("9회 말 끝내기 홈런", "별마루 두더지 5대 4 역전승", (22, 124, 72)))):
+        im = Image.open(ROOT + "ArtSource/VARCO/DenTV/tv%d.png" % (i + 1)).convert("RGB").resize((1024, 768), Image.LANCZOS); d = ImageDraw.Draw(im, "RGBA"); d.rectangle((0, 588, 1024, 768), fill=(14, 22, 54, 235)); d.rectangle((0, 588, 1024, 598), fill=c); d.rectangle((40, 618, 214, 744), fill=c); d.text((127, 681), "뉴스", font=font(BHS, 74), fill="white", anchor="mm"); d.text((244, 650), a, font=font(BHS, 72), fill="white", anchor="lm"); d.text((246, 716), b, font=font(BHS, 42), fill=(255, 226, 120), anchor="lm")
+        d.text((992, 44), "별마루뉴스", font=font(BHS, 44), fill=(255, 255, 255, 220), anchor="rm"); q = np.asarray(im.resize((512, 384), Image.LANCZOS), np.float32); y = np.arange(384)[:, None, None]; q = q * (1.04 - .16 * (y % 3 == 0)); X = np.linspace(-1, 1, 512)[None, :, None]; Y = np.linspace(-1, 1, 384)[:, None, None]; q = q * (1 - .35 * (X ** 6 + Y ** 6)); q[..., 0] = np.roll(q[..., 0], 1, 1); o.paste(Image.fromarray(q.clip(0, 255).astype("uint8")), (i % 2 * 512, i // 2 * 384))
+    o.save(ENV + "T_Den_TV_BC.png"); return o
+def bills():  # 판돈 지폐 네 가지. 색만 익숙하고 그림은 지어냈다
+    o = Image.new("RGB", (1024, 512)); BHS = F + "BlackHanSans-Regular.ttf"
+    for i, (t, n, c) in enumerate((("천 원", "1000", (96, 128, 176)), ("오천 원", "5000", (196, 128, 84)), ("만 원", "10000", (92, 150, 104)), ("오만 원", "50000", (206, 172, 74)))):
+        dk = tuple(int(q * .45) for q in c); im = tint(np.ones((256, 512, 3), np.float32) * [min(255, q * .85 + 45) for q in c], np.asarray(Image.fromarray(noise(1024, (5, .1), (160, .05))).resize((512, 256)))); d = ImageDraw.Draw(im, "RGBA")
+        for q in range(0, 512, 9): d.arc((q - 160, -60, q + 160, 316), 60, 120, fill=(*c, 120), width=2); d.arc((q - 160, -60, q + 160, 316), 240, 300, fill=(*c, 120), width=2)
+        d.rectangle((8, 8, 503, 247), outline=(*dk, 255), width=5); d.rectangle((18, 18, 493, 237), outline=(*c, 255), width=3); d.ellipse((318, 34, 474, 222), fill=(*[min(255, q + 60) for q in c], 255), outline=(*dk, 255), width=4)
+        x, y = 396, 128  # 보자기에 싼 도시락
+        d.rounded_rectangle((x - 50, y - 14, x + 50, y + 52), 10, fill=(*c, 255), outline=dk, width=4); d.polygon([(x, y - 14), (x - 44, y - 50), (x - 16, y - 8)], fill=dk); d.polygon([(x, y - 14), (x + 44, y - 50), (x + 16, y - 8)], fill=dk); d.ellipse((x - 13, y - 26, x + 13, y), fill=dk)
+        d.text((34, 60), n, font=font(BHS, 66), fill=dk, anchor="lm"); d.text((34, 142), t, font=font(BHS, 70), fill=dk, anchor="lm"); d.text((36, 212), "새싹은행", font=font(JUA, 30), fill=dk, anchor="lm"); o.paste(im, (i % 2 * 512, i // 2 * 256))
+    o.save(ENV + "T_Den_Bill_BC.png"); return o
+floor(); wall(); atlas(); t, m = tv(), bills()
+if len(sys.argv) > 1: o = Image.new("RGB", (2048, 1024)); o.paste(A.resize((1024, 1024)), (0, 0)); o.paste(t.resize((1024, 768)).resize((680, 510)), (1024, 0)); o.paste(m.resize((1000, 500)), (1024, 516)); o.save(sys.argv[1])

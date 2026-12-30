@@ -49,6 +49,7 @@ def front(M):
             elif f == 0: tiles(M, a, b, z, z0, lambda u, v: (u, 0, v), "granite", (.8, .55)); tiles(M, a, b, z0, z + FL, lambda u, v: (u, 0, v), k, s)
             else: tiles(M, a, b, z, z + FL, lambda u, v: (u, 0, v), k, s)
         if f: M.b(.7, 7.5, -.05, 0, z - .06, z + .08, "stone", "b")
+    for x, s in ((0, 0), (W, 1)): p = [(x, 0, CEIL), (x, -.03, CEIL), (x, -.03, T), (x, 0, T)]; M.quad(p[::-1] if s else p, uv("stone"), P)  # 앞 돌판과 옆 벽돌벽 사이를 막는다
     for x in (2.75, 5.55):  # 네모 넷 장식
         for a in (-.13, .13):
             for b in (-.13, .13): M.b(x + a - .1, x + a + .1, -.035, 0, 4.32 + b - .1, 4.32 + b + .1, "burg", "b"); M.b(x + a - .07, x + a + .07, -.05, -.035, 4.32 + b - .07, 4.32 + b + .07, "burg", "b")
@@ -83,11 +84,12 @@ def inside(M):
     M.at(X1, 6.0, 0, 1); M.face(-.3, .28, 1.5, 1.834, -.01, uv("nopark0"), P); M.at()
     col("왼쪽 벽", W - .25, W, 0, IN, 0, CEIL); col("안쪽 벽", 0, W, IN, IN + .3, 0, CEIL); col("차 1", 5.35, 7.25, 1.05, 5.55, 0, 1.6); col("차 2", 5.4, 7.2, 6.1, 10.7, 0, 1.5)
 def outer(M):
-    M.at(W, 0, 0, 1); B["sidewall"](M, D, T, FLOORS, rng, False, (), False); M.box(.02, D - .02, -.05, .2, T, T + .096, B["CONC"], "bd"); M.at(0, D, 0, -1); B["sidewall"](M, D, T, FLOORS, rng, True); M.box(.02, D - .02, -.05, .2, T, T + .096, B["CONC"], "bd"); M.at()
+    M.at(W, 0, 0, 1); B["sidewall"](M, D, T, FLOORS, rng, False, (), False); M.box(.02, D - .02, -.05, .2, T, T + .096, B["CONC"], "b"); M.at(0, D, 0, -1); B["sidewall"](M, D, T, FLOORS, rng, True); M.box(.02, D - .02, -.05, .2, T, T + .096, B["CONC"], "b"); M.at()
     M.quad([(W, D, 0), (0, D, 0), (0, D, T), (W, D, T)], [(p / 4, q / 4) for p, q in ((0, 0), (W, 0), (W, T), (0, T))], WALL); sw = B["swatch"]; M.quad([(0, 0, T), (W, 0, T), (W, D, T), (0, D, T)], sw(B["ROOF"]))
     M.box(3, 6, 5, 9, T, T + 2.6, None, "d"); M.box(2.9, 6.1, 4.9, 9.1, T + 2.6, T + 2.72, B["CONC"]); M.tube(1.6, 6, T, T + 1.7, .8, .8, 10, sw(B["TANKY"])); M.tube(1.6, 6, T + 1.7, T + 2, .8, .05, 10, sw(B["TANKY"]), cap=False)
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; mt = B["material"]
     mats = [mt("M_Env_Wall_brickC", "T_Env_Brick_BC.png", "T_Env_Brick_N.png"), mt("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), mt("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), mt("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True)] + [None] * 3 + [mt("M_Env_StreetProps", "T_Env_StreetProps_BC.png")]
+    L["Mesh"].tail = (6,)  # 이 스크립트의 7번은 빌라 벽 재질이라 칸 순서를 바꾸지 않는다
     M = L["Mesh"](); front(M); inside(M); outer(M); o = M.build("SM_Env_PilotiVilla", mats, sc); L["export"](o); print("@@", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), [m.name for m in o.data.materials], tuple(round(q, 2) for q in o.dimensions))
     json.dump(COL, open(HERE + "_villa_colliders.json", "w", encoding="utf-8"), ensure_ascii=False); bpy.ops.wm.save_as_mainfile(filepath=HERE + "SM_Env_PilotiVilla.blend")

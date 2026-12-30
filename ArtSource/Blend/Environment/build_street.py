@@ -5,6 +5,7 @@ ART = SRC + "Assets/05. Art/Models/Environment/"; HERE = SRC + "ArtSource/Blend/
 if HERE not in sys.path: sys.path.insert(0, HERE)
 import _street_data; importlib.reload(_street_data); from _street_data import B, SIGNS, BALLOON
 import _street_fixtures as fx; importlib.reload(fx)  # 배관, 덕트, 환풍기, 실외기, 차양, 철문
+import _street_gear as gear; importlib.reload(gear)  # 변압기, 계량기, 자판기, 음료 상자, 휴지통, 신호등 머리
 J = json.load(open(HERE + "_street_signs.json", encoding="utf-8")); A, Q = 2048.0, float(J["size"])
 GJ = json.load(open(HERE + "_street_glass.json", encoding="utf-8")); GW, GH = map(float, GJ["size"])
 WALL, ATLAS, SIGN, GRIME, GLASS, LEAF, CLOTH = range(7)
@@ -21,6 +22,7 @@ CONC, DARKC, ALU, FRAME, CREAM, STONE, AW1, AW2, AW3, AW4, ACW, ROOF, TANKY, TAN
 G, FL, PAR = 3.8, 3.1, 0.8
 
 class Mesh:
+    tail = (CLOTH, gear.GEAR)
     def __init__(self): self.v, self.f, self.u, self.m, self.n = [], [], [], [], []; self.busy = []; fx.far = False; self.at()
     def at(self, x=0, y=0, dx=1, dy=0, z=0): self.T = (x, y, dx, dy, z)  # 지금부터 그릴 면의 기준. (dx, dy)가 오른쪽이고 그 왼쪽이 안쪽이다
     def quad(self, p, uv, mat=ATLAS, nor=None):  # nor는 둥근 면의 점마다 법선이다
@@ -44,7 +46,7 @@ class Mesh:
         n = max(1, round((x1 - x0) / ((z1 - z0) * (2.1 if kind == "splash" else 1.5)))); w = (x1 - x0) / n; a, b, c, d = GR[kind]
         for i in range(n): self.face(x0 + i * w, x0 + (i + 1) * w, z0, z1, y, [b, a, d, c] if i % 2 else [a, b, c, d], GRIME)
     def build(self, name, mats, scene):
-        k = sorted(range(len(self.m)), key=lambda i: self.m[i] == CLOTH); self.f, self.u, self.m, self.n = ([q[i] for i in k] for q in (self.f, self.u, self.m, self.n))  # 빨래 재질이 맨 뒤 칸에 오게 한다. 씬에 정해 둔 재질 순서가 밀리지 않는다
+        k = sorted(range(len(self.m)), key=lambda i: self.tail.index(self.m[i]) + 1 if self.m[i] in self.tail else 0); self.f, self.u, self.m, self.n = ([q[i] for i in k] for q in (self.f, self.u, self.m, self.n))  # tail에 적은 빨래와 거리 물건 재질이 맨 뒤 칸에 오게 한다. 씬에 정해 둔 재질 순서가 밀리지 않는다
         used = sorted(set(self.m)); me = bpy.data.meshes.new(name); me.from_pydata(self.v, [], self.f); uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for face in self.u for p in face for c in p])
         for i in used: me.materials.append(mats[i])
         me.polygons.foreach_set("material_index", [used.index(i) for i in self.m]); me.update()
@@ -120,7 +122,9 @@ def shop(M, s, key, rng):
         for q in (free[0], free[0] + .55): h = rng.uniform(.35, .75); fx.pot(M, q + .2, -.35, .19, .36, rng.choice([DARKC, RED, STONE])); fx.plant(M, q + .2, -.35, .3, .26, h + .08)
     if ex == 4:  # 파라솔과 상자
         q = free[0] + .5; parasol(M, q, -1.35, rng.choice([("RED", "YEL", "BLUE", "WHITE"), ("GREEN", "WHITE"), ("BLUE", "WHITE")]))
-        for k in range(3): e = q - .3 + k * .52; h = rng.choice([.28, .56, .84]); M.paint(e, e + .46, -.62, -.12, 0, h, rng.choice(["YEL", "BLUE", "RED", "IVORY"]), "d"); M.flat(e + .03, e + .43, -.59, -.15, h + .004, col(rng.choice(["ORG", "GREEN", "WINE", "YEL"])), SIGN)
+        for k in range(3):  # 음료 상자 더미
+            e = q - .3 + k * .52; h = rng.choice([.28, .56, .84]); c = rng.choice(["YEL", "BLUE", "RED", "IVORY"]); rng.choice(range(4)); n = round(h / .28)
+            for i in range(n): gear.crate(M, e + .23 + (i % 2) * .012, -.36 - (i % 2) * .01, i * .28, "YB"[(c in ("BLUE", "RED")) ^ (i % 2)], .7 if i == n - 1 else 0, k * 7 + i)
     M.grime(x0 + .1, x1 - .1, 2.75, G, "short")
 
 def floorwin(M, L, z, st, fr, rng, stripe=None, seg=False):  # 한 층의 창. 너비 L인 앞면 하나
@@ -306,9 +310,9 @@ def alley(mats, scene):  # 비스듬한 골목. 왼쪽 벽은 (11, 23.7)에서 (
     M.flat(0, L * 2, -2.0, -1.75, .006, swatch(DARKC))  # 가운데 배수로
     for k in range(9): M.flat(.6 + k * 2.4, 1.5 + k * 2.4, -1.98, -1.77, .009, swatch(FAN))
     fx.pipe(M, [(1.35, -.05, 1.95), (3.15, -.05, 1.95), (3.15, .02, 1.95)], .024, col("YEL"), SIGN)
-    for q in (1.5, 2.1, 2.7): fx.meter(M, q, 1.2); fx.pipe(M, [(q + .15, -.05, 1.95), (q + .15, -.05, 1.66)], .018, col("YEL"), SIGN); fx.socket(M, (q + .15, -.05, 1.95), (1, 0, 0), .024, col("YEL"), SIGN)  # 계량기
+    for q in (1.5, 2.1, 2.7): gear.meter(M, q, 1.2, 1.95)  # 계량기
     for k, q in enumerate((4.6, 5.2, 5.75)): fx.pot(M, q + .21, -.33, .2, .34, [RED, DARKC, STONE][k]); fx.plant(M, q + .21, -.33, .28, .27, .42 + k * .14, ["PINK", None, "YEL"][k])
-    for q, r in ((8.0, .34), (8.6, .28), (8.35, .3)): fx.pail(M, q, -.5 + (q - 8.35), r * .72, r * 1.7, "SKY" if q < 8.5 else "WHITE")
+    for i, (q, r) in enumerate(((8.0, .34), (8.62, .28), (8.35, .3))): gear.bin(M, q, -.5 + (q - 8.35) * .9, r * .74, r * 1.72, "Blue" if q < 8.5 else "Cream", -1.9 + i * .7)
     M.at(); return M.build("SM_Env_Alley", mats, scene)
 
 def beam(M, p, q, t, c):  # 두 점을 잇는 각재(x, z로 비스듬해도 된다)
@@ -383,7 +387,7 @@ def house(b, mats, scene):  # 간판 없는 뒷골목 집. 앞면(-Y)에 계단,
             elif r < .7: pane(M, x, z + 1.05, rng.choice([.45, .6, .6]), 1.05, rng.choice([0, 1, 2, 3, 8, 10]), f == 0 or rng.random() < .4, c); rng.random() < .35 and f and aircon(M, x - .42, z + .2)
             elif r < .85: pane(M, x, z + 1.5, .32, .5, 3, False, c)
             elif r < .95: fan(M, x, z + 1.6)
-    fx.drain(M, .15, 0, T - .08); fx.gas(M, .38, T - 1.2, [f * F + .45 for f in range(1, fl)]); [fx.meter(M, q, .6) for q in (.55, .95)]
+    fx.drain(M, .15, 0, T - .08); fx.gas(M, .38, T - 1.2, [f * F + .45 for f in range(1, fl)]); [gear.meter(M, q, .6) for q in (.55, .95)]
     M.box(-.05, w + .05, -.08, .22, T, T + .1, CONC, "bd"); M.at(w, 0, 0, 1); sidewall(M, D, T, fl, rng); M.box(.02, D, -.05, .2, T, T + .096, CONC, "bd"); M.at(0, D, 0, -1); sidewall(M, D, T, fl, rng); M.box(0, D - .02, -.05, .2, T, T + .096, CONC, "bd"); M.at()
     M.quad([(w, D, 0), (0, D, 0), (0, D, T), (w, D, T)], [(0, 0), (w / 4, 0), (w / 4, T / 4), (0, T / 4)], WALL); M.quad([(0, 0, T), (w, 0, T), (w, D, T), (0, D, T)], swatch(ROOF))
     M.box(w * .52, w * .52 + 3, 2.4, 5.2, T, T + 2.3, None, "d"); M.box(w * .52 - .15, w * .52 + 3.15, 2.2, 5.35, T + 2.3, T + 2.42, CONC); M.face(w * .52 + .4, w * .52 + 1.3, T + 1.0, T + 1.9, 2.385, window(2)); M.box(w * .52 + 1.8, w * .52 + 2.6, 2.34, 2.4, T, T + 2.0, col("STEEL"), "bd", SIGN)  # 옥탑방
@@ -398,7 +402,7 @@ HOUSES = [dict(n="BackA", w=10, fl=3, d=8, wall="brickC", seed=51, rail="STEEL",
 def backlane(mats, scene):  # 뒷마당 담 너머 길에 놓인 통과 화분. 바닥은 build_alley.py의 lane이 만든다
     M = Mesh()
     for x, c in ((-6.5, "GREEN"), (7.9, "BLUE")): M.paint(x, x + 1.1, -10.35, -9.75, 0, .95, c, "d"); M.paint(x - .04, x + 1.14, -10.4, -9.7, .95, 1.03, "INK")
-    for x, r in ((3.2, .3), (3.75, .24), (9.4, .32)): fx.pail(M, x, -10.1, r * .8, r * 1.8, "WHITE" if x < 3.5 else "SKY")
+    for x, r in ((3.2, .3), (3.75, .24), (9.4, .32)): gear.bin(M, x, -10.1, r * .8, r * 1.8, "Cream" if x < 3.5 else "Blue", x)
     return M.build("SM_Env_BackLane", mats, scene)
 def gap(mats, scene, n):  # 건물 사이의 0.8m 틈. 가운데가 원점이고 앞이 -Y다
     M = Mesh(); a = .39; M.flat(-a, a, .02, 9, .006, swatch(DARKC)); M.at(0, 8.6); M.wall(-a, a, 0, 9); M.at()
@@ -434,16 +438,12 @@ def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건
     M = Mesh(); bench(M, 7.7, 20.75); planter(M, 11.35, 20.7, .5, CONC); planter(M, 16.4, 20.7, 1.3); planter(M, 5.95, 20.85, .4, CONC)
     M.box(-14.9, -13.7, 20.65, 21.2, .08, 1.35, ACW, "d"); M.box(-14.95, -13.65, 20.6, 21.25, 0, .08, CONC, "d"); M.box(-14.31, -14.29, 20.63, 20.65, .1, 1.33, DARKC, "b"); M.at(-13.7, 21.2, -1, 0)
     for x, k in ((.12, "st0"), (.75, "st3")): M.face(x, x + .36, .55, 1.15, -.012, rect(k), SIGN)  # 배전함에 붙은 전단지
-    M.at(); M.paint(15.75, 16.25, 20.65, 21.2, 0, 1.5, "GREEN", "d"); M.box(15.85, 16.15, 21.2, 21.23, 1.05, 1.3, DARKC, "b"); M.box(15.7, 16.3, 20.6, 21.25, 1.5, 1.56, DARKC)  # 의류 수거함
-    M.paint(1.35, 1.95, 23.05, 23.65, .04, 1.85, "RED", "d"); M.face(1.4, 1.92, .95, 1.75, 23.035, col("WHITE", True), SIGN)  # 자판기
-    for r in range(2):
-        for k in range(4): M.paint(1.44 + k * .12, 1.52 + k * .12, 23.0, 23.03, 1.05 + r * .34, 1.27 + r * .34, ["YEL", "BLUE", "GREEN", "ORG"][(k + r) % 4], "b")
-    M.box(1.5, 1.8, 23.02, 23.05, .3, .5, DARKC, "b")
+    M.at(15.72, 21.12, -1, 0); gear.transformer(M); M.at(); gear.vending(M, 1.55, 23.05)  # 지상 변압기는 문이 보도 쪽을 본다
     L = math.hypot(6, 10); c, s = 6 / L, 10 / L; M.at(11.0, 23.7, c, s)  # 골목 왼쪽 벽
     for q in (.45, .85): fx.lpg(M, q, -.25)
     M.at(21.4, 33.7, -c, -s)  # 골목 오른쪽 벽. 입구가 11.66이다
     for q, z in ((9.6, 2.3), (7.9, 2.3)): aircon(M, q, z)
-    for q, h in ((10.2, 2), (9.65, 1)): [M.paint(q, q + .5, -.45, -.05, k * .3, k * .3 + .27, ["YEL", "BLUE"][k % 2], "d") for k in range(h)]
+    gear.crate(M, 10.42, -.24, 0, "Y", .9, 3); gear.crate(M, 10.44, -.25, .28, "B", .55, 5); gear.crate(M, 9.92, -.26, 0, "Y", .3, 8)
     planter(M, 8.3, -.5, 1.1); bike(M, 21.4 - 7.7 * c + .5 * -s, 33.7 - 7.7 * s + .5 * c, c, s, "BLUE"); return M.build("SM_Env_StreetFill", mats, scene)
 
 def balloons(mats, scene):  # 길가의 풍선 간판. 바람을 넣은 원기둥이고 앞뒤 반 바퀴씩 같은 그림이다. 좌표는 유니티 (x, z)다
@@ -460,23 +460,15 @@ def balloons(mats, scene):  # 길가의 풍선 간판. 바람을 넣은 원기�
     return o
 
 def signal(mats, scene):  # 횡단보도 신호등. 기둥 밑이 원점이다. 차 신호는 -X, 보행자 신호는 +Y를 본다. 켜진 불은 따로 만들어 유니티에서 켜고 끈다
-    M = Mesh(); out = []; ring = lambda x, z, r, n=14: [(x + r * math.cos(k * 2 * math.pi / n), z + r * math.sin(k * 2 * math.pi / n)) for k in range(n)]
-    def disc(M, x, z, r, y, uv, mat): M.quad([(a, y, b) for a, b in ring(x, z, r)], (uv * 4)[:14], mat)
+    M = Mesh(); out = []
     M.tube(0, 0, 0, .3, .15, .13, 10, swatch(FRAME)); M.tube(0, 0, .3, 5.5, .075, .06, 10, swatch(STONE)); M.box(-.04, .04, 0, 2.0, 5.16, 5.24, STONE, "f"); M.box(-.025, .025, 0, 1.2, 5.42, 5.46, STONE, "f")
-    M.at(-.13, 2.25, 0, -1); M.box(-.62, .62, 0, .24, 4.98, 5.42, FAN); W = [(-.38, "RED"), (0, "YEL"), (.38, "GREEN")]  # 운전자가 볼 때 왼쪽부터 빨강, 노랑, 초록
-    for x, _ in W:
-        disc(M, x, 5.2, .155, -.006, swatch(DARKC), ATLAS)
-        for k in range(6): a, b = math.pi * k / 6, math.pi * (k + 1) / 6; p, q = ((x + .18 * math.cos(t), 5.2 + .18 * math.sin(t)) for t in (a, b)); M.quad([(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], -.17, q[1]), (p[0], -.17, p[1])], swatch(FAN)); M.quad([(p[0], -.17, p[1]), (q[0], -.17, q[1]), (q[0], 0, q[1]), (p[0], 0, p[1])], swatch(FAN))
-    M.at(0, .3, -1, 0); M.box(-.2, .2, 0, .2, 2.3, 3.14, FAN); M.box(-.03, .03, .2, .3, 2.4, 2.46, STONE); M.box(-.03, .03, .2, .3, 2.98, 3.04, STONE)
-    for z in (2.52, 2.92): M.face(-.16, .16, z - .17, z + .17, -.006, swatch(DARKC)); M.box(-.19, .19, -.12, 0, z + .18, z + .195, FAN)
+    W = [(-.42, "carR", "CarRed"), (0, "carY", "CarYellow"), (.42, "carG", "CarGreen")]  # 운전자가 볼 때 왼쪽부터 빨강, 노랑, 초록
+    M.at(-.13, 2.25, 0, -1); gear.carhead(M, [q[0] for q in W], 5.2, [q[1] for q in W])
+    M.at(0, .3, -1, 0); gear.walkhead(M, 2.92, "stand"); gear.walkhead(M, 2.52, "walk"); M.box(-.03, .03, .2, .3, 2.4, 2.46, STONE); M.box(-.03, .03, .2, .3, 2.98, 3.04, STONE)
     for s in (1, -1): M.at(-.09 * s, 0, 0, -s); M.face(-.3, .3, 3.5, 4.1, 0, rect("cross"), SIGN)  # 횡단보도 표지판
     M.at(); out.append(M.build("SM_Env_Signal", mats, scene))
-    for (x, c), n in zip(W, ("CarRed", "CarYellow", "CarGreen")): L = Mesh(); L.at(-.13, 2.25, 0, -1); disc(L, x, 5.2, .15, -.014, col(c, True), SIGN); out.append(L.build("SM_Env_Signal" + n, mats, scene))
-    for n, c, z, legs in (("WalkRed", "RED", 2.92, ((-.045, -.03), (.045, .03))), ("WalkGreen", "GREEN", 2.52, ((-.1, -.02), (.09, .02)))):
-        L = Mesh(); L.at(0, .3, -1, 0); y = -.014; u = col(c, True); disc(L, 0, z + .115, .035, y, u, SIGN); L.quad([(-.045, y, z - .02), (.045, y, z - .02), (.055, y, z + .07), (-.055, y, z + .07)], u, SIGN)
-        for foot, hip in legs: L.quad([(foot - .02, y, z - .15), (foot + .02, y, z - .15), (hip + .022, y, z - .02), (hip - .022, y, z - .02)], u, SIGN)
-        for q in (-1, 1): h = .075 if n == "WalkRed" else .11; L.quad([(a, y, b) for a, b in (((q * h - .012), z - .03), ((q * h + .012), z - .03), (q * .05 + .012, z + .065), (q * .05 - .012, z + .065))], u, SIGN)
-        out.append(L.build("SM_Env_Signal" + n, mats, scene))
+    for x, k, n in W: L = Mesh(); L.at(-.13, 2.25, 0, -1); gear.disc(L, x, 5.2, k + "On", -.012, .162); out.append(L.build("SM_Env_Signal" + n, mats, scene))
+    for n, k, z in (("WalkRed", "stand", 2.92), ("WalkGreen", "walk", 2.52)): L = Mesh(); L.at(0, .3, -1, 0); gear.walklit(L, z, k); out.append(L.build("SM_Env_Signal" + n, mats, scene))
     return out
 
 L0, R0 = -45.0, 23.0
@@ -517,7 +509,7 @@ def main():
     sc = bpy.data.scenes.get("거리") or bpy.data.scenes.new("거리"); bpy.context.window.scene = sc
     for o in list(sc.collection.objects): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     W = {k: material("M_Env_Wall_" + k, "T_Env_%s_BC.png" % v, "T_Env_%s_N.png" % v) for k, v in dict(brickW="Brick", brickB="Brick", brickC="Brick", tile="Tile", panel="Panel", stucco="Stucco", stuccoY="Stucco", corr="Corrugated").items()}
-    com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png"), material("M_Env_Leaf", "T_Env_Leaf_BC.png", alpha=True), material("M_Env_Laundry", "T_Env_Laundry_BC.png")]; out = []; mt = lambda w: [W[w]] + com
+    com = [material("M_Env_StreetAtlas", "T_Env_StreetAtlas_BC.png"), material("M_Env_StreetSign", "T_Env_StreetSign_BC.png"), material("M_Env_Grime", "T_Env_Grime_BC.png", alpha=True), material("M_Env_StreetGlass", "T_Env_StreetGlass_BC.png"), material("M_Env_Leaf", "T_Env_Leaf_BC.png", alpha=True), material("M_Env_Laundry", "T_Env_Laundry_BC.png"), material("M_Env_StreetGear", "T_Env_StreetGear_BC.png")]; out = []; mt = lambda w: [W[w]] + com
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
     out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
