@@ -42,6 +42,8 @@ namespace Dosirak.Sutda
         [SerializeField] private Transform viewPoint;
         [Tooltip("패를 깔 때 고개를 숙여 모포를 가까이 보는 자리.")]
         [SerializeField] private Transform closePoint;
+        [Tooltip("상대가 깐 패를 들여다보는 자리.")]
+        [SerializeField] private Transform theirPoint;
         [SerializeField] private float moveSeconds = 0.6f;
         [Tooltip("나눠 주기 전 패가 쌓인 자리.")]
         [SerializeField] private Transform deck;
@@ -73,8 +75,10 @@ namespace Dosirak.Sutda
         [SerializeField] private float turnSeconds = 0.22f;
         [Tooltip("둘째 장을 끝까지 누르고 있어야 하는 시간(초). 떼면 두 배 빠르게 도로 덮인다.")]
         [SerializeField] private float peekSeconds = 1.8f;
-        [Tooltip("누르고 있는 동안 돌아가는 각도. 90도를 넘으면 앞면이 비스듬히 보이고, 여기까지 돌면 저절로 뒤집힌다.")]
-        [SerializeField, Range(90f, 180f)] private float peekAngle = 150f;
+        [Tooltip("누르고 있으면 x도까지 빠르게 돌고, 앞면이 보일락 말락 하는 x~y도에서 늦춰졌다가, y도를 넘으면 확 뒤집힌다.")]
+        [SerializeField] private Vector2 peekSlow = new Vector2(84f, 110f);
+        [Tooltip("누르는 시간 가운데 빠르게 도는 몫(0~1).")]
+        [SerializeField, Range(0.05f, 0.95f)] private float peekRush = 0.2f;
         [Tooltip("내 패를 치켜드는 높이(m)와 시간(초), 내리치는 시간(초).")]
         [SerializeField] private float raise = 0.16f;
         [SerializeField] private float raiseSeconds = 0.32f;
@@ -237,6 +241,7 @@ namespace Dosirak.Sutda
             if (playedDay != day.Day) played = 0;
             playedDay = day.Day;
             played++;
+            Pay(-stake);
             bar.SetActive(false);
             line.text = Loc.Get("sutda.line.deal");
             yield return Move(At(viewPoint));
@@ -255,9 +260,9 @@ namespace Dosirak.Sutda
             yield return theirsB.Fly(theirHold, Fan(1f), theirSize, liftSeconds, arc);
             yield return new WaitForSeconds(pause);
             yield return TheirSlaps(theirsA, theirsB);
-            yield return Move(At(closePoint));
+            yield return Move(At(theirPoint));
             Show(theirHand, SutdaRules.Name(theirs));
-            yield return new WaitForSeconds(pause);
+            yield return new WaitForSeconds(pause * 2f);
             yield return Move(At(viewPoint));
 
             // 내 두 장을 뒷면으로 나란히 들고, 한 장씩 직접 뒤집은 뒤 내리친다.
@@ -279,7 +284,8 @@ namespace Dosirak.Sutda
             yield return new WaitForSeconds(pause * 0.5f);
             line.text = Loc.Get(mine > theirs ? "sutda.line.lose" : mine < theirs ? "sutda.line.win" : "sutda.line.draw");
             yield return Take(mine.CompareTo(theirs));
-            Settle(mine > theirs ? stake : mine < theirs ? -stake : 0);
+            // 판돈은 걸 때 냈다. 이기면 두 배, 비기면 낸 만큼 받는다.
+            Pay(mine > theirs ? stake * 2 : mine < theirs ? 0 : stake);
         }
 
         private static Quaternion Down => Quaternion.AngleAxis(180f, Vector3.forward);
@@ -298,7 +304,7 @@ namespace Dosirak.Sutda
             if (cardSound != null) cardSound.Play(card.transform.position);
         }
 
-        // 누르고 있는 만큼 돌아가며 앞면이 비스듬히 보이고, 떼면 도로 덮인다. 앞면이 보이기 시작하면 천천히 돈다.
+        // 누르고 있는 만큼 돌고 떼면 도로 덮인다. 앞면이 보일락 말락 할 때 늦춰졌다가 확 뒤집힌다.
         private IEnumerator Peek(SutdaCard card)
         {
             var back = card.transform.localRotation;
@@ -306,12 +312,16 @@ namespace Dosirak.Sutda
             while (amount < 1f)
             {
                 amount = Mathf.Clamp01(amount + Time.deltaTime / peekSeconds * (!guide.IsOpen && hand.IsPressed() ? 1f : -2f));
-                card.transform.localRotation = back * Quaternion.AngleAxis(peekAngle * Mathf.Sqrt(amount), Vector3.forward);
+                card.transform.localRotation = back * Quaternion.AngleAxis(PeekAngle(amount), Vector3.forward);
                 yield return null;
             }
             PlayCard(card);
-            yield return card.Turn(180f - peekAngle, turnSeconds * 0.5f);
+            yield return card.Turn(180f - peekSlow.y, turnSeconds * 0.6f);
         }
+
+        private float PeekAngle(float amount) => amount < peekRush
+            ? Mathf.Lerp(0f, peekSlow.x, amount / peekRush)
+            : Mathf.Lerp(peekSlow.x, peekSlow.y, (amount - peekRush) / (1f - peekRush));
 
         // 상대가 왼손에 쥔 패를 한 장씩 뽑아 손가락으로 잡고 내리친다. 패는 손을 따라 움직인다.
         private IEnumerator TheirSlaps(SutdaCard first, SutdaCard second)
@@ -378,12 +388,13 @@ namespace Dosirak.Sutda
             list.Clear();
         }
 
-        // 판이 끝났을 때 딴 돈이나 잃은 돈만 주고받는다. 정산의 매출과 지출이 부풀지 않게 한다.
-        private void Settle(int amount)
+        // 돈을 벌거나 쓰고, 오간 만큼 왼쪽 위에 띄운다.
+        private void Pay(int amount)
         {
+            if (amount == 0) return;
             if (amount > 0) wallet.Earn(amount);
-            else if (amount < 0) wallet.TrySpend(-amount);
-            if (amount != 0) moneyFloat.Show(amount);
+            else wallet.TrySpend(-amount);
+            moneyFloat.Show(amount);
         }
 
         private static List<int> Draw(int count)
