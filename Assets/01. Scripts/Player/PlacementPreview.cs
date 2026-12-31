@@ -9,6 +9,8 @@ namespace Dosirak.Player
     public class PlacementPreview : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] private float alpha = 0.35f;
+        [Tooltip("작업대에 홈을 팔 자리의 진하기. 물건보다 진하게 해 어디에 맞춰졌는지 잘 보이게 한다.")]
+        [SerializeField, Range(0f, 1f)] private float wellAlpha = 0.75f;
         // 놓을 수 없는 자리에서 미리보기에 입히는 색(알파 포함).
         [SerializeField] private Color blockedColor = new Color(1f, 0.15f, 0.1f, 0.45f);
         [Tooltip("깊이만 먼저 그리는 재질(Dosirak/DepthOnly). 미리보기에서 앞면에 가려진 안쪽(내솥 속 쌀 등)이 비쳐 보이지 않게 한다.")]
@@ -34,8 +36,8 @@ namespace Dosirak.Player
         // 켜져 있으면 놓을 수 없는 자리에서 빨간 실루엣 대신 실루엣을 숨긴다(빨간 미리보기 이전 방식). LegacyNoRedPreviewMode가 켠다.
         public static bool HideBlocked;
 
-        // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다. blocked면 놓을 수 없는 자리라 빨갛게 보인다.
-        public void Show(Transform target, Pose pose, bool blocked = false)
+        // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다. blocked면 놓을 수 없는 자리라 빨갛게 보인다. well이면 작업대에 팔 홈이라 진하게 보인다.
+        public void Show(Transform target, Pose pose, bool blocked = false, bool well = false)
         {
             // 옛 방식(LegacyNoRedPreviewMode가 있는 씬)은 놓을 수 없으면 빨갛게 보이지 않고 실루엣이 사라진다.
             if (blocked && HideBlocked)
@@ -50,7 +52,7 @@ namespace Dosirak.Player
             var side = target.TryGetComponent<TakeoutBag>(out var bag) && bag.Receipt != null ? TakeoutBag.SideToPlayer(pose) : Vector3.zero;
             var sideChanged = side != receiptSide;
             receiptSide = side;
-            if (sideChanged || target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target);
+            if (sideChanged || target != source || renderers.Count != sourceRendererCount || MeshesChanged(target)) Rebuild(target, well ? wellAlpha : alpha);
             // 상자 날개처럼 모델은 그대로고 자리만 움직이는 부품이 있어 매번 맞춘다.
             target.TryGetComponent<TakeoutBag>(out var heldBag);
             for (var i = 0; i < ghosts.Count; i++)
@@ -88,7 +90,7 @@ namespace Dosirak.Player
             return bag != null && bag.TryGetPlacedMesh(filter, out var placed) ? placed : filter.sharedMesh;
         }
 
-        private void Rebuild(Transform target)
+        private void Rebuild(Transform target, float opacity)
         {
             Clear();
             sourceMeshes.Clear();
@@ -114,7 +116,7 @@ namespace Dosirak.Player
                 var ghostMaterials = new Material[sourceMaterials.Length];
                 for (var i = 0; i < sourceMaterials.Length; i++)
                 {
-                    ghostMaterials[i] = MakeTransparent(sourceMaterials[i], alpha);
+                    ghostMaterials[i] = MakeTransparent(sourceMaterials[i], opacity);
                     materials.Add(ghostMaterials[i]);
                     colors.Add(ghostMaterials[i].GetColor("_BaseColor"));
                 }

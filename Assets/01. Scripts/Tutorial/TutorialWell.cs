@@ -22,6 +22,8 @@ namespace Dosirak.Tutorial
         [Tooltip("지단 트레이를 꽂을 홈 자리와, 하나 더 팠다가 메워 볼 그 밑 자리(상판 메시 기준 x, z).")]
         [SerializeField] private Vector2 wellSpot = new Vector2(-0.26f, 0.2f);
         [SerializeField] private Vector2 refillSpot = new Vector2(-0.26f, -0.07f);
+        [Tooltip("첫 홈을 다른 곳에 파서 밑 자리와 겹치면, 옆으로 이만큼(m)씩 옮긴 자리를 차례로 써 본다.")]
+        [SerializeField] private float[] refillShifts = { 0.35f, 0.7f, -0.35f };
         [Tooltip("자리에 테두리를 그릴 홈 모양(렌더러 없는 MeshFilter를 자식으로 둔다). 지금 할 자리로 옮겨 다닌다.")]
         [SerializeField] private Transform spotMark;
         [Tooltip("홈을 파는 동안 자리에서 화살표 기준 높이까지(m). 위쪽 홈을 가리키는 것처럼 보이지 않게, 화살표가 기본으로 뜨는 만큼 낮춰 자리에 붙인다.")]
@@ -42,6 +44,8 @@ namespace Dosirak.Tutorial
         private bool refilled;
         private int holes;
         private int most;
+        // 하나 더 파라고 마지막으로 가리킨 자리.
+        private Vector2 refillAt;
 
         private bool HasHole => slot != null || FilledWell != null;
 
@@ -84,7 +88,8 @@ namespace Dosirak.Tutorial
         private void GuideCut()
         {
             var filling = HasHole && holes >= 2;
-            var at = HasHole ? refillSpot : wellSpot;
+            if (!filling && HasHole) refillAt = FreeRefillSpot();
+            var at = HasHole ? refillAt : wellSpot;
             var pose = table.PoseAt(at);
             if (filling)
             {
@@ -97,6 +102,14 @@ namespace Dosirak.Tutorial
                 : Loc.Get(filling ? "tutorial.well.refill" : HasHole ? "tutorial.well.cutMore" : "tutorial.well.cut");
             Mark(spotMark, text, interactor.CuttingWell ? spotHeight : itemHeight);
             SetFetch(spotMark.gameObject);
+        }
+
+        private Vector2 FreeRefillSpot()
+        {
+            if (table.CanCut(refillSpot)) return refillSpot;
+            foreach (var shift in refillShifts)
+                if (table.CanCut(refillSpot + Vector2.right * shift)) return refillSpot + Vector2.right * shift;
+            return refillSpot;
         }
 
         // 메우게 할 빈 홈. near에 가장 가까운 것이다.

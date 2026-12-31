@@ -62,8 +62,8 @@ namespace Dosirak.Placement
         [SerializeField] private float holeGap = 0.01f;
         [Tooltip("팔 수 없는 자리를 겨누면 가장 가까운 팔 수 있는 자리로 이 거리(m)까지 밀어 붙인다(홈 가운데 기준이라 상판 구석을 겨눠도 붙도록 홈 크기보다 넉넉히). 상판 끝과 모서리, 다른 홈 옆에 딱 붙게 한다.")]
         [SerializeField] private float snapDistance = 0.3f;
-        [Tooltip("정해 준 자리(Spot)에서 이 거리(m) 안을 겨누면 그 자리에 딱 맞춘다.")]
-        [SerializeField] private float spotSnap = 0.3f;
+        [Tooltip("정해 준 자리(Spot)의 홈 크기에서 이 비율 안쪽을 겨누면 그 자리에 딱 맞춘다.")]
+        [SerializeField, Range(0f, 1f)] private float spotInside = 0.8f;
         [Tooltip("홈 위로 이 높이(m)까지 다른 물건이나 기구가 있으면 파지 못한다.")]
         [SerializeField] private float clearHeight = 0.08f;
         [Tooltip("새로 만드는 상판 메시의 UV 배율(1m당).")]
@@ -101,10 +101,18 @@ namespace Dosirak.Placement
         private float bottomY;
         private float topY;
 
-        // 튜토리얼이 정해 준 공용 트레이 홈 자리(상판 메시 기준 x, z). 이 근처를 겨누면 여기에 맞춘다. 없으면 null이다.
+        // 튜토리얼이 정해 준 공용 트레이 홈 자리(상판 메시 기준 x, z). 그 안쪽을 겨누면 여기에 맞춘다. 없으면 null이다.
         public Vector2? Spot { get; set; }
         // 상판 메시 기준 자리의 월드 위치와 방향.
         public Pose PoseAt(Vector2 center) => HolePose(center, 0f);
+        // 그 자리에 공용 트레이 홈을 돌리지 않고 팔 수 있는지.
+        public bool CanCut(Vector2 center) => Fits(center, 0f, 0) && !Blocked(HolePose(center, 0f), 0);
+
+        private bool InsideSpot(Vector2 off)
+        {
+            var half = Size(0) * (0.5f * spotInside);
+            return Mathf.Abs(off.x) <= half.x && Mathf.Abs(off.y) <= half.y;
+        }
 
         public int KindCount => 1 + otherKinds.Length;
 
@@ -251,7 +259,7 @@ namespace Dosirak.Placement
                 return true;
             }
             var center = Snap(point, yaw, kind);
-            if (kind == 0 && Spot is Vector2 spot && (spot - point).magnitude <= spotSnap && Fits(spot, 0f, kind))
+            if (kind == 0 && Spot is Vector2 spot && InsideSpot(point - spot) && Fits(spot, 0f, kind))
             {
                 center = spot;
                 yaw = 0f;

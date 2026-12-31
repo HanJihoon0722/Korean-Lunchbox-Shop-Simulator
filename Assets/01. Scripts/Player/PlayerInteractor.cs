@@ -548,7 +548,7 @@ namespace Dosirak.Player
             if (wells == null || !wells.TryAim(ray, reach, itemYaw, wellKind, out var aim)) return;
             Target = hit.collider.gameObject;
             var filling = aim.Hole >= 0;
-            preview.Show(filling ? wells.PatchGhostFor(aim.Kind) : wells.HoleGhostFor(aim.Kind), aim.Pose, !aim.Valid);
+            preview.Show(filling ? wells.PatchGhostFor(aim.Kind) : wells.HoleGhostFor(aim.Kind), aim.Pose, !aim.Valid, !filling);
             if (!aim.Valid) return;
             hints.Insert(0, new ActionHint(hand, Loc.Get(filling ? "hint.fillWell" : wells.CutHint(wellKind))));
             if (hand.WasPressedThisFrame()) wells.Apply(aim);
