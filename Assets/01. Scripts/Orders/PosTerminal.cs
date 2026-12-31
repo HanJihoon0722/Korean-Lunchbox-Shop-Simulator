@@ -68,6 +68,8 @@ namespace Dosirak.Orders
         [SerializeField] private Item receiptPrefab;
         [Tooltip("영수증이 나와 놓이는 자리(상판 윗면). 영수증은 이 자리의 방향(좌우로 조금 흩트림)으로 놓인다.")]
         [SerializeField] private Transform receiptOut;
+        [Tooltip("영수증이 나올 때 나는 소리.")]
+        [SerializeField] private SoundData printSound;
         [Tooltip("나온 영수증을 흩트리는 거리(m)와 각도(도). 여러 장이면 겹쳐 쌓인다.")]
         [SerializeField] private float receiptScatter = 0.02f;
         [SerializeField] private float receiptYawJitter = 12f;
@@ -238,6 +240,7 @@ namespace Dosirak.Orders
             var rotation = Quaternion.Euler(0f, receiptOut.eulerAngles.y + UnityEngine.Random.Range(-receiptYawJitter, receiptYawJitter), 0f);
             item.PlaceAt(new Pose(position, rotation));
             receipts.Add(item);
+            if (printSound != null) printSound.Play(position);
         }
 
         private void RefreshTime()

@@ -39100,6 +39100,7 @@ MonoBehaviour:
   rejectButton: {fileID: 146676443}
   receiptPrefab: {fileID: 5223763309785552143, guid: 367cf4b64fc8d2b40a81835bca42ee3e, type: 3}
   receiptOut: {fileID: 187671889}
+  printSound: {fileID: 11400000, guid: 95a4b0a8c36af134f808fc2ef967f12e, type: 2}
   receiptScatter: 0.012
   receiptYawJitter: 12
   popupAnchor: {fileID: 808850266}
@@ -48491,6 +48492,7 @@ MonoBehaviour:
   sign: {fileID: 1367668857}
   paper: {fileID: 5424858}
   printSeconds: 1.1
+  printSound: {fileID: 11400000, guid: 95a4b0a8c36af134f808fc2ef967f12e, type: 2}
   shopName: {fileID: 1032396771}
   menuHeader: {fileID: 259265460}
   countHeader: {fileID: 2100429301}
@@ -52371,6 +52373,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.PlacementPreview
   alpha: 0.22
+  wellAlpha: 0.75
   blockedColor: {r: 1, g: 0.15, b: 0.1, a: 0.45}
   depthMaterial: {fileID: 2100000, guid: a121b7165ee913c43a504d8d94cb409c, type: 2}
 --- !u!114 &1066987585
@@ -69089,7 +69092,9 @@ MonoBehaviour:
   cornerKeepout: 0
   holeGap: 0.01
   snapDistance: 0.3
-  spotSnap: 0.3
+  spotInside: 0.8
+  cutSound: {fileID: 11400000, guid: f3d1fe82017d6f84a996232c7af60f83, type: 2}
+  fillSound: {fileID: 11400000, guid: ddc19b958a22e0342af7793b150fd191, type: 2}
   clearHeight: 0.08
   uvScale: 1
   wellPrefab: {fileID: 7971876571716963430, guid: bb90e75589855294bbfb4ffabe649e50, type: 3}
@@ -106011,7 +106016,12 @@ MonoBehaviour:
   table: {fileID: 1373992680}
   wellSpot: {x: -0.26, y: 0.2}
   refillSpot: {x: -0.26, y: -0.07}
+  refillShifts:
+  - 0.35
+  - 0.7
+  - -0.35
   spotMark: {fileID: 54952542}
+  spotHeight: -0.14
   skipOffsets:
   - 0
   - -0.3

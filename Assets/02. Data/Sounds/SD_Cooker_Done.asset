@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ef425d106ff4ed499ef04b03cbd099b, type: 3}
   m_Name: SD_Cooker_Done
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.SoundData
-  clips: []
-  volume: 0.55
+  clips:
+  - {fileID: 8300000, guid: 1592eb8acb209cb42b1ee455c4133b46, type: 3}
+  volume: 0.4
   pitch: {x: 1, y: 1}
+  delay: 0
   group: {fileID: 4282059970144892743, guid: d33d189b51ca0ed46a8a9c22fbff7372, type: 2}
   distance: {x: 3, y: 25}

@@ -26,6 +26,8 @@ namespace Dosirak.Orders
         [Tooltip("뽑혀 나오는 종이. 높이는 내용에 맞춰 늘어난다.")]
         [SerializeField] private RectTransform paper;
         [SerializeField] private float printSeconds = 1.1f;
+        [Tooltip("종이가 뽑혀 나오는 동안 나는 소리.")]
+        [SerializeField] private SoundData printSound;
         [SerializeField] private TMP_Text shopName;
         [SerializeField] private TMP_Text menuHeader;
         [SerializeField] private TMP_Text countHeader;
@@ -54,7 +56,7 @@ namespace Dosirak.Orders
         [Tooltip("영수증 맨 아래에 인쇄된 \"다음 날로\" 버튼. 영수증과 함께 뽑혀 나오고, 도장까지 찍힌 뒤에 눌린다.")]
         [SerializeField] private CanvasGroup next;
 
-        private AudioSource stampSource;
+        private AudioSource voice;
 
         // 정산 창이 켜진 다음에 부른다. story는 그날 배달한 스토리 단체이고 없으면 null이다.
         public void Play(int profit, StoryOrderData story, int missing)
@@ -95,14 +97,14 @@ namespace Dosirak.Orders
         }
 
         // 화면에서 나는 소리라 거리와 상관없이 들린다.
-        private void PlayStamp()
+        private void PlayFlat(SoundData sound)
         {
-            if (stampSound == null || stampSound.IsEmpty) return;
-            if (stampSource == null) stampSource = gameObject.AddComponent<AudioSource>();
-            stampSound.Setup(stampSource);
-            stampSource.spatialBlend = 0f;
-            stampSource.volume = stampSound.Volume;
-            stampSource.Play();
+            if (sound == null || sound.IsEmpty) return;
+            if (voice == null) voice = gameObject.AddComponent<AudioSource>();
+            sound.Setup(voice);
+            voice.spatialBlend = 0f;
+            voice.volume = sound.Volume;
+            voice.Play();
         }
 
         // 배속과 상관없이 같은 빠르기로 움직인다.
@@ -124,6 +126,7 @@ namespace Dosirak.Orders
                 yield return null;
             }
             Darken(1f);
+            PlayFlat(printSound);
             for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime / printSeconds)
             {
                 paper.anchoredPosition = new Vector2(0f, height * (1f - Mathf.SmoothStep(0f, 1f, t)));
@@ -138,7 +141,7 @@ namespace Dosirak.Orders
                     if (!sounded && (1f - t) * stampSeconds <= stampSoundLead)
                     {
                         sounded = true;
-                        PlayStamp();
+                        PlayFlat(stampSound);
                     }
                     stamp.alpha = t;
                     stamp.transform.localScale = Vector3.one * Mathf.Lerp(stampFrom, 1f, t * t);
@@ -146,7 +149,7 @@ namespace Dosirak.Orders
                 }
                 stamp.alpha = 1f;
                 stamp.transform.localScale = Vector3.one;
-                if (!sounded) PlayStamp();
+                if (!sounded) PlayFlat(stampSound);
             }
             next.interactable = true;
             yield return unlocks.Reveal();

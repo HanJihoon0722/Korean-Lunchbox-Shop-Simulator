@@ -309,6 +309,53 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.105, y: 0.16, z: 0.03}
   m_Center: {x: 0, y: 0.165, z: 0.194}
+--- !u!1 &6004825964251289598
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7357560051498442046}
+  - component: {fileID: 8893815830560298132}
+  m_Layer: 0
+  m_Name: "\uBC25 \uC9D3\uB294 \uC18C\uB9AC"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7357560051498442046
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6004825964251289598}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5660407688768393805}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8893815830560298132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6004825964251289598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bd7b0cb5fd9cab4b80da02581dd27ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Audio.SoundLoop
+  sound: {fileID: 11400000, guid: 722a896e89e411a47b6be3f3d31864a2, type: 2}
+  fadeSeconds: 0.25
+  startAmount: 0
 --- !u!1 &6685010206438148045
 GameObject:
   m_ObjectHideFlags: 0
@@ -5247,6 +5294,7 @@ Transform:
   - {fileID: 2653710596140382621}
   - {fileID: 158586866818972356}
   - {fileID: 2863374928004800203}
+  - {fileID: 7357560051498442046}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2348564870887993138
@@ -5381,6 +5429,7 @@ MonoBehaviour:
   closeSoundLead: 0.05
   startSound: {fileID: 11400000, guid: 550fc75f144750c4bb7212cbef888059, type: 2}
   doneSound: {fileID: 11400000, guid: 04deacdd2f71d054681d9f4979331913, type: 2}
+  cookLoop: {fileID: 8893815830560298132}
   lampRenderer: {fileID: 3307370551679266933}
   lampMaterialIndex: 3
   lampOnBase: {r: 0.9, g: 0.04, b: 0.03, a: 1}

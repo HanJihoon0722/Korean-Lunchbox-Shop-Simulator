@@ -1,5 +1,6 @@
 // 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 누르거나 E로 밥을 짓는다. 짓는 동안 앞면 표시등이 켜진다. 양옆 거치대에 주걱을 꽂아 두고 맨손으로 몸체를 누르면 든다
 using System;
+using Dosirak.Audio;
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Texts;
@@ -32,6 +33,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float closeSoundLead = 0.05f;
         [SerializeField] private SoundData startSound;
         [SerializeField] private SoundData doneSound;
+        [Tooltip("밥을 짓는 동안 이어지는 끓는 소리.")]
+        [SerializeField] private SoundLoop cookLoop;
         [Header("표시등. 밥을 짓는 동안 켜진다")]
         [SerializeField] private MeshRenderer lampRenderer;
         [SerializeField] private int lampMaterialIndex = 3;
@@ -181,6 +184,7 @@ namespace Dosirak.Cooking
                 pot.SetHittable(LidOpen);
                 pot.GetComponent<RicePot>().Covered = !LidOpen;
             }
+            if (cookLoop != null) cookLoop.Amount = Cooking ? 1f : 0f;
             if (Cooking)
             {
                 cookLeft -= Time.deltaTime;

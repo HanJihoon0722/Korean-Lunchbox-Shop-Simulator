@@ -422,6 +422,7 @@ MonoBehaviour:
   overlapMargin: 0.002
   pushIterations: 4
   pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!1 &5699708202033133607
 GameObject:
@@ -501,6 +502,7 @@ MonoBehaviour:
   overlapMargin: 0.002
   pushIterations: 4
   pullStep: 0.02
+  tallProbe: 4
   kind: 0
 --- !u!114 &6218969945842097257
 MonoBehaviour:
@@ -562,11 +564,16 @@ MonoBehaviour:
   cornerKeepout: 0
   holeGap: 0.01
   snapDistance: 0.3
+  spotInside: 0.8
+  cutSound: {fileID: 11400000, guid: f3d1fe82017d6f84a996232c7af60f83, type: 2}
+  fillSound: {fileID: 11400000, guid: ddc19b958a22e0342af7793b150fd191, type: 2}
   clearHeight: 0.08
   uvScale: 1
   wellPrefab: {fileID: 7971876571716963430, guid: bb90e75589855294bbfb4ffabe649e50, type: 3}
   holeGhost: {fileID: 8407367091968789753}
   patchGhost: {fileID: 6649131159392621588}
+  otherKinds: []
+  startHoles: []
 --- !u!1 &6013356298634037106
 GameObject:
   m_ObjectHideFlags: 0

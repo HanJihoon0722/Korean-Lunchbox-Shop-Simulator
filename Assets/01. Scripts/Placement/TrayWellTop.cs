@@ -64,6 +64,9 @@ namespace Dosirak.Placement
         [SerializeField] private float snapDistance = 0.3f;
         [Tooltip("정해 준 자리(Spot)의 홈 크기에서 이 비율 안쪽을 겨누면 그 자리에 딱 맞춘다.")]
         [SerializeField, Range(0f, 1f)] private float spotInside = 0.8f;
+        [Tooltip("플레이어가 홈을 팔 때와 메울 때 나는 소리.")]
+        [SerializeField] private SoundData cutSound;
+        [SerializeField] private SoundData fillSound;
         [Tooltip("홈 위로 이 높이(m)까지 다른 물건이나 기구가 있으면 파지 못한다.")]
         [SerializeField] private float clearHeight = 0.08f;
         [Tooltip("새로 만드는 상판 메시의 UV 배율(1m당).")]
@@ -272,6 +275,8 @@ namespace Dosirak.Placement
         public void Apply(Aim aim)
         {
             if (!aim.Valid) return;
+            var sound = aim.Hole >= 0 ? fillSound : cutSound;
+            if (sound != null) sound.Play(aim.Pose.position);
             if (aim.Hole >= 0) Fill(aim.Hole);
             else Cut(aim.Center, aim.Yaw, aim.Kind);
         }
