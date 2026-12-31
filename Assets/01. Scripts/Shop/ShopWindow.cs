@@ -25,7 +25,7 @@ namespace Dosirak.Shop
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private Button closeButton;
         // 탭 버튼, 상품 카드, 장바구니 줄의 본. 꺼 둔 채로 두고 복제해 쓴다.
-        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP), "규격"(TMP), 냉장 상품에만 켜는 "냉장"을 가진다. 수량은 장바구니에 담은 개수다.
+        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP), "규격"(TMP), 냉장 상품에만 켜는 "냉장", 재료에만 켜는 "재고"(TMP)를 가진다. 수량은 장바구니에 담은 개수다.
         // 잠긴 상품에만 켜는 자식 "잠금"(카드를 덮는 Image)과 그 아래 "글"(TMP)도 가진다.
         // 장바구니 줄은 자식 "아이콘"(RawImage), "이름", "가격", "수량/수"(TMP), "수량/빼기", "수량/더하기", "빼기"(통째로 빼는 X, Button)를 가진다.
         [SerializeField] private Button tabTemplate;
@@ -54,6 +54,9 @@ namespace Dosirak.Shop
         [SerializeField] private Color newColor = new Color(0.93f, 0.26f, 0.2f);
         [SerializeField] private Color newTextColor = Color.white;
 
+        [Tooltip("카드에 NEW나 구매 수 표가 떠 있는 동안 오른쪽 위의 재고를 내리는 거리(캔버스 단위). 표에 가리지 않게 한다.")]
+        [SerializeField] private float stockDrop = 41f;
+
         private class CartLine
         {
             public ShopItemData Item;
@@ -76,6 +79,9 @@ namespace Dosirak.Shop
         private readonly Dictionary<GameObject, ShopItemData> cardItems = new Dictionary<GameObject, ShopItemData>();
         private readonly Dictionary<GameObject, GameObject> cardFrames = new Dictionary<GameObject, GameObject>();
         private readonly Dictionary<ShopCategory, GameObject> tabFrames = new Dictionary<ShopCategory, GameObject>();
+
+        // 재료마다 가진 낱개 수. 상점을 열 때와 살 때 다시 센다.
+        private Dictionary<ShopItemData, int> stock = new Dictionary<ShopItemData, int>();
 
         // 구매하기 버튼 위의 강조 테두리.
         private GameObject purchaseFrame;
@@ -177,6 +183,12 @@ namespace Dosirak.Shop
                 SetFrameCount(frame, left);
             }
             foreach (var pair in cardItems) ShowNew(cardNews, pair.Key, pair.Key.transform, ShowsNew(pair.Value));
+            var stockHome = ((RectTransform)cardTemplate.transform.Find("재고")).anchoredPosition;
+            foreach (var pair in cardItems)
+            {
+                var badge = StillNeeded(pair.Value) > 0 || ShowsNew(pair.Value);
+                ((RectTransform)pair.Key.transform.Find("재고")).anchoredPosition = stockHome + Vector2.down * (badge ? stockDrop : 0f);
+            }
             foreach (var pair in tabs) ShowNew(tabNews, pair.Key, pair.Value.transform, items.Exists(i => i.Category == pair.Key && ShowsNew(i)), false);
         }
 
@@ -306,8 +318,20 @@ namespace Dosirak.Shop
             raised.Clear();
             panel.SetActive(true);
             statusText.text = "";
+            CountStock();
             Show(current);
             ShowCart();
+        }
+
+        private void CountStock() => stock = ShopStock.Count(items.Where(i => i.Category == ShopCategory.Ingredient), delivery);
+
+        // 재료 카드 오른쪽 위의 재고. 아직 못 사는 상품에는 보이지 않는다.
+        private void ShowStock(Transform card, ShopItemData item)
+        {
+            var text = card.Find("재고").GetComponent<TMP_Text>();
+            var on = stock.TryGetValue(item, out var amount) && !IsLocked(item);
+            text.gameObject.SetActive(on);
+            if (on) text.text = ShopStock.Label(item, amount);
         }
 
         // 닫으면 PC 바탕화면으로 돌아간다.
@@ -340,6 +364,7 @@ namespace Dosirak.Shop
                 t.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price);
                 t.Find("규격").GetComponent<TMP_Text>().text = item.Spec;
                 t.Find("냉장").gameObject.SetActive(item.NeedsFridge);
+                ShowStock(t, item);
                 t.Find("수량/빼기").GetComponent<Button>().onClick.AddListener(() => Change(item, -1));
                 t.Find("수량/더하기").GetComponent<Button>().onClick.AddListener(() => Change(item, 1));
                 ShowCount(t, item);
@@ -448,6 +473,8 @@ namespace Dosirak.Shop
             foreach (var line in cart) seen.Add(line.Item);
             var bought = new List<CartLine>(cart);
             cart.Clear();
+            CountStock();
+            foreach (var pair in cardItems) ShowStock(pair.Key.transform, pair.Value);
             ShowCart();
             statusText.text = Loc.Get("shop.ordered");
             foreach (var line in bought) Purchased?.Invoke(line.Item, line.Count);
