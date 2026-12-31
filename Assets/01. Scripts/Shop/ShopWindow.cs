@@ -471,7 +471,7 @@ namespace Dosirak.Shop
         // 돈과 합계, 구매 버튼을 갱신한다. 장바구니가 비었거나 돈이 모자라면 살 수 없다.
         private void Refresh()
         {
-            moneyText.text = Loc.Get("shop.money", Wallet.Format(wallet.Money));
+            moneyText.text = Wallet.Format(wallet.Money);
             var total = Total();
             totalText.text = Loc.Get("shop.total", Wallet.Format(total));
             purchaseButton.interactable = cart.Count > 0 && total <= wallet.Money;

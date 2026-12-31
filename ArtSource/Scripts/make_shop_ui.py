@@ -70,3 +70,5 @@ d.line(f(12, 26, 30, 26, 44, 82, 100, 82), fill=255, width=9 * S, joint='curve')
 for x, y in ((12, 26), (100, 82)): d.ellipse(f(x - 4.5, y - 4.5, x + 4.5, y + 4.5), fill=255)
 for x in (52, 92): d.ellipse(f(x - 9, 91, x + 9, 109), fill=255)
 save('Cart', np.ones((n, n, 3)), np.asarray(m.resize((n, n), Image.LANCZOS)).astype(float) / 255)
+# 강조 테두리. 안쪽 모서리 반지름이 26으로, 상점의 버튼과 카드 모서리와 같다
+o = rr((96, 96), (1, 1, 94, 94), 32); i = rr((96, 96), (7, 7, 88, 88), 26); save('Frame', np.ones((96, 96, 3)), o - i)
