@@ -1,4 +1,4 @@
-// 튜토리얼 7단계(포장해서 건네기)의 진행을 살핀다. 비닐봉투에 치킨마요를 담아 손님 앞에 내려놓을 때까지 다음 할 일을 정한다
+// 튜토리얼 8단계(포장해서 건네기)의 진행을 살핀다. 비닐봉투에 치킨마요를 담아 손님 앞에 내려놓을 때까지 다음 할 일을 정한다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -10,7 +10,7 @@ namespace Dosirak.Tutorial
 {
     public class TutorialPack : TutorialTask
     {
-        [Tooltip("손님을 기억하는 5단계와, 보울이 없어졌을 때 다시 만들도록 안내를 맡길 6단계.")]
+        [Tooltip("손님을 기억하는 6단계와, 보울이 없어졌을 때 다시 만들도록 안내를 맡길 7단계.")]
         [SerializeField] private TutorialOpen open;
         [SerializeField] private TutorialBowl bowl;
         [SerializeField] private ShopItemData bagItem;

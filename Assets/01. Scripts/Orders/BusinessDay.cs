@@ -25,7 +25,7 @@ namespace Dosirak.Orders
         public bool Paused { get; set; }
         public bool Accepting => Started && BlindUp && !Over;
         // 하루가 끝난 뒤에는 내리기만 된다.
-        // 튜토리얼 4단계까지는 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
+        // 튜토리얼 5단계까지는 영업을 열지 못하게 막는다. 열려 있는 블라인드를 내리는 것은 막지 않는다.
         public bool OpenLocked { get; set; }
         // 스토리 단체를 배달하는 날. 하루 종일 영업을 열 수 없어 시계도 문 여는 시각에 멈춰 있다.
         public bool GroupOnly { get; set; }

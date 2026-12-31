@@ -1,4 +1,4 @@
-// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 4단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
+// 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 5단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
@@ -22,12 +22,12 @@ namespace Dosirak.Tutorial
             public int count = 1;
         }
 
-        private enum Stage { Sign, Buy, Carry, Fry, Rice, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
+        private enum Stage { Sign, Buy, Carry, Fry, Rice, Well, Open, Bowl, Pack, Deliver, Close, Done, Skipped }
 
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private ShopWindow window;
         [SerializeField] private TutorialMarker marker;
-        [Tooltip("4단계까지 영업을 열지 못하게 막을 영업 하루.")]
+        [Tooltip("5단계까지 영업을 열지 못하게 막을 영업 하루.")]
         [SerializeField] private BusinessDay day;
 
         [Header("건너뛰기")]
@@ -101,10 +101,8 @@ namespace Dosirak.Tutorial
         [Header("4단계. 밥하기")]
         [SerializeField] private TutorialRice rice;
 
-        [Header("5단계. 가게 열기, 6단계. 치킨마요 만들기, 7단계. 포장해서 건네기")]
-        [SerializeField] private TutorialOpen open;
-        [SerializeField] private TutorialBowl bowl;
-        [SerializeField] private TutorialPack pack;
+        [Header("5단계. 작업대 홈 파기")]
+        [SerializeField] private TutorialWell well;
         [Tooltip("화면 오른쪽 아래 키 안내와, 건설 모드 키만 밝게 남기고 화면을 덮을 덮개. 덮개는 꺼 둔다.")]
         [SerializeField] private KeyGuide keyGuide;
         [SerializeField] private SpotlightOverlay keyDim;
@@ -113,17 +111,19 @@ namespace Dosirak.Tutorial
         [Tooltip("화면 전체에서 키 안내 칩까지 어둠이 좁혀지는 시간(초).")]
         [SerializeField] private float keyDimSeconds = 0.8f;
 
-        [Tooltip("홈에 꽂은 트레이에 재료를 다 옮긴 뒤, 홈을 파는 이유를 트레이 위에 띄워 두는 시간(초).")]
-        [SerializeField] private float wellNoticeSeconds = 5f;
+        [Header("6단계. 가게 열기, 7단계. 치킨마요 만들기, 8단계. 포장해서 건네기")]
+        [SerializeField] private TutorialOpen open;
+        [SerializeField] private TutorialBowl bowl;
+        [SerializeField] private TutorialPack pack;
 
-        [Header("8단계. 배달 주문")]
+        [Header("9단계. 배달 주문")]
         [SerializeField] private TutorialDeliver deliver;
         [Tooltip("봉투를 올린 픽업대에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float pickupNoticeHeight = 0.45f;
         [Tooltip("픽업대 위 알림 하나를 띄워 두는 시간(초). 두 개가 이어서 떠서 다른 알림보다 짧다.")]
         [SerializeField] private float pickupNoticeSeconds = 2f;
 
-        [Header("9단계. 마감과 퇴근")]
+        [Header("10단계. 마감과 퇴근")]
         [SerializeField] private TutorialClose close;
 
         [Header("쓰레기 버리기")]
@@ -169,8 +169,6 @@ namespace Dosirak.Tutorial
         private Vector2 thermoArrowHome;
         // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림과 식지 않는다는 알림을 띄웠는지. 한 번만 띄운다.
         private bool pickupNoticed;
-        // 홈 트레이에 재료를 다 옮겼을 때 홈을 왜 파는지 알렸는지. 한 번만 띄운다.
-        private bool wellNoticed;
         // 지금 손에 든 쓰레기와, 한 번이라도 버렸는지.
         private Item heldTrash;
         private bool trashDone;
@@ -235,7 +233,7 @@ namespace Dosirak.Tutorial
         private void ShowBuildKey()
         {
             var chip = keyGuide.BuildChip;
-            var show = stage == Stage.Bowl && bowl.NeedsBuildKey && !notice.IsShowing && chip != null && chip.gameObject.activeInHierarchy;
+            var show = stage == Stage.Well && well.NeedsBuildKey && !notice.IsShowing && chip != null && chip.gameObject.activeInHierarchy;
             if (keyDim.gameObject.activeSelf != show) keyDim.gameObject.SetActive(show);
             if (keyFrame != null && keyFrame.activeSelf != show) keyFrame.SetActive(show);
             if (!show)
@@ -314,11 +312,17 @@ namespace Dosirak.Tutorial
                     BeginTask(rice);
                     notice.Show(warm.FilledWarmer, Loc.Get("tutorial.warm.keepNotice"), warmerNoticeHeight);
                     break;
+                case Stage.Well:
+                    SetText(Loc.Get("tutorial.well.title"), Loc.Get("tutorial.well.desc"));
+                    BeginTask(well);
+                    break;
                 case Stage.Open:
                     SetText(Loc.Get("tutorial.open.title"), Loc.Get("tutorial.open.desc"));
                     day.OpenLocked = false;
                     open.Begin();
                     BeginTask(open);
+                    // 홈을 왜 팠는지 방금 재료를 담은 홈 트레이 위에 알린다.
+                    notice.Show(well.FilledWell, Loc.Get("tutorial.bowl.wellNotice"), trayNoticeHeight);
                     break;
                 case Stage.Bowl:
                     SetText(Loc.Get("tutorial.bowl.title"), Loc.Get("tutorial.bowl.desc"));
@@ -426,6 +430,9 @@ namespace Dosirak.Tutorial
                     break;
                 case Stage.Rice:
                     rice.Complete();
+                    break;
+                case Stage.Well:
+                    well.Complete();
                     break;
                 case Stage.Open:
                     open.Complete();
@@ -634,11 +641,6 @@ namespace Dosirak.Tutorial
                 coolNoticed = true;
                 ShowNotice(fry.FilledTray, "tutorial.warm.notice", heatNoticeHeight);
                 ShowHeat(fry.FilledTray.GetComponent<Item>());
-            }
-            if (stage == Stage.Bowl && bowl.FilledWell != null && !wellNoticed)
-            {
-                wellNoticed = true;
-                ShowNotice(bowl.FilledWell, "tutorial.bowl.wellNotice", trayNoticeHeight, null, wellNoticeSeconds);
             }
             if (stage == Stage.Deliver && deliver.OnPickup && !pickupNoticed)
             {
