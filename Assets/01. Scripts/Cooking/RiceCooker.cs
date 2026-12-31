@@ -1,5 +1,6 @@
 // 밥솥. 뚜껑을 왼쪽 클릭으로 열고 닫고, 뚜껑이 열려 있으면 내솥을 받아 끼우고, 몸체를 누르거나 E로 밥을 짓는다. 짓는 동안 앞면 표시등이 켜진다. 양옆 거치대에 주걱을 꽂아 두고 맨손으로 몸체를 누르면 든다
 using System;
+using System.Collections;
 using Dosirak.Audio;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -33,6 +34,9 @@ namespace Dosirak.Cooking
         [SerializeField] private float closeSoundLead = 0.05f;
         [SerializeField] private SoundData startSound;
         [SerializeField] private SoundData doneSound;
+        [Tooltip("밥이 다 됐을 때 알림음을 울리는 횟수와, 한 번 울리고 다음에 울리기까지의 시간(초).")]
+        [SerializeField] private int doneRings = 3;
+        [SerializeField] private float doneInterval = 1.3f;
         [Tooltip("밥을 짓는 동안 이어지는 끓는 소리.")]
         [SerializeField] private SoundLoop cookLoop;
         [Header("표시등. 밥을 짓는 동안 켜진다")]
@@ -140,6 +144,15 @@ namespace Dosirak.Cooking
             else if (rice != null) rice.Describe(sheet);
         }
 
+        private IEnumerator RingDone()
+        {
+            for (var i = 0; i < doneRings; i++)
+            {
+                doneSound.Play(transform.position);
+                yield return new WaitForSeconds(doneInterval);
+            }
+        }
+
         public void ToggleLid()
         {
             LidOpen = !LidOpen;
@@ -192,7 +205,7 @@ namespace Dosirak.Cooking
                 {
                     cookLeft = 0f;
                     RefreshLamp();
-                    if (doneSound != null) doneSound.Play(transform.position);
+                    if (doneSound != null) StartCoroutine(RingDone());
                     if (pot != null) pot.GetComponent<RicePot>().Cook();
                 }
             }

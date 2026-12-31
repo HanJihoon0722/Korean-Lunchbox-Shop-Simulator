@@ -66,6 +66,12 @@ namespace Dosirak.Orders
         [SerializeField] private Button rejectButton;
         [Header("영수증")]
         [SerializeField] private Item receiptPrefab;
+        [Tooltip("받침 앞면의 영수증 구멍. 파란 축(앞) 방향으로 종이가 밀려 나온다.")]
+        [SerializeField] private Transform receiptSlot;
+        [Tooltip("종이가 구멍에서 다 밀려 나오는 시간(초). 소리 길이에 맞춘다.")]
+        [SerializeField] private float printSeconds = 1f;
+        [Tooltip("다 나온 종이가 상판에 떨어지는 시간(초).")]
+        [SerializeField] private float dropSeconds = 0.18f;
         [Tooltip("영수증이 나와 놓이는 자리(상판 윗면). 영수증은 이 자리의 방향(좌우로 조금 흩트림)으로 놓인다.")]
         [SerializeField] private Transform receiptOut;
         [Tooltip("영수증이 나올 때 나는 소리.")]
@@ -227,7 +233,7 @@ namespace Dosirak.Orders
             }
         }
 
-        // 받침 앞 영수증 자리에 새 영수증을 놓는다. 앞서 나온 영수증이 그 자리에 남아 있으면 그 위에 겹쳐 놓는다.
+        // 새 영수증을 구멍에서 뽑아 받침 앞 영수증 자리에 놓는다. 앞서 나온 영수증이 그 자리에 남아 있으면 그 위에 겹쳐 놓는다.
         private void PrintReceipt(int number)
         {
             if (receiptPrefab == null || receiptOut == null) return;
@@ -238,10 +244,36 @@ namespace Dosirak.Orders
             var offset = UnityEngine.Random.insideUnitCircle * receiptScatter;
             var position = receiptOut.position + receiptOut.right * offset.x + receiptOut.forward * offset.y + Vector3.up * (0.0008f * receipts.Count);
             var rotation = Quaternion.Euler(0f, receiptOut.eulerAngles.y + UnityEngine.Random.Range(-receiptYawJitter, receiptYawJitter), 0f);
-            item.PlaceAt(new Pose(position, rotation));
             receipts.Add(item);
-            if (printSound != null) printSound.Play(position);
+            if (printSound != null) printSound.Play(receiptSlot.position);
+            StartCoroutine(Feed(item, new Pose(position, rotation)));
         }
+
+        // 종이를 받침 속에 숨겨 두었다가 구멍으로 밀어내고, 다 나오면 상판(rest)에 떨어뜨린다. 그 전에는 집지 못한다.
+        private IEnumerator Feed(Item item, Pose rest)
+        {
+            item.SetHittable(false);
+            var half = item.LocalBox.extents.z;
+            for (var t = 0f; t < 1f; t += Time.deltaTime / printSeconds)
+            {
+                item.transform.SetPositionAndRotation(receiptSlot.position + receiptSlot.forward * Mathf.Lerp(-half, half, t), receiptSlot.rotation);
+                yield return null;
+                if (Taken(item)) yield break;
+            }
+            var from = receiptSlot.position + receiptSlot.forward * half;
+            for (var t = 0f; t < 1f; t += Time.deltaTime / dropSeconds)
+            {
+                var position = Vector3.Lerp(from, rest.position, t);
+                position.y = Mathf.Lerp(from.y, rest.position.y, t * t);
+                item.transform.SetPositionAndRotation(position, Quaternion.Slerp(receiptSlot.rotation, rest.rotation, t));
+                yield return null;
+                if (Taken(item)) yield break;
+            }
+            item.PlaceAt(rest);
+        }
+
+        // 나오는 도중에 없어졌거나(다음 날) 봉투에 붙었다(튜토리얼 건너뛰기).
+        private static bool Taken(Item item) => item == null || item.InHand || item.transform.parent != null;
 
         private void RefreshTime()
         {

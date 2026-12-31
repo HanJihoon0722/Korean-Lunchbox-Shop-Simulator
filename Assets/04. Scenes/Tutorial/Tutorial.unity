@@ -2314,6 +2314,37 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!1 &50874243
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 50874244}
+  m_Layer: 0
+  m_Name: "\uC601\uC218\uC99D \uAD6C\uBA4D"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &50874244
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50874243}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.021814886, y: -0, z: -0, w: 0.99976206}
+  m_LocalPosition: {x: 0.00000033181198, y: 0.018214284, z: 0.1004999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 813600305}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &51795539
 GameObject:
   m_ObjectHideFlags: 0
@@ -9963,7 +9994,7 @@ Transform:
   m_GameObject: {fileID: 187671888}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.0005, z: 0.205}
+  m_LocalPosition: {x: 0.0000003257985, y: 0.0004999978, z: 0.1692857}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38894,6 +38925,7 @@ Transform:
   - {fileID: 70808147}
   - {fileID: 187671889}
   - {fileID: 808850266}
+  - {fileID: 50874244}
   m_Father: {fileID: 2043413110}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &813600306
@@ -39099,6 +39131,9 @@ MonoBehaviour:
   acceptButton: {fileID: 1117100475}
   rejectButton: {fileID: 146676443}
   receiptPrefab: {fileID: 5223763309785552143, guid: 367cf4b64fc8d2b40a81835bca42ee3e, type: 3}
+  receiptSlot: {fileID: 50874244}
+  printSeconds: 1
+  dropSeconds: 0.18
   receiptOut: {fileID: 187671889}
   printSound: {fileID: 11400000, guid: 95a4b0a8c36af134f808fc2ef967f12e, type: 2}
   receiptScatter: 0.012
