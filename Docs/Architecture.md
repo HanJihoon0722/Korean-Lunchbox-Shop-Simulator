@@ -640,7 +640,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 
 **Esc 메뉴 (`PauseMenu`, `Dosirak.Player`)**
 - 계속하기, 설정, 탈출, 메인 메뉴, 게임 종료를 보인다. 설정을 누르면 메뉴 판 대신 설정 창(`SettingsWindow`)이 뜨고, 뒤로 버튼이나 Esc로 메뉴에 돌아온다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. 닫으면 열기 전 배속으로 돌아간다.
-- 탈출은 메뉴를 닫고 `PlayerRescue.Rescue`를 부른다. `PlayerRescue`(`Dosirak.Player`)는 `거리/투명 벽/맵 밖 받침`에 붙어 있다. 맵 10m 아래에 깐 1000 x 1000m 트리거이고, 플레이어가 닿으면 스스로도 부른다. `ShopVan.ArrivePoint`로 되돌리되 막혀 있으면 둘레의 빈 자리를 찾고(`PlayerController.CanStandAt`), 스토리 배달 중이면 `StoryTrip.Entrance`로 보낸다. 옮기는 동안 `Settlement.Fade`로 화면을 어둡게 하고 `PlayerController.Frozen`으로 조작을 멈춘다.
+- 탈출은 메뉴를 닫고 `PlayerRescue.Rescue`를 부른다. `PlayerRescue`(`Dosirak.Player`)는 `거리/투명 벽/맵 밖 받침`에 붙어 있다. 맵 10m 아래에 깐 1000 x 1000m 트리거이고, 플레이어가 닿으면 스스로도 부른다. `ShopVan.ArrivePoint`로 되돌리되 막혀 있으면 둘레의 빈 자리를 찾고(`PlayerController.CanStandAt`), 스토리 배달 중이면 `StoryTrip.Entrance`로 보낸다. `Settlement.Fade`로 화면이 다 어두워진 순간 옮기고 다시 밝힌다. 조작은 멈추지 않는다.
 - 다른 화면(PC, 모니터, 건설 모드)을 닫은 Esc로는 열리지 않는다. 지난 프레임에 자유롭게 움직이고 있었을 때만 연다.
 - 하루를 마칠 때만 저장되므로 나가면 오늘 한 일이 사라진다. 메인 메뉴와 종료 버튼은 빨갛게 바뀌며 안내를 보이고, 한 번 더 눌러야 나간다.
 - 메인 화면의 설정은 `OpenSettings`로 설정 창만 연 것이다. 게임을 멈추지 않고, 닫기 버튼이나 Esc로 닫는다.
