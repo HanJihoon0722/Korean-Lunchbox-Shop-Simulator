@@ -41,7 +41,7 @@ namespace Dosirak.Orders
             public int lane;
         }
 
-        // 판정 하나. 앞에서부터 완벽, 성공, 느림, 빠름이다.
+        // 판정 하나. 앞에서부터 완벽, 성공, 스읍(여기까지 피한 것), 빠름, 느림(맞은 것)이다.
         [Serializable]
         private struct Grade
         {
@@ -69,9 +69,11 @@ namespace Dosirak.Orders
         [Header("판정 (노트가 키에 닿는 순간과의 차이, 초)")]
         [SerializeField] private float perfect = 0.09f;
         [SerializeField] private float good = 0.17f;
-        [Tooltip("이 안에만 누르면 느림이나 빠름이라도 피한 것이다. 이보다 일찍 누른 것은 없던 것으로 치고, 이만큼 지나도록 누르지 않으면 맞는다.")]
-        [SerializeField] private float loose = 0.24f;
-        [SerializeField] private Grade[] grades = new Grade[4];
+        [Tooltip("이 안에만 누르면 스읍이고 아슬아슬하게 피한 것이다. 이만큼 지나도록 누르지 않으면 느림이고 맞는다.")]
+        [SerializeField] private float close = 0.24f;
+        [Tooltip("스읍보다 일찍, 이 안에서 누르면 빠름이고 맞는다. 노트가 이보다 멀 때 누른 것은 없던 것으로 친다.")]
+        [SerializeField] private float tooEarly = 0.45f;
+        [SerializeField] private Grade[] grades = new Grade[5];
         [Tooltip("이만큼 맞으면 진다. 하트의 수와 같다.")]
         [SerializeField] private int lives = 5;
         [Tooltip("이만큼 지면 다시 하기와 넘어가기를 고르게 한다.")]
@@ -247,14 +249,19 @@ namespace Dosirak.Orders
                     lanes[l].slot.localScale = Vector3.one * pressedScale;
                     var i = first;
                     while (i < notes.Length && (judged[i] || notes[i].lane != l)) i++;
-                    if (i == notes.Length || TimeOf(i) - clock > loose) continue;
+                    if (left == 0 || i == notes.Length || TimeOf(i) - clock > tooEarly) continue;
                     judged[i] = true;
                     var off = clock - TimeOf(i);
-                    var grade = Mathf.Abs(off) <= perfect ? 0 : Mathf.Abs(off) <= good ? 1 : off > 0f ? 2 : 3;
+                    if (off < -close)
+                    {
+                        hearts[--left].color = lostHeart;
+                        Hit(l);
+                        Show(3);
+                        continue;
+                    }
+                    var grade = Mathf.Abs(off) <= perfect ? 0 : Mathf.Abs(off) <= good ? 1 : 2;
                     lanes[l].key.color = grades[grade].color;
-                    gradeText.text = Loc.Get(grades[grade].textKey);
-                    gradeText.color = grades[grade].color;
-                    gradeLeft = 1f;
+                    Show(grade);
                     targetMove = lanes[l].move;
                     targetTilt = lanes[l].tilt;
                     release = Mathf.Max(clock, TimeOf(i)) + holdSeconds;
@@ -262,13 +269,12 @@ namespace Dosirak.Orders
 
                 for (var i = first; i < notes.Length && TimeOf(i) - clock <= flySeconds; i++)
                 {
-                    if (!judged[i] && clock - TimeOf(i) > loose)
+                    if (left > 0 && !judged[i] && clock - TimeOf(i) > close)
                     {
                         judged[i] = true;
-                        left--;
-                        hearts[left].color = lostHeart;
+                        hearts[--left].color = lostHeart;
                         Hit(notes[i].lane);
-                        if (left == 0) break;
+                        Show(4);
                     }
                     Fly(i, judged[i], (TimeOf(i) - clock) / flySeconds);
                 }
@@ -313,7 +319,14 @@ namespace Dosirak.Orders
             if (judged) return;
             var lane = lanes[notes[i].lane];
             image.rectTransform.anchoredPosition = lane.slot.anchoredPosition + lane.from * way;
-            image.color = new Color(1f, 1f, 1f, way > 0f ? Mathf.Clamp01((1f - way) * 5f) : Mathf.Clamp01(1f + way * flySeconds / loose));
+            image.color = new Color(1f, 1f, 1f, way > 0f ? Mathf.Clamp01((1f - way) * 5f) : Mathf.Clamp01(1f + way * flySeconds / close));
+        }
+
+        private void Show(int grade)
+        {
+            gradeText.text = Loc.Get(grades[grade].textKey);
+            gradeText.color = grades[grade].color;
+            gradeLeft = 1f;
         }
 
         private void Hit(int lane)

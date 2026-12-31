@@ -97,7 +97,7 @@ namespace Dosirak.Orders
         [Tooltip("글자 소리를 낼 때마다 높낮이에 곱하는 범위.")]
         [SerializeField] private Vector2 letterPitchRange = new Vector2(0.94f, 1.06f);
 
-        [Header("고르기 (전화는 위가 수락, 아래가 거절. 대답 고르기는 3개까지)")]
+        [Header("고르기 (전화는 위가 수락, 아래가 거절)")]
         [SerializeField] private GameObject choices;
         [SerializeField] private Image[] choiceBoxes;
         [SerializeField] private TMP_Text[] choiceTexts;

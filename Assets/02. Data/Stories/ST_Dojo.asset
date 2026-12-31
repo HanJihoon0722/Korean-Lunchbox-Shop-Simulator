@@ -375,32 +375,12 @@ MonoBehaviour:
         silentSeconds: 0
         choice: 0
         duel: 0
-    - key: story.dojo.ask1c
-      reply:
-      - guest: 1
-        key: story.dojo.reply1c
-        act: Talk
-        shot: 1
-        sound: {fileID: 0}
-        silentSeconds: 0
-        choice: 0
-        duel: 0
   - answers:
     - key: story.dojo.ask2a
       reply:
       - guest: 1
         key: story.dojo.reply2a
         act: Glance
-        shot: 1
-        sound: {fileID: 0}
-        silentSeconds: 0
-        choice: 0
-        duel: 0
-    - key: story.dojo.ask2b
-      reply:
-      - guest: 1
-        key: story.dojo.reply2b
-        act: Talk
         shot: 1
         sound: {fileID: 0}
         silentSeconds: 0
