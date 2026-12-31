@@ -9,6 +9,8 @@ namespace Dosirak.Cooking
     public class OilCan : MonoBehaviour
     {
         [SerializeField] private ItemData emptyKind;
+        [Tooltip("한 통에 든 기름(L). 상점 카드에 보인다.")]
+        [SerializeField] private int liters = 18;
         [Tooltip("튀김기에서 뺀 기름이 담긴 통. 이름은 새 통과 같다. 다시 튀김기에 부으면 담긴 더러움 그대로 들어가고, 쓰레기통에 버릴 수도 있다.")]
         [SerializeField] private ItemData usedKind;
         [Tooltip("기름 게이지에서 깨끗한 구간이 끝나는 자리(0~1). 튀김기의 값과 맞춘다.")]
@@ -19,6 +21,7 @@ namespace Dosirak.Cooking
         private Item item;
 
         public Item Item => item;
+        public int Liters => liters;
         public bool IsEmpty => item.Data == emptyKind;
         // 담긴 기름의 더러움(0~1). 새 통은 0이다.
         public float Dirt { get; private set; }

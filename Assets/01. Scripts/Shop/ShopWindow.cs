@@ -25,7 +25,7 @@ namespace Dosirak.Shop
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private Button closeButton;
         // 탭 버튼, 상품 카드, 장바구니 줄의 본. 꺼 둔 채로 두고 복제해 쓴다.
-        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP)를 가진다. 수량은 장바구니에 담은 개수다.
+        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP), "규격"(TMP), 냉장 상품에만 켜는 "냉장"을 가진다. 수량은 장바구니에 담은 개수다.
         // 잠긴 상품에만 켜는 자식 "잠금"(카드를 덮는 Image)과 그 아래 "글"(TMP)도 가진다.
         // 장바구니 줄은 자식 "아이콘"(RawImage), "이름", "가격", "수량/수"(TMP), "수량/빼기", "수량/더하기", "빼기"(통째로 빼는 X, Button)를 가진다.
         [SerializeField] private Button tabTemplate;
@@ -116,6 +116,7 @@ namespace Dosirak.Shop
             purchaseButton.onClick.AddListener(Purchase);
             cartTitleText.text = Loc.Get("shop.cart");
             cartEmptyText.text = Loc.Get("shop.cartEmpty");
+            cardTemplate.transform.Find("냉장/글").GetComponent<TMP_Text>().text = Loc.Get("shop.spec.chilled");
             purchaseButton.GetComponentInChildren<TMP_Text>().text = Loc.Get("shop.purchase");
             wallet.Changed += Refresh;
 
@@ -337,6 +338,8 @@ namespace Dosirak.Shop
                 t.Find("아이콘").GetComponent<RawImage>().texture = item.Icon;
                 t.Find("이름").GetComponent<TMP_Text>().text = item.DisplayName;
                 t.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price);
+                t.Find("규격").GetComponent<TMP_Text>().text = item.Spec;
+                t.Find("냉장").gameObject.SetActive(item.NeedsFridge);
                 t.Find("수량/빼기").GetComponent<Button>().onClick.AddListener(() => Change(item, -1));
                 t.Find("수량/더하기").GetComponent<Button>().onClick.AddListener(() => Change(item, 1));
                 ShowCount(t, item);

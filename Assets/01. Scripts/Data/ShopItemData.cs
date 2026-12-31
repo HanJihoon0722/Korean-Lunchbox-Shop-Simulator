@@ -62,5 +62,27 @@ namespace Dosirak.Data
         public Item PiecePrefab => piecePrefab;
         public int BagsPerBox => bagsPerBox;
         public int PiecesPerUnit => Mathf.Max(1, piecesPerUnit);
+        // 냉장고에 넣어야 하는 상품인지. 상하지 않는 용기(햄 캔)에 담긴 것은 아니다.
+        public bool NeedsFridge => fillKind != null && fillKind.NeedsFridge && !(bagPrefab.TryGetComponent<PieceContainer>(out var pack) && pack.KeepsFresh);
+
+        // 상점 카드에 보이는 규격(무게, 들이, 개수, 기구 크기). 프리팹과 재료 데이터의 값을 그대로 읽는다.
+        public string Spec
+        {
+            get
+            {
+                if (IsFixture)
+                {
+                    var size = fixturePrefab.LocalBox.size * 100f;
+                    return fixturePrefab.Kind == MoveKind.Wall
+                        ? Loc.Get("shop.spec.sizeWall", Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.y))
+                        : Loc.Get("shop.spec.size", Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z));
+                }
+                if (bagPrefab.TryGetComponent<RiceStock>(out var rice)) return Loc.Get("shop.spec.kg", rice.Grams / 1000);
+                if (bagPrefab.TryGetComponent<OilCan>(out var oil)) return Loc.Get("shop.spec.liter", oil.Liters);
+                if (bagPrefab.TryGetComponent<BagStack>(out var stack)) return Loc.Get("shop.spec.sheets", stack.MaxCount);
+                if (fillKind != null) return Loc.Get(category == ShopCategory.Finish ? "shop.spec.rolls" : "shop.spec.pack", fillKind.PerBag);
+                return Loc.Get("shop.spec.count", PiecesPerUnit);
+            }
+        }
     }
 }

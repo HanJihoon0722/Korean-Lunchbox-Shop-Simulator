@@ -17,6 +17,8 @@ namespace Dosirak.Shop
         private float target;
         private float velocity;
         private bool moving;
+        // 이 컴포넌트가 마지막으로 놓은 자리. 다른 것(스크롤바, 끌기)이 옮겼는지 알아본다.
+        private float placed;
 
         private void Awake()
         {
@@ -29,7 +31,7 @@ namespace Dosirak.Shop
         public void OnScroll(PointerEventData eventData)
         {
             var content = scroll.content;
-            if (!moving) target = content.anchoredPosition.y;
+            if (!moving) target = placed = content.anchoredPosition.y;
             target = Mathf.Clamp(target - eventData.scrollDelta.y * step, 0f, MaxOffset());
             moving = true;
         }
@@ -42,6 +44,13 @@ namespace Dosirak.Shop
             if (!moving) return;
             var content = scroll.content;
             var p = content.anchoredPosition;
+            // 미끄러지는 동안 스크롤바를 잡으면 손에 맡긴다.
+            if (Mathf.Abs(p.y - placed) > 1f)
+            {
+                moving = false;
+                velocity = 0f;
+                return;
+            }
             p.y = Mathf.SmoothDamp(p.y, target, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
             if (Mathf.Abs(p.y - target) < 0.5f)
             {
@@ -50,6 +59,7 @@ namespace Dosirak.Shop
                 velocity = 0f;
             }
             content.anchoredPosition = p;
+            placed = p.y;
         }
 
         // 목록을 새로 그려 맨 위로 돌릴 때는 굴리던 것을 멈춘다.
