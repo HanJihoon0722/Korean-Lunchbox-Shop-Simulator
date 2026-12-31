@@ -1,6 +1,7 @@
 // 조준점 오른쪽에 뜨는 설명 패널. 맨 위 조작 안내 칩, 주문 전표 모양 종이(이름, 눈송이, 내용물, 메모, 게이지), 오른쪽 체온계를 그린다
 using System.Collections.Generic;
 using System.Text;
+using Dosirak.Cooking;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
@@ -78,6 +79,11 @@ namespace Dosirak.Player
         [SerializeField] private Color frozenColor = new Color(0.3f, 0.6f, 0.95f);
         [SerializeField] private Color normalColor = new Color(0.17f, 0.13f, 0.09f);
 
+        // 채우면 조준한 것과 상관없이 이 물건의 설명만 보인다(튜토리얼 알림). 조작 안내는 조준한 것의 것이라 함께 숨긴다.
+        public Item Forced { get; set; }
+        public RectTransform Thermometer => (RectTransform)thermometer.transform;
+
+        private static readonly ActionHint[] noHints = new ActionHint[0];
         private readonly InfoSheet sheet = new InfoSheet();
         private readonly List<GameObject> rows = new List<GameObject>();
         [Tooltip("길게 누르기 고리를 두른 그림 둘이 나란히 있을 때 둘 사이 간격.")]
@@ -133,8 +139,10 @@ namespace Dosirak.Player
         private bool Fill()
         {
             sheet.Clear();
-            FindSource(interactor.Target)?.Describe(sheet);
-            var hints = interactor.Hints;
+            var forced = Forced != null;
+            if (forced) Forced.Describe(sheet);
+            else FindSource(interactor.Target)?.Describe(sheet);
+            var hints = forced ? noHints : interactor.Hints;
             var away = trip != null && trip.Away;
             if (!away && sheet.IsEmpty && (hints.Count == 0 || interactor.ShowingPlacement)) Held()?.Describe(sheet);
 

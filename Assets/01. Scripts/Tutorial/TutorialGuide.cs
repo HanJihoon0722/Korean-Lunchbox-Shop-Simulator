@@ -86,8 +86,12 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialWarm warm;
         [Tooltip("튀김이 식는다고 트레이 위에, 워머는 식지 않는다고 워머 위에 잠깐 알리는 패널.")]
         [SerializeField] private TutorialNotice notice;
+        [Tooltip("튀김이 식는다고 알리는 동안 튀김 트레이의 설명과 온도계를 보여 줄 설명 패널.")]
+        [SerializeField] private InfoPanel infoPanel;
         [Tooltip("트레이와 워머 원점에서 알림 패널 밑까지의 높이(m).")]
         [SerializeField] private float trayNoticeHeight = 0.2f;
+        [Tooltip("튀김이 식는다는 알림의 높이(m). 함께 띄우는 설명 패널의 제목을 가리지 않게 더 높다.")]
+        [SerializeField] private float heatNoticeHeight = 0.34f;
         [SerializeField] private float warmerNoticeHeight = 0.65f;
 
         [Header("4단계. 밥하기")]
@@ -156,6 +160,8 @@ namespace Dosirak.Tutorial
         private bool skipping;
         // 튀김이 식는다는 알림을 띄웠는지. 3단계에서 치킨을 트레이에 다 담으면 한 번만 띄운다.
         private bool coolNoticed;
+        // 온도계에 두른 강조 테두리.
+        private GameObject thermoFrame;
         // 봉투를 픽업대에 올렸을 때 기사가 알아서 가져간다는 알림과 식지 않는다는 알림을 띄웠는지. 한 번만 띄운다.
         private bool pickupNoticed;
         // 홈 트레이에 재료를 다 옮겼을 때 홈을 왜 파는지 알렸는지. 한 번만 띄운다.
@@ -210,6 +216,7 @@ namespace Dosirak.Tutorial
             // PC 화면을 가리지 않게 PC를 쓰는 동안은 외곽선도 숨긴다.
             outline.enabled = !pcOn;
             if (pcOn) notice.Hide();
+            if (infoPanel.Forced != null && !notice.IsShowing) ShowHeat(null);
             UpdateSkip();
             PlaceKeyBackground();
             ShowBuildKey();
@@ -336,6 +343,7 @@ namespace Dosirak.Tutorial
                         close.End();
                     }
                     notice.Hide();
+                    ShowHeat(null);
                     ShowSkipGauge(0f);
                     keyDim.gameObject.SetActive(false);
                     if (keyFrame != null) keyFrame.SetActive(false);
@@ -616,7 +624,8 @@ namespace Dosirak.Tutorial
             if (stage == Stage.Fry && fry.Finished && !coolNoticed)
             {
                 coolNoticed = true;
-                ShowNotice(fry.FilledTray, "tutorial.warm.notice", trayNoticeHeight);
+                ShowNotice(fry.FilledTray, "tutorial.warm.notice", heatNoticeHeight);
+                ShowHeat(fry.FilledTray.GetComponent<Item>());
             }
             if (stage == Stage.Bowl && bowl.FilledWell != null && !wellNoticed)
             {
@@ -663,6 +672,14 @@ namespace Dosirak.Tutorial
             outline.Clear();
             taskMark = null;
             taskFetch = null;
+        }
+
+        // 조준하지 않아도 food의 설명 패널을 띄우고 온도계에 깜빡이는 테두리를 두른다. null이면 평소대로 돌린다.
+        private void ShowHeat(Item food)
+        {
+            infoPanel.Forced = food;
+            if (food != null && thermoFrame == null) thermoFrame = ShopWindow.AddFrame(highlightTemplate, infoPanel.Thermometer);
+            if (thermoFrame != null) thermoFrame.SetActive(food != null);
         }
 
         private int Bought(ShopItemData item) => bought.TryGetValue(item, out var n) ? n : 0;
