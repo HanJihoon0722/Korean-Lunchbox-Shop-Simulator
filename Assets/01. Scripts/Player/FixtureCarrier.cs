@@ -47,6 +47,8 @@ namespace Dosirak.Player
         private bool lastValid;
         private readonly List<Transform> riders = new List<Transform>();
         private readonly List<Transform> riderParents = new List<Transform>();
+        // 함께 든 것마다 든 것 기준 자리와 방향, 자기 상자. 쌓은 것이 천장이나 선반에 닿는지 잴 때 쓴다.
+        private readonly List<(Vector3 offset, Quaternion turn, Bounds box)> riderBoxes = new List<(Vector3, Quaternion, Bounds)>();
         private readonly List<Collider> candidates = new List<Collider>();
         private readonly List<Transform> candidateRoots = new List<Transform>();
         private readonly List<float> supports = new List<float>();
@@ -89,6 +91,8 @@ namespace Dosirak.Player
             GatherRiders(movable);
             foreach (var rider in riders)
             {
+                riderBoxes.Add((Quaternion.Inverse(t.rotation) * (rider.position - t.position), Quaternion.Inverse(t.rotation) * rider.rotation,
+                    rider.TryGetComponent<Movable>(out var stackedBox) ? stackedBox.LocalBox : rider.GetComponent<Item>().LocalBox));
                 riderParents.Add(rider.parent);
                 rider.SetParent(t, true);
             }
@@ -217,6 +221,8 @@ namespace Dosirak.Player
                 }
             }
 
+            // 쌓아 든 택배 상자는 맨 위까지 들어갈 자리가 있어야 한다. 천장에 닿으면 빨간 미리보기로 보인다.
+            if (canPlace && carried.TryGetComponent<CardboardBox>(out _) && RidersBlocked(pose)) canPlace = false;
             lastPose = pose;
             lastValid = canPlace;
             if (!canPlace)
@@ -259,6 +265,18 @@ namespace Dosirak.Player
             // PoC 씬의 옛 상자에는 BoxModel이 없다.
             if (!carried.TryGetComponent<BoxModel>(out var top) || !below.TryGetComponent<BoxModel>(out var bottom)) return true;
             return top.Size.x * top.Size.z <= bottom.Size.x * bottom.Size.z + 0.0001f;
+        }
+
+        // pose에 놓았을 때 위에 쌓인 것이 천장, 선반 등 다른 것과 겹치는지.
+        private bool RidersBlocked(Pose pose)
+        {
+            foreach (var (offset, turn, box) in riderBoxes)
+            {
+                var rotation = pose.rotation * turn;
+                var center = pose.position + pose.rotation * offset + rotation * box.center;
+                if (Physics.CheckBox(center, box.extents - Vector3.one * stackMargin, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
         }
 
         // 긴 쪽(테이프가 붙은 방향)끼리 나란하게 아래 상자에서 돌려 놓을 각도. 두 방향 중 들고 있는 방향에 가까운 쪽이다.
@@ -413,6 +431,7 @@ namespace Dosirak.Player
             colliderStates.Clear();
             riders.Clear();
             riderParents.Clear();
+            riderBoxes.Clear();
             carried = null;
             freeRotating = false;
             lastValid = false;

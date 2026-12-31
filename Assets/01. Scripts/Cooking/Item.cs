@@ -174,9 +174,12 @@ namespace Dosirak.Cooking
             // 위에 쌓인 것까지 함께 들면 기울이지 않고 눕혀 든다. 기울이면 쌓인 것이 화면을 가린다.
             stacked = stacked && stack.HasRiders;
             transform.localPosition = stacked ? stack.HoldOffset : holdOffset;
-            transform.localRotation = Quaternion.Euler(stacked ? 0f : holdPitch, holdYaw, 0f);
+            transform.localRotation = stacked ? Quaternion.Euler(0f, holdYaw, 0f) : HoldRotation;
             box.enabled = false;
         }
+
+        // 손에 들었을 때의 방향(손 기준).
+        public Quaternion HoldRotation => Quaternion.Euler(holdPitch, holdYaw, 0f);
 
         // 루트 기준 충돌 상자. 내려놓을 자리를 계산할 때 쓴다.
         public Bounds LocalBox => new Bounds(box.center, box.size);
@@ -223,6 +226,8 @@ namespace Dosirak.Cooking
             if (TryGetComponent<DeliveryReceipt>(out var receipt)) receipt.Describe(sheet);
             if (TryGetComponent<PieceContainer>(out var contents))
             {
+                // 겹친 트레이 더미는 맨 위 트레이에 담긴 것을 보인다.
+                if (nest != null && nest.InStack) contents = nest.TopNest.GetComponent<PieceContainer>();
                 contents.DescribeContents(sheet, true);
                 return;
             }

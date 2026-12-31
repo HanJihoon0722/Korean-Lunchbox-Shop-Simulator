@@ -156,6 +156,8 @@ namespace Dosirak.Shop
             var rangeZ = size.y * 0.5f - half.z;
             if (rangeX < 0f || rangeZ < 0f) return false;
             var t = transform;
+            // 같은 순간에 먼저 내려놓은 것(쌀 포대, 단체 박스 더미)도 자리를 차지한 것으로 본다.
+            Physics.SyncTransforms();
             // 바닥에 닿은 것이 겹침으로 잡히지 않게 조금 띄운다. 상자는 속이 비어 있어, 바닥판(5mm)보다 높이 띄우면 큰 상자 속을 빈자리로 잘못 본다.
             const float skin = 0.001f;
             var lift = Vector3.up * (half.y + skin);

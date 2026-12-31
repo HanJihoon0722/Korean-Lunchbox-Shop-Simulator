@@ -30,7 +30,7 @@ namespace Dosirak.Data
     {
         [Header("하루 주문")]
         [Tooltip("하루 주문 건수(최소, 최대). 영업을 시작할 때 뽑는다. overlapFromDay일차 전에는 방문 손님과 배달을 합친 수이고, 그날부터는 방문 손님만의 수다.")]
-        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(10, 12);
+        [SerializeField] private Vector2Int dailyOrders = new Vector2Int(9, 10);
         [Tooltip("2일차 주문 건수. 무작위로 뽑지 않고 늘 이만큼 온다. 단체 전화까지 받으면 두 번쯤 실수해도 2일차에 레벨 2가 된다. 0이면 다른 날처럼 뽑는다.")]
         [SerializeField] private int secondDayOrders = 8;
         [Tooltip("2일차에 만들 음식 수의 상한(단체 전화 포함). 단체가 가장 많이 시켜도(groupCount 최대) 넘지 않게 주문의 메뉴 개수를 줄인다.")]
@@ -42,7 +42,7 @@ namespace Dosirak.Data
         [Tooltip("이 날부터는 배달이 방문 손님과 따로 정해져 서로 겹칠 수 있다.")]
         [SerializeField] private int overlapFromDay = 3;
         [Tooltip("overlapFromDay일차부터의 하루 배달 건수(최소, 최대).")]
-        [SerializeField] private Vector2Int dailyDeliveries = new Vector2Int(3, 4);
+        [SerializeField] private Vector2Int dailyDeliveries = new Vector2Int(3, 3);
         [Tooltip("overlapFromDay일차부터 배달과 배달 사이의 최소 간격(현실 초).")]
         [SerializeField] private float deliveryGapSeconds = 30f;
         [Tooltip("첫 주문은 늘 방문 손님이고, 문을 연 뒤 이 분(게임 분) 안에 온다. 열었는데 아무도 안 오면 답답해서다.")]
@@ -251,7 +251,7 @@ namespace Dosirak.Data
             return plan;
         }
 
-        // 배달 건을 방문 손님과 상관없이 하루에 고루 흩어 넣는다. 배달끼리는 deliveryGapSeconds 넘게 떨어진다.
+        // 배달 건도 방문 손님처럼 하루를 건수만큼 똑같은 칸으로 나눠 칸마다 한 건씩 둔다. 방문 손님과는 겹칠 수 있고, 배달끼리는 deliveryGapSeconds 넘게 떨어진다.
         private void AddDeliveries(List<PlannedOrder> plan, float openMinutes, int level, float closeMinutes, float secondsLeft)
         {
             var perSecond = (closeMinutes - openMinutes) / Mathf.Max(1f, secondsLeft);
@@ -261,13 +261,12 @@ namespace Dosirak.Data
             var room = last - openMinutes;
             if (room <= 0f) return;
             var count = Mathf.Min(UnityEngine.Random.Range(dailyDeliveries.x, dailyDeliveries.y + 1), 1 + Mathf.FloorToInt(room / gap));
-            // 간격을 뺀 나머지 시간에서 자리를 고른 뒤 순서대로 간격만큼씩 벌린다.
-            var spots = new List<float>();
-            for (var i = 0; i < count; i++) spots.Add(UnityEngine.Random.value * (room - gap * (count - 1)));
-            spots.Sort();
+            var slot = room / count;
+            var before = float.NegativeInfinity;
             for (var i = 0; i < count; i++)
             {
-                var order = new PlannedOrder { Minutes = openMinutes + spots[i] + gap * i, Delivery = true };
+                before = Mathf.Max(before + gap, openMinutes + slot * (i + RollInSlot()));
+                var order = new PlannedOrder { Minutes = before, Delivery = true };
                 order.Menus.AddRange(RollMenus(RollMenuCount(), level));
                 plan.Add(order);
             }

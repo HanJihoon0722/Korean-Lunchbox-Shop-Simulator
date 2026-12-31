@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc6f7d79d7f8caf41bcd4746ad35c97e, type: 3}
   m_Name: CF_Default
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CustomerFlowData
-  dailyOrders: {x: 10, y: 12}
+  dailyOrders: {x: 9, y: 10}
   secondDayOrders: 8
   secondDayFoods: 20
   menuCountWeights:
@@ -21,7 +21,7 @@ MonoBehaviour:
   - 10
   deliveryShare: 0.3
   overlapFromDay: 3
-  dailyDeliveries: {x: 3, y: 4}
+  dailyDeliveries: {x: 3, y: 3}
   deliveryGapSeconds: 30
   firstGuestWithinMinutes: 40
   walkInGapShare: 0.3

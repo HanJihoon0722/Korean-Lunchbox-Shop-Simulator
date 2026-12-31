@@ -25,6 +25,9 @@ namespace Dosirak.Orders
         [Tooltip("레벨 3부터 레벨이 하나 오를 때마다 다음 레벨에 더 필요한 판매 손님 수.")]
         [SerializeField] private int levelStep = 5;
 
+        [Tooltip("이날 영업을 마치면 경험치가 모자라도 레벨 2가 된다. 3일차에 햄마요가 반드시 열리게 하기 위해서다. 0이면 쓰지 않는다.")]
+        [SerializeField] private int secondLevelByDay = 2;
+
         public float Rating { get; private set; }
         public float MaxRating => maxRating;
         public int Level { get; private set; } = 1;
@@ -90,6 +93,15 @@ namespace Dosirak.Orders
                 Level = levelAtLeast;
                 Exp = 0;
             }
+            Changed?.Invoke();
+        }
+
+        // day일차 영업을 마쳤다. secondLevelByDay일차가 지났는데 아직 레벨 1이면 레벨 2로 올린다.
+        public void EndDay(int day)
+        {
+            if (secondLevelByDay <= 0 || day < secondLevelByDay || Level >= 2) return;
+            Level = 2;
+            Exp = 0;
             Changed?.Invoke();
         }
 

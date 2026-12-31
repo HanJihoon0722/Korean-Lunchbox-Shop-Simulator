@@ -72,6 +72,9 @@ namespace Dosirak.Shop
         private readonly Dictionary<GameObject, GameObject> cardFrames = new Dictionary<GameObject, GameObject>();
         private readonly Dictionary<ShopCategory, GameObject> tabFrames = new Dictionary<ShopCategory, GameObject>();
 
+        // 구매하기 버튼 위의 강조 테두리.
+        private GameObject purchaseFrame;
+
         // 새로 열린 상품 카드와 그 분류 탭 위의 빨간 테두리.
         private readonly Dictionary<GameObject, GameObject> cardNews = new Dictionary<GameObject, GameObject>();
         private readonly Dictionary<ShopCategory, GameObject> tabNews = new Dictionary<ShopCategory, GameObject>();
@@ -122,7 +125,9 @@ namespace Dosirak.Shop
             needed.Clear();
             if (targets != null)
                 foreach (var pair in targets) needed[pair.Key] = pair.Value;
-            if (IsOpen) ShowFrames();
+            if (!IsOpen) return;
+            ShowFrames();
+            ShowPurchaseFrame();
         }
 
         // 더 담아야 할 개수. 강조하지 않는 상품은 0이다.
@@ -162,6 +167,22 @@ namespace Dosirak.Shop
             }
             foreach (var pair in cardItems) ShowNew(cardNews, pair.Key, pair.Key.transform, ShowsNew(pair.Value));
             foreach (var pair in tabs) ShowNew(tabNews, pair.Key, pair.Value.transform, items.Exists(i => i.Category == pair.Key && ShowsNew(i)), false);
+        }
+
+        // 할 일로 살 상품을 장바구니에 다 담았으면 구매하기 버튼을 강조한다.
+        private void ShowPurchaseFrame()
+        {
+            if (highlightTemplate == null) return;
+            var on = purchaseButton.interactable && cart.Exists(l => needed.ContainsKey(l.Item))
+                && !items.Exists(i => tabs[i.Category].gameObject.activeSelf && StillNeeded(i) > 0);
+            if (purchaseFrame == null)
+            {
+                if (!on) return;
+                purchaseFrame = AddFrame(highlightTemplate, purchaseButton.transform);
+                // 버튼이 노란색이라 노란 테두리는 묻힌다. 새 상품 표시와 같은 빨간색으로 씌운다.
+                foreach (var image in purchaseFrame.GetComponentsInChildren<Image>(true)) image.color = newColor;
+            }
+            purchaseFrame.SetActive(on);
         }
 
         // 레벨이 올라 새로 열렸고 아직 보고 나가지 않은 상품인지.
@@ -426,6 +447,7 @@ namespace Dosirak.Shop
             var total = Total();
             totalText.text = Loc.Get("shop.total", Wallet.Format(total));
             purchaseButton.interactable = cart.Count > 0 && total <= wallet.Money;
+            ShowPurchaseFrame();
         }
 
         private static string CategoryName(ShopCategory category) => category switch

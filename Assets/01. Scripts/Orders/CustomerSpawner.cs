@@ -122,6 +122,10 @@ namespace Dosirak.Orders
         private void Update()
         {
             if (day.Started && !day.BlindUp && onlyMenu == null) plan.RemoveAll(order => order.Minutes <= day.Minutes);
+            // 문을 닫으면 아직 줄 자리에 서지 않은 방문 손님은 그냥 지나간다. 수락한 배달의 기사와 단체 손님은 그대로 온다.
+            if (!day.Started || day.Accepting || onlyMenu != null) return;
+            for (var i = customers.Count - 1; i >= 0; i--)
+                if (customers[i] != null) customers[i].PassBy();
         }
 
         // 지금 시각부터의 주문 계획을 새로 세운다. 튜토리얼을 영업 중에 건너뛰면 남은 하루를 이것으로 채운다.
@@ -338,7 +342,9 @@ namespace Dosirak.Orders
                     || (walkers != null && (walker = PickWalker(lane, plan[index].Minutes > day.Minutes ? pickLead * flow.WalkSpeed : float.MaxValue)) == null)) yield return null;
                 var menus = plan[index].Menus;
                 plan.RemoveAt(index);
-                lastWalkIn = day.Minutes;
+                // 멀리서 걸어오는 손님은 그만큼 늦게 닿으므로, 다음 손님과의 간격은 도착할 시각부터 잰다.
+                var walk = walker != null ? Vector3.Distance(walker.transform.position, lane.NextSpot.position) / flow.WalkSpeed : 0f;
+                lastWalkIn = day.Minutes + walk * day.MinutesPerSecond;
                 Spawn(lane, menus, walker);
             }
         }

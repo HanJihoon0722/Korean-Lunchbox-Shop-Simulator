@@ -421,6 +421,19 @@ namespace Dosirak.Orders
             OrderChanged?.Invoke();
         }
 
+        // 문을 닫았을 때. 아직 줄 자리에 서지 않은 방문 손님이면 별점과 상관없이 주문을 거두고 걷던 그대로 지나간다.
+        public void PassBy()
+        {
+            if (counting || IsDelivery || IsGroup || phase > Phase.Waiting) return;
+            order.Clear();
+            phase = Phase.Leaving;
+            quickTurn = false;
+            StartPath(transform.position, (transform.position + exitPosition) * 0.5f, exitPosition);
+            SetMoving(true);
+            Departing?.Invoke(this);
+            OrderChanged?.Invoke();
+        }
+
         private void SetMoving(bool moving)
         {
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetBool(MovingParam, moving);

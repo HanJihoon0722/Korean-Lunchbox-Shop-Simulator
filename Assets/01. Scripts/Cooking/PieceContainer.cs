@@ -335,6 +335,15 @@ namespace Dosirak.Cooking
             if (Last.IsCookable) sheet.Note = same ? Item.DonenessLabel(pieces[0].Doneness) : Loc.Get("doneness.mixed");
         }
 
+        // 익히기 시작한 것 중 가장 차가운 것의 온도를 체온계로 보인다(올려 둔 튀김기 바구니). 없으면 보이지 않는다.
+        public void DescribeHeat(InfoSheet sheet)
+        {
+            Item coldest = null;
+            foreach (var p in pieces)
+                if (p.CookSeconds > 0f && p.Data.UsesTemperature && (coldest == null || p.Temperature < coldest.Temperature)) coldest = p;
+            if (coldest != null) sheet.SetThermometer(coldest.Temperature, coldest.Frozen);
+        }
+
         private void Layout()
         {
             if (spreadArea != Vector2.zero && PoursFor(Kind))

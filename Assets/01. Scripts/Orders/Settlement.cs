@@ -46,6 +46,8 @@ namespace Dosirak.Orders
         [SerializeField] private TMP_Text nextLabel;
         [Tooltip("영수증 연출(흐린 배경, 뽑혀 나오는 종이, 도장, 해금 알림). 비우면 창만 뜬다.")]
         [SerializeField] private ReceiptShow receipt;
+        [Tooltip("하루를 마칠 때 정해 둔 날의 레벨을 보장하는 가게 레벨. 비우면 보장하지 않는다.")]
+        [SerializeField] private ShopReputation reputation;
 
         [Header("다음 날 연출")]
         [Tooltip("화면 전체를 덮는 검은 판.")]
@@ -143,6 +145,7 @@ namespace Dosirak.Orders
 
         private void ShowSummary(StoryOrderData story = null, int missing = 0)
         {
+            if (reputation != null) reputation.EndDay(day.Day);
             summaryTitle.text = Loc.Get("settle.title", day.Day);
             foreach (var row in rows) Destroy(row);
             rows.Clear();
@@ -205,6 +208,7 @@ namespace Dosirak.Orders
 
         private void Advance()
         {
+            if (reputation != null) reputation.EndDay(day.Day);
             spoilage.Run();
             // 켜 둔 채 퇴근한 튀김기와 화구는 다음 날 아침 불타고 있다.
             foreach (var fryer in FindObjectsByType<FryerOil>(FindObjectsInactive.Exclude)) fryer.BurnIfLeftOn();

@@ -64,6 +64,10 @@ namespace Dosirak.Orders
             foreach (var item in FindObjectsByType<Item>(FindObjectsSortMode.None))
                 if (item.IsPiece && !Gone(item.transform)) item.SetHeat(0f);
 
+            // 봉투에 붙이지 못하고 남은 배달 영수증은 어디에 두었든 그날로 버린다.
+            foreach (var receipt in FindObjectsByType<DeliveryReceipt>(FindObjectsSortMode.None))
+                if (!Gone(receipt.transform)) doomed.Add(receipt.gameObject);
+
             interactor.Forget(doomed);
             foreach (var go in doomed)
             {

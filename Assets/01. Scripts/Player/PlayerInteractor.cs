@@ -28,13 +28,16 @@ namespace Dosirak.Player
         [SerializeField] private float stackMargin = 0.002f;
         [Tooltip("뚜껑이나 재료가 든 용기(트레이, 봉지, 바구니)를 들고 그것을 얹을 보울이나 도시락에서 이만큼(m) 안을 가리키면 내려놓기 실루엣을 띄우지 않는다. 덮거나 얹으려다 옆에 내려놓지 않게 한다.")]
         [SerializeField] private float lidClearance = 0.08f;
-        [SerializeField] private float pieceSpacing = 0.08f;
-        [Tooltip("든 낱개 사이 틈(m). 옆으로 놓을 때는 폭에 이 틈을 더한 만큼(pieceSpacing보다 좁지는 않게) 벌린다.")]
+        [Tooltip("겹쳐 든 납작한 낱개 사이 틈(m).")]
         [SerializeField] private float pieceGap = 0.004f;
-        [Tooltip("든 자세에서 가장 얇은 쪽이 나머지 두 쪽보다 이 비율 이하로 얇으면(납작한 소스) 옆이 아니라 그 쪽으로 겹쳐 든다.")]
+        [Tooltip("든 자세에서 가장 얇은 쪽이 나머지 두 쪽보다 이 비율 이하로 얇으면(납작한 소스) 모아 쥐지 않고 그 쪽으로 겹쳐 든다.")]
         [SerializeField] private float flatRatio = 0.5f;
         [Tooltip("겹쳐 든 낱개마다 옆(x, 음수가 왼쪽)과 위(y)로 비껴 놓는 거리(m). 뒤의 것이 조금씩 보인다.")]
         [SerializeField] private Vector2 pieceFanShift = new Vector2(-0.012f, 0.012f);
+        [Tooltip("두툼한 낱개 2개를 나란히 쥐고 그 위에 3번째를 얹을 때, 낱개마다 흩트리는 방향(도).")]
+        [SerializeField] private Vector3[] pieceHeapTurns = { new Vector3(4f, 12f, -6f), new Vector3(-6f, -20f, 5f), new Vector3(8f, 35f, 10f) };
+        [Tooltip("모아 쥔 낱개끼리 파고드는 비율. 0이면 상자끼리 딱 맞닿는다.")]
+        [Range(0f, 0.5f)] [SerializeField] private float pieceHeapSink = 0.15f;
         // R을 짧게 눌렀을 때 돌리는 단위 각도.
         [SerializeField] private float rotateStep = 45f;
         // R을 이만큼(초) 넘게 누르고 있으면 마우스로 돌린다. 그 전에 떼면 rotateStep만큼 돌린다. 연타가 끊기지 않을 만큼 짧게 둔다.
@@ -287,6 +290,13 @@ namespace Dosirak.Player
                 Item = hit.collider.GetComponent<Item>() is Item aimed && !(aimed.TryGetComponent<RicePot>(out var filling) && filling.Filling) ? aimed : null,
                 Movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null,
             };
+            // 겹친 트레이 더미는 어디를 봐도 맨 위 트레이에 담고, 거기서 꺼낸다.
+            if (look.Nest != null && look.Nest.InStack && look.Nest.TopNest.TryGetComponent<PieceContainer>(out var topTray))
+            {
+                look.Container = topTray;
+                look.Receiver = topTray;
+                look.Source = topTray;
+            }
             // 소화기를 든 동안은 뿌리기와 내려놓기만 된다. 불을 끄다가 문이나 튀김기를 건드려 분사가 끊기지 않게 한다.
             if (canSpray)
             {
@@ -795,6 +805,9 @@ namespace Dosirak.Player
             if (held.TryGetComponent<PieceContainer>(out var pieces) && pieces.Last != null && NearFoodFor(pieces.Last.Data, hit.point)) return true;
             // 봉투를 들고 완성 음식 근처를 보거나, 완성 음식을 들고 봉투 근처를 보면 담으려는 것이다.
             if (NearBagging(held, hit.point)) return true;
+            // 주걱은 밥이 없을 때 빈 면을 정확히 볼 때만 내려놓는다. 밥을 푸고 담는 동안 실루엣이 뜨지 않게 한다.
+            if (held.TryGetComponent<RicePaddle>(out var paddle))
+                return paddle.HasRice || !hit.collider.TryGetComponent<PlaceSurface>(out var top) || top.Kind == SurfaceKind.Wall || NearRice(hit.point);
             if (!held.TryGetComponent<TrayNest>(out var nest)) return false;
             // 음식이 담긴 용기를 들고 뚜껑 더미를 보면 덮으려는 것이므로 그 옆에 놓을 자리를 찾지 않는다.
             if (!nest.IsLid) return !nest.IsEmpty && hit.collider.GetComponentInParent<TrayNest>() is TrayNest lids && lids.IsLid;
@@ -820,6 +833,16 @@ namespace Dosirak.Player
                 if (other == null || other == held) continue;
                 if (bag != null ? bag.CanReceive(other) : other.TryGetComponent<TakeoutBag>(out var placed) ? placed.CanReceive(held) : other.TryGetComponent<GroupBox>(out var group) ? group.CanReceive(held) : other.GetComponent<BagStack>() != null) return true;
             }
+            return false;
+        }
+
+        // point 근처에 밥솥, 내솥이나 밥을 담는 보울, 사각 도시락 용기가 있는지.
+        private bool NearRice(Vector3 point)
+        {
+            var count = Physics.OverlapSphereNonAlloc(point, lidClearance, nearLid, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (nearLid[i].GetComponentInParent<RiceCooker>() != null || nearLid[i].GetComponentInParent<RicePot>() != null
+                    || nearLid[i].GetComponentInParent<RiceBowl>() != null || nearLid[i].GetComponentInParent<SquareLunchbox>() != null) return true;
             return false;
         }
 
@@ -1289,7 +1312,8 @@ namespace Dosirak.Player
                 label = Loc.Get("hint.pickUpWhole");
                 var item = look.Item;
                 // 겹친 트레이 더미는 통째로 든다(맨 아래 트레이를 들면 위 트레이가 자식으로 함께 온다).
-                if (item.TryGetComponent<TrayNest>(out var stack) && stack.InStack) item = stack.BottomItem;
+                // 맨 위 트레이에 음식이 담겼으면 그 트레이만 든다.
+                if (item.TryGetComponent<TrayNest>(out var stack) && stack.InStack) item = stack.TopNest.IsEmpty ? stack.BottomItem : stack.TopItem;
                 return () => HoldWhole(item);
             }
 
@@ -1624,17 +1648,30 @@ namespace Dosirak.Player
             LayoutPieces();
         }
 
-        // 손에 든 낱개를 화면 오른쪽 아래에서 왼쪽으로 폭만큼 한 칸씩 늘려 보여 준다.
+        // 손에 든 낱개를 화면 오른쪽 아래에 보여 준다. 두툼한 것은 2개를 나란히, 3번째를 그 위에 얹어 한 손에 모아 쥔다.
         // 납작한 것(치킨마요 소스)은 옆이 아니라 얇은 쪽(뒤나 위)으로 카드처럼 겹치고, 조금씩 비껴 뒤의 것도 보이게 한다.
         private void LayoutPieces()
         {
             if (heldPieces.Count == 0) return;
+            foreach (var piece in heldPieces) piece.transform.localRotation = piece.HoldRotation;
             var size = HeldSize(heldPieces[0]);
-            var step = Vector3.left * Mathf.Max(pieceSpacing, size.x + pieceGap);
+            var step = Vector3.zero;
             if (size.z <= Mathf.Min(size.x, size.y) * flatRatio)
                 step = new Vector3(pieceFanShift.x, pieceFanShift.y, size.z + pieceGap);
             else if (size.y <= Mathf.Min(size.x, size.z) * flatRatio)
                 step = new Vector3(pieceFanShift.x, size.y + pieceGap, -pieceFanShift.y);
+            if (step == Vector3.zero && heldPieces.Count > 1)
+            {
+                var close = size * (1f - pieceHeapSink);
+                for (var i = 0; i < heldPieces.Count; i++)
+                {
+                    var layer = i / 3;
+                    var spot = i % 3 == 0 ? Vector3.zero : i % 3 == 1 ? new Vector3(-close.x, 0f, size.z * 0.1f) : new Vector3(-close.x * 0.5f, close.y, 0f);
+                    heldPieces[i].transform.localPosition = spot + Vector3.up * (close.y * 2f * layer);
+                    heldPieces[i].transform.localRotation = Quaternion.Euler(pieceHeapTurns[i % pieceHeapTurns.Length]) * heldPieces[i].HoldRotation;
+                }
+                return;
+            }
             for (var i = 0; i < heldPieces.Count; i++)
                 heldPieces[i].transform.localPosition = step * i;
         }

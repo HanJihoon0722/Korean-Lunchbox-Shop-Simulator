@@ -66,6 +66,8 @@ namespace Dosirak.Cooking
                 return;
             }
             contents.DescribeContents(sheet, false);
+            // 바구니를 올려 두면 튀김이 트레이에서처럼 식는다. 얼마나 식었는지 체온계로 보인다.
+            if (!IsLowered) contents.DescribeHeat(sheet);
             var profile = contents.Count > 0 ? contents.Last.Data.CookProfile : null;
             if (profile == null) return;
             var seconds = 0f;
