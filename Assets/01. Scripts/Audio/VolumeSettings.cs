@@ -1,9 +1,10 @@
-// 전체, 효과음, 배경 음량 슬라이더를 믹서에 잇고 값을 컴퓨터에 저장하는 컴포넌트
+// 설정 창의 오디오 탭. 전체, 효과음, 배경 음량 슬라이더를 믹서에 잇고, 다른 창을 보는 동안 소리를 낼지 고른다. 값은 컴퓨터에 저장한다
 using System;
 using Dosirak.Texts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Dosirak.Audio
@@ -32,6 +33,18 @@ namespace Dosirak.Audio
         [Tooltip("움직이는 동안 들려주는 소리 사이의 간격(초).")]
         [SerializeField] private float sampleGap = 0.15f;
 
+        [Header("백그라운드 소리. 다른 창을 보는 동안 소리를 낼지")]
+        [SerializeField] private TMP_Text backgroundLabel;
+        [SerializeField] private TMP_Text backgroundValue;
+        [Tooltip("왼쪽은 끔, 오른쪽은 켬이다.")]
+        [SerializeField] private Button backgroundOff;
+        [SerializeField] private Button backgroundOn;
+        [Tooltip("이름에 마우스를 올리면 그 줄 아래에 뜨는 설명.")]
+        [SerializeField] private GameObject backgroundTip;
+        [SerializeField] private TMP_Text backgroundTipText;
+
+        private const string BackgroundName = "BackgroundSound";
+        private bool background;
         private float nextSample;
 
         // 믹서 값은 Awake에서 넣으면 무시되므로 Start에서 넣는다.
@@ -45,12 +58,45 @@ namespace Dosirak.Audio
                 row.slider.onValueChanged.AddListener(v => Change(row, v));
                 if (row.twin != null) row.twin.onValueChanged.AddListener(v => Change(row, v));
             }
+            background = PlayerPrefs.GetInt(BackgroundName, 1) == 1;
+            backgroundOff.onClick.AddListener(() => SetBackground(false));
+            backgroundOn.onClick.AddListener(() => SetBackground(true));
+            OnApplicationFocus(Application.isFocused);
+            backgroundLabel.raycastTarget = true;
+            var trigger = backgroundLabel.gameObject.AddComponent<EventTrigger>();
+            AddHover(trigger, EventTriggerType.PointerEnter, true);
+            AddHover(trigger, EventTriggerType.PointerExit, false);
+        }
+
+        // 듣는 쪽의 크기만 바꾸므로 소리는 조용히 계속 흐르고, 돌아오면 그 자리부터 들린다.
+        private void OnApplicationFocus(bool focused) => AudioListener.volume = focused || background ? 1f : 0f;
+
+        private void OnDestroy() => AudioListener.volume = 1f;
+
+        private void AddHover(EventTrigger trigger, EventTriggerType type, bool shown)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(_ => backgroundTip.SetActive(shown));
+            trigger.triggers.Add(entry);
+        }
+
+        private void SetBackground(bool value)
+        {
+            background = value;
+            PlayerPrefs.SetInt(BackgroundName, value ? 1 : 0);
+            RefreshTexts();
         }
 
         // 열 때마다 지금 언어로 이름을 다시 쓴다.
         public void RefreshTexts()
         {
             foreach (var row in rows) row.label.text = Loc.Get(row.labelKey);
+            backgroundLabel.text = Loc.Get("settings.background");
+            backgroundValue.text = Loc.Get(background ? "settings.background.on" : "settings.background.off");
+            backgroundTipText.text = Loc.Get("settings.background.tip");
+            backgroundTip.SetActive(false);
+            backgroundOff.interactable = background;
+            backgroundOn.interactable = !background;
         }
 
         private void Change(Row row, float value)

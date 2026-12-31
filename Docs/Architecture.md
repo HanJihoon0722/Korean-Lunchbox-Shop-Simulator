@@ -644,7 +644,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 **클릭 소리 (`ClickSound`, `EventSystem`).** 커서가 풀린 화면(PC, 정산, 간판, Esc 메뉴)에서 누를 수 있는 버튼이나 슬라이더를 누르면 난다. 버튼마다 따로 붙이지 않는다.
 
 **Esc 메뉴 (`PauseMenu`, `Dosirak.Player`)**
-- 계속하기, 설정, 탈출, 메인 메뉴, 게임 종료를 보인다. 설정을 누르면 메뉴 판 대신 설정 창(`SettingsWindow`)이 뜨고, 뒤로 버튼이나 Esc로 메뉴에 돌아온다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. 닫으면 열기 전 배속으로 돌아간다.
+- 계속하기, 설정, 탈출, 메인 메뉴, 게임 종료를 보인다. 설정을 누르면 메뉴 판 대신 설정 창(`SettingsWindow`)이 뜨고, 뒤로 버튼이나 Esc로 메뉴에 돌아온다. 여는 동안 `Time.timeScale`을 0으로, `AudioListener.pause`를 켜서 게임과 소리를 멈춘다. `AreaSound`가 붙은 소리(가게 음악, 야외 소리, 화투방 음악)는 `ignoreListenerPause`라 이어지고, 그동안 크기가 `pausedVolume`(0.65)배로 줄고 `pausedCutoff`(5000Hz)보다 높은 소리가 깎인다. 메뉴를 여닫는 순간 바로 바뀐다. 닫으면 열기 전 배속으로 돌아간다.
 - 탈출은 메뉴를 닫고 `PlayerRescue.Rescue`를 부른다. `PlayerRescue`(`Dosirak.Player`)는 `거리/투명 벽/맵 밖 받침`에 붙어 있다. 맵 10m 아래에 깐 1000 x 1000m 트리거이고, 플레이어가 닿으면 스스로도 부른다. `ShopVan.ArrivePoint`로 되돌리되 막혀 있으면 둘레의 빈 자리를 찾고(`PlayerController.CanStandAt`), 스토리 배달 중이면 `StoryTrip.Entrance`로 보낸다. `Settlement.Fade`로 화면이 다 어두워진 순간 옮기고 다시 밝힌다. 조작은 멈추지 않는다.
 - 다른 화면(PC, 모니터, 건설 모드)을 닫은 Esc로는 열리지 않는다. 지난 프레임에 자유롭게 움직이고 있었을 때만 연다.
 - 하루를 마칠 때만 저장되므로 나가면 오늘 한 일이 사라진다. 메인 메뉴와 종료 버튼은 빨갛게 바뀌며 안내를 보이고, 한 번 더 눌러야 나간다.
@@ -653,7 +653,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 **설정 창 (`SettingsWindow`, `Dosirak.Player`, `Esc 메뉴`)**
 - 위쪽 탭(`tabs`: 이름 키, 버튼, 쪽)으로 분류를 고르면 그 쪽만 켠다. 지금은 오디오와 그래픽이 있고, 열면 늘 첫 탭이다. 고른 탭의 버튼은 누를 수 없는 상태로 두어 노랗게 보인다. 분류를 더하려면 창 밑에 쪽과 탭 버튼을 만들어 `tabs`에 더한다.
 - 음량은 움직이는 대로 바뀌고 창을 닫을 때 저장한다. 그래픽은 적용 버튼을 눌러야 바뀌고 그때 저장한다.
-- 오디오 탭은 `VolumeSettings`가 맡는다. 음량 슬라이더 3개(전체, 효과음, 배경)의 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 전체와 효과음 슬라이더는 움직이는 동안 짧은 소리로 크기를 들려준다.
+- 오디오 탭은 `VolumeSettings`가 맡는다. 음량 슬라이더 3개(전체, 효과음, 배경)의 값을 데시벨로 바꿔 믹서에 넣고 `PlayerPrefs`에 저장한다. 처음 값은 80%다. 전체와 효과음 슬라이더는 움직이는 동안 짧은 소리로 크기를 들려준다. 백그라운드 소리(`BackgroundSound`, 처음 값 켬)를 끄면 `OnApplicationFocus`에서 `AudioListener.volume`을 0으로 해 다른 창을 보는 동안 조용하다. 게임과 곡은 계속 흐르고, 고르는 즉시 바뀐다. 이름에 마우스를 올리면 `settings.background.tip` 설명이 뜬다.
 
 **그래픽 탭 (`GraphicsOptions`, `Dosirak.Player`, `Esc 메뉴`)**
 - 줄마다 좌우 화살표로 값을 고르면(`picked`) 글자가 주황색이 되고 적용 버튼이 켜진다. 적용을 누르면 바뀐 줄만 적용하고(`current`) 글자색과 버튼이 원래대로 돌아온다. 적용하지 않고 창을 닫으면 고른 값은 버린다. 켜고 끄는 값은 ON, OFF로 적는다. `rows`, `defaults`의 순서는 `Option`과 같고, 화면에 보이는 순서는 씬에서 줄을 놓은 자리로 정한다(그림자와 주변 음영은 프레임 제한 바로 밑). 글자는 `UI` 표의 `graphics.` 키다.

@@ -22,19 +22,28 @@ namespace Dosirak.Audio
         [SerializeField] private AnimationCurve direction = AnimationCurve.Constant(0f, 1f, 0f);
         [Tooltip("문을 드나들거나 순간 이동했을 때 소리가 바뀌는 데 걸리는 시간(초).")]
         [SerializeField] private float smoothSeconds = 0.3f;
+        [Header("Esc로 게임을 멈춘 동안")]
+        [Tooltip("원래 크기에 곱하는 값.")]
+        [SerializeField, Range(0f, 1f)] private float pausedVolume = 0.65f;
+        [Tooltip("이보다 높은 소리(Hz)를 깎아 살짝 흐릿하게 한다. 낮을수록 흐릿하다.")]
+        [SerializeField] private float pausedCutoff = 5000f;
 
         private AudioSource source;
         private AudioLowPassFilter filter;
         private float distance;
         private float speed;
+        // 멈춤을 빼고 본 크기.
+        private float level;
 
         // 가장 크게 들릴 때를 1로 본 지금 크기.
-        private float Share => source != null && source.isPlaying ? source.volume / volume.Evaluate(0f) : 0f;
+        private float Share => source != null && source.isPlaying ? level / volume.Evaluate(0f) : 0f;
 
         private void Awake()
         {
             source = GetComponent<AudioSource>();
             filter = GetComponent<AudioLowPassFilter>();
+            // 음악과 환경음은 Esc로 게임을 멈춘 동안에도 이어진다.
+            source.ignoreListenerPause = true;
             distance = Distance();
             Apply();
         }
@@ -59,14 +68,15 @@ namespace Dosirak.Audio
 
         private void Apply()
         {
-            source.volume = volume.Evaluate(distance) * (duckedBy != null ? 1f - duckedBy.Share : 1f);
+            level = volume.Evaluate(distance) * (duckedBy != null ? 1f - duckedBy.Share : 1f);
+            source.volume = level * (AudioListener.pause ? pausedVolume : 1f);
             if (room != null && source.clip != null && source.isPlaying != source.volume > 0f)
             {
                 if (source.isPlaying) source.Stop();
                 else source.Play();
             }
             source.spatialBlend = direction.Evaluate(distance);
-            filter.cutoffFrequency = cutoff.Evaluate(distance);
+            filter.cutoffFrequency = Mathf.Min(cutoff.Evaluate(distance), AudioListener.pause ? pausedCutoff : 22000f);
         }
     }
 }

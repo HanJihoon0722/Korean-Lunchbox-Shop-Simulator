@@ -38,7 +38,7 @@ namespace Dosirak.Audio
         private void Update()
         {
             // 틀어 둔 곡이 스스로 조용해지면 끝난 것이다. 재생 위치는 건너뛴 자리로 돌아가기도 해서 보지 않는다.
-            if (!IsPlaying || AudioListener.pause || source.isPlaying) silence = 0f;
+            if (!IsPlaying || source.isPlaying) silence = 0f;
             else silence += Time.unscaledDeltaTime;
             if (silence >= gap) Step(1);
         }

@@ -28,8 +28,6 @@ namespace Dosirak.Shop
         [SerializeField] private Image toggleIcon;
         [SerializeField] private Sprite playSprite;
         [SerializeField] private Sprite pauseSprite;
-        [Tooltip("음량 슬라이더 이름. 슬라이더 값은 VolumeSettings가 Esc 메뉴와 함께 맞춘다.")]
-        [SerializeField] private TMP_Text volumeLabel;
         [Header("곡 칸")]
         [Tooltip("곡 칸의 본. 꺼 둔 채로 두고 복제해 쓴다. 자식 \"번호\", \"이름\", \"느낌\", \"길이\"(TMP)를 가진다.")]
         [SerializeField] private Button rowTemplate;
@@ -68,7 +66,6 @@ namespace Dosirak.Shop
         {
             panel.SetActive(true);
             titleText.text = Loc.Get("pc.musicApp");
-            volumeLabel.text = Loc.Get("volume.bgm");
             for (var i = 0; i < rows.Count; i++)
             {
                 var track = player.Tracks[i];

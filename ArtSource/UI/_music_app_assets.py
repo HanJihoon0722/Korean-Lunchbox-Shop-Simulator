@@ -1,4 +1,4 @@
-# 워터멜론 앱 그림(앱 아이콘, 재생, 멈춤, 다음 곡 단추, 수박 원판)을 그리는 스크립트. 첫 인자는 저장할 폴더다
+# 워터멜론 앱 그림(앱 아이콘, 재생, 멈춤, 다음 곡 단추, 음표, 수박 원판)을 그리는 스크립트. 첫 인자는 저장할 폴더다
 import math, os, sys
 from PIL import Image, ImageDraw
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/05. Art/UI"); S = 4
@@ -27,3 +27,10 @@ save(im, 512, "T_UI_MelonDisc.png")
 im, d = new(128); d.polygon([(38 * S, 24 * S), (38 * S, 104 * S), (106 * S, 64 * S)], fill=WHITE); save(im, 128, "T_UI_Play.png")
 im, d = new(128); d.rounded_rectangle((32 * S, 26 * S, 54 * S, 102 * S), 5 * S, fill=WHITE); d.rounded_rectangle((74 * S, 26 * S, 96 * S, 102 * S), 5 * S, fill=WHITE); save(im, 128, "T_UI_Pause.png")
 im, d = new(128); d.polygon([(28 * S, 30 * S), (28 * S, 98 * S), (84 * S, 64 * S)], fill=WHITE); d.rounded_rectangle((86 * S, 30 * S, 100 * S, 98 * S), 4 * S, fill=WHITE); save(im, 128, "T_UI_Next.png")
+
+im, d = new(128)  # 음량 줄의 음표. 앱 아이콘의 음표와 같은 모양이다
+q = lambda *v: [((x - 125.5) * 1.12 + 64) * S if i % 2 == 0 else ((x - 98) * 1.12 + 64) * S for i, x in enumerate(v)]
+for b in ((108, 62, 117, 138), (156, 50, 165, 126)): d.rounded_rectangle(q(*b), 3 * S, fill=WHITE)
+d.polygon(q(108, 62, 165, 48, 165, 68, 108, 82), fill=WHITE)
+for b in ((86, 124, 117, 148), (134, 112, 165, 136)): d.ellipse(q(*b), fill=WHITE)
+save(im, 128, "T_UI_MusicNote.png")
