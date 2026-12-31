@@ -1,4 +1,4 @@
-// PC 바탕화면에서 여는 구매 앱 창. 분류 탭과 상품 카드에서 장바구니에 담고, 한 번에 사면 모든 상자가 같은 때에 택배 존에 온다
+// PC 바탕화면에서 여는 구매 앱 창. 상품 카드의 -, +로 장바구니에 바로 담고, 한 번에 사면 모든 상자가 같은 때에 택배 존에 온다
 using System.Collections.Generic;
 using System.Linq;
 using Dosirak.Data;
@@ -25,9 +25,9 @@ namespace Dosirak.Shop
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private Button closeButton;
         // 탭 버튼, 상품 카드, 장바구니 줄의 본. 꺼 둔 채로 두고 복제해 쓴다.
-        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP), "담기"(Button)를 가진다.
+        // 상품 카드는 자식 "아이콘"(RawImage), "이름", "가격"(TMP), "수량/빼기", "수량/더하기"(Button), "수량/수"(TMP)를 가진다. 수량은 장바구니에 담은 개수다.
         // 잠긴 상품에만 켜는 자식 "잠금"(카드를 덮는 Image)과 그 아래 "글"(TMP)도 가진다.
-        // 장바구니 줄은 자식 "아이콘"(RawImage), "이름", "개수와 가격"(TMP), "빼기"(Button)를 가진다.
+        // 장바구니 줄은 자식 "아이콘"(RawImage), "이름", "가격", "수량/수"(TMP), "수량/빼기", "수량/더하기", "빼기"(통째로 빼는 X, Button)를 가진다.
         [SerializeField] private Button tabTemplate;
         [SerializeField] private GameObject cardTemplate;
         [SerializeField] private GameObject cartLineTemplate;
@@ -63,9 +63,8 @@ namespace Dosirak.Shop
         private ShopCategory current;
         private readonly Dictionary<ShopCategory, Button> tabs = new Dictionary<ShopCategory, Button>();
         private readonly List<GameObject> cards = new List<GameObject>();
-        private readonly List<GameObject> cartLines = new List<GameObject>();
-        // 카드마다 고른 수량. 담으면 1로 돌아간다.
-        private readonly Dictionary<ShopItemData, int> picked = new Dictionary<ShopItemData, int>();
+        // 장바구니에 보이는 줄. 개수가 바뀔 때는 다시 만들지 않고 글만 고친다.
+        private readonly Dictionary<ShopItemData, GameObject> cartRows = new Dictionary<ShopItemData, GameObject>();
         // 앱마다 따로 두는 장바구니. 앱이 넘긴 분류 목록이 열쇠다. 창을 닫아도 남고, 사면 비운다.
         private readonly Dictionary<object, List<CartLine>> carts = new Dictionary<object, List<CartLine>>();
         private List<CartLine> cart = new List<CartLine>();
@@ -146,8 +145,7 @@ namespace Dosirak.Shop
         private int StillNeeded(ShopItemData item)
         {
             if (!needed.TryGetValue(item, out var n)) return 0;
-            var line = cart.Find(l => l.Item == item);
-            return Mathf.Max(0, n - (line != null ? line.Count : 0));
+            return Mathf.Max(0, n - InCart(item));
         }
 
         // 더 담아야 할 상품 카드를 맨 위로 올린다. 다 담아도 카드가 밀리지 않게 그대로 두고, 상점을 다시 열 때 원래 자리로 돌린다. cards는 원래 순서 그대로다.
@@ -339,18 +337,9 @@ namespace Dosirak.Shop
                 t.Find("아이콘").GetComponent<RawImage>().texture = item.Icon;
                 t.Find("이름").GetComponent<TMP_Text>().text = item.DisplayName;
                 t.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price);
-                var count = t.Find("수량/수").GetComponent<TMP_Text>();
-                count.text = Picked(item).ToString();
-                t.Find("수량/빼기").GetComponent<Button>().onClick.AddListener(() => Pick(item, -1, count));
-                t.Find("수량/더하기").GetComponent<Button>().onClick.AddListener(() => Pick(item, 1, count));
-                var add = t.Find("담기").GetComponent<Button>();
-                add.GetComponentInChildren<TMP_Text>().text = Loc.Get("shop.addToCart");
-                add.onClick.AddListener(() =>
-                {
-                    AddToCart(item, Picked(item));
-                    picked[item] = 1;
-                    count.text = "1";
-                });
+                t.Find("수량/빼기").GetComponent<Button>().onClick.AddListener(() => Change(item, -1));
+                t.Find("수량/더하기").GetComponent<Button>().onClick.AddListener(() => Change(item, 1));
+                ShowCount(t, item);
                 cards.Add(card);
                 cardItems[card] = item;
                 var locked = IsLocked(item);
@@ -359,7 +348,6 @@ namespace Dosirak.Shop
                 if (!locked) continue;
                 t.Find("아이콘").GetComponent<RawImage>().color = lockedIconColor;
                 t.Find("수량").gameObject.SetActive(false);
-                add.gameObject.SetActive(false);
                 if (cover != null) cover.Find("글").GetComponent<TMP_Text>().text = WaitsStory(item) ? Loc.Get("shop.lockedStory") : Loc.Get("shop.locked", item.UnlockLevel);
             }
             cardTemplate.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 1f;
@@ -380,44 +368,62 @@ namespace Dosirak.Shop
 
         private bool WaitsStory(ShopItemData item) => item.NeedsStory && story != null && !story.Taken;
 
-        private int Picked(ShopItemData item) => picked.TryGetValue(item, out var n) ? n : 1;
-
-        private void Pick(ShopItemData item, int delta, TMP_Text count)
-        {
-            var n = Mathf.Clamp(Picked(item) + delta, 1, maxQuantity);
-            picked[item] = n;
-            count.text = n.ToString();
-        }
-
-        private void AddToCart(ShopItemData item, int count)
+        // 지금 앱의 장바구니에 담은 개수.
+        private int InCart(ShopItemData item)
         {
             var line = cart.Find(l => l.Item == item);
-            if (line == null) cart.Add(new CartLine { Item = item, Count = count });
-            else line.Count = Mathf.Min(line.Count + count, maxQuantity);
+            return line != null ? line.Count : 0;
+        }
+
+        // 카드나 장바구니 줄의 -, +를 누르면 장바구니 개수를 바로 바꾼다. 0이 되면 줄이 사라진다.
+        private void Change(ShopItemData item, int delta) => SetInCart(item, InCart(item) + delta);
+
+        private void SetInCart(ShopItemData item, int count)
+        {
+            count = Mathf.Clamp(count, 0, maxQuantity);
+            var line = cart.Find(l => l.Item == item);
+            if (count == 0) cart.Remove(line);
+            else if (line == null) cart.Add(new CartLine { Item = item, Count = count });
+            else line.Count = count;
             statusText.text = "";
             ShowCart();
         }
 
+        // 카드와 장바구니 줄의 수량 글과 -, + 버튼. 더 빼거나 더할 수 없으면 버튼이 눌리지 않는다.
+        private void ShowCount(Transform target, ShopItemData item)
+        {
+            var count = InCart(item);
+            target.Find("수량/수").GetComponent<TMP_Text>().text = count.ToString();
+            target.Find("수량/빼기").GetComponent<Button>().interactable = count > 0;
+            target.Find("수량/더하기").GetComponent<Button>().interactable = count < maxQuantity;
+        }
+
         private void ShowCart()
         {
-            foreach (var line in cartLines) Remove(line);
-            cartLines.Clear();
+            foreach (var item in cartRows.Keys.Where(i => InCart(i) == 0).ToList())
+            {
+                Remove(cartRows[item]);
+                cartRows.Remove(item);
+            }
             foreach (var line in cart)
             {
-                var row = Instantiate(cartLineTemplate, cartLineTemplate.transform.parent);
-                row.SetActive(true);
-                var t = row.transform;
-                t.Find("아이콘").GetComponent<RawImage>().texture = line.Item.Icon;
-                t.Find("이름").GetComponent<TMP_Text>().text = line.Item.DisplayName;
-                t.Find("개수와 가격").GetComponent<TMP_Text>().text = Loc.Get("shop.cartLine", line.Count, Wallet.Format(line.Item.Price * line.Count));
-                var removed = line;
-                t.Find("빼기").GetComponent<Button>().onClick.AddListener(() =>
+                var item = line.Item;
+                if (!cartRows.TryGetValue(item, out var row))
                 {
-                    cart.Remove(removed);
-                    ShowCart();
-                });
-                cartLines.Add(row);
+                    row = Instantiate(cartLineTemplate, cartLineTemplate.transform.parent);
+                    row.SetActive(true);
+                    row.transform.Find("아이콘").GetComponent<RawImage>().texture = item.Icon;
+                    row.transform.Find("이름").GetComponent<TMP_Text>().text = item.DisplayName;
+                    row.transform.Find("수량/빼기").GetComponent<Button>().onClick.AddListener(() => Change(item, -1));
+                    row.transform.Find("수량/더하기").GetComponent<Button>().onClick.AddListener(() => Change(item, 1));
+                    row.transform.Find("빼기").GetComponent<Button>().onClick.AddListener(() => SetInCart(item, 0));
+                    cartRows[item] = row;
+                }
+                row.transform.SetAsLastSibling();
+                row.transform.Find("가격").GetComponent<TMP_Text>().text = Wallet.Format(item.Price * line.Count);
+                ShowCount(row.transform, item);
             }
+            foreach (var pair in cardItems) ShowCount(pair.Key.transform, pair.Value);
             cartEmptyText.gameObject.SetActive(cart.Count == 0);
             ShowFrames();
             Refresh();

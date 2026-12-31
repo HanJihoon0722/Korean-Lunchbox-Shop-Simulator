@@ -17,8 +17,10 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform waterSurface;
         [Tooltip("내솥 안 바닥 높이(로컬 m).")]
         [SerializeField] private float floorY = 0.014f;
-        [Tooltip("쌀 1kg당 올라가는 쌀 면 높이(m).")]
+        [Tooltip("쌀을 가득 넣었을 때의 높이를 kg으로 나눈 값(m).")]
         [SerializeField] private float heightPerKg = 0.016f;
+        [Tooltip("양에 따라 높이가 오르는 곡선. 1이면 양에 비례하고, 작을수록 처음에 많이 오른다. 0.35면 3kg 중 1kg만 넣어도 가득 찬 높이의 68%까지 온다.")]
+        [SerializeField, Range(0.3f, 1f)] private float heightCurve = 0.35f;
         [Tooltip("쌀을 부으면 면이 새 높이까지 올라가는 시간(초). 빠르게 출발해 천천히 멈춘다(Ease Out).")]
         [SerializeField] private float pourSeconds = 0.3f;
         [Tooltip("물이 다 차면 쌀 면 위로 올라오는 높이(m).")]
@@ -59,7 +61,7 @@ namespace Dosirak.Cooking
         private float pourFrom;
         private float pourTimer = 1f;
 
-        private float RiceHeight => Grams / 1000f * heightPerKg * (Cooked ? cookedRise : 1f);
+        private float RiceHeight => maxGrams / 1000f * heightPerKg * Mathf.Pow((float)Grams / maxGrams, heightCurve) * (Cooked ? cookedRise : 1f);
 
         private void Awake()
         {
