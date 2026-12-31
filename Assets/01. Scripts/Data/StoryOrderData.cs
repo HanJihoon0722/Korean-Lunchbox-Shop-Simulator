@@ -21,6 +21,10 @@ namespace Dosirak.Data
         [SerializeField] private AudioClip sound;
         [Tooltip("도착 연출에서 말 없이 동작만 보이는 시간(초). 0보다 크면 대화 창을 내리고 이만큼 기다린 뒤 다음 줄로 넘어간다. key는 비운다.")]
         [SerializeField] private float silentSeconds;
+        [Tooltip("도착 연출에서 말 대신 플레이어가 대답을 고르는 줄. StoryOrderData.choices의 번호(1부터)이고 0이면 고르지 않는다. key는 비운다.")]
+        [SerializeField] private int choice;
+        [Tooltip("켜면 이 줄에서 발차기 피하기 결투(KickDuel)를 한다. key는 비운다.")]
+        [SerializeField] private bool duel;
 
         public bool Guest => guest;
         public string Key => key;
@@ -28,6 +32,29 @@ namespace Dosirak.Data
         public int Shot => shot;
         public AudioClip Sound => sound;
         public float SilentSeconds => silentSeconds;
+        public int Choice => choice;
+        public bool Duel => duel;
+    }
+
+    // 플레이어가 고를 수 있는 대답 하나와, 골랐을 때 돌아오는 대사.
+    [Serializable]
+    public struct StoryAnswer
+    {
+        [Tooltip("고르기 칸에 보이고 사장이 그대로 말하는 대사(문자열 표 UI의 키).")]
+        [SerializeField] private string key;
+        [SerializeField] private List<StoryLine> reply;
+
+        public string Key => key;
+        public IReadOnlyList<StoryLine> Reply => reply;
+    }
+
+    // 한 번에 고르는 대답 묶음(3개까지). 무엇을 골라도 이야기는 같은 곳으로 이어진다.
+    [Serializable]
+    public struct StoryChoice
+    {
+        [SerializeField] private List<StoryAnswer> answers;
+
+        public IReadOnlyList<StoryAnswer> Answers => answers;
     }
 
     [CreateAssetMenu(menuName = "Dosirak/Story Order")]
@@ -61,6 +88,15 @@ namespace Dosirak.Data
         [Tooltip("도착해서 개수를 다 채웠을 때와 모자랐을 때의 대화.")]
         [SerializeField] private List<StoryLine> success = new List<StoryLine>();
         [SerializeField] private List<StoryLine> failure = new List<StoryLine>();
+        [Tooltip("대답 고르기. 대사의 choice 번호가 이 순서(1부터)를 가리킨다.")]
+        [SerializeField] private List<StoryChoice> choices = new List<StoryChoice>();
+
+        [Header("결투 (duel을 켠 대사가 있을 때만)")]
+        [Tooltip("다 피했을 때와, 진 채로 넘어갈 때의 대화.")]
+        [SerializeField] private List<StoryLine> duelWin = new List<StoryLine>();
+        [SerializeField] private List<StoryLine> duelGiveUp = new List<StoryLine>();
+        [Tooltip("질 때마다 대표가 하는 말. 한 번에 한 줄씩 차례로 쓰고, 다 쓰면 처음부터 다시 쓴다.")]
+        [SerializeField] private List<StoryLine> duelLose = new List<StoryLine>();
 
         [Header("결과")]
         [Tooltip("성공했을 때 오르는 경험치. 보통 주문은 1이다.")]
@@ -88,6 +124,10 @@ namespace Dosirak.Data
         public IReadOnlyList<StoryLine> Talk => talk;
         public IReadOnlyList<StoryLine> Success => success;
         public IReadOnlyList<StoryLine> Failure => failure;
+        public IReadOnlyList<StoryChoice> Choices => choices;
+        public IReadOnlyList<StoryLine> DuelWin => duelWin;
+        public IReadOnlyList<StoryLine> DuelGiveUp => duelGiveUp;
+        public IReadOnlyList<StoryLine> DuelLose => duelLose;
         public int Exp => exp;
         public float FailPenalty => failPenalty;
         public int LevelAtLeast => levelAtLeast;

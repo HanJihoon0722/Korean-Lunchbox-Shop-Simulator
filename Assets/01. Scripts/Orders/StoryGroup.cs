@@ -150,7 +150,7 @@ namespace Dosirak.Orders
             var missing = Mathf.Max(0, story.Count - loaded);
             var delivered = Mathf.Min(loaded, story.Count);
             van.PlayDepart();
-            trip.Go(story, bag, () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing), () =>
+            trip.Go(story, bag, () => day.JumpTo(arriveHour * 60f), () => missing == 0 ? story.Success : story.Failure, lines => Lines(lines, missing, trip), () =>
             {
                 Finish(story, delivered, missing);
                 settlement.BeginStory(van, story, missing);
@@ -158,14 +158,36 @@ namespace Dosirak.Orders
         }
 
         // 배달을 나설 때 봉투 하나를 짐칸에서 꺼내 들므로, 모자란 개수는 나서기 전에 센 값을 받는다.
-        // 통화 화면에 보일 줄. {0}은 메뉴 이름, {1}은 개수, {2}는 모두의 값, {3}은 모자란 개수다.
-        public CallScreen.Line[] Lines(IReadOnlyList<StoryLine> lines, int missing = 0)
+        // 통화 화면에 보일 줄. stage를 주면 도착 연출이라 줄마다 동작과 카메라, 대답 고르기, 결투를 잇는다. {0}은 메뉴 이름, {1}은 개수, {2}는 모두의 값, {3}은 모자란 개수다.
+        public CallScreen.Line[] Lines(IReadOnlyList<StoryLine> lines, int missing = 0, StoryTrip stage = null)
         {
             var story = Active != null ? Active : Next;
             var result = new CallScreen.Line[lines.Count];
             for (var i = 0; i < result.Length; i++)
-                result[i] = lines[i].SilentSeconds > 0f ? new CallScreen.Line(lines[i].SilentSeconds) : new CallScreen.Line(lines[i].Guest, Loc.Get(lines[i].Key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), missing));
+            {
+                var line = lines[i];
+                var started = stage != null ? () => stage.Act(line) : (System.Action)null;
+                if (line.Duel) result[i] = new CallScreen.Line(() => stage.Fight(story));
+                else if (line.Choice > 0) result[i] = Question(story.Choices[line.Choice - 1], missing, stage, started);
+                else if (line.SilentSeconds > 0f) result[i] = new CallScreen.Line(line.SilentSeconds, started);
+                else result[i] = new CallScreen.Line(line.Guest, Text(story, line.Key, missing), started);
+            }
             return result;
+        }
+
+        private static string Text(StoryOrderData story, string key, int missing) =>
+            Loc.Get(key, story.Menu.DisplayName, story.Count, Wallet.Format(story.Menu.Price * story.Count), missing);
+
+        private CallScreen.Line Question(StoryChoice choice, int missing, StoryTrip stage, System.Action started)
+        {
+            var answers = new string[choice.Answers.Count];
+            var replies = new IReadOnlyList<CallScreen.Line>[answers.Length];
+            for (var i = 0; i < answers.Length; i++)
+            {
+                answers[i] = Text(Active != null ? Active : Next, choice.Answers[i].Key, missing);
+                replies[i] = Lines(choice.Answers[i].Reply, missing, stage);
+            }
+            return new CallScreen.Line(answers, replies, started);
         }
     }
 }

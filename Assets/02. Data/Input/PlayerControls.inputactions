@@ -82,6 +82,23 @@
             "bindings": [
                 { "name": "", "id": "6a1d2c4e-0003-4b5a-9c00-000000000003", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "Cancel", "isComposite": false, "isPartOfComposite": false }
             ]
+        },
+        {
+            "name": "Duel",
+            "id": "6a1d2c4e-0004-4b5a-9c00-000000000000",
+            "actions": [
+                { "name": "Left", "type": "Button", "id": "6a1d2c4e-0004-4b5a-9c00-000000000001", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Up", "type": "Button", "id": "6a1d2c4e-0004-4b5a-9c00-000000000002", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Right", "type": "Button", "id": "6a1d2c4e-0004-4b5a-9c00-000000000003", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000010", "path": "<Keyboard>/a", "interactions": "", "processors": "", "groups": "", "action": "Left", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000011", "path": "<Keyboard>/leftArrow", "interactions": "", "processors": "", "groups": "", "action": "Left", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000020", "path": "<Keyboard>/w", "interactions": "", "processors": "", "groups": "", "action": "Up", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000021", "path": "<Keyboard>/upArrow", "interactions": "", "processors": "", "groups": "", "action": "Up", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000030", "path": "<Keyboard>/d", "interactions": "", "processors": "", "groups": "", "action": "Right", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0004-4b5a-9c00-000000000031", "path": "<Keyboard>/rightArrow", "interactions": "", "processors": "", "groups": "", "action": "Right", "isComposite": false, "isPartOfComposite": false }
+            ]
         }
     ],
     "controlSchemes": []

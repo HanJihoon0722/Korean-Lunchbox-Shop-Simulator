@@ -21,20 +21,29 @@ namespace Dosirak.Orders
             public readonly string Text;
             // 0보다 크면 말이 아니라, 대화 창을 내리고 동작만 보이는 시간(초)이다.
             public readonly float SilentSeconds;
+            // 비어 있지 않으면 말이 아니라 사장이 고르는 대답들이다. 고른 대답을 말한 뒤 같은 번호의 Replies로 이어진다.
+            public readonly string[] Answers;
+            public readonly IReadOnlyList<Line>[] Replies;
+            // 비어 있지 않으면 말 대신 하는 일(결투)이다. 끝나면 다음 줄로 넘어간다.
+            public readonly Func<IEnumerator> Play;
+            // 이 줄이 시작될 때 부른다(대표의 동작과 카메라).
+            public readonly Action Started;
 
-            public Line(bool guest, string text)
+            private Line(bool guest, string text, float silentSeconds, string[] answers, IReadOnlyList<Line>[] replies, Func<IEnumerator> play, Action started)
             {
                 Guest = guest;
                 Text = text;
-                SilentSeconds = 0f;
+                SilentSeconds = silentSeconds;
+                Answers = answers;
+                Replies = replies;
+                Play = play;
+                Started = started;
             }
 
-            public Line(float silentSeconds)
-            {
-                Guest = true;
-                Text = "";
-                SilentSeconds = silentSeconds;
-            }
+            public Line(bool guest, string text, Action started = null) : this(guest, text, 0f, null, null, null, started) { }
+            public Line(float silentSeconds, Action started = null) : this(true, "", silentSeconds, null, null, null, started) { }
+            public Line(string[] answers, IReadOnlyList<Line>[] replies, Action started = null) : this(false, "", 0f, answers, replies, null, started) { }
+            public Line(Func<IEnumerator> play) : this(true, "", 0f, null, null, play, null) { }
         }
 
         [SerializeField] private InputActionAsset actions;
@@ -88,7 +97,7 @@ namespace Dosirak.Orders
         [Tooltip("글자 소리를 낼 때마다 높낮이에 곱하는 범위.")]
         [SerializeField] private Vector2 letterPitchRange = new Vector2(0.94f, 1.06f);
 
-        [Header("고르기 (위가 수락, 아래가 거절)")]
+        [Header("고르기 (전화는 위가 수락, 아래가 거절. 대답 고르기는 3개까지)")]
         [SerializeField] private GameObject choices;
         [SerializeField] private Image[] choiceBoxes;
         [SerializeField] private TMP_Text[] choiceTexts;
@@ -99,6 +108,12 @@ namespace Dosirak.Orders
         [SerializeField] private float pickedSpeed = 14f;
         [Tooltip("고르기가 뜨고 이 시간(초)이 지나야 고를 수 있다. 대화를 빨리 넘기다 잘못 고르지 않게 한다.")]
         [SerializeField] private float choiceGuard = 0.3f;
+        [Tooltip("고르기 칸 사이의 간격과 가장 좁은 너비, 글 양옆의 여백(캔버스 단위).")]
+        [SerializeField] private float choiceStep = 144f;
+        [SerializeField] private float choiceWidth = 470f;
+        [SerializeField] private float choicePadding = 110f;
+        [Tooltip("3D 장면에서 대답을 고를 때 칸을 오른쪽으로 비키는 거리. 가운데의 대표를 가리지 않게 한다.")]
+        [SerializeField] private float stagedChoiceOffset = 520f;
 
         private InputActionMap map;
         private InputAction confirm;
@@ -117,7 +132,7 @@ namespace Dosirak.Orders
         private bool photo;
         // 사람을 화면에 세우지 않고 3D 장면 위에 대화 창만 띄우는지(도착 연출).
         private bool staged;
-        private Action<int> lineStarted;
+        private Vector2 choicesHome;
         // 손님의 밝기. 1이면 말하는 중, 0이면 듣는 중이다.
         private float guestLight;
 
@@ -132,6 +147,7 @@ namespace Dosirak.Orders
             boxHome = box.anchoredPosition;
             guestHome = guest.anchoredPosition;
             arrowHome = arrow.anchoredPosition;
+            choicesHome = ((RectTransform)choices.transform).anchoredPosition;
             root.SetActive(false);
         }
 
@@ -142,17 +158,17 @@ namespace Dosirak.Orders
 
         // 통화를 시작한다. 말을 다 주고받으면 고르게 하고, 고른 쪽의 말까지 끝나 화면이 닫히면 answered(수락 여부)를 부른다.
         // accepted가 null이면 고르지 않고 talk만 보인 뒤 닫는다(스토리 단체).
-        // onLine을 주면 3D 장면에서 나누는 대화다. 화면을 어둡게 하지도 사람 그림을 세우지도 않고, talk의 줄이 시작될 때마다 그 번호로 부른다.
+        // onStage면 3D 장면에서 나누는 대화다. 화면을 어둡게 하지도 사람 그림을 세우지도 않는다.
         // speaker는 이름과 목소리를 가진 스토리 인물이다. 주면 portrait가 검은 모습이 아니라 사진이다.
-        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, StoryOrderData speaker = null, Action<int> onLine = null)
+        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, StoryOrderData speaker = null, bool onStage = false)
         {
             if (open) return;
             open = true;
             story = speaker;
             photo = story != null;
             guestName = photo ? story.SpeakerKey : "phone.guestName";
-            staged = onLine != null;
-            lineStarted = onLine;
+            staged = onStage;
+            ((RectTransform)choices.transform).anchoredPosition = choicesHome + Vector2.right * (staged ? stagedChoiceOffset : 0f);
             guest.gameObject.SetActive(!staged);
             dim.gameObject.SetActive(!staged);
             guestImage.texture = portrait;
@@ -200,16 +216,11 @@ namespace Dosirak.Orders
             }
             Slide(1f, 1f, 1f);
 
-            for (var i = 0; i < talk.Count; i++)
-            {
-                lineStarted?.Invoke(i);
-                if (talk[i].SilentSeconds > 0f) yield return Silent(talk[i].SilentSeconds);
-                else yield return Say(talk[i]);
-            }
+            yield return Tell(talk);
             var accept = false;
             if (accepted != null)
             {
-                yield return Choose(picked => accept = picked);
+                yield return Choose(new[] { Loc.Get("pos.accept"), Loc.Get("pos.reject") }, picked => accept = picked == 0);
                 foreach (var line in accept ? accepted : rejected) yield return Say(line);
             }
 
@@ -222,6 +233,34 @@ namespace Dosirak.Orders
             Resume();
             answered(accept);
         }
+
+        // 줄을 차례로 보인다. 대답을 고르면 그 대답을 말하고, 돌아오는 말까지 보인 뒤 이어 간다.
+        public IEnumerator Tell(IReadOnlyList<Line> talk)
+        {
+            foreach (var line in talk)
+            {
+                line.Started?.Invoke();
+                if (line.Play != null) yield return line.Play();
+                else if (line.Answers != null)
+                {
+                    var picked = 0;
+                    yield return Choose(line.Answers, i => picked = i);
+                    yield return Say(new Line(false, line.Answers[picked]));
+                    yield return Tell(line.Replies[picked]);
+                }
+                else if (line.SilentSeconds > 0f) yield return Silent(line.SilentSeconds);
+                else yield return Say(line);
+            }
+        }
+
+        // 결투하는 동안 대화 창을 내려 두었다가 빈 창으로 다시 올린다.
+        public IEnumerator HideBox()
+        {
+            yield return SlideBox(1f, 0f);
+            speech.text = "";
+        }
+
+        public IEnumerator ShowBox() => SlideBox(0f, 1f);
 
         // 화면이 어두워지고, 창이 아래에서, 손님이 오른쪽에서 들어온 정도(0~1)를 맞춘다.
         private void Slide(float dark, float panel, float person)
@@ -308,15 +347,23 @@ namespace Dosirak.Orders
 
         private bool Pressed() => confirm.WasPressedThisFrame() || click.WasPressedThisFrame();
 
-        // 가운데에 위아래로 놓인 수락과 거절을 고른다. 마우스를 올려 누르거나, 위아래 키로 옮기고 확인 키를 누른다.
-        private IEnumerator Choose(Action<bool> picked)
+        // 위아래로 놓인 칸에서 하나를 고르고 그 번호를 돌려준다. 마우스를 올려 누르거나, 위아래 키로 옮기고 확인 키를 누른다.
+        public IEnumerator Choose(string[] texts, Action<int> picked)
         {
-            choiceTexts[0].text = Loc.Get("pos.accept");
-            choiceTexts[1].text = Loc.Get("pos.reject");
-            foreach (var box in choiceBoxes)
+            var width = choiceWidth;
+            for (var i = 0; i < texts.Length; i++)
             {
+                choiceTexts[i].text = texts[i];
+                width = Mathf.Max(width, choiceTexts[i].GetPreferredValues(texts[i]).x + choicePadding);
+            }
+            for (var i = 0; i < choiceBoxes.Length; i++)
+            {
+                var box = choiceBoxes[i];
+                box.gameObject.SetActive(i < texts.Length);
                 box.color = normalBox;
                 box.rectTransform.localScale = Vector3.one;
+                box.rectTransform.sizeDelta = new Vector2(width, box.rectTransform.sizeDelta.y);
+                box.rectTransform.anchoredPosition = new Vector2(0f, ((texts.Length - 1) * 0.5f - i) * choiceStep);
             }
             choices.SetActive(true);
             var index = 0;
@@ -324,11 +371,11 @@ namespace Dosirak.Orders
             for (var wait = 0f; ; wait += Time.unscaledDeltaTime)
             {
                 var now = point.ReadValue<Vector2>();
-                var over = Array.FindIndex(choiceBoxes, b => RectTransformUtility.RectangleContainsScreenPoint(b.rectTransform, now));
+                var over = Array.FindIndex(choiceBoxes, b => b.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(b.rectTransform, now));
                 if (over >= 0 && now != mouse) index = over;
                 mouse = now;
-                if (up.WasPressedThisFrame()) index = 0;
-                if (down.WasPressedThisFrame()) index = 1;
+                if (up.WasPressedThisFrame()) index = Mathf.Max(0, index - 1);
+                if (down.WasPressedThisFrame()) index = Mathf.Min(texts.Length - 1, index + 1);
                 for (var i = 0; i < choiceBoxes.Length; i++)
                 {
                     var step = 1f - Mathf.Exp(-pickedSpeed * Time.unscaledDeltaTime);
@@ -348,7 +395,7 @@ namespace Dosirak.Orders
                 yield return null;
             }
             choices.SetActive(false);
-            picked(index == 0);
+            picked(index);
         }
     }
 }

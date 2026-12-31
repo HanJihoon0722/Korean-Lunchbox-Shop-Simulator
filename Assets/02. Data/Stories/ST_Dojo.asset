@@ -29,102 +29,136 @@ MonoBehaviour:
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk02
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk03
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk04
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk05
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk06
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk07
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk08
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk09
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk10
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk11
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk12
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk13
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk14
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk17
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.talk18
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.talk19
     act: 
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   success:
   - guest: 0
     key: story.dojo.success01
@@ -132,72 +166,88 @@ MonoBehaviour:
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.success02
     act: 
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
-    key: story.dojo.success03
+    key: 
     act: 
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 1
+    duel: 0
   - guest: 1
     key: story.dojo.success04
     act: Glance
     shot: 2
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.success05
     act: 
     shot: 2
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.success06
     act: 
     shot: 3
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.success07
     act: 
     shot: 3
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.success08
     act: Talk
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.success09
     act: Sulk
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
-  - guest: 1
-    key: 
-    act: Kick
-    shot: 4
-    sound: {fileID: 8300000, guid: e3de54ee4347db44cad1101985c3f264, type: 3}
-    silentSeconds: 2.4
-  - guest: 1
-    key: story.dojo.success12
-    act: 
-    shot: 4
-    sound: {fileID: 0}
-    silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
-    key: story.dojo.success13
+    key: 
+    act: 
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 2
+    duel: 0
+  - guest: 0
+    key: 
     act: 
     shot: 4
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 1
   failure:
   - guest: 0
     key: story.dojo.failure01
@@ -205,72 +255,242 @@ MonoBehaviour:
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.failure02
     act: 
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
-    key: story.dojo.success03
+    key: 
     act: 
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 1
+    duel: 0
   - guest: 1
     key: story.dojo.success04
     act: Glance
     shot: 2
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.success05
     act: 
     shot: 2
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.failure03
     act: 
     shot: 3
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.failure04
     act: 
     shot: 3
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.failure05
     act: Talk
     shot: 0
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 1
     key: story.dojo.failure06
     act: Sulk
     shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
-  - guest: 1
+    choice: 0
+    duel: 0
+  - guest: 0
     key: 
-    act: Kick
-    shot: 4
-    sound: {fileID: 8300000, guid: e3de54ee4347db44cad1101985c3f264, type: 3}
-    silentSeconds: 2.4
-  - guest: 1
-    key: story.dojo.failure11
+    act: 
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 2
+    duel: 0
+  - guest: 0
+    key: 
     act: 
     shot: 4
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 1
+  - guest: 1
+    key: story.dojo.failure11
+    act: Glance
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
   - guest: 0
     key: story.dojo.failure12
     act: 
-    shot: 4
+    shot: 1
     sound: {fileID: 0}
     silentSeconds: 0
+    choice: 0
+    duel: 0
+  choices:
+  - answers:
+    - key: story.dojo.success03
+      reply:
+      - guest: 1
+        key: story.dojo.reply1a
+        act: Glance
+        shot: 1
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+    - key: story.dojo.ask1b
+      reply:
+      - guest: 1
+        key: story.dojo.reply1b
+        act: Rub
+        shot: 1
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+    - key: story.dojo.ask1c
+      reply:
+      - guest: 1
+        key: story.dojo.reply1c
+        act: Talk
+        shot: 1
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+  - answers:
+    - key: story.dojo.ask2a
+      reply:
+      - guest: 1
+        key: story.dojo.reply2a
+        act: Glance
+        shot: 1
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+    - key: story.dojo.ask2b
+      reply:
+      - guest: 1
+        key: story.dojo.reply2b
+        act: Talk
+        shot: 1
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+    - key: story.dojo.ask2c
+      reply:
+      - guest: 1
+        key: story.dojo.reply2c
+        act: Talk
+        shot: 3
+        sound: {fileID: 0}
+        silentSeconds: 0
+        choice: 0
+        duel: 0
+  duelWin:
+  - guest: 1
+    key: story.dojo.win1
+    act: Idle
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 1
+    key: story.dojo.win2
+    act: Rub
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 0
+    key: story.dojo.win3
+    act: 
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 1
+    key: story.dojo.win4
+    act: Bow
+    shot: 0
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  duelGiveUp:
+  - guest: 1
+    key: story.dojo.success12
+    act: Glance
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 0
+    key: story.dojo.success13
+    act: 
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  duelLose:
+  - guest: 1
+    key: story.dojo.lose1
+    act: Glance
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 1
+    key: story.dojo.lose2
+    act: Talk
+    shot: 1
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
+  - guest: 1
+    key: story.dojo.lose3
+    act: Glance
+    shot: 2
+    sound: {fileID: 0}
+    silentSeconds: 0
+    choice: 0
+    duel: 0
   exp: 10
   failPenalty: 0.5
   levelAtLeast: 3

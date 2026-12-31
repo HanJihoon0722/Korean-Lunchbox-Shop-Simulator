@@ -37,6 +37,12 @@ namespace Dosirak.Orders
         [Tooltip("대사에 딸린 소리(발차기)를 낸다.")]
         [SerializeField] private AudioSource voice;
 
+        [Tooltip("발차기 피하기 결투. 대사에 결투가 없는 스토리는 쓰지 않는다.")]
+        [SerializeField] private KickDuel duel;
+        [Tooltip("결투할 때의 카메라 자리 번호(StoryVenue.shots).")]
+        [SerializeField] private int duelShot = 4;
+
+        private Func<IReadOnlyList<StoryLine>, CallScreen.Line[]> speaking;
         private StoryVenue venue;
         // 들고 들어간 봉투. 두고 온 것으로 치고 다음 날 없앤다.
         private Item bag;
@@ -55,6 +61,7 @@ namespace Dosirak.Orders
         {
             Away = true;
             bag = carried;
+            speaking = speak;
             StartCoroutine(Run(story, onBlack, lines, speak, finished));
         }
 
@@ -78,8 +85,7 @@ namespace Dosirak.Orders
             camHome = cam.transform.localPosition;
             camHomeRotation = cam.transform.localRotation;
             yield return LowerBag();
-            var script = lines();
-            screen.Open(null, speak(script), null, null, _ => finished(), story, index => Act(script[index]));
+            screen.Open(null, speak(lines()), null, null, _ => finished(), story, true);
         }
 
         // 봉투를 손 자리에서 바닥까지 부드럽게 옮긴다. 플레이어와 시선은 움직이지 않는다.
@@ -98,12 +104,23 @@ namespace Dosirak.Orders
         }
 
         // 대사 한 줄이 시작될 때 대표의 동작을 바꾸고 카메라를 옮긴다.
-        private void Act(StoryLine line)
+        public void Act(StoryLine line)
         {
             if (!string.IsNullOrEmpty(line.Act)) venue.Host.CrossFadeInFixedTime(line.Act, 0.2f);
             if (line.Sound != null) voice.PlayOneShot(line.Sound);
             if (moving != null) StopCoroutine(moving);
             moving = StartCoroutine(MoveCamera(venue.Shot(line.Shot)));
+        }
+
+        // 대화 도중에 결투를 한다. 카메라는 결투가 움직인다.
+        public IEnumerator Fight(StoryOrderData story)
+        {
+            yield return duel.Play(story, venue.Host, venue.Shot(duelShot), speaking, StopCamera);
+        }
+
+        private void StopCamera()
+        {
+            if (moving != null) StopCoroutine(moving);
         }
 
         // 대화하는 동안 게임이 멈춰 있으므로 멈추지 않는 시간으로 잰다.
