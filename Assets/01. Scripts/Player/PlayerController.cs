@@ -126,6 +126,16 @@ namespace Dosirak.Player
             cameraRoot.localEulerAngles = Vector3.zero;
         }
 
+        // 그 바닥 자리에 서 있는 키로 설 수 있게 비어 있는지. 투명 벽도 막힌 것으로 본다.
+        public bool CanStandAt(Vector3 position)
+        {
+            var radius = controller.radius;
+            var bottom = position + Vector3.up * (radius + 0.05f);
+            foreach (var hit in Physics.OverlapCapsule(bottom, position + Vector3.up * (standHeight - radius), radius, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (hit != controller) return false;
+            return true;
+        }
+
         // 지금 키에서 서 있는 키까지 머리 위 공간이 비어 있는지. 플레이어 자신은 Ignore Raycast 층이라 검사에 잡히지 않는다.
         private bool CanStand()
         {

@@ -1,4 +1,4 @@
-// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 설정, 메인 메뉴, 게임 종료를 보인다. 메인 화면의 설정도 여기서 연다
+// Esc로 여는 메뉴. 여는 동안 게임과 소리를 멈추고, 계속하기, 설정, 탈출, 메인 메뉴, 게임 종료를 보인다. 메인 화면의 설정도 여기서 연다
 using Dosirak.Save;
 using Dosirak.Texts;
 using TMPro;
@@ -22,6 +22,10 @@ namespace Dosirak.Player
         [SerializeField] private SettingsWindow window;
         [SerializeField] private Button settingsButton;
         [SerializeField] private TMP_Text settingsText;
+        [Tooltip("끼이거나 맵 밖으로 나갔을 때 뒷마당으로 되돌리는 버튼.")]
+        [SerializeField] private Button escapeButton;
+        [SerializeField] private TMP_Text escapeText;
+        [SerializeField] private PlayerRescue rescue;
         [SerializeField] private Button quitButton;
         [SerializeField] private AskButton quitAsk;
         [SerializeField] private TMP_Text quitText;
@@ -46,6 +50,7 @@ namespace Dosirak.Player
             resumeButton.onClick.AddListener(() => SetOpen(false));
             settingsButton.onClick.AddListener(() => ShowSettings("settings.back"));
             window.BackButton.onClick.AddListener(CloseSettings);
+            escapeButton.onClick.AddListener(Escape);
             quitButton.onClick.AddListener(Quit);
             titleButton.onClick.AddListener(ReturnToTitle);
             root.SetActive(false);
@@ -119,7 +124,14 @@ namespace Dosirak.Player
             title.text = Loc.Get("pause.title");
             resumeText.text = Loc.Get("pause.resume");
             settingsText.text = Loc.Get("pause.settings");
+            escapeText.text = Loc.Get("pause.escape");
             ResetButtons();
+        }
+
+        private void Escape()
+        {
+            SetOpen(false);
+            rescue.Rescue();
         }
 
         private void ResetButtons()

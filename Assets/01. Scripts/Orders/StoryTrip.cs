@@ -47,6 +47,9 @@ namespace Dosirak.Orders
         // 건물에 가 있는 동안 참이다. 대화가 끝나고 다음 날이 시작될 때 거짓이 된다.
         public bool Away { get; private set; }
 
+        // 지금 가 있는 건물의 입구. 가게에 있으면 없다.
+        public Transform Entrance => venue != null ? venue.ArrivePoint : null;
+
         // 건물로 간다. carried는 들고 들어갈 봉투이고, arrived는 방에 들어섰을 때 대화할 내용을 돌려준다. 대화가 끝나면 finished를 부른다.
         public void Go(StoryOrderData story, Item carried, Action onBlack, Func<IReadOnlyList<StoryLine>> lines, Func<IReadOnlyList<StoryLine>, CallScreen.Line[]> speak, Action finished)
         {

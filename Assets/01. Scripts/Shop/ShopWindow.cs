@@ -44,6 +44,12 @@ namespace Dosirak.Shop
         [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 상품 카드와 탭 위에 복제해 씌운다. 자식 \"구매 수\"(살 개수 표, 자식 TMP)를 가진다.")]
         [SerializeField] private GameObject highlightTemplate;
 
+        [Tooltip("할 일로 살 상품을 다 담았을 때 구매하기 버튼을 가리키는 화살표. 위아래로 흔들린다.")]
+        [SerializeField] private RectTransform purchaseArrow;
+        [Tooltip("화살표가 흔들리는 높이(캔버스 단위)와 1초에 흔들리는 횟수.")]
+        [SerializeField] private float arrowBobHeight = 7.8f;
+        [SerializeField] private float arrowBobSpeed = 1.5f;
+
         [Tooltip("새로 열린 메뉴의 재료와 기구에 씌우는 테두리와 표의 색, 표의 글자 색.")]
         [SerializeField] private Color newColor = new Color(0.93f, 0.26f, 0.2f);
         [SerializeField] private Color newTextColor = Color.white;
@@ -74,6 +80,7 @@ namespace Dosirak.Shop
 
         // 구매하기 버튼 위의 강조 테두리.
         private GameObject purchaseFrame;
+        private Vector2 arrowHome;
 
         // 새로 열린 상품 카드와 그 분류 탭 위의 빨간 테두리.
         private readonly Dictionary<GameObject, GameObject> cardNews = new Dictionary<GameObject, GameObject>();
@@ -97,6 +104,11 @@ namespace Dosirak.Shop
         private void Awake()
         {
             panel.SetActive(false);
+            if (purchaseArrow != null)
+            {
+                arrowHome = purchaseArrow.anchoredPosition;
+                purchaseArrow.gameObject.SetActive(false);
+            }
             tabTemplate.gameObject.SetActive(false);
             if (highlightTemplate != null) highlightTemplate.SetActive(false);
             cardTemplate.SetActive(false);
@@ -169,12 +181,19 @@ namespace Dosirak.Shop
             foreach (var pair in tabs) ShowNew(tabNews, pair.Key, pair.Value.transform, items.Exists(i => i.Category == pair.Key && ShowsNew(i)), false);
         }
 
-        // 할 일로 살 상품을 장바구니에 다 담았으면 구매하기 버튼을 강조한다.
+        private void Update()
+        {
+            if (purchaseArrow == null || !purchaseArrow.gameObject.activeInHierarchy) return;
+            purchaseArrow.anchoredPosition = arrowHome + Vector2.up * ((1f + Mathf.Sin(Time.unscaledTime * arrowBobSpeed * Mathf.PI * 2f)) * arrowBobHeight);
+        }
+
+        // 할 일로 살 상품을 장바구니에 다 담았으면 구매하기 버튼을 테두리와 화살표로 강조한다.
         private void ShowPurchaseFrame()
         {
             if (highlightTemplate == null) return;
             var on = purchaseButton.interactable && cart.Exists(l => needed.ContainsKey(l.Item))
                 && !items.Exists(i => tabs[i.Category].gameObject.activeSelf && StillNeeded(i) > 0);
+            if (purchaseArrow != null) purchaseArrow.gameObject.SetActive(on);
             if (purchaseFrame == null)
             {
                 if (!on) return;
