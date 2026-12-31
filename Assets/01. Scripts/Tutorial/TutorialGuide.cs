@@ -354,6 +354,7 @@ namespace Dosirak.Tutorial
                         deliver.End();
                         close.End();
                     }
+                    well.End();
                     notice.Hide();
                     ShowHeat(null);
                     ShowSkipGauge(0f);
