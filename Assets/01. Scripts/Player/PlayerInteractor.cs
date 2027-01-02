@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Dishes;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
@@ -120,6 +121,8 @@ namespace Dosirak.Player
         public GameObject Target { get; private set; }
         // 인테리어 모드. 손이 빈 채로 B를 누르면 들어간다. 요리 조작 대신 왼쪽 클릭으로 기구를 들고 놓는다.
         public bool InteriorMode { get; private set; }
+        // 켜져 있으면 인테리어 모드에 들어가지 못한다. 알바하러 가 있는 동안 쓴다.
+        public bool InteriorLocked { get; set; }
         // 손에 아무것도 들지 않았는지. 이때만 건설 모드에 들어간다.
         public bool HandsEmpty => HeldWhole == null && heldPieces.Count == 0 && !carrier.IsCarrying;
         // 건설 모드에서 홈 파기 중인지.
@@ -390,8 +393,8 @@ namespace Dosirak.Player
             if (useAction != null && !(handAction != null && handLabel == useLabel)) hints.Add(new ActionHint(use, useLabel));
             if (movable != null) hints.Add(new ActionHint(carry, Loc.Get("hint.move"), true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
-            // 사장 차량은 실수로 퇴근하지 않게 E나 빈손 왼쪽 클릭을 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
-            var van = look.Interactable is ShopVan aimedVan && aimedVan.UseLabel.Length > 0 ? aimedVan : null;
+            // 사장 차량은 실수로 퇴근하지 않게(알바 그만두는 문도) E나 빈손 왼쪽 클릭을 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
+            var van = look.Interactable is IHoldInteractable aimedVan && aimedVan.UseLabel.Length > 0 ? aimedVan : null;
             if (hand.WasPressedThisFrame()) vanPressed = van != null && HandsEmpty;
             else if (van == null) vanPressed = false;
             if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true, HandsEmpty ? hand : null));
@@ -450,8 +453,8 @@ namespace Dosirak.Player
         {
             label = look.Interactable != null ? look.Interactable.UseLabel : "";
             if (label.Length == 0) return null;
-            // 사장 차량은 E 길게(holdUse)가 맡는다.
-            if (look.Interactable is ShopVan) return null;
+            // 사장 차량처럼 길게 누르는 것은 E 길게(holdUse)가 맡는다.
+            if (look.Interactable is IHoldInteractable) return null;
             if (look.Interactable is DeliveryBox box)
                 return HeldWhole == null && heldPieces.Count == 0 ? () => PickUp(box.Unpack()) : null;
             return look.Interactable.Use;
@@ -477,7 +480,7 @@ namespace Dosirak.Player
                 }
                 return;
             }
-            if (!interiorToggle.WasPressedThisFrame() || HeldWhole != null || heldPieces.Count > 0) return;
+            if (InteriorLocked || !interiorToggle.WasPressedThisFrame() || HeldWhole != null || heldPieces.Count > 0) return;
             if (pouringInto != null) CancelPour();
             InteriorMode = true;
         }
@@ -718,7 +721,7 @@ namespace Dosirak.Player
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !(target is BurnerLever) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !(target is BurnerLever) && !(target is DishSpot) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;

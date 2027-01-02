@@ -8,7 +8,7 @@ using UnityEngine.Localization;
 
 namespace Dosirak.Orders
 {
-    public class ShopVan : MonoBehaviour, IInteractable, IInfoSource, IItemReceiver
+    public class ShopVan : MonoBehaviour, IHoldInteractable, IInfoSource, IItemReceiver
     {
         [SerializeField] private LocalizedString nameText = new LocalizedString(Loc.NamesTable, "fixture.van");
         [SerializeField] private BusinessDay day;

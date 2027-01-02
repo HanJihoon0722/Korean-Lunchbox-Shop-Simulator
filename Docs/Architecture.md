@@ -29,6 +29,7 @@
 | `Dosirak.Shop` | `Assets/01. Scripts/Shop/` | 돈, PC 구매 창, 택배 존과 택배 상자 |
 | `Dosirak.Street` | `Assets/01. Scripts/Street/` | 가게 앞 거리에 지나가는 차 |
 | `Dosirak.Sutda` | `Assets/01. Scripts/Sutda/` | 화투방의 섯다. 족보, 화투장, 지폐, 판 진행, 책자, 텔레비전 (5-9절) |
+| `Dosirak.Dishes` | `Assets/01. Scripts/Dishes/` | 설거지 알바. 폐주방 드나들기, 접시 닦기, 방의 으스스한 연출 (5-9절) |
 | `Dosirak.Tutorial` | `Assets/01. Scripts/Tutorial/` | 튜토리얼 진행, 튜토리얼 패널, 안내 화살표 (5-8절) |
 | `Dosirak.Audio` | `Assets/01. Scripts/Audio/` | 이어지는 소리(`SoundLoop`), 음량 설정(`VolumeSettings`), 화면 클릭 소리(`ClickSound`) (7-2절) |
 | `Dosirak.Save` | `Assets/01. Scripts/Save/` | 메인 화면, 저장 칸, 저장과 이어하기 (7-3절) |
@@ -46,6 +47,7 @@
 | 이름 | 역할 | 구현 |
 |---|---|---|
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것), `TakeoutBag`(봉투 안의 것), `BagStack`(접힌 비닐봉투 더미) |
+| `IHoldInteractable` | `IInteractable` 가운데 실수로 누르면 곤란해 E를 길게 눌러야 하는 것. 조준점 둘레에 게이지가 찬다. 더 가진 멤버는 없다 | `ShopVan`(퇴근), `JobDoor`(설거지 알바 그만두기) |
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(팩), `Slicer`, `ChickenSlicer`(트레이, 치킨), `BowlContainer`, `RiceBowl`(썬 치킨, 계란지단), `BagContainer`, `TakeoutBag`(완성 음식, 배달 영수증), `Customer`, `TrashBin`(조리 도구를 뺀 모든 물건) |
 | `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)와 지금 끼워져 있는 물건(`Docked`, 저장할 때 읽는다)을 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 트레이 미리보기), `WarmerSlot`(미리보기, 트레이는 직접 집으므로 꺼내기 없음), `OilCanSlot`(빈 식용유 통 미리보기, 통은 직접 집으므로 꺼내기 없음), `TraySlot`(작업대에 판 트레이 홈, 공용 트레이 미리보기, 트레이는 직접 집으므로 꺼내기 없음), `RiceCooker`와 `SinkBasin`(내솥 미리보기, 내솥은 직접 집으므로 꺼내기 없음), `StoveBurner`(양수 팬 미리보기, 팬은 직접 집으므로 꺼내기 없음) |
 | `IInfoSource` | 조준하면 설명 패널(`InfoPanel`)에 보일 내용을 `Describe(InfoSheet)`로 채운다. 이름, 눈송이, 내용물 줄, 메모, 게이지, 체온계 중 필요한 것만 넣는다. `CoversHeldItems`가 참이면 자기 아래에 든 물건을 조준해도 자기가 설명한다 | `Item`(이름, 담긴 것, 온도, 익힘), `FryerSlot`(튀김기 바구니, 튀김 정도 게이지. `CoversHeldItems`), `CardboardBox`, `DeliveryBox`, `ChickenSlicer`, `WarmerSlot`과 `TraySlot`(빈 칸), `FryerOil`(튀김기, 기름), `RiceCooker`(밥솥, 짓는 중 진행률, 다 지으면 보온 중, 그 전에는 안의 내솥 상태), `GasStove`(이름, 화재), `StoveBurner`와 `BurnerLever`(불 상태), `NameLabel`(이름만) |
@@ -526,6 +528,13 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 - `SutdaDealer`(혼자 앉은 사람)와 `SutdaBook`(책자)이 `IInteractable`이고 각각 `SutdaTable`과 `SutdaGuide`(족보 화면)를 연다. 하루 판 수는 저장하지 않는다.
 - 방의 빛은 갓등 스포트라이트 둘과 약한 채움 빛, 텔레비전 빛이고, `방 밝기`(지역 볼륨 `VP_Den`)가 방 안에서만 화면을 살짝 어둡게 한다. `DenTelevision`은 뉴스 그림(`T_Den_TV_BC`, 2x2칸)을 번갈아 띄우고 빛을 어른거리게 한다. 앉은 사람의 동작은 `AN_Den_Sit`, `AN_Den_Play`, `AN_Den_Look`, `AN_Den_Slap`이고, 맞고 치는 사람의 `손패`와 `친 패`는 `AN_Den_Play`가 켜고 끈다.
 - 재질 칸은 유니티가 면에 처음 나오는 순서로 매긴다. `build_den.py`가 그 순서를 `_den_slots.txt`에 적는다.
+- 설거지 알바(`Dosirak.Dishes`, 씬의 `폐주방`과 `설거지 화면`). 방은 맵 아래가 아니라 멀리 떨어진 곳(x -300m)에 따로 있다.
+  - `DishJob`이 전체를 맡는다. `Talk`가 시야각을 좁혀 할머니를 보게 하고 `CallScreen`(3D 장면 위 대화, 이름은 `nameKey`)으로 묻는다. 네를 고르면 `Begin`이 `Settlement.Fade`로 어둡게 한 뒤 `PlayerController.Teleport`로 옮기고, `Quit`가 떠난 자리로 되돌린다. 다음 날이 시작되면(`BusinessDay.DayStarted`) 옮기지 않고 상태만 지운다. 방에 있는 동안(`Working`) 건설 모드를 막고, 탈출 버튼(`PlayerRescue`)은 방 입구로 되돌린다.
+  - `DishSpot`(`IInteractable`)은 할머니, 공급기, 싱크대, 반납구가 함께 쓴다. 종류(`Kind`)만 다르고 누르면 `DishJob`을 부른다. 문은 `JobDoor`(`IHoldInteractable`)다.
+  - 접시(`Dish`)는 `Item`이 아니다. 밖으로 가지고 나갈 수 없고 내려놓지도 않아서, 플레이어의 든 자리(`HoldPoint`)에 바로 붙인다. 그 아래의 것은 `PlayerInteractor`가 HeldItem 층으로 옮겨 주므로 벽에 잘리지 않는다. 저장하지 않는다.
+  - 때는 `Dosirak/Dish` 셰이더가 `_DirtMask`(접시마다 128x128)만큼 그린다. `Dish.Wipe`가 스펀지가 지나간 길을 따라 마스크를 깎고, 때 그림(`T_Job_Dirt_BC`, 읽기 켬)의 알파로 무게를 줘 닦은 비율을 잰다. `_Shine`은 다 닦였을 때 지나가는 빛줄기다.
+  - `KitchenMood`가 형광등을 깜빡이고, `eventSeconds`마다 달그락 소리나 문 유리의 그림자 가운데 하나를 낸다. 방 안 환경광은 `DaylightCycle`보다 나중에 덮어써 낮에도 어둡다. 방 소리는 `AreaSound`이고, 거리 소리(`야외 소리`)의 `duckedBy`에 들어 있다.
+  - 방 모델은 `build_job.py`, 그림은 `_job_textures.py`, 소리는 `ArtSource/Scripts/job_sounds.py`가 만든다.
 - 앉은 자세는 휴머노이드 근육 값으로 만든 `AN_Den_Sit`, `AN_Den_Play`이고 손님 프리팹을 그대로 쓴다. 신발 재질만 양말 색(`M_Den_Sock1`~`4`)으로 바꾼다.
 
 ## 6. 입력 액션 [PoC]
@@ -646,7 +655,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 - 화구 레버와 튀김기 배유 밸브(열릴 때와 저절로 닫힐 때)는 `SD_Valve`(`SFX_Valve`, 밸브가 철컥 돌아가는 소리)를 함께 쓴다. 튀김기 전원은 신호음 `SD_Switch`다. 화구의 가스 불은 `SD_Burner_Loop`(`SFX_Burner_Loop`)다.
 
 **배경음악과 야외 소리 (`배경 소리`, 튜토리얼 씬).** 둘 다 `BGM` 그룹이라 Esc 메뉴의 배경 슬라이더를 따른다. 클립은 `Assets/06. Audio/BGM/`에 둔다(`BGM_이름`, `AMB_이름`).
-- `AreaSound`(`Dosirak.Audio`). `AudioSource`, `AudioLowPassFilter`와 함께 붙는다. 듣는 자리에서 가장 가까운 구역(`areas`, 월드 `Bounds`)까지의 거리로 크기(`volume`), 먹먹함(`cutoff`), 소리 나는 쪽(`direction`) 곡선을 읽는다. `가게 음악`의 구역은 가게 안이고, 문을 나서면 2m 안에 2D에서 3D(`배경 소리` 자리, 가게 앞쪽 가운데)로 바뀐다. 거리에 따른 크기는 `volume` 곡선만 정하고 `AudioSource`의 거리 감쇠는 쓰지 않는다. `야외 소리`의 구역은 가게 안과 학원 상가다. 구역을 옮기거나 가게를 넓히면 이 값도 고친다. 돌아앉은 방은 `areas` 대신 `room`(상자 충돌체)으로 재고, 들리기 시작할 때 처음부터 튼다. `duckedBy`를 넣은 소리는 그 소리가 들리는 만큼 작아진다. `화투방 음악`이 `room`에 화투방의 `방 밝기` 상자를 쓰고, `가게 음악`과 `야외 소리`가 `화투방 음악`에 눌린다. 곡이 비어 있으면 눌리지 않는다.
+- `AreaSound`(`Dosirak.Audio`). `AudioSource`, `AudioLowPassFilter`와 함께 붙는다. 듣는 자리에서 가장 가까운 구역(`areas`, 월드 `Bounds`)까지의 거리로 크기(`volume`), 먹먹함(`cutoff`), 소리 나는 쪽(`direction`) 곡선을 읽는다. `가게 음악`의 구역은 가게 안이고, 문을 나서면 2m 안에 2D에서 3D(`배경 소리` 자리, 가게 앞쪽 가운데)로 바뀐다. 거리에 따른 크기는 `volume` 곡선만 정하고 `AudioSource`의 거리 감쇠는 쓰지 않는다. `야외 소리`의 구역은 가게 안과 학원 상가다. 구역을 옮기거나 가게를 넓히면 이 값도 고친다. 돌아앉은 방은 `areas` 대신 `room`(상자 충돌체)으로 재고, 들리기 시작할 때 처음부터 튼다. `duckedBy`에 넣은 소리들이 들리는 만큼 작아진다. `화투방 음악`이 `room`에 화투방의 `방 밝기` 상자를 쓰고, `가게 음악`과 `야외 소리`가 `화투방 음악`에 눌린다. 곡이 비어 있으면 눌리지 않는다.
 - `MusicPlayer`(`Dosirak.Audio`). 곡 칸 목록(`tracks`: 이름 키, 느낌 키, 클립)을 튼다. 처음에는 고른 곡이 없다(`Current` -1). 곡이 스스로 끝나면 `gap`초 뒤 같은 곡을 처음부터 다시 튼다. 클립이 빈 칸은 건너뛴다. `Seek`는 지금 곡의 재생 위치를 옮긴다. 곡을 더하려면 `BGM` 폴더에 파일을 넣고 빈 칸에 클립과 `UI` 표의 키를 채운다.
 - `MusicWindow`(`Dosirak.Shop`, `PC 화면`). 워터멜론 앱 창이다. 곡 칸 본(`rowTemplate`)을 칸 수만큼 복제한다. `PcDesktop`의 `musicButton`과 `music`이 아이콘과 창을 잇고, Esc와 오른쪽 클릭은 상점 창과 똑같이 닫는다. 음량 슬라이더는 `VolumeSettings`의 배경 줄에 `twin`으로 이어 Esc 메뉴와 값을 함께 쓴다. 진행 막대(`progress`)도 `Slider`이고, 바뀐 값을 `MusicPlayer.Seek`에 넘긴다. 그림은 `ArtSource/UI/_music_app_assets.py`가 만든다.
 

@@ -40,6 +40,8 @@ namespace Dosirak.Player
             if (!built) return;
             var show = controller.IsActive && !interactor.InteriorMode;
             if (chipRow.gameObject.activeSelf != show) chipRow.gameObject.SetActive(show);
+            // 알바하러 가 있는 동안에는 건설 모드에 들어갈 수 없어 그 안내를 뺀다.
+            if (BuildChip.gameObject.activeSelf == interactor.InteriorLocked) BuildChip.gameObject.SetActive(!interactor.InteriorLocked);
             var viewing = false;
             foreach (var monitor in monitors)
                 if (monitor != null && monitor.IsViewing) viewing = true;

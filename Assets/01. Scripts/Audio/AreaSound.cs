@@ -13,7 +13,7 @@ namespace Dosirak.Audio
         [Tooltip("돌아앉은 방의 상자. 넣으면 areas 대신 이 상자까지의 거리를 쓰고, 들리기 시작할 때 처음부터 튼다.")]
         [SerializeField] private BoxCollider room;
         [Tooltip("이 소리가 들리는 만큼 제 소리를 줄인다. 전용 음악이 있는 방에 들어가면 바깥 소리가 사라지게 한다.")]
-        [SerializeField] private AreaSound duckedBy;
+        [SerializeField] private AreaSound[] duckedBy;
         [Tooltip("구역까지의 거리(m)에 따른 소리 크기(0~1).")]
         [SerializeField] private AnimationCurve volume = AnimationCurve.Constant(0f, 1f, 1f);
         [Tooltip("구역까지의 거리(m)에 따라 남기는 높은 소리(Hz). 낮을수록 벽 너머처럼 먹먹하다.")]
@@ -68,7 +68,8 @@ namespace Dosirak.Audio
 
         private void Apply()
         {
-            level = volume.Evaluate(distance) * (duckedBy != null ? 1f - duckedBy.Share : 1f);
+            level = volume.Evaluate(distance);
+            foreach (var other in duckedBy) level *= 1f - other.Share;
             source.volume = level * (AudioListener.pause ? pausedVolume : 1f);
             if (room != null && source.clip != null && source.isPlaying != source.volume > 0f)
             {

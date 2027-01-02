@@ -160,13 +160,14 @@ namespace Dosirak.Orders
         // accepted가 null이면 고르지 않고 talk만 보인 뒤 닫는다(스토리 단체).
         // onStage면 3D 장면에서 나누는 대화다. 화면을 어둡게 하지도 사람 그림을 세우지도 않는다.
         // speaker는 이름과 목소리를 가진 스토리 인물이다. 주면 portrait가 검은 모습이 아니라 사진이다.
-        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, StoryOrderData speaker = null, bool onStage = false)
+        // nameKey는 스토리 인물이 아닌 상대의 이름 키다.
+        public void Open(Texture portrait, IReadOnlyList<Line> talk, IReadOnlyList<Line> accepted, IReadOnlyList<Line> rejected, Action<bool> answered, StoryOrderData speaker = null, bool onStage = false, string nameKey = "phone.guestName")
         {
             if (open) return;
             open = true;
             story = speaker;
             photo = story != null;
-            guestName = photo ? story.SpeakerKey : "phone.guestName";
+            guestName = photo ? story.SpeakerKey : nameKey;
             staged = onStage;
             ((RectTransform)choices.transform).anchoredPosition = choicesHome + Vector2.right * (staged ? stagedChoiceOffset : 0f);
             guest.gameObject.SetActive(!staged);
