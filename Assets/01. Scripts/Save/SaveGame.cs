@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Dosirak.Audio;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Dishes;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
@@ -30,6 +31,7 @@ namespace Dosirak.Save
         [SerializeField] private ShopWindow shop;
         [SerializeField] private GroupHandGuide groupGuide;
         [SerializeField] private FireGuide fireGuide;
+        [SerializeField] private DishJob dishJob;
         [SerializeField] private MusicPlayer music;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private PlayerController controller;
@@ -117,6 +119,7 @@ namespace Dosirak.Save
                 phoneCalled = phone.EverCalled,
                 groupTaught = groupGuide.Taught,
                 fireTaught = fireGuide.Taught,
+                dishesStarted = dishJob.DishesStarted,
                 music = music.Current < 0 ? "" : music.Tracks[music.Current].titleKey,
                 musicPlaying = music.IsPlaying,
             };
@@ -275,6 +278,7 @@ namespace Dosirak.Save
             phone.Restore(data.phoneChance, data.phoneCalled);
             groupGuide.Taught = data.groupTaught;
             fireGuide.Taught = data.fireTaught;
+            dishJob.Restore(data.dishesStarted);
             shop.RestoreSeen(data.seenProducts.ConvertAll(id => catalog.Find<ShopItemData>(id)));
             music.Restore(data.music, data.musicPlaying);
             sign.SetName(data.shopName, false);

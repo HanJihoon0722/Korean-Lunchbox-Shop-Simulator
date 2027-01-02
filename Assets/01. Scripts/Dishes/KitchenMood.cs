@@ -1,6 +1,7 @@
-// 폐주방의 으스스한 분위기. 형광등이 가끔 깜빡이고, 드문드문 등 뒤에서 그릇이 달그락거리거나 문 유리 너머로 그림자가 지나간다
+// 폐주방의 으스스한 분위기. 형광등이 가끔 깜빡이고, 드문드문 등 뒤에서 그릇이 달그락거린다. 접시를 깨면 누가 쿵쾅거리며 와서 문을 두들긴다
 using System.Collections;
 using Dosirak.Data;
+using Dosirak.Player;
 using UnityEngine;
 
 namespace Dosirak.Dishes
@@ -22,39 +23,117 @@ namespace Dosirak.Dishes
         [SerializeField] private Color ambient = new Color(0.05f, 0.06f, 0.055f);
 
         [Header("드문 일")]
-        [Tooltip("달그락 소리나 그림자가 나오는 간격(초, 최소와 최대).")]
+        [Tooltip("달그락 소리가 나는 간격(초, 최소와 최대).")]
         [SerializeField] private Vector2 eventSeconds = new Vector2(18f, 40f);
         [Tooltip("달그락 소리가 날 수 있는 자리들. 그때 플레이어의 등 뒤에 가장 가까운 것을 고른다.")]
         [SerializeField] private Transform[] rattleSpots;
         [SerializeField] private SoundData rattleSound;
-        [SerializeField] private SoundData stepSound;
-        [Tooltip("문 유리 위의 그림자. 그림을 옆으로 밀어 지나가게 한다.")]
-        [SerializeField] private Renderer shadow;
-        [SerializeField] private float shadowSeconds = 3.2f;
-        [Tooltip("발소리가 나기 시작하고 그림자가 보이기까지(초). 발소리가 가장 가까울 때 그림자가 유리 가운데를 지난다.")]
-        [SerializeField] private float stepLead = 1.6f;
+
+        [Header("접시를 깼을 때")]
+        [SerializeField] private PlayerController player;
+        [Tooltip("문밖에서 두들기는 사람이 서는 자리. 오른쪽(x)이 복도 방향이다.")]
+        [SerializeField] private Transform outside;
+        [Tooltip("왼발과 오른발. 번갈아 낸다.")]
+        [SerializeField] private SoundData[] stompSounds;
+        [Tooltip("먼저 살짝 똑똑똑 하는 소리와, 이어서 쾅 하고 한 번 내리치는 소리.")]
+        [SerializeField] private SoundData knockSound;
+        [SerializeField] private SoundData poundSound;
+        [Tooltip("걸음 수와 한 걸음 거리(m).")]
+        [SerializeField] private int stomps = 11;
+        [SerializeField] private float stompStride = 0.95f;
+        [Tooltip("걸음 사이(초). 다가올 때는 첫 값에서 둘째 값으로 점점 빨라지고, 돌아갈 때는 첫 값이다.")]
+        [SerializeField] private Vector2 stompGap = new Vector2(0.46f, 0.33f);
+        [Tooltip("문 앞에 멈춰 서서 똑똑똑 하기까지(초).")]
+        [SerializeField] private float knockDelay = 1.3f;
+        [Tooltip("내리치기 전에 쉬는 시간들(초). 개수가 내리치는 횟수이고, 첫 값은 똑똑똑이 시작된 때부터 잰다.")]
+        [SerializeField] private float[] poundGaps = { 2.1f, 0.34f, 0.25f, 0.42f, 0.27f };
+        [Tooltip("걸음과 내리치는 간격이 그때그때 달라지는 정도(0.15면 위아래 15%).")]
+        [SerializeField, Range(0f, 0.5f)] private float unevenness = 0.15f;
+        [Tooltip("다 두들기고 말없이 서 있는 시간(초).")]
+        [SerializeField] private float stareSeconds = 1.3f;
+        [Tooltip("경첩을 축으로 흔들리는 문짝. 내리칠 때 벌어지는 각도(도), 떠는 빠르기, 잦아드는 빠르기.")]
+        [SerializeField] private Transform door;
+        [SerializeField] private float doorAngle = 3f;
+        [SerializeField] private float doorShake = 62f;
+        [SerializeField] private float doorDecay = 8f;
+        [Tooltip("발소리에 맞춰 화면이 내려앉는 깊이(m)와 기우는 각도(도). 문 바로 앞에서 디딜 때의 값이고 멀수록 작다.")]
+        [SerializeField] private float stepDip = 0.006f;
+        [SerializeField] private float stepTilt = 0.12f;
+        [SerializeField] private float stepDecay = 14f;
 
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
-        private static readonly int MapId = Shader.PropertyToID("_BaseMap_ST");
         private MaterialPropertyBlock block;
         private float brightness;
+        private Coroutine events;
+        private Transform eye;
+        private Quaternion doorRest;
+        // 남은 흔들림. 1에서 시작해 0으로 잦아든다.
+        private float doorHit;
+        private float stepHit;
+        private float stepSide = 1f;
 
         private void Awake()
         {
             block = new MaterialPropertyBlock();
             brightness = lamp.intensity;
+            doorRest = door.localRotation;
+            eye = Camera.main.transform;
         }
 
         private void OnEnable()
         {
             SetLamp(1f);
-            shadow.enabled = false;
+            doorHit = stepHit = 0f;
+            door.localRotation = doorRest;
             StartCoroutine(Flicker());
-            StartCoroutine(Events());
+            events = StartCoroutine(Events());
         }
 
         // DaylightCycle이 매 프레임 바깥의 환경광을 넣으므로 그 뒤에 덮어쓴다. 방을 나가면 다음 프레임에 저절로 돌아온다.
-        private void LateUpdate() => RenderSettings.ambientSkyColor = RenderSettings.ambientEquatorColor = RenderSettings.ambientGroundColor = ambient;
+        private void LateUpdate()
+        {
+            RenderSettings.ambientSkyColor = RenderSettings.ambientEquatorColor = RenderSettings.ambientGroundColor = ambient;
+            if (Time.deltaTime <= 0f) return;
+            doorHit = Fade(doorHit, doorDecay);
+            door.localRotation = doorRest * Quaternion.Euler(0f, doorAngle * doorHit * Mathf.Abs(Mathf.Cos(Time.time * doorShake)), 0f);
+            // 카메라 자리는 PlayerController가 매 프레임 다시 잡으므로, 그 위에 이번 프레임의 흔들림만 얹는다.
+            stepHit = Fade(stepHit, stepDecay);
+            if (stepHit <= 0f || !player.IsActive) return;
+            eye.position += Vector3.down * (stepDip * stepHit);
+            eye.Rotate(0f, 0f, stepTilt * stepHit * stepSide, Space.Self);
+        }
+
+        private static float Fade(float hit, float decay) => hit < 0.01f ? 0f : hit * Mathf.Exp(-decay * Time.deltaTime);
+
+        // 쿵쾅거리며 다가와 문 앞에 멈추고, 살짝 두드린 뒤 세게 내리치고, 잠깐 서 있다가 돌아간다. 사람 모습은 보이지 않는다.
+        public IEnumerator Scold()
+        {
+            StopCoroutine(events);
+            var way = Random.value < 0.5f ? 1f : -1f;
+            for (var i = stomps - 1; i >= 0; i--) yield return Stomp(way * i, Mathf.Lerp(stompGap.y, stompGap.x, i / (stomps - 1f)));
+            yield return new WaitForSeconds(knockDelay);
+            knockSound.Play(outside.position);
+            foreach (var gap in poundGaps)
+            {
+                yield return new WaitForSeconds(Uneven(gap));
+                poundSound.Play(outside.position);
+                doorHit = 1f;
+            }
+            yield return new WaitForSeconds(stareSeconds);
+            for (var i = 1; i <= stomps; i++) yield return Stomp(way * i, stompGap.x);
+            events = StartCoroutine(Events());
+        }
+
+        // 발소리는 한 걸음마다 그 사람이 있는 복도 자리에서 난다.
+        private IEnumerator Stomp(float steps, float gap)
+        {
+            stepSide = -stepSide;
+            stompSounds[stepSide > 0f ? 0 : 1].Play(outside.position + outside.right * (steps * stompStride));
+            stepHit = 1f - Mathf.Abs(steps) / stomps;
+            yield return new WaitForSeconds(Uneven(gap));
+        }
+
+        private float Uneven(float seconds) => seconds * Random.Range(1f - unevenness, 1f + unevenness);
 
         private IEnumerator Flicker()
         {
@@ -74,19 +153,15 @@ namespace Dosirak.Dishes
 
         private IEnumerator Events()
         {
-            var shade = false;
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(eventSeconds.x, eventSeconds.y));
-                if (shade) yield return PassBy();
-                else rattleSound.Play(Behind());
-                shade = !shade;
+                rattleSound.Play(Behind());
             }
         }
 
         private Vector3 Behind()
         {
-            var eye = Camera.main.transform;
             var best = rattleSpots[0].position;
             var least = float.MaxValue;
             foreach (var spot in rattleSpots)
@@ -97,22 +172,6 @@ namespace Dosirak.Dishes
                 best = spot.position;
             }
             return best;
-        }
-
-        // 그림의 가장자리는 비어 있어, 유리 밖으로 밀면 보이지 않는다.
-        private IEnumerator PassBy()
-        {
-            stepSound.Play(shadow.transform.position);
-            yield return new WaitForSeconds(stepLead);
-            shadow.enabled = true;
-            var way = Random.value < 0.5f ? 1f : -1f;
-            for (var t = 0f; t < 1f; t += Time.deltaTime / shadowSeconds)
-            {
-                block.SetVector(MapId, new Vector4(1f, 1f, Mathf.Lerp(-1f, 1f, t) * way, 0.02f * Mathf.Abs(Mathf.Sin(t * 14f))));
-                shadow.SetPropertyBlock(block);
-                yield return null;
-            }
-            shadow.enabled = false;
         }
 
         private void SetLamp(float amount)

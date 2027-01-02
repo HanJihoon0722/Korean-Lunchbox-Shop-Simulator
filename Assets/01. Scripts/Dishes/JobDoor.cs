@@ -9,7 +9,7 @@ namespace Dosirak.Dishes
     {
         [SerializeField] private DishJob job;
 
-        public string UseLabel => job.Busy ? "" : Loc.Get("dish.quit");
+        public string UseLabel => job.Busy || job.Scolding ? "" : Loc.Get("dish.quit");
 
         public void Use() => job.Quit();
     }

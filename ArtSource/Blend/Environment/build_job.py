@@ -41,14 +41,35 @@ def shell(m):
     m.q([(-W, 0, 0), (W, 0, 0), (W, L, 0), (-W, L, 0)], U, FLOOR); m.q([(-W, L, H), (W, L, H), (W, 0, H), (-W, 0, H)], rc("ceil"))
     for a in ((-W - .2, -W, -.2, L + .2, 0, H), (W, W + .2, -.2, L + .2, 0, H), (-W, W, L, L + .2, 0, H), (-W, W, -.2, 0, 0, H), (-W, W, 0, L, -.2, 0), (-W, W, 0, L, H, H + .2)): m.hit(*a)
     for x0, x1, y0, y1, k in ((-W, W, L - .012, L, "dblr"), (-W, .38, 0, .012, "dfl"), (1.42, W, 0, .012, "dfr"), (-W, -W + .012, .012, L - .012, "dlfb"), (W - .012, W, .012, L - .012, "drfb")): m.box(x0, x1, y0, y1, 0, .1, "steelD", k)
-def door(m):  # 철문. 유리 칸은 따로 만든다
-    x0, x1, h = .45, 1.35, 2.05; m.box(x0, x1, 0, .045, .012, h, "door", "bd", "door"); g = (.62, 1.18, 1.18, 1.84)
-    for a in ((x0 - .07, x0, 0, .075, 0, h + .07), (x1, x1 + .07, 0, .075, 0, h + .07), (x0, x1, 0, .075, h, h + .07)): m.box(*a, "steelD", "d")
+DX0, DX1, DH = .45, 1.35, 2.05
+def door(m):  # 문틀. 문짝과 유리는 흔들리게 따로 만든다
+    for a in ((DX0 - .07, DX0, 0, .075, 0, DH + .07), (DX1, DX1 + .07, 0, .075, 0, DH + .07), (DX0, DX1, 0, .075, DH, DH + .07)): m.box(*a, "steelD", "d")
+    m.q([(DX1, .004, .001), (DX0, .004, .001), (DX0, .004, DH), (DX1, .004, DH)], rc("black")); m.hit(DX0, DX1, 0, .06, 0, DH)
+def leaf():  # 철문 문짝. 원점은 경첩 쪽 아래다
+    m = M(); m.at(-DX1, 0); x0, x1, h = DX0 + .002, DX1 - .002, DH - .002; m.box(x0, x1, .006, .045, .012, h, "door", "bd"); g = (.62, 1.18, 1.18, 1.84)
     m.q([(x1, .045, .012), (x0, .045, .012), (x0, .045, h), (x1, .045, h)], rc("door"))
     for a in ((g[0] - .03, g[0], g[2] - .03, g[3] + .03), (g[1], g[1] + .03, g[2] - .03, g[3] + .03), (g[0], g[1], g[2] - .03, g[2]), (g[0], g[1], g[3], g[3] + .03)): m.box(a[0], a[1], .045, .06, a[2], a[3], "steelD", "f")
-    m.rod((.53, .1, .92), (.53, .1, 1.12), .011, "steel"); [m.rod((.53, .045, z), (.53, .1, z), .009, "steel", 6) for z in (.93, 1.11)]; m.box(.5, .56, .045, .05, .8, .88, "brass", "f")
-    m.box(x0, x1, .045, .05, .012, .22, "rust", "f"); m.hit(x0, x1, 0, .06, 0, h)
-    for z in (.3, 1.1, 1.8): m.rod((x1 - .005, .052, z), (x1 - .005, .052, z + .1), .012, "steelD", 6)
+    m.rod((.53, .1, .92), (.53, .1, 1.12), .011, "steel"); [m.rod((.53, .045, z), (.53, .1, z), .009, "steel", 6) for z in (.93, 1.11)]; m.box(.5, .56, .045, .05, .8, .88, "brass", "f"); m.box(x0, x1, .045, .05, .012, .22, "rust", "f")
+    for z in (.3, 1.1, 1.8): m.rod((DX1 - .005, .052, z), (DX1 - .005, .052, z + .1), .012, "steelD", 6)
+    return m.build("SM_Job_Door")
+def shards(src):  # 접시를 깨진 조각으로 가른다. 조각마다 원점은 제 가운데이고 UV는 접시와 같다
+    import bmesh; from mathutils import Vector as V
+    q = random.Random(9); S = [V((.03 + math.cos(t) * d, -.015 + math.sin(t) * d, 0)) for t, d in [(i * 1.05 + q.uniform(-.25, .25), q.uniform(.035, .055)) for i in range(6)] + [(i * .78 + .3 + q.uniform(-.2, .2), q.uniform(.085, .115)) for i in range(8)]]; out = []
+    for i, a in enumerate(S):
+        bm = bmesh.new(); bm.from_mesh(src.data)
+        for j, b in enumerate(S):
+            if i == j or not bm.faces: continue
+            n = (b - a).normalized(); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(a + b) / 2, plane_no=n, clear_outer=True, dist=1e-6)
+            e = [x for x in bm.edges if x.is_boundary]
+            if e: bmesh.ops.holes_fill(bm, edges=e, sides=0)
+        if len(bm.faces) < 4: bm.free(); continue
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=2e-5); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); uv = bm.loops.layers.uv.active
+        for f in bm.faces:
+            f.smooth = abs(f.normal.z) > .5
+            for l in f.loops: l[uv].uv = (.5 + l.vert.co.x / .234 + l.vert.co.z * .02, .5 + l.vert.co.y / .234 + l.vert.co.z * .03)
+        c = sum((v.co for v in bm.verts), V()) / len(bm.verts); [setattr(v, "co", v.co - c) for v in bm.verts]
+        me = bpy.data.meshes.new("SM_Job_Shard%d" % (len(out) + 1)); bm.to_mesh(me); bm.free(); me.materials.append(src.data.materials[0]); o = bpy.data.objects.new(me.name, me); o.location = c; bpy.context.scene.collection.objects.link(o); out.append(o)
+    return out
 def sink(m):
     x0, x1, y0, y1, z = -.72, .72, 2.58, L, .88; a, b, c, d = -.44, .44, 2.67, 3.04
     for p in ((x0, x1, y0, c), (x0, x1, d, y1), (x0, a, c, d), (b, x1, c, d)): m.box(p[0], p[1], p[2], p[3], z - .035, z, "steel", "")
@@ -119,13 +140,16 @@ def glass(): m = M(); m.q([(1.18, .051, 1.18), (.62, .051, 1.18), (.62, .051, 1.
 def plate(): m = M(); dish(m, 0, 0, 0, 56); return m.build("SM_Job_Plate")
 def sponge(): m = M(); m.box(-.046, .046, -.031, .031, 0, .01, "green", "t", b=0); m.box(-.046, .046, -.031, .031, .01, .036, "yellow", "d", b=.006); return m.build("SM_Job_Sponge")
 if __name__ == "__main__":
-    bpy.ops.wm.read_factory_settings(use_empty=True); r = M(); [f(r) for f in (shell, door, sink, feeder, returner, shelf, right, misc)]; obs = [r.build("SM_Job_Room"), tube(), glass(), plate(), sponge()]
+    bpy.ops.wm.read_factory_settings(use_empty=True); r = M(); [f(r) for f in (shell, door, sink, feeder, returner, shelf, right, misc)]; obs = [r.build("SM_Job_Room"), leaf(), tube(), glass(), plate(), sponge()]
     json.dump(r.col, open(HERE + "_job_colliders.json", "w"))
     with open(HERE + "_job_slots.txt", "w") as f: [f.write(o.name + "|" + ",".join(dict.fromkeys(o.data.materials[p.material_index].name for p in o.data.polygons)) + "\n") for o in obs]
     for n, t in dict(M_Job_Wall="Wall", M_Job_Floor="Floor", M_Job_Atlas="Atlas", M_Job_Plate="Plate").items():
         k = bpy.data.materials[n]; k.use_nodes = True; i = k.node_tree.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(D.ART + "T_Job_%s_BC.png" % t); b = next(q for q in k.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); k.node_tree.links.new(i.outputs[0], b.inputs["Base Color"])
+    parts = shards(obs[-2]); bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in parts]; bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.export_scene.fbx(filepath=D.ART + "SM_Job_Shards.fbx", use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE", use_triangles=True, add_leaf_bones=False, path_mode="STRIP", object_types={"MESH"}); print("@@ 조각", len(parts), sum(len(p.vertices) - 2 for o in parts for p in o.data.polygons))
     for o in obs: D.export(o); print("@@", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), [q.name for q in o.data.materials], tuple(round(q, 3) for q in o.dimensions))
     sys.path[:0] = [HERE + "../../../.claude/skills/blender-asset-qa/scripts", HERE + "../../../.claude/skills/blender-core/scripts"]; import qa_check
-    for o in obs: q = qa_check.run(objects=[o.name], profile="game"); print("QA", o.name, q["pass"], len(q["errors"]), [e[:110] for e in q["errors"][:14]])
+    for o in obs + parts: q = qa_check.run(objects=[o.name], profile="game"); print("QA", o.name, q["pass"], len(q["errors"]), [e[:110] for e in q["errors"][:14]])
     for i, o in enumerate(obs[1:]): o.location = (3 + i, 0, 0)
+    for o in parts: o.location.x += 3; o.location.y += 1
     bpy.ops.wm.save_as_mainfile(filepath=HERE + "SM_Job_Room.blend")

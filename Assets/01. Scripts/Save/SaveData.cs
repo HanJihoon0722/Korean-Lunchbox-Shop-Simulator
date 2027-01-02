@@ -26,6 +26,8 @@ namespace Dosirak.Save
         public bool groupTaught;
         // 소화기로 불 끄는 법을 이미 알려 줬는지.
         public bool fireTaught;
+        // 설거지 알바에서 닦기 시작한 접시 수. 두 번째 접시는 반드시 깨진다.
+        public int dishesStarted;
         // 레벨이 올라 열린 뒤 상점에서 이미 본 상품. 상점에서 NEW로 보이지 않는다.
         public List<string> seenProducts = new List<string>();
 

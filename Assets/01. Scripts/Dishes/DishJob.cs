@@ -82,6 +82,17 @@ namespace Dosirak.Dishes
         [SerializeField] private float shineSeconds = 0.38f;
         [SerializeField] private float admireSeconds = 0.35f;
 
+        [Header("깨짐")]
+        [Tooltip("접시가 닦다가 깨질 확률. 첫 접시는 깨지지 않고 두 번째 접시는 반드시 깨진다.")]
+        [SerializeField, Range(0f, 1f)] private float breakChance = 0.05f;
+        [Tooltip("깨질 접시가 깨지는 때(닦은 비율, 최소와 최대).")]
+        [SerializeField] private Vector2 breakRange = new Vector2(0.35f, 0.7f);
+        [SerializeField] private DishShards shardsPrefab;
+        [Tooltip("조각이 떨어지는 것을 보는 시간과, 그 뒤 발소리가 나기까지(초).")]
+        [SerializeField] private float breakSeconds = 1.1f;
+        [SerializeField] private float scoldDelay = 0.9f;
+        [SerializeField] private KitchenMood mood;
+
         [Header("화면")]
         [SerializeField] private GameObject washRoot;
         [SerializeField] private Button closeButton;
@@ -91,6 +102,7 @@ namespace Dosirak.Dishes
         [SerializeField] private SoundData takeSound;
         [SerializeField] private SoundData feedSound;
         [SerializeField] private SoundData cleanSound;
+        [SerializeField] private SoundData breakSound;
         [SerializeField] private SoundData suckSound;
         [SerializeField] private SoundData rejectSound;
         [SerializeField] private SoundData doorSound;
@@ -113,7 +125,13 @@ namespace Dosirak.Dishes
         public bool Working { get; private set; }
         // 화면이 바뀌거나 접시를 닦는 중이라 다른 것을 쓸 수 없는지.
         public bool Busy { get; private set; }
+        // 접시를 깨서 누가 문을 두들기러 온 동안 참이다. 문으로 나갈 수 없다.
+        public bool Scolding { get; private set; }
+        // 지금까지 닦기 시작한 접시 수. 저장한다.
+        public int DishesStarted { get; private set; }
         public Transform Entrance => entrance;
+
+        public void Restore(int dishesStarted) => DishesStarted = dishesStarted;
 
         private void Awake()
         {
@@ -229,7 +247,7 @@ namespace Dosirak.Dishes
 
         public void Quit()
         {
-            if (Working && !Busy) StartCoroutine(Leave());
+            if (Working && !Busy && !Scolding) StartCoroutine(Leave());
         }
 
         private IEnumerator Leave()
@@ -256,6 +274,7 @@ namespace Dosirak.Dishes
             Clear();
             moving = false;
             Busy = false;
+            Scolding = false;
         }
 
         private void Clear()
@@ -312,6 +331,12 @@ namespace Dosirak.Dishes
             controller.MenuOpen = true;
             point.Enable();
             var dish = held;
+            if (dish.BreakAt <= 0f)
+            {
+                DishesStarted++;
+                var breaks = DishesStarted == 2 || (DishesStarted > 2 && Random.value < breakChance);
+                dish.BreakAt = breaks ? Random.Range(breakRange.x, breakRange.y) : 2f;
+            }
             var eye = cam.transform;
             dish.transform.SetParent(holdPoint, true);
             // 접시 지름이 화면 높이의 washSize만큼 보이게 크기를 맞춘다. 접시의 위가 카메라를 본다.
@@ -325,7 +350,7 @@ namespace Dosirak.Dishes
             var foam = Instantiate(foamPrefab, holdPoint);
             var emission = foam.emission;
             Vector2? before = null;
-            while (!closing && dish.Cleaned < enough)
+            while (!closing && dish.Cleaned < enough && dish.Cleaned < dish.BreakAt)
             {
                 if (closeMenu.WasPressedThisFrame()) break;
                 var mouse = point.ReadValue<Vector2>();
@@ -355,10 +380,36 @@ namespace Dosirak.Dishes
             Destroy(sponge.gameObject);
             Destroy(foam.gameObject, 1f);
             closeButton.gameObject.SetActive(false);
+            if (dish.Cleaned >= dish.BreakAt)
+            {
+                yield return Break(dish);
+                yield break;
+            }
             if (dish.Cleaned >= enough) yield return Sparkle(dish);
             EndWash();
             yield return Glide(dish.transform, holdPoint, HoldPose, moveSeconds, 1f);
             Busy = false;
+        }
+
+        // 접시가 조각나 떨어지고, 누가 문을 두들기러 왔다 간 뒤에 다음 접시가 나온다.
+        private IEnumerator Break(Dish dish)
+        {
+            breakSound.Play(cam.transform.position);
+            var shards = Instantiate(shardsPrefab, dish.transform.position, dish.transform.rotation, holdPoint);
+            shards.transform.localScale = dish.transform.localScale;
+            shards.Burst(dish.Look);
+            dish.Hide();
+            yield return new WaitForSeconds(breakSeconds);
+            Destroy(shards.gameObject);
+            Destroy(dish.gameObject);
+            held = null;
+            EndWash();
+            Busy = false;
+            Scolding = true;
+            yield return new WaitForSeconds(scoldDelay);
+            yield return mood.Scold();
+            Scolding = false;
+            yield return Feed();
         }
 
         // 남은 때가 싹 사라지며 흰 빛줄기가 오른쪽 위에서 왼쪽 아래로 지나간다.

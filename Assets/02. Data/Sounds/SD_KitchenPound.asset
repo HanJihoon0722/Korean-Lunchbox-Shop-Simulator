@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef425d106ff4ed499ef04b03cbd099b, type: 3}
+  m_Name: SD_KitchenPound
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.SoundData
+  clips:
+  - {fileID: 8300000, guid: bea61c47ec0b31e42b3d1fd93c1b43fc, type: 3}
+  - {fileID: 8300000, guid: fccc19492430a3a4191f2be96da2d1b5, type: 3}
+  - {fileID: 8300000, guid: 180c0e7ce48c0414899ede37f94939ea, type: 3}
+  - {fileID: 8300000, guid: e01793af60799564fab7f4e4220a6a1f, type: 3}
+  volume: 1
+  pitch: {x: 0.96, y: 1.03}
+  delay: 0
+  group: {fileID: 4282059970144892743, guid: d33d189b51ca0ed46a8a9c22fbff7372, type: 2}
+  distance: {x: 4, y: 16}

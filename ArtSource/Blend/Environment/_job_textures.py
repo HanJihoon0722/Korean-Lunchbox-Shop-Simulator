@@ -83,8 +83,6 @@ def dirt():  # 2x2칸. 고추장 양념, 카레, 짜장, 국물 자국. 알파�
         h = noise(n, n, (26, 1), (70, .8)); a = mix(a, [min(255, q * 1.35 + 18) for q in c], np.clip((h - .5) * 7, 0, 1) * .35); al = al * np.clip((.93 - r) * 22, 0, 1)
         y, x = k // 2 * n, k % 2 * n; out[y:y + n, x:x + n, :3] = a; out[y:y + n, x:x + n, 3] = al * 245
     save(out, "T_Job_Dirt_BC.png")
-def glass():  # 철망 유리 한 장과, 그 너머를 지나가는 사람 그림자
-    im = A.crop((460, 920, 780, 1320)).resize((410, 512), Image.LANCZOS).resize((512, 512)); im.save(ENV + "T_Job_Glass_BC.png"); m = Image.new("L", (512, 512)); d = ImageDraw.Draw(m)
-    d.ellipse([206, 70, 306, 200], fill=255); d.rectangle([236, 180, 276, 240], fill=255); d.polygon([(232, 212), (280, 212), (350, 246), (372, 330), (376, 512), (136, 512), (140, 330), (162, 246)], fill=255)
-    a = np.zeros((512, 512, 4), np.uint8); a[..., :3] = (6, 8, 7); a[..., 3] = np.asarray(m.filter(ImageFilter.GaussianBlur(16))) * .9; a[:, :8, 3] = a[:, -8:, 3] = 0; Image.fromarray(a).save(ENV + "T_Job_Shadow_BC.png")
+def glass():  # 철망 유리 한 장
+    A.crop((460, 920, 780, 1320)).resize((410, 512), Image.LANCZOS).resize((512, 512)).save(ENV + "T_Job_Glass_BC.png")
 if __name__ == "__main__": wall(); floor(); atlas(); plate(); dirt(); glass()

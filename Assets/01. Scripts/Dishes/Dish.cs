@@ -27,6 +27,10 @@ namespace Dosirak.Dishes
 
         public float Radius => radius;
         public bool Clean { get; private set; }
+        // 이만큼 닦으면 깨진다. 1보다 크면 깨지지 않고, 0이면 아직 정하지 않았다.
+        public float BreakAt { get; set; }
+        // 접시에 쓰는 재질 값. 깨진 조각이 이어 쓴다.
+        public MaterialPropertyBlock Look => block;
         // 닦은 비율(0~1).
         public float Cleaned => total > 0f ? 1f - left / total : 1f;
 
@@ -50,6 +54,9 @@ namespace Dosirak.Dishes
         }
 
         private void OnDestroy() => Destroy(texture);
+
+        // 깨진 조각이 대신 보이게 접시만 감춘다. 때 마스크는 조각이 계속 쓴다.
+        public void Hide() => body.enabled = false;
 
         // 접시 면의 from에서 to까지(접시 기준 m) 문지른다. 반지름 size(m) 안을 지우고, 문지른 거리 1m에 rate만큼 옅어진다.
         public void Wipe(Vector2 from, Vector2 to, float size, float rate)
