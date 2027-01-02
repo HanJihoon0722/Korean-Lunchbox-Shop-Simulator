@@ -31,16 +31,16 @@ namespace Dosirak.Dishes
 
         [Header("접시를 깼을 때")]
         [SerializeField] private PlayerController player;
-        [Tooltip("문밖에서 두들기는 사람이 서는 자리. 오른쪽(x)이 복도 방향이다.")]
+        [Tooltip("문밖에서 두들기는 사람이 서는 자리. 오른쪽(x)이 걸어오고 돌아가는 쪽이다.")]
         [SerializeField] private Transform outside;
         [Tooltip("왼발과 오른발. 번갈아 낸다.")]
         [SerializeField] private SoundData[] stompSounds;
         [Tooltip("먼저 살짝 똑똑똑 하는 소리와, 이어서 쾅 하고 한 번 내리치는 소리.")]
         [SerializeField] private SoundData knockSound;
         [SerializeField] private SoundData poundSound;
-        [Tooltip("걸음 수와 한 걸음 거리(m).")]
-        [SerializeField] private int stomps = 11;
-        [SerializeField] private float stompStride = 0.95f;
+        [Tooltip("다가올 때와 돌아갈 때의 걸음 수와, 다가올 때 한 걸음 거리(m). 돌아갈 때는 온 만큼을 나눠 걷는다.")]
+        [SerializeField] private int stomps = 8;
+        [SerializeField] private float stompStride = 1.36f;
         [Tooltip("걸음 사이(초). 처음부터 끝까지 똑같다.")]
         [SerializeField] private float stompSeconds = 0.45f;
         [Tooltip("문 앞에 멈춰 서서 똑똑똑 하기까지(초).")]
@@ -107,12 +107,12 @@ namespace Dosirak.Dishes
         private static float Fade(float hit, float decay) => hit < 0.01f ? 0f : hit * Mathf.Exp(-decay * Time.deltaTime);
 
         // 쿵쾅거리며 다가와 문 앞에 멈추고, 살짝 두드린 뒤 세게 내리치고, 잠깐 서 있다가 돌아간다. 사람 모습은 보이지 않는다.
-        public IEnumerator Scold()
+        // speak를 주면 돌아가기 전에 문밖에서 하는 말이다.
+        public IEnumerator Scold(IEnumerator speak)
         {
             StopCoroutine(events);
-            var way = Random.value < 0.5f ? 1f : -1f;
             nextStep = Time.time;
-            for (var i = stomps - 1; i >= 0; i--) yield return Stomp(way * i);
+            for (var i = stomps - 1; i >= 0; i--) yield return Stomp(i);
             yield return new WaitForSeconds(knockDelay);
             knockSound.Play(outside.position);
             foreach (var gap in poundGaps)
@@ -122,8 +122,9 @@ namespace Dosirak.Dishes
                 doorHit = 1f;
             }
             yield return new WaitForSeconds(stareSeconds);
+            if (speak != null) yield return speak;
             nextStep = Time.time;
-            for (var i = 1; i <= stomps; i++) yield return Stomp(way * i);
+            for (var i = 1; i <= stomps; i++) yield return Stomp((stomps - 1f) * i / stomps);
             events = StartCoroutine(Events());
         }
 
@@ -132,7 +133,7 @@ namespace Dosirak.Dishes
         {
             stepSide = -stepSide;
             stompSounds[stepSide > 0f ? 0 : 1].Play(outside.position + outside.right * (steps * stompStride));
-            stepHit = 1f - Mathf.Abs(steps) / stomps;
+            stepHit = 1f - steps / stomps;
             nextStep += stompSeconds;
             while (Time.time < nextStep) yield return null;
         }

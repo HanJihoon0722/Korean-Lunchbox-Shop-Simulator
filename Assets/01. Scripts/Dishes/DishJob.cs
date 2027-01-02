@@ -109,6 +109,9 @@ namespace Dosirak.Dishes
 
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         private InputAction closeMenu;
+        // 반드시 깨지는 접시의 차례.
+        private const int SureBreak = 2;
+
         private InputAction point;
         private MaterialPropertyBlock lampBlock;
         private Dish waiting;
@@ -334,7 +337,7 @@ namespace Dosirak.Dishes
             if (dish.BreakAt <= 0f)
             {
                 DishesStarted++;
-                var breaks = DishesStarted == 2 || (DishesStarted > 2 && Random.value < breakChance);
+                var breaks = DishesStarted == SureBreak || (DishesStarted > SureBreak && Random.value < breakChance);
                 dish.BreakAt = breaks ? Random.Range(breakRange.x, breakRange.y) : 2f;
             }
             var eye = cam.transform;
@@ -407,9 +410,17 @@ namespace Dosirak.Dishes
             Busy = false;
             Scolding = true;
             yield return new WaitForSeconds(scoldDelay);
-            yield return mood.Scold();
+            yield return mood.Scold(DishesStarted == SureBreak ? Nag() : null);
             Scolding = false;
             yield return Feed();
+        }
+
+        // 처음 깼을 때만 문밖의 사람이 할머니였음을 알 수 있게 한마디 한다. 말하는 동안 게임은 멈춘다.
+        private IEnumerator Nag()
+        {
+            var done = false;
+            talk.Open(null, new[] { new CallScreen.Line(true, Loc.Get("dish.nag1")), new CallScreen.Line(true, Loc.Get("dish.nag2")) }, null, null, _ => done = true, onStage: true, nameKey: "dish.bossName");
+            while (!done) yield return null;
         }
 
         // 남은 때가 싹 사라지며 흰 빛줄기가 오른쪽 위에서 왼쪽 아래로 지나간다.
