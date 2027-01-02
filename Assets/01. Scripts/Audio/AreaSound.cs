@@ -38,6 +38,20 @@ namespace Dosirak.Audio
         // 가장 크게 들릴 때를 1로 본 지금 크기.
         private float Share => source != null && source.isPlaying ? level / volume.Evaluate(0f) : 0f;
 
+        // 화면이 검은 동안 먼 방으로 옮겼을 때 부른다. 소리가 천천히 바뀌며 옮겨 간 곳에서 바깥 소리가 잠깐 들리는 것을 막는다.
+        // 서로 줄이는 사이라 모두 거리를 맞춘 뒤 두 번 적용한다.
+        public static void Snap()
+        {
+            var sounds = FindObjectsByType<AreaSound>(FindObjectsSortMode.None);
+            foreach (var sound in sounds)
+            {
+                sound.distance = sound.Distance();
+                sound.speed = 0f;
+            }
+            for (var i = 0; i < 2; i++)
+                foreach (var sound in sounds) sound.Apply();
+        }
+
         private void Awake()
         {
             source = GetComponent<AudioSource>();

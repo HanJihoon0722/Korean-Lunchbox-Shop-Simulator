@@ -31,6 +31,8 @@ namespace Dosirak.Dishes
         [Tooltip("문 유리 위의 그림자. 그림을 옆으로 밀어 지나가게 한다.")]
         [SerializeField] private Renderer shadow;
         [SerializeField] private float shadowSeconds = 3.2f;
+        [Tooltip("발소리가 나기 시작하고 그림자가 보이기까지(초). 발소리가 가장 가까울 때 그림자가 유리 가운데를 지난다.")]
+        [SerializeField] private float stepLead = 1.6f;
 
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         private static readonly int MapId = Shader.PropertyToID("_BaseMap_ST");
@@ -101,6 +103,7 @@ namespace Dosirak.Dishes
         private IEnumerator PassBy()
         {
             stepSound.Play(shadow.transform.position);
+            yield return new WaitForSeconds(stepLead);
             shadow.enabled = true;
             var way = Random.value < 0.5f ? 1f : -1f;
             for (var t = 0f; t < 1f; t += Time.deltaTime / shadowSeconds)

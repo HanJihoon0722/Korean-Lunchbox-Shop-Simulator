@@ -529,12 +529,12 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
 - 방의 빛은 갓등 스포트라이트 둘과 약한 채움 빛, 텔레비전 빛이고, `방 밝기`(지역 볼륨 `VP_Den`)가 방 안에서만 화면을 살짝 어둡게 한다. `DenTelevision`은 뉴스 그림(`T_Den_TV_BC`, 2x2칸)을 번갈아 띄우고 빛을 어른거리게 한다. 앉은 사람의 동작은 `AN_Den_Sit`, `AN_Den_Play`, `AN_Den_Look`, `AN_Den_Slap`이고, 맞고 치는 사람의 `손패`와 `친 패`는 `AN_Den_Play`가 켜고 끈다.
 - 재질 칸은 유니티가 면에 처음 나오는 순서로 매긴다. `build_den.py`가 그 순서를 `_den_slots.txt`에 적는다.
 - 설거지 알바(`Dosirak.Dishes`, 씬의 `폐주방`과 `설거지 화면`). 방은 맵 아래가 아니라 멀리 떨어진 곳(x -300m)에 따로 있다.
-  - `DishJob`이 전체를 맡는다. `Talk`가 시야각을 좁혀 할머니를 보게 하고 `CallScreen`(3D 장면 위 대화, 이름은 `nameKey`)으로 묻는다. 네를 고르면 `Begin`이 `Settlement.Fade`로 어둡게 한 뒤 `PlayerController.Teleport`로 옮기고, `Quit`가 떠난 자리로 되돌린다. 다음 날이 시작되면(`BusinessDay.DayStarted`) 옮기지 않고 상태만 지운다. 방에 있는 동안(`Working`) 건설 모드를 막고, 탈출 버튼(`PlayerRescue`)은 방 입구로 되돌린다.
+  - `DishJob`이 전체를 맡는다. `Talk`가 시야각을 좁혀 할머니를 보게 하고 `CallScreen`(3D 장면 위 대화, 이름은 `nameKey`)으로 묻는다. `TalkLook`(할머니에 붙음)이 고개를 들게 하고, 대화가 게임을 멈춰도 화투방 사람들이 움직이게 `Animator`를 멈추지 않는 시간으로 돌린다. 네를 고르면 `Begin`이 `Settlement.Fade`로 어둡게 한 뒤 `PlayerController.Teleport`로 옮기고, `Quit`가 떠난 자리로 되돌린다. 다음 날이 시작되면(`BusinessDay.DayStarted`) 옮기지 않고 상태만 지운다. 방에 있는 동안(`Working`) 건설 모드를 막고, 탈출 버튼(`PlayerRescue`)은 방 입구로 되돌린다.
   - `DishSpot`(`IInteractable`)은 할머니, 공급기, 싱크대, 반납구가 함께 쓴다. 종류(`Kind`)만 다르고 누르면 `DishJob`을 부른다. 문은 `JobDoor`(`IHoldInteractable`)다.
   - 접시(`Dish`)는 `Item`이 아니다. 밖으로 가지고 나갈 수 없고 내려놓지도 않아서, 플레이어의 든 자리(`HoldPoint`)에 바로 붙인다. 그 아래의 것은 `PlayerInteractor`가 HeldItem 층으로 옮겨 주므로 벽에 잘리지 않는다. 저장하지 않는다.
   - 때는 `Dosirak/Dish` 셰이더가 `_DirtMask`(접시마다 128x128)만큼 그린다. `Dish.Wipe`가 스펀지가 지나간 길을 따라 마스크를 깎고, 때 그림(`T_Job_Dirt_BC`, 읽기 켬)의 알파로 무게를 줘 닦은 비율을 잰다. `_Shine`은 다 닦였을 때 지나가는 빛줄기다.
-  - `KitchenMood`가 형광등을 깜빡이고, `eventSeconds`마다 달그락 소리나 문 유리의 그림자 가운데 하나를 낸다. 방 안 환경광은 `DaylightCycle`보다 나중에 덮어써 낮에도 어둡다. 방 소리는 `AreaSound`이고, 거리 소리(`야외 소리`)의 `duckedBy`에 들어 있다.
-  - 방 모델은 `build_job.py`, 그림은 `_job_textures.py`, 소리는 `ArtSource/Scripts/job_sounds.py`가 만든다.
+  - `KitchenMood`가 형광등을 깜빡이고, `eventSeconds`마다 달그락 소리나 문 유리의 그림자 가운데 하나를 낸다. 방 안 환경광은 `DaylightCycle`보다 나중에 덮어써 낮에도 어둡다. 방 소리는 `AreaSound`이고, 거리 소리(`야외 소리`)의 `duckedBy`에 들어 있다. 검은 화면에서 옮긴 직후 `AreaSound.Snap`을 불러 거리 소리가 새지 않게 한다.
+  - 방 모델은 `build_job.py`, 그림은 `_job_textures.py`, 소리는 `ArtSource/Scripts/job_sounds.py`가 만든다(다 닦은 소리와 반납 소리는 받은 파일).
 - 앉은 자세는 휴머노이드 근육 값으로 만든 `AN_Den_Sit`, `AN_Den_Play`이고 손님 프리팹을 그대로 쓴다. 신발 재질만 양말 색(`M_Den_Sock1`~`4`)으로 바꾼다.
 
 ## 6. 입력 액션 [PoC]

@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
-using Dosirak.Dishes;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
@@ -393,11 +392,11 @@ namespace Dosirak.Player
             if (useAction != null && !(handAction != null && handLabel == useLabel)) hints.Add(new ActionHint(use, useLabel));
             if (movable != null) hints.Add(new ActionHint(carry, Loc.Get("hint.move"), true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
-            // 사장 차량은 실수로 퇴근하지 않게(알바 그만두는 문도) E나 빈손 왼쪽 클릭을 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
+            // 사장 차량은 실수로 퇴근하지 않게(알바 그만두는 문은 E만) E나 빈손 왼쪽 클릭을 길게 눌러야 퇴근한다. 조준점 둘레 게이지가 찬다.
             var van = look.Interactable is IHoldInteractable aimedVan && aimedVan.UseLabel.Length > 0 ? aimedVan : null;
-            if (hand.WasPressedThisFrame()) vanPressed = van != null && HandsEmpty;
+            if (hand.WasPressedThisFrame()) vanPressed = van is ShopVan && HandsEmpty;
             else if (van == null) vanPressed = false;
-            if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true, HandsEmpty ? hand : null));
+            if (van != null) hints.Add(new ActionHint(holdUse, van.UseLabel, true, van is ShopVan && HandsEmpty ? hand : null));
             if (van != null && holdUse.IsInProgress()) CarryProgress = holdUse.GetTimeoutCompletionPercentage();
             else if (vanPressed && holdHand.IsInProgress()) CarryProgress = holdHand.GetTimeoutCompletionPercentage();
 
@@ -721,7 +720,7 @@ namespace Dosirak.Player
         {
             label = "";
             var fryer = target is FryerOil && !pouring;
-            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !(target is BurnerLever) && !(target is DishSpot) && !fryer) return null;
+            if (!(target is FridgeDoor) && !(target is ShopTerminal) && !(target is OrderMonitor) && !(target is PosButton) && !(target is GroupPhone) && !(target is ShopBlind) && !(target is BurnerLever) && !fryer) return null;
             if (string.IsNullOrEmpty(target.UseLabel)) return null;
             label = target.UseLabel;
             return target.Use;

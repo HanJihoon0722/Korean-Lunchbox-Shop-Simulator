@@ -7,7 +7,6 @@ using Dosirak.Orders;
 using Dosirak.Player;
 using Dosirak.Shop;
 using Dosirak.Texts;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -30,8 +29,8 @@ namespace Dosirak.Dishes
         [Header("할머니와 대화")]
         [Tooltip("아래에 대화 창을 띄우는 통화 화면.")]
         [SerializeField] private CallScreen talk;
-        [Tooltip("말을 걸면 카메라가 바라보는 할머니의 머리.")]
-        [SerializeField] private Transform bossHead;
+        [Tooltip("말을 걸면 고개를 들어 쳐다보는 할머니.")]
+        [SerializeField] private TalkLook boss;
         [Tooltip("말하는 동안의 시야각(도)과 다가가는 시간(초). 좁을수록 크게 보인다.")]
         [SerializeField] private float talkFov = 42f;
         [SerializeField] private float talkSeconds = 0.5f;
@@ -79,12 +78,11 @@ namespace Dosirak.Dishes
         [SerializeField] private ParticleSystem foamPrefab;
         [Tooltip("남은 때가 사라지고 빛줄기가 지나가는 시간, 그 뒤 접시를 바라보는 시간(초).")]
         [SerializeField] private float shineSeconds = 0.38f;
-        [SerializeField] private float admireSeconds = 0.75f;
+        [SerializeField] private float admireSeconds = 0.35f;
 
         [Header("화면")]
         [SerializeField] private GameObject washRoot;
         [SerializeField] private Button closeButton;
-        [SerializeField] private TMP_Text cleanText;
 
         [Header("소리")]
         [SerializeField] private SoundLoop scrubLoop;
@@ -171,8 +169,13 @@ namespace Dosirak.Dishes
                     new[] { new CallScreen.Line(true, Loc.Get("dish.noReply")) },
                 }),
             };
-            talk.Open(null, lines, null, null, _ => StartCoroutine(accept ? Begin(fov) : TurnBack(look, fov)), onStage: true, nameKey: "dish.bossName");
-            StartCoroutine(Turn(Quaternion.LookRotation(bossHead.position - cam.transform.position), talkFov));
+            boss.Begin(cam.transform);
+            talk.Open(null, lines, null, null, _ =>
+            {
+                boss.End();
+                StartCoroutine(accept ? Begin(fov) : TurnBack(look, fov));
+            }, onStage: true, nameKey: "dish.bossName");
+            StartCoroutine(Turn(Quaternion.LookRotation(boss.Head.position - cam.transform.position), talkFov));
         }
 
         private IEnumerator Turn(Quaternion to, float fov)
@@ -209,6 +212,7 @@ namespace Dosirak.Dishes
             controller.Teleport(entrance.position, entrance.eulerAngles.y);
             cam.fieldOfView = fov;
             foreach (var thing in onlyWorking) thing.SetActive(true);
+            AreaSound.Snap();
             yield return new WaitForSeconds(blackSeconds);
             StartCoroutine(Feed());
             yield return settlement.Fade(1f, 0f);
@@ -230,6 +234,7 @@ namespace Dosirak.Dishes
             // 컨트롤러가 바닥에서 떠 있는 높이는 Teleport가 다시 더한다.
             controller.Teleport(left.position - Vector3.up * controller.GetComponent<CharacterController>().skinWidth, left.rotation.eulerAngles.y);
             Clear();
+            AreaSound.Snap();
             yield return settlement.Fade(1f, 0f);
             controller.Frozen = false;
             Busy = false;
@@ -308,7 +313,6 @@ namespace Dosirak.Dishes
             var near = new Pose(holdPoint.InverseTransformPoint(place.position), Quaternion.Inverse(holdPoint.rotation) * place.rotation);
             yield return Glide(dish.transform, holdPoint, near, moveSeconds, scale);
             washRoot.SetActive(true);
-            cleanText.gameObject.SetActive(false);
             var sponge = Instantiate(spongePrefab, holdPoint);
             sponge.localScale = Vector3.one * scale;
             var foam = Instantiate(foamPrefab, holdPoint);
@@ -354,21 +358,13 @@ namespace Dosirak.Dishes
         private IEnumerator Sparkle(Dish dish)
         {
             cleanSound.Play(cam.transform.position);
-            cleanText.text = Loc.Get("dish.clean");
-            cleanText.gameObject.SetActive(true);
-            var rest = cleanText.transform.localScale;
             for (var t = 0f; t < shineSeconds + admireSeconds; t += Time.deltaTime)
             {
                 var k = Mathf.Clamp01(t / shineSeconds);
                 dish.Finish(1f - k);
                 dish.Shine(Mathf.Lerp(1.25f, -1.25f, k));
-                // 글자는 살짝 넘치게 커졌다가 제 크기로 돌아온다.
-                var pop = Mathf.Clamp01(t / 0.22f);
-                cleanText.transform.localScale = rest * (1f + 1.7f * (pop - 1f) * (pop - 1f) * (pop - 1f) + 0.7f * (pop - 1f) * (pop - 1f));
-                cleanText.alpha = Mathf.Clamp01((shineSeconds + admireSeconds - t) / 0.2f);
                 yield return null;
             }
-            cleanText.transform.localScale = rest;
             dish.Finish(0f);
             dish.Shine(2f);
         }

@@ -21,7 +21,6 @@ def tiles(a, px, x0, y0, x1, y1, joint, chip=0):  # 타일마다 색을 조금 �
     for i in range(nx):
         for j in range(ny):
             x, y = x0 + i * px, y0 + j * px; v = R.gauss(0, 7); d.rectangle([x, y, x + px, y + px], (255, 255, 240, int(v * 2)) if v > 0 else (30, 40, 30, int(-v * 2.4)))
-            if R.random() < chip: d.polygon([(x + R.uniform(0, px), y + R.uniform(0, px)) for _ in range(5)], (96, 88, 74, 255))
             if R.random() < chip * 1.5:
                 p = [(x + R.uniform(0, px), y)]; [p.append((p[-1][0] + R.uniform(-9, 9), y + px * k / 5)) for k in range(1, 6)]; d.line(p, (60, 62, 50, 200), 2)
             d.line([(x + 3, y + 3), (x + px - 3, y + 3)], (255, 255, 245, 46), 2)
@@ -58,10 +57,14 @@ def atlas():
     g = flat(320, 400, (150, 158, 140), .2); g = mix(g, (70, 72, 52), noise(320, 400, (5, 1), (20, .8)) * 1.3 + .1); im = Image.fromarray(np.clip(g, 0, 255).astype("uint8")); d = ImageDraw.Draw(im, "RGBA")  # 철망 유리
     for i in range(0, 760, 26): d.line([(i, 0), (i - 400, 400)], (40, 42, 36, 200), 2); d.line([(i - 400, 0), (i, 400)], (40, 42, 36, 200), 2)
     put("glass", 460, 920, im)
-    p = flat(300, 420, (200, 186, 146), .2); im = Image.fromarray(np.clip(p, 0, 255).astype("uint8")); d = ImageDraw.Draw(im, "RGBA"); f = lambda s: ImageFont.truetype(JUA, s)
-    d.rectangle([12, 12, 288, 408], outline=(130, 50, 40, 200), width=5); d.text((150, 90), "주방 수칙", (136, 46, 36, 225), f(52), "mm")
-    for i, t in enumerate(("접시는 깨끗이", "말없이 닦을 것", "뒤돌아보지 말 것")): d.text((150, 178 + i * 62), t, (64, 56, 44, 215), f(33), "mm")
-    a = np.asarray(im, np.float32); a = mix(a, (96, 74, 40), noise(300, 420, (3, 1), (11, .8)) * 1.3 + .08); put("poster", 800, 920, mix(a, (70, 44, 24), streaks(300, 420, 12, .2, .7) * .8))
+    w, h = 560, 784; p = flat(w, h, (196, 180, 138), .25); p = mix(p, (92, 68, 38), noise(w, h, (3, 1), (11, .8), (60, .4)) * 1.2 + .05); ink = Image.new("L", (w, h)); d = ImageDraw.Draw(ink); f = lambda s: ImageFont.truetype(ROOT + "ArtSource/Fonts/Dokdo-Regular.ttf", s)  # 피로 휘갈겨 쓴 듯한 수칙
+    d.text((280, 130), "주방 수칙", 255, f(176), "mm", stroke_width=3); rows = ("접시는 깨끗이", "말없이 닦을 것", "뒤돌아보지 말 것")
+    for i, t in enumerate(rows): d.text((280, 330 + i * 140), t, 255, f(104 if i < 2 else 90), "mm", stroke_width=2)
+    a_ = np.asarray(ink); drip = ImageDraw.Draw(ink)
+    for _ in range(26):  # 글씨 아래 끝에서 흘러내린 자국
+        x = R.randrange(60, 500); ys = np.nonzero(a_[:, x] > 200)[0]
+        if len(ys): y = int(R.choice(ys)); L = R.uniform(24, 110); e = R.uniform(2, 4.5); drip.line([(x, y), (x, y + L)], 235, int(e)); drip.ellipse([x - e, y + L - e, x + e, y + L + e * 1.6], fill=245)
+    m = np.asarray(ink.filter(ImageFilter.GaussianBlur(.8)), np.float32) / 255 * np.clip(1.15 - np.clip(noise(w, h, (50, 1), (160, .9)) - .22, 0, 1) * 2.2, 0, 1); p = mix(p, (104, 12, 10), m * .95); p = mix(p, (58, 40, 22), streaks(w, h, 14, .2, .6) * .45); put("poster", 1400, 1240, p)
     for i, (k, c, r) in enumerate((("black", (18, 18, 16), 0), ("rubber", (38, 36, 32), 0), ("pipe", (110, 100, 74), 0), ("wood", (92, 70, 48), 0), ("white", (190, 188, 172), 0), ("red", (140, 48, 36), 0), ("yellow", (206, 172, 66), 0), ("green", (70, 104, 66), 0), ("blue", (62, 86, 108), 0), ("brass", (134, 112, 66), 0), ("cloth", (128, 124, 106), 0), ("water", (38, 46, 38), 0))): put(k, 1120 + i % 6 * 150, 920 + i // 6 * 150, flat(140, 140, c, .35))
     m = Image.new("RGB", (256, 256), (16, 16, 14)); d = ImageDraw.Draw(m); [d.rectangle([20, 24 + i * 30, 236, 36 + i * 30], (64, 64, 56)) for i in range(7)]; put("grate", 1120, 1240, m)
     A.save(ENV + "T_Job_Atlas_BC.png"); json.dump(RECT, open(ROOT + "ArtSource/Blend/Environment/_job_atlas.json", "w"))
@@ -73,11 +76,11 @@ def plate():  # 지름 전체가 그림 한 장
 def dirt():  # 2x2칸. 고추장 양념, 카레, 짜장, 국물 자국. 알파가 때의 두께다
     n = 1024; out = np.zeros((n * 2, n * 2, 4), np.float32); X, Y = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); r = np.hypot(X, Y)
     for k, (c, c2, lim) in enumerate((((146, 44, 20), (96, 22, 12), .2), ((186, 128, 28), (122, 84, 22), .22), ((48, 30, 20), (28, 18, 14), .24), ((128, 100, 58), (76, 62, 34), .12))):
-        b = noise(n, n, (4, 1), (9, .8), (22, .45), (70, .3), (210, .2)); al = np.clip((b + lim) * 5, 0, 1); a = mix(np.ones((n, n, 3), np.float32) * c, c2, noise(n, n, (8, 1), (40, .8)) + .35)
-        ring = np.clip((.05 - abs(r - .58 - b * .12)) * 24, 0, 1) * .8; al = np.maximum(al, ring); im = Image.new("RGBA", (n, n)); d = ImageDraw.Draw(im)
-        for _ in range(70):  # 말라붙은 밥풀과 건더기
-            t, q = R.uniform(0, 6.3), R.uniform(0, .8); x, y = (1 + math.cos(t) * q) * n / 2, (1 + math.sin(t) * q) * n / 2; e = R.uniform(6, 17); g = R.choice(((222, 208, 168), (96, 120, 44), (168, 62, 28), (206, 178, 120))); d.ellipse([x - e, y - e * .6, x + e, y + e * .6], g + (255,))
-        q = np.asarray(im, np.float32); m = q[..., 3:] / 255; a = a * (1 - m) + q[..., :3] * m; al = np.maximum(al, m[..., 0]) * np.clip((.93 - r) * 22, 0, 1)
+        b = noise(n, n, (4, 1), (9, .8), (22, .45)); wx, wy = (noise(n, n, (3, 150), (8, 90), (24, 34)) for _ in range(2)); i0 = np.arange(n); u, v = i0[None] * .8 - i0[:, None] * .6 + n * .3 + wx, i0[None] * .6 + i0[:, None] * .8 - n * .2 + wy  # 돌리고 비틀어 격자처럼 곧게 잘린 가장자리를 없앤다
+        t_ = lambda q: (n - 1 - abs(q.astype(int) % (2 * n) - (n - 1))).clip(0, n - 1); b = b[t_(v), t_(u)] + noise(n, n, (70, .3), (210, .2)); al = np.clip((b + lim) * 5, 0, 1); a = mix(np.ones((n, n, 3), np.float32) * c, c2, noise(n, n, (8, 1), (40, .8)) + .35)
+        ring = np.clip((.05 - abs(r - .58 - b * .12)) * 24, 0, 1) * .8; al = np.maximum(al, ring)
+        g = noise(n, n, (34, 1), (80, .8), (180, .4)); m = np.clip((g - .5 + al * .12) * 9, 0, 1) * np.clip(al * 1.6, 0, 1); a = mix(a, [q * .5 for q in c2], m * .75)  # 말라붙어 뭉친 데. 얼룩 안에만 있고 모양이 고르지 않다
+        h = noise(n, n, (26, 1), (70, .8)); a = mix(a, [min(255, q * 1.35 + 18) for q in c], np.clip((h - .5) * 7, 0, 1) * .35); al = al * np.clip((.93 - r) * 22, 0, 1)
         y, x = k // 2 * n, k % 2 * n; out[y:y + n, x:x + n, :3] = a; out[y:y + n, x:x + n, 3] = al * 245
     save(out, "T_Job_Dirt_BC.png")
 def glass():  # 철망 유리 한 장과, 그 너머를 지나가는 사람 그림자

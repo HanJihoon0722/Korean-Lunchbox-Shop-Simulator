@@ -1,4 +1,4 @@
-# 설거지 알바의 소리(문지르기, 반짝, 빨려 들어감, 롤러, 물방울, 형광등, 달그락 등)를 직접 합성해 wav로 쓰는 스크립트
+# 설거지 알바의 소리(문지르기, 롤러, 물방울, 형광등, 달그락 등)를 직접 합성해 wav로 쓰는 스크립트. 다 닦은 소리와 반납 소리는 받은 파일이다
 import wave, sys
 import numpy as np
 SR = 44100; OUT = sys.argv[1] if len(sys.argv) > 1 else "C:/Unity_Projects/Korean-Lunchbox-Shop-Simulator/Assets/06. Audio/SFX/"; R = np.random.default_rng(7)
@@ -21,13 +21,6 @@ def save(name, x, peak=.8, fade=.01):
 s = 2.4; t = T(s); sw = np.abs(np.sin(2 * np.pi * 2.5 * t)); x = band(noise(s), 900, 4200) * (.25 + .75 * sw ** 1.5) + band(noise(s), 250, 900) * .5 * sw
 for _ in range(70): add(x, np.sin(2 * np.pi * R.uniform(900, 2600) * T(.012)) * np.hanning(len(T(.012))), R.uniform(0, s - .02), R.uniform(.05, .3))
 save("SFX_Dish_Scrub_Loop", x, .6, 0)
-# 깨끗: 반짝이는 높은 종소리 넷이 올라가고 빛줄기가 스친다
-x = np.zeros(int(SR * 1.5)); t = T(.38); sw = band(noise(.38), 2500, 9000) * np.sin(np.pi * t / .38) ** 2; add(x, sw, 0, .5)
-for i, f in enumerate((1568, 2093, 2637, 3136, 4186)): add(x, ring(1.1, [(f, 1, .28), (f * 2.01, .35, .16), (f * 3.02, .12, .08)], .003), .05 + i * .055, .7 - i * .05)
-save("SFX_Dish_Clean", room(x, .18), .7, .1)
-# 쏘옥: 바람이 빨려 들며 음이 올라가고 뽁 닫힌다
-t = T(.42); f = 260 + 1100 * (t / .42) ** 2.2; x = np.zeros(int(SR * .75)); env = np.minimum(1, t / .05) * np.minimum(1, (.42 - t) / .03); add(x, np.sin(2 * np.pi * np.cumsum(f) / SR) * env * .5 + band(noise(.42), 500, 5000) * env * (.3 + t / .42) * .6, 0)
-p = T(.11); add(x, np.sin(2 * np.pi * np.cumsum(620 * np.exp(-p / .03) + 130) / SR) * np.exp(-p / .035), .42, 1.3); save("SFX_Dish_Suck", x, .75)
 # 거절: 짧은 부저 두 번
 x = np.zeros(int(SR * .42))
 for k in (0, .18): t = T(.13); add(x, band(np.sign(np.sin(2 * np.pi * 185 * t)) + .5 * np.sign(np.sin(2 * np.pi * 247 * t)), 120, 2600) * np.minimum(1, np.minimum(t / .004, (.13 - t) / .01)), k)
@@ -53,7 +46,10 @@ s = 8; t = T(s); x = band(noise(s), 40, 180) * .8 + band(noise(s), 200, 700) * .
 x = np.zeros(int(SR * .7)); at = .0
 while at < .5: d = R.uniform(.02, .06); t = T(d); add(x, (np.sign(np.sin(2 * np.pi * 120 * t)) * .5 + band(noise(d), 2000, 8000)[:len(t)]) * np.hanning(len(t)), at, R.uniform(.4, 1)); add(x, ring(.03, [(3600, 1, .004)]), at, .8); at += R.uniform(.05, .13)
 save("SFX_Kitchen_Flicker", x, .4)
-# 문밖을 천천히 지나가는 발소리. 문에 막혀 먹먹하다
-x = np.zeros(int(SR * 3.3))
-for i in range(6): t = T(.2); b = np.sin(2 * np.pi * np.cumsum(95 * np.exp(-t / .05) + 45) / SR) * np.exp(-t / .05) + band(noise(.2), 200, 900) * np.exp(-t / .04) * .3; k = .1 + i * .52 + R.uniform(-.02, .02); add(x, b, k, 1 - abs(i - 2.5) * .15); add(x, band(noise(.16), 300, 1100) * np.hanning(len(T(.16))), k + .14, .1)
-save("SFX_Kitchen_Steps", room(x, .3, .9), .6, .2)
+# 문밖 복도를 지나가는 발소리. 뒤꿈치와 앞꿈치가 따로 닿고, 가까워졌다가 멀어지며 그만큼 밝아졌다 먹먹해진다. 심장 소리로 들리지 않게 낮은 울림은 뺀다
+x = np.zeros(int(SR * 6.6)); at = .15
+while at < 6.1:
+    near = np.exp(-((at - 3.2) / 1.5) ** 2); top = 600 + 1700 * near; g = .12 + .88 * near; t = T(.16)
+    heel = band(noise(.16), 190, top) * np.exp(-t / .016) * np.minimum(1, t / .002); toe = band(noise(.16), 260, top * 1.3) * np.exp(-t / .03) * np.minimum(1, t / .008); scuff = band(noise(.22), 700, top * 1.8) * np.hanning(len(T(.22)))
+    add(x, heel, at, g); add(x, toe, at + R.uniform(.085, .11), g * .5); add(x, scuff, at + .1, g * .1); at += R.uniform(.56, .66)
+save("SFX_Kitchen_Steps", room(x, .3, .8), .6, .4)
