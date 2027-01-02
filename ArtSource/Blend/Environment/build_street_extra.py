@@ -37,6 +37,19 @@ def pin(mat):  # 볼링장 간판으로 세운 큰 볼링핀. 핀 3.2m를 2.3m �
             s = len(P); P.extend([(r * math.cos(e * 6.28319 / m + .785), r * math.sin(e * 6.28319 / m + .785), z) for r, z in ((r0, a), (r1, b)) for e in range(m)])
             for e in range(m): q = (e + 1) % m; F.append((s + e, s + q, s + m + q, s + m + e)); x = lambda i: .945 + .05 * i / m; U.append([(x(e), a / 3), (x(e + 1), a / 3), (x(e + 1), b / 3 + .03), (x(e), b / 3 + .03)])
     add([(.09, .2), (.09, z0 + .02)], 16, 0); add([(.24, .2), (.24, .225), (.09, .225)], 20, 0); add([(.2, z0 - .03), (.22, z0 - .03), (.22, z0 + .01)], 20, 0); add([(.5, 0), (.5, .18), (.46, .2), (0.001, .2)], 4, 0); ob = smooth("SM_Env_BowlingPin", P, F, U, mat); ob.data.set_sharp_from_angle(angle=math.radians(50)); return ob
+def powerbox(mat):  # 길가 배전함. 앞(-y)에 문 두 짝, 뒤(+y)에 통풍구와 전단지
+    M = S.Mesh(); q = lambda x, y, w, h: [((x + 1) / 1024, 1 - (y + h - 1) / 1024), ((x + w - 1) / 1024, 1 - (y + h - 1) / 1024), ((x + w - 1) / 1024, 1 - (y + 1) / 1024), ((x + 1) / 1024, 1 - (y + 1) / 1024)]
+    W, D, z0, z1 = .6, .26, .1, 1.35; side, top, conc, iron, plain = q(0, 540, 231, 484), q(240, 540, 504, 231), q(240, 780, 504, 230), q(770, 790, 120, 120), q(8, 128, 10, 300); B = lambda *a: M.box(*a[:6], a[6], a[7] if len(a) > 7 else "", 0)
+    B(-W - .06, W + .06, -D - .07, D + .07, -.02, z0 - .02, conc, "d"); B(-W - .01, W + .01, -D - .01, D + .01, z0 - .02, z0 + .02, iron, "d"); B(-W, W, -D, D, z0, z1, side, "fbtd"); M.face(-W, W, z0, z1, -D, plain, 0); M.quad([(W, D, z0), (-W, D, z0), (-W, D, z1), (W, D, z1)], q(508, 0, 504, 533), 0)
+    for s in (0, 1): a, b = (-W + .006, -.005) if not s else (.005, W - .006); M.face(a, b, z0 + .03, z1 - .01, -D - .014, q(s * 252, 0, 252, 533), 0); [M.quad(p, plain, 0) for p in ([(a, -D, z0 + .03), (a, -D - .014, z0 + .03), (a, -D - .014, z1 - .01), (a, -D, z1 - .01)], [(b, -D - .014, z0 + .03), (b, -D, z0 + .03), (b, -D, z1 - .01), (b, -D - .014, z1 - .01)])]
+    for s in (-1, 1):
+        for z in (.32, .72, 1.12): x = s * (W - .004); B(x - .014, x + .014, -D - .024, -D - .004, z - .05, z + .05, iron, "b")  # 경첩
+    B(.03, .062, -D - .022, -D - .014, .66, .84, iron, "b"); B(.036, .056, -D - .043, -D - .022, .685, .7, iron, "fb"); B(.036, .056, -D - .043, -D - .022, .8, .815, iron, "fb"); B(.0345, .0575, -D - .056, -D - .042, .683, .817, iron); B(-.05, .03, -D - .024, -D - .014, .6, .625, iron, "b"); B(-.03, .012, -D - .034, -D - .014, .545, .605, iron, "b")  # 손잡이와 자물쇠
+    e = .035; x, y = W + e, D + e; P = [(-x, -y), (x, -y), (x, y), (-x, y)]  # 가운데가 살짝 솟은 지붕
+    for i in range(4): a, b = P[i], P[(i + 1) % 4]; M.quad([(*a, z1 - .005), (*b, z1 - .005), (*b, z1 + .03), (*a, z1 + .03)], q(244, 744, 490, 14), 0)
+    r = W - .12; M.quad([(-x, -y, z1 + .03), (x, -y, z1 + .03), (r, 0, z1 + .07), (-r, 0, z1 + .07)], top, 0); M.quad([(x, y, z1 + .03), (-x, y, z1 + .03), (-r, 0, z1 + .07), (r, 0, z1 + .07)], top, 0); M.quad([(x, -y, z1 + .03), (x, y, z1 + .03), (r, 0, z1 + .07)], top, 0); M.quad([(-x, y, z1 + .03), (-x, -y, z1 + .03), (-r, 0, z1 + .07)], top, 0); M.quad([(-x, y, z1 - .005), (x, y, z1 - .005), (x, -y, z1 - .005), (-x, -y, z1 - .005)], iron, 0)
+    for z in (1.0, .4): B(W, W + .02, D - .17, D - .09, z - .012, z + .012, iron, "l")  # 옆의 전선관
+    M.tube(W + .045, D - .13, 0, 1.12, .024, .024, 10, iron, 0); B(W, W + .075, D - .165, D - .095, 1.1, 1.17, iron, "l"); return M.build("SM_Env_PowerBox", [mat], bpy.context.scene)
 def manhole(mat):  # 콘크리트 판에 박힌 둥근 맨홀. 도로 위 1cm
     s, z = .45, .01; P = [(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)]; e = .02; P += [(a + math.copysign(e, a), b + math.copysign(e, b), -.004) for a, b, _ in P[:4]]; F = [(0, 1, 2, 3)] + [(4 + i, 4 + (i + 1) % 4, (i + 1) % 4, i) for i in range(4)]; u = [(0, 0), (1, 0), (1, 1), (0, 1)]
     ob = smooth("SM_Env_Manhole", P, F, [u] + [[(.01, .01), (.99, .01), (.99, .02), (.01, .02)]] * 4, mat); ob.data.shade_flat(); return ob
@@ -69,7 +82,7 @@ def export(ob):
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.name = "거리 덧붙임"; tr = S.material("M_Env_Trash", "T_Env_Trash_BC.png", "T_Env_Trash_N.png")
     obs = [bag("SM_Env_TrashBagA", 0, .86, .215, 3, tr), bag("SM_Env_TrashBagB", 0, .62, .25, 8, tr, fat=1.08), bag("SM_Env_TrashBagC", 0, .78, .23, 5, tr, lie=1.38), bag("SM_Env_TrashBlueA", 1, .74, .24, 4, tr, lie=1.3), bag("SM_Env_TrashBlueB", 1, .52, .21, 11, tr, lie=.35, fat=1.1), bag("SM_Env_TrashBlueC", 1, .56, .18, 14, tr, lie=1.45),
-           manhole(S.material("M_Env_Manhole", "T_Env_Manhole_BC.png", "T_Env_Manhole_N.png")), pin(S.material("M_Env_BowlingPin", "T_Env_Pin_BC.png"))] + plants(S.material("M_Env_Shrub", "T_Env_Shrub_BC.png", alpha=True))
+           manhole(S.material("M_Env_Manhole", "T_Env_Manhole_BC.png", "T_Env_Manhole_N.png")), pin(S.material("M_Env_BowlingPin", "T_Env_Pin_BC.png")), powerbox(S.material("M_Env_PowerBox", "T_Env_PowerBox_BC.png", "T_Env_PowerBox_N.png"))] + plants(S.material("M_Env_Shrub", "T_Env_Shrub_BC.png", alpha=True))
     for o in obs: export(o); print("NEW", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), [round(d, 2) for d in o.dimensions], "min z %.3f" % min(v.co.z for v in o.data.vertices))
-    for i, o in enumerate(obs[:8]): o.location = (i * 1.2, -4, 0)
+    for i, o in enumerate(obs[:9]): o.location = (i * 1.2, -4, 0)
     bpy.ops.wm.save_as_mainfile(filepath=HERE + "SM_Env_StreetExtra.blend")

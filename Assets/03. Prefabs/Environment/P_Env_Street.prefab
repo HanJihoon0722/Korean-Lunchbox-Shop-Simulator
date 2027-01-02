@@ -44,59 +44,6 @@ Transform:
   - {fileID: 7851920783816927677}
   m_Father: {fileID: 4216765350791674140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &307244167270724593
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3584943220713235532}
-  - component: {fileID: 1347304064093034676}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 1"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3584943220713235532
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 307244167270724593}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.177253, y: 0.37747762, z: 12.503314}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1347304064093034676
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 307244167270724593}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.66087514, y: 0.7830918, z: 0.5807381}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &356137224096734252
 GameObject:
   m_ObjectHideFlags: 0
@@ -262,59 +209,6 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.39999962, y: 3, z: 0.39999962}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &451180021771503672
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4009972662912072623}
-  - component: {fileID: 3673787603546051699}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 19"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4009972662912072623
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 451180021771503672}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.345627, y: 0.4011684, z: 12.563951}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &3673787603546051699
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 451180021771503672}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.6893444, y: 0.78885263, z: 0.63813233}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &505566324719794464
 GameObject:
@@ -607,6 +501,59 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &785899356797276173
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 406561446213347843}
+  - component: {fileID: 9138478368427707911}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 2"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &406561446213347843
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785899356797276173}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 13.931138, y: 0.25666657, z: 12.498732}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &9138478368427707911
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785899356797276173}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6181625, y: 0.57445186, z: 0.5049184}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &843718993370015807
 GameObject:
   m_ObjectHideFlags: 0
@@ -849,59 +796,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.39999962, y: 3, z: 0.40000057}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &1521620480884209709
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6072436653389408882}
-  - component: {fileID: 8376573821569257912}
-  m_Layer: 2
-  m_Name: "\uD654\uB2E8 1"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6072436653389408882
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1521620480884209709}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.35, y: 0.3, z: 12.6}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &8376573821569257912
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1521620480884209709}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.9, y: 0.6, z: 0.8}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1552567976474827837
 GameObject:
   m_ObjectHideFlags: 0
@@ -1007,59 +901,6 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.5, y: 6, z: 11.5}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &1763899747232609605
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1101657584327400017}
-  - component: {fileID: 4381734705724182526}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 33"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1101657584327400017
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1763899747232609605}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.84963, y: 0.276796, z: 8.41212}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &4381734705724182526
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1763899747232609605}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.71873003, y: 0.5714525, z: 0.74204975}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1814886004061160367
 GameObject:
@@ -1273,59 +1114,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5999994, y: 1.56, z: 0.6499996}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &1965081452627230592
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3919725256502566743}
-  - component: {fileID: 6628147625060695077}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 34"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3919725256502566743
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1965081452627230592}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.435026, y: 0.17022389, z: 9.260678}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &6628147625060695077
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1965081452627230592}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.64928466, y: 0.32324696, z: 0.8075485}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2189600808306372516
 GameObject:
   m_ObjectHideFlags: 0
@@ -1485,6 +1273,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5, y: 6, z: 5.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &2270290000822788907
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1524822710314347065}
+  m_Layer: 0
+  m_Name: "\uBC30\uC804\uD568"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1524822710314347065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2270290000822788907}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5884629382482260047}
+  m_Father: {fileID: 4216765350791674140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2292415111466548787
 GameObject:
   m_ObjectHideFlags: 0
@@ -1786,6 +1606,7 @@ Transform:
   - {fileID: 1125938519267376434}
   - {fileID: 4863590177644159439}
   - {fileID: 753565740745555412}
+  - {fileID: 1524822710314347065}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2568722099807601656
@@ -1840,6 +1661,165 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1.6000004, y: 0.9, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &2808712947934241191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 144925117613385590}
+  - component: {fileID: 1766793573046966218}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 16"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &144925117613385590
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2808712947934241191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.1459594, y: 0.18814051, z: 0.15720835}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1766793573046966218
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2808712947934241191}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6531573, y: 0.31959003, z: 0.77929765}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &2831233949750487500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3135828986245467118}
+  - component: {fileID: 3653451985438055850}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 27"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3135828986245467118
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2831233949750487500}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.675155, y: 0.16814052, z: 12.531708}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3653451985438055850
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2831233949750487500}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.77929753, y: 0.31959003, z: 0.6531572}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &2924196625474280069
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5561098965974961502}
+  - component: {fileID: 2705118676259765084}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 26"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5561098965974961502
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2924196625474280069}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.623531, y: 0.40481675, z: 12.707222}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2705118676259765084
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2924196625474280069}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.4961067, y: 0.7153885, z: 0.49384117}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3044828754332896966
 GameObject:
@@ -1938,6 +1918,112 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &3427430589715538037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2693068953631316203}
+  - component: {fileID: 5370021500573952503}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 7"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2693068953631316203
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3427430589715538037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.001488, y: 0.3904827, z: 20.747454}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5370021500573952503
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3427430589715538037}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.65532357, y: 0.7836103, z: 0.57099885}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &3563296185111924037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3806813038401828662}
+  - component: {fileID: 3126874047767797933}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 14"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3806813038401828662
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3563296185111924037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.6473475, y: 0.4016414, z: 12.642596}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3126874047767797933
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3563296185111924037}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.62714475, y: 0.78293586, z: 0.571476}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3993939228314881980
 GameObject:
   m_ObjectHideFlags: 0
@@ -1969,24 +2055,19 @@ Transform:
   m_Children:
   - {fileID: 7973250418462230877}
   - {fileID: 6384717420811025714}
-  - {fileID: 2002622946785229340}
   - {fileID: 4264386909266117849}
   - {fileID: 4456031434010453403}
   - {fileID: 178480809265234851}
   - {fileID: 2744031129881561743}
-  - {fileID: 5216121935555514489}
-  - {fileID: 1123935093925371109}
   - {fileID: 3128134831994239382}
   - {fileID: 5272994361506923814}
   - {fileID: 2772443485937587049}
   - {fileID: 6125803975542910604}
-  - {fileID: 5185024588568659128}
   - {fileID: 6894996705088379570}
   - {fileID: 3962663185676264269}
   - {fileID: 4902170951819527756}
   - {fileID: 1675598067695565613}
   - {fileID: 1527065513831180553}
-  - {fileID: 3144452136064878065}
   - {fileID: 3952905528009184182}
   - {fileID: 8011823271090664879}
   - {fileID: 5539092525353401712}
@@ -1999,8 +2080,6 @@ Transform:
   - {fileID: 1059036787938700230}
   - {fileID: 2308821243348287587}
   - {fileID: 7951672299385769814}
-  - {fileID: 4046194580563027954}
-  - {fileID: 5208526906031385029}
   m_Father: {fileID: 4216765350791674140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4017054641965677067
@@ -2247,6 +2326,59 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.2, y: 6, z: 0.8946209}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &4246972933151140494
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1720284217198588991}
+  - component: {fileID: 3901984021699401179}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 15"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1720284217198588991
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4246972933151140494}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 17.338737, y: 0.40010586, z: 12.567085}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3901984021699401179
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4246972933151140494}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6222149, y: 0.77305716, z: 0.5667235}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4445067193235620093
 GameObject:
@@ -2557,59 +2689,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2, y: 6, z: 3.1000001}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &4859892873109351991
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4195509384427351877}
-  - component: {fileID: 2546331495449768522}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 2"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4195509384427351877
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4859892873109351991}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.927651, y: 0.2561143, z: 12.49323}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2546331495449768522
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4859892873109351991}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.74805254, y: 0.5864957, z: 0.73071885}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4892948933504091346
 GameObject:
   m_ObjectHideFlags: 0
@@ -2856,6 +2935,59 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5, y: 0.8, z: 0.42000008}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &5042530301177167433
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1530922319491018455}
+  - component: {fileID: 1676485498927159994}
+  m_Layer: 2
+  m_Name: "\uC4F0\uB808\uAE30 17"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1530922319491018455
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5042530301177167433}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.238286, y: 0.42313275, z: 1.2948266}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4290691329414476298}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1676485498927159994
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5042530301177167433}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5270262, y: 0.7590027, z: 0.4573301}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5070703116119741195
 GameObject:
   m_ObjectHideFlags: 0
@@ -2888,59 +3020,6 @@ Transform:
   - {fileID: 287895385414212021}
   m_Father: {fileID: 4216765350791674140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5132843682103978921
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6152554216385063768}
-  - component: {fileID: 5469408383662825476}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 32"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6152554216385063768
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5132843682103978921}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.400149, y: 0.16814052, z: 8.915718}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &5469408383662825476
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5132843682103978921}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.74981296, y: 0.31959003, z: 0.60511065}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5208406124011845930
 GameObject:
   m_ObjectHideFlags: 0
@@ -3186,59 +3265,6 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 2.25, y: 6, z: 1.3999996}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &5837129074711171203
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3754934033667634737}
-  - component: {fileID: 3727458913968177502}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 10"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3754934033667634737
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5837129074711171203}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.032939, y: 0.38905007, z: 20.940826}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &3727458913968177502
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5837129074711171203}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.7045236, y: 0.79721576, z: 0.6236667}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5933266923015152688
 GameObject:
@@ -3742,59 +3768,6 @@ MonoBehaviour:
   carGap: 6.5
   interval: {x: 6, y: 16}
   cornerDistance: 4.5
---- !u!1 &7276710669868725567
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2275804573707500734}
-  - component: {fileID: 4502869838396918463}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 20"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2275804573707500734
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7276710669868725567}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.025195, y: 0.25154185, z: 20.651201}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &4502869838396918463
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7276710669868725567}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.60845864, y: 0.4843537, z: 0.5843542}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7297769850142606152
 GameObject:
   m_ObjectHideFlags: 0
@@ -4630,7 +4603,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.3000002, y: 1.35, z: 0.6499996}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &8395432172039817355
+--- !u!1 &8315465781556672280
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4638,37 +4611,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4129010220971582381}
-  - component: {fileID: 440741805841465742}
+  - component: {fileID: 5941108783195332766}
+  - component: {fileID: 4767603558645555271}
   m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 18"
+  m_Name: "\uD654\uB2E8 1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4129010220971582381
+--- !u!4 &5941108783195332766
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8395432172039817355}
+  m_GameObject: {fileID: 8315465781556672280}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.6420317, y: 0.4024464, z: 12.6375}
+  m_LocalPosition: {x: 15.35, y: 0.3, z: 12.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4290691329414476298}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &440741805841465742
+--- !u!65 &4767603558645555271
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8395432172039817355}
+  m_GameObject: {fileID: 8315465781556672280}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -4681,9 +4654,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.6750612, y: 0.77595234, z: 0.6191955}
+  m_Size: {x: 1.9, y: 0.6, z: 0.8}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &8509857381727238850
+--- !u!1 &8375109611611379864
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4691,37 +4664,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4790755895574456344}
-  - component: {fileID: 9170690652439081935}
+  - component: {fileID: 494154965249734934}
+  - component: {fileID: 4127175105354002124}
   m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 21"
+  m_Name: "\uD654\uB2E8 2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4790755895574456344
+--- !u!4 &494154965249734934
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8509857381727238850}
+  m_GameObject: {fileID: 8375109611611379864}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.1459594, y: 0.18814051, z: 0.15720835}
+  m_LocalPosition: {x: -16.05, y: 0.3, z: 12.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4290691329414476298}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &9170690652439081935
+--- !u!65 &4127175105354002124
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8509857381727238850}
+  m_GameObject: {fileID: 8375109611611379864}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -4734,7 +4707,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.6531573, y: 0.31959003, z: 0.77929765}
+  m_Size: {x: 3.3, y: 0.6, z: 0.8}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &8533411699760842355
 GameObject:
@@ -4863,20 +4836,17 @@ Transform:
   - {fileID: 5622199111018170742}
   - {fileID: 1939334667039809932}
   - {fileID: 4499491212079945640}
-  - {fileID: 6072436653389408882}
-  - {fileID: 3584943220713235532}
-  - {fileID: 4195509384427351877}
-  - {fileID: 7232590054005805814}
-  - {fileID: 3754934033667634737}
-  - {fileID: 4129010220971582381}
-  - {fileID: 4009972662912072623}
-  - {fileID: 2275804573707500734}
-  - {fileID: 4790755895574456344}
-  - {fileID: 8604951202910492334}
-  - {fileID: 8339781510872917064}
-  - {fileID: 6152554216385063768}
-  - {fileID: 1101657584327400017}
-  - {fileID: 3919725256502566743}
+  - {fileID: 5941108783195332766}
+  - {fileID: 494154965249734934}
+  - {fileID: 452930744121449462}
+  - {fileID: 406561446213347843}
+  - {fileID: 2693068953631316203}
+  - {fileID: 3806813038401828662}
+  - {fileID: 1720284217198588991}
+  - {fileID: 144925117613385590}
+  - {fileID: 1530922319491018455}
+  - {fileID: 5561098965974961502}
+  - {fileID: 3135828986245467118}
   m_Father: {fileID: 4216765350791674140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8585412891490368174
@@ -4911,7 +4881,7 @@ Transform:
   - {fileID: 1547341119590481863}
   m_Father: {fileID: 4216765350791674140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8685054846942033534
+--- !u!1 &8722518532215707386
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4919,37 +4889,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8604951202910492334}
-  - component: {fileID: 7770184224699975200}
+  - component: {fileID: 452930744121449462}
+  - component: {fileID: 3658081543336656940}
   m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 22"
+  m_Name: "\uC4F0\uB808\uAE30 1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8604951202910492334
+--- !u!4 &452930744121449462
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8685054846942033534}
+  m_GameObject: {fileID: 8722518532215707386}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.2379417, y: 0.4231689, z: 1.2952684}
+  m_LocalPosition: {x: 13.176581, y: 0.3776354, z: 12.5041895}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4290691329414476298}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &7770184224699975200
+--- !u!65 &3658081543336656940
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8685054846942033534}
+  m_GameObject: {fileID: 8722518532215707386}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -4962,60 +4932,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49831942, y: 0.75598544, z: 0.42866686}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &8696695385176985214
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8339781510872917064}
-  - component: {fileID: 7300047511564774241}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 31"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8339781510872917064
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8696695385176985214}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.272984, y: 0.4010779, z: 8.4500265}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &7300047511564774241
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8696695385176985214}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.63375425, y: 0.77567655, z: 0.6790018}
+  m_Size: {x: 0.62140137, y: 0.78470653, z: 0.53966135}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &8739946645520059570
 GameObject:
@@ -5146,59 +5063,6 @@ Transform:
   - {fileID: 8115382757075077996}
   m_Father: {fileID: 3045075248891741824}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8892506520881818047
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7232590054005805814}
-  - component: {fileID: 3486156098586712994}
-  m_Layer: 2
-  m_Name: "\uC4F0\uB808\uAE30 3"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7232590054005805814
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8892506520881818047}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.867082, y: 0.3780915, z: 12.459594}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4290691329414476298}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &3486156098586712994
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8892506520881818047}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.6735309, y: 0.79537696, z: 0.5722786}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &8934013775889363905
 GameObject:
   m_ObjectHideFlags: 0
@@ -5963,19 +5827,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.49878204
+      value: 0.08453216
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.06607793
+      value: 0.066996574
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.8639158
+      value: -0.99397606
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.02235338
+      value: 0.019427441
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6015,80 +5879,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
   m_PrefabInstance: {fileID: 428033437694682184}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &582016026862500622
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 22.2
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.02
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.5735765
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.81915206
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBlueA
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 4afb0705239257b479a01266712c2821, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4afb0705239257b479a01266712c2821, type: 3}
---- !u!4 &1123935093925371109 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
-  m_PrefabInstance: {fileID: 582016026862500622}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &664506506042231853
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6099,31 +5889,31 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -37.35
+      value: -39.87
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.02
+      value: -0.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.35
+      value: 20.74
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.000000043669786
+      value: -0.00000004368476
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0000000019066642
+      value: 0.0348995
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99904823
+      value: 0.99939084
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.04361939
+      value: 0.0000000015255056
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6815,19 +6605,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.30014497
+      value: 0.17223124
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.06104259
+      value: -0.05456985
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9519381
+      value: 0.983163
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0008531783
+      value: 0.0273689
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6889,19 +6679,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9374036
+      value: -0.9869057
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.04649624
+      value: -0.016187701
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.341187
+      value: -0.14543462
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.05200064
+      value: -0.06785224
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -8058,80 +7848,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1dc510dcec9ccb14ba01be67ac7ca055, type: 3}
   m_PrefabInstance: {fileID: 1993931313393456746}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &2035635315700440567
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -13.94
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.04
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 12.48
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.9802739
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.0021910914
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.1728488
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.09582071
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBagA
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
---- !u!4 &2002622946785229340 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-  m_PrefabInstance: {fileID: 2035635315700440567}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2048636065136752289
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8768,19 +8484,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9622502
+      value: -0.9957464
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0457969
+      value: 0.02753694
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.25783417
+      value: 0.029883327
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.07415369
+      value: 0.08269125
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -9448,7 +9164,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.3
+      value: 10.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -9456,23 +9172,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.5
+      value: 12.7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9379399
+      value: 0.087155804
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.061018378
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.3413822
+      value: 0.9961947
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0019190817
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -9844,80 +9560,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 24fa2410c6a85814284f93e9d10d86c0, type: 3}
   m_PrefabInstance: {fileID: 3125431370749726335}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &3182338441788580378
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 11.07
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.01
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 20.66
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.49969548
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.030223852
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.8654978
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.017449751
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBlueB
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
---- !u!4 &3144452136064878065 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 78fabd70e66b1b64e98c0e5880efe938, type: 3}
-  m_PrefabInstance: {fileID: 3182338441788580378}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3234683439029919357
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9928,7 +9570,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.1
+      value: 10.059999
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -9936,23 +9578,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.92
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.4213155
+      value: 0.1791078
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.06322435
+      value: 0.078448094
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.9035139
+      value: -0.98069596
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.046459787
+      value: -0.0013143754
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -10433,7 +10075,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -35.52
+      value: -35.64
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -10441,23 +10083,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.9
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9943366
+      value: -0.99677134
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.0067096357
+      value: -0.008828353
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.08699325
+      value: -0.05215346
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.06067871
+      value: -0.06040683
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -11481,19 +11123,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.60644495
+      value: -0.19838625
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.050983354
+      value: -0.07682062
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7903344
+      value: 0.9762412
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.07068821
+      value: -0.041166943
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -11960,154 +11602,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 05defbb9ec8fc5941ac2ef6001c7afb5, type: 3}
   m_PrefabInstance: {fileID: 4552810517282797515}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &4588114645003042841
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 16.85
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.02
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 8.45
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.2584644
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.013545547
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.96460205
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.050552662
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBagB
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
---- !u!4 &4046194580563027954 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-  m_PrefabInstance: {fileID: 4588114645003042841}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &4647241034113246035
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -22.58
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.03
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 20.9
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.13002956
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.08696313
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.98767215
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.0057912236
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBagA
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
---- !u!4 &5185024588568659128 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
-  m_PrefabInstance: {fileID: 4647241034113246035}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4690993283514540847
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12478,7 +11972,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -26.85
+      value: -32.06
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12486,23 +11980,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.55
+      value: 12.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.08707283
+      value: 0.13040201
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.003801682
+      value: -0.04324622
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9952466
+      value: 0.9905012
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.043453407
+      value: 0.0056934753
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -12552,7 +12046,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -42.6
+      value: -42.64
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12560,23 +12054,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.92
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.7631294
+      value: -0.99449176
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.04184099
+      value: -0.022058532
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.6403417
+      value: 0.058224853
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.076455586
+      value: -0.08431815
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -13671,7 +13165,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -37
+      value: -33.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalPosition.y
@@ -13679,11 +13173,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.6
+      value: 12.52
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.64278764
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalRotation.x
@@ -13691,7 +13185,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.76604444
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
       propertyPath: m_LocalRotation.z
@@ -13847,19 +13341,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.08694347
+      value: -0.18024449
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.063131265
+      value: -0.065647416
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.993768
+      value: 0.98114526
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.029671684
+      value: 0.023587786
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -14031,7 +13525,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 19.95
+      value: 20.039999
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -14039,23 +13533,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.9
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.64034164
+      value: -0.068603076
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.047851454
+      value: 0.08155723
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7631294
+      value: 0.9938297
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.07284479
+      value: 0.030733416
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -14389,154 +13883,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6638718014009236044, guid: 5078fe4e3d43aba4e815cb50de79029e, type: 3}
   m_PrefabInstance: {fileID: 5724411474560058901}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &5747401117322300974
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 17.3
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.02
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 8.9
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.9848078
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.17364825
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBagC
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
---- !u!4 &5208526906031385029 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: adfb76479ff9eee4f8443d71d58e80dd, type: 3}
-  m_PrefabInstance: {fileID: 5747401117322300974}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &5758373562139654034
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 753565740745555412}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 21.07
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.04
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 12.5
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.3817513
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.06843033
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.921629
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.013537247
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8010700602028b545af099be8f1b2bfb, type: 2}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_Name
-      value: SM_Env_TrashBagB
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_Layer
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 20
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
---- !u!4 &5216121935555514489 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
-  m_PrefabInstance: {fileID: 5758373562139654034}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5906744217198574899
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14641,7 +13987,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -17.44
+      value: -17.36
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -14649,23 +13995,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.9
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.8639158
+      value: -0.99667835
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.046048485
+      value: -0.0107864
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.49878216
+      value: 0.04202826
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.052397557
+      value: 0.0689175
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -15089,6 +14435,80 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: de76fe1c4dc760e44ae0bbf952e97f4c, type: 3}
   m_PrefabInstance: {fileID: 6168633787259537518}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6206204668932200356
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1524822710314347065}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -14.3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 20.925
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f1bf9a3da216ec04d88b2fe96ab548e8, type: 2}
+    - target: {fileID: 919132149155446097, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_Name
+      value: SM_Env_PowerBox
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 20
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+--- !u!4 &5884629382482260047 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa6e33d82f2729d419c91f2a6c4c05e1, type: 3}
+  m_PrefabInstance: {fileID: 6206204668932200356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6262636436676344986
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15185,7 +14605,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -36.45
+      value: -36.36
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -15193,23 +14613,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.92
+      value: 20.73
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.76251775
+      value: -0.16118395
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.046012808
+      value: 0.089700356
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.6398284
+      value: 0.98225933
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.08407872
+      value: 0.03376768
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -16350,19 +15770,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.8644101
+      value: -0.99807894
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.019562928
+      value: 0.011338452
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.49906734
+      value: 0.0105624795
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.057829205
+      value: -0.059986368
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ff4f3642d15435b4082a400e6c677a0e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -16646,7 +16066,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -27.25
+      value: -32.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -16654,23 +16074,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.4
+      value: 12.68
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.49931484
+      value: -0.086943455
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.01204055
+      value: -0.06975111
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.86483854
+      value: 0.993768
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0509321
+      value: 0.00086510973
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -17502,19 +16922,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.7061378
+      value: -0.73035145
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.037007116
+      value: -0.035693042
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.70613766
+      value: 0.68106365
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.03700712
+      value: -0.038276106
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -17576,19 +16996,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.17298745
+      value: -0.10456346
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.08656067
+      value: 0.08564763
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.98106027
+      value: 0.99069184
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.010167379
+      value: -0.016143372
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 05bf33e93f7731f44a17e23a8b836e02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -17720,7 +17140,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.75
+      value: 10.02
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalPosition.y
@@ -17728,11 +17148,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.85
+      value: 12.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.7660445
+      value: -0.6087614
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalRotation.x
@@ -17740,7 +17160,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.64278764
+      value: 0.7933533
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4afb0705239257b479a01266712c2821, type: 3}
       propertyPath: m_LocalRotation.z
@@ -18828,19 +18248,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -26.95
+      value: -20.32
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.02
+      value: -0.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9.1
+      value: 20.74
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.8191521
+      value: -0.17364821
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalRotation.x
@@ -18848,7 +18268,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.57357645
+      value: 0.9848078
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 39391bfe5b82500499cb676d5397497b, type: 3}
       propertyPath: m_LocalRotation.z

@@ -117,7 +117,7 @@ def shop(M, s, key, rng):
     if ex in (1, 5):  # 앞에 내놓은 매대
         q, e = free[0], min(free[1], free[0] + 1.7); cx, cy = kind % 4 * 512, 1024 + kind // 4 * 341; M.box(q, e, -1.05, -.35, 0, .42, BROWN, "dtb"); M.quad([(q, -1.05, .42), (e, -1.05, .42), (e, -.35, .74), (q, -.35, .74)], px(cx + 20, cy + 226, cx + 340, cy + 288)); M.quad([(e, -1.05, .42), (e, -.35, .42), (e, -.35, .74)], swatch(BROWN)); M.quad([(q, -.35, .42), (q, -1.05, .42), (q, -.35, .74)], swatch(BROWN))
     if ex == 2: STAND.append(key)
-    if ex == 2 and len(STAND) % 2: standee(M, "st%d" % rng.choice([1, 3] if kind == 7 else [0, 2, 4] if any(k in s["nm"] for k in ("마트", "상회", "건어물")) else [7, 7] if kind == 6 else [5, 6]), free[0] + .3, -1.0)
+    if ex == 2 and len(STAND) % 2: standee(M, "st%d" % rng.choice([1, 3] if kind == 7 else [0, 2, 4] if any(k in s["nm"] for k in ("마트", "상회", "건어물")) else [7, 7] if kind == 6 else [5, 6]), free[0] + .3, -.55 if key.startswith("OwnB") else -1.0)  # OwnB 앞은 자전거 거치대 뒤로 행인이 지나가 건물에 붙인다
     if ex == 3:
         for q in (free[0], free[0] + .55): h = rng.uniform(.35, .75); fx.pot(M, q + .2, -.35, .19, .36, rng.choice([DARKC, RED, STONE])); fx.plant(M, q + .2, -.35, .3, .26, h + .08)
     if ex == 4:  # 파라솔과 상자
@@ -436,8 +436,7 @@ def bike(M, x, y, dx, dy, c):  # 앞이 dx, dy 쪽이다
     M.box(.17, .43, -.07, .07, .82, .88, FAN); M.box(.8, .86, -.27, .27, .95, .98, ALU); M.box(.95, 1.25, -.17, .17, .72, .95, STONE); M.at()
 def fill(mats, scene):  # 길 건너 인도와 골목 입구를 채우는 물건. 좌표는 유니티 (x, z)다
     M = Mesh(); bench(M, 7.7, 20.75); planter(M, 11.35, 20.7, .5, CONC); planter(M, 16.4, 20.7, 1.3); planter(M, 5.95, 20.85, .4, CONC)
-    M.box(-14.9, -13.7, 20.65, 21.2, .08, 1.35, ACW, "d"); M.box(-14.95, -13.65, 20.6, 21.25, 0, .08, CONC, "d"); M.box(-14.31, -14.29, 20.63, 20.65, .1, 1.33, DARKC, "b"); M.at(-13.7, 21.2, -1, 0)
-    for x, k in ((.12, "st0"), (.75, "st3")): M.face(x, x + .36, .55, 1.15, -.012, rect(k), SIGN)  # 배전함에 붙은 전단지
+    # 거치대 앞 배전함(-14.3, 20.93)은 build_street_extra.py의 powerbox다
     M.at(15.72, 21.12, -1, 0); gear.transformer(M); M.at(); gear.vending(M, 1.55, 23.05)  # 지상 변압기는 문이 보도 쪽을 본다
     L = math.hypot(6, 10); c, s = 6 / L, 10 / L; M.at(11.0, 23.7, c, s)  # 골목 왼쪽 벽
     for q in (.45, .85): fx.lpg(M, q, -.25)
@@ -490,6 +489,7 @@ def beds():  # 화단 자리(x0, x1, y0, y1, 길가 연석이 있는 쪽). 가�
     o = [(a, b, 12.2, 13.0, "B") for a, b in ((-43.6, -41.1), (-38.9, -34.2), (-30.2, -22.9), (-21.2, -18.0), (14.4, 16.3), (17.7, 20.6))] + [(a, b, 20.4, 21.0, "F") for a, b in ((-42, -40.1), (-39, -37), (-35, -33.1), (-25.8, -24), (-22, -20.6), (-19.4, -18), (18.2, 19.5), (21.3, 22.3))]
     for a, b in ((-15, -9.6), (-8, -2.4), (-.8, 5.6), (26.5, 32), (33.4, 39)): o += [(-47.8, -47.2, a, b, "L"), (25.2, 25.8, a, b, "R")]
     for a, b in ((-16, -9), (-7.4, -.6), (1, 8), (23, 30), (31.6, 38.6), (40.2, 48)): o += [(-56, -55.2, a, b, "R"), (33.2, 34, a, b, "L")]
+    o += [(-17.7, -14.4, 12.2, 13.0, "B"), (-16.2, -15.1, 20.4, 21.0, "F")]  # 자전거 거치대 앞
     return o
 def hole(p):
     if len(p) > 3: return p[:4]
