@@ -41,13 +41,13 @@ namespace Dosirak.Dishes
         [Tooltip("걸음 수와 한 걸음 거리(m).")]
         [SerializeField] private int stomps = 11;
         [SerializeField] private float stompStride = 0.95f;
-        [Tooltip("걸음 사이(초). 다가올 때는 첫 값에서 둘째 값으로 점점 빨라지고, 돌아갈 때는 첫 값이다.")]
-        [SerializeField] private Vector2 stompGap = new Vector2(0.46f, 0.33f);
+        [Tooltip("걸음 사이(초). 처음부터 끝까지 똑같다.")]
+        [SerializeField] private float stompSeconds = 0.45f;
         [Tooltip("문 앞에 멈춰 서서 똑똑똑 하기까지(초).")]
         [SerializeField] private float knockDelay = 1.3f;
         [Tooltip("내리치기 전에 쉬는 시간들(초). 개수가 내리치는 횟수이고, 첫 값은 똑똑똑이 시작된 때부터 잰다.")]
         [SerializeField] private float[] poundGaps = { 2.1f, 0.34f, 0.25f, 0.42f, 0.27f };
-        [Tooltip("걸음과 내리치는 간격이 그때그때 달라지는 정도(0.15면 위아래 15%).")]
+        [Tooltip("내리치는 간격이 그때그때 달라지는 정도(0.15면 위아래 15%).")]
         [SerializeField, Range(0f, 0.5f)] private float unevenness = 0.15f;
         [Tooltip("다 두들기고 말없이 서 있는 시간(초).")]
         [SerializeField] private float stareSeconds = 1.3f;
@@ -71,6 +71,7 @@ namespace Dosirak.Dishes
         private float doorHit;
         private float stepHit;
         private float stepSide = 1f;
+        private float nextStep;
 
         private void Awake()
         {
@@ -110,7 +111,8 @@ namespace Dosirak.Dishes
         {
             StopCoroutine(events);
             var way = Random.value < 0.5f ? 1f : -1f;
-            for (var i = stomps - 1; i >= 0; i--) yield return Stomp(way * i, Mathf.Lerp(stompGap.y, stompGap.x, i / (stomps - 1f)));
+            nextStep = Time.time;
+            for (var i = stomps - 1; i >= 0; i--) yield return Stomp(way * i);
             yield return new WaitForSeconds(knockDelay);
             knockSound.Play(outside.position);
             foreach (var gap in poundGaps)
@@ -120,17 +122,19 @@ namespace Dosirak.Dishes
                 doorHit = 1f;
             }
             yield return new WaitForSeconds(stareSeconds);
-            for (var i = 1; i <= stomps; i++) yield return Stomp(way * i, stompGap.x);
+            nextStep = Time.time;
+            for (var i = 1; i <= stomps; i++) yield return Stomp(way * i);
             events = StartCoroutine(Events());
         }
 
-        // 발소리는 한 걸음마다 그 사람이 있는 복도 자리에서 난다.
-        private IEnumerator Stomp(float steps, float gap)
+        // 발소리는 한 걸음마다 그 사람이 있는 복도 자리에서 난다. 프레임마다 조금씩 늦는 것이 쌓이지 않게 다음 걸음의 시각을 정해 두고 기다린다.
+        private IEnumerator Stomp(float steps)
         {
             stepSide = -stepSide;
             stompSounds[stepSide > 0f ? 0 : 1].Play(outside.position + outside.right * (steps * stompStride));
             stepHit = 1f - Mathf.Abs(steps) / stomps;
-            yield return new WaitForSeconds(Uneven(gap));
+            nextStep += stompSeconds;
+            while (Time.time < nextStep) yield return null;
         }
 
         private float Uneven(float seconds) => seconds * Random.Range(1f - unevenness, 1f + unevenness);

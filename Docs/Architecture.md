@@ -534,7 +534,7 @@ GDD 10장 "첫 10분"의 구조다. 튜토리얼 씬에만 있다. 새 인터페
   - 접시(`Dish`)는 `Item`이 아니다. 밖으로 가지고 나갈 수 없고 내려놓지도 않아서, 플레이어의 든 자리(`HoldPoint`)에 바로 붙인다. 그 아래의 것은 `PlayerInteractor`가 HeldItem 층으로 옮겨 주므로 벽에 잘리지 않는다. 저장하지 않는다.
   - 때는 `Dosirak/Dish` 셰이더가 `_DirtMask`(접시마다 128x128)만큼 그린다. `Dish.Wipe`가 스펀지가 지나간 길을 따라 마스크를 깎고, 때 그림(`T_Job_Dirt_BC`, 읽기 켬)의 알파로 무게를 줘 닦은 비율을 잰다. `_Shine`은 다 닦였을 때 지나가는 빛줄기다.
   - 깨짐. `DishJob`이 접시를 처음 닦기 시작할 때 세어(`DishesStarted`, `SaveData.dishesStarted`에 저장) 깨질지와 얼마나 닦았을 때 깨질지(`Dish.BreakAt`)를 정한다. 깨지면 접시를 감추고 `DishShards`(모델 `SM_Job_Shards`, 접시와 같은 UV라 때가 이어진다)를 흩뿌린 뒤 `KitchenMood.Scold`를 부른다. 그동안 `Scolding`이 참이라 문으로 나갈 수 없다.
-  - `KitchenMood.Scold`는 발소리를 한 걸음씩 복도 자리에서 내 다가오게 하고, 문 앞에서 `knockDelay`만큼 쉰 뒤 `knockSound`(똑똑똑) 한 번, `poundGaps` 간격으로 `poundSound`를 낸다. 간격은 `unevenness`만큼 그때그때 달라진다. 문짝(`SM_Job_Door`)은 경첩을 축으로 따로 돌고 유리는 문짝의 자식이다. 걸음마다의 화면 떨림은 `PlayerController`가 카메라 자리를 잡은 뒤 `LateUpdate`에서 얹는다.
+  - `KitchenMood.Scold`는 발소리를 한 걸음씩 복도 자리에서 내 다가오게 하고, 문 앞에서 `knockDelay`만큼 쉰 뒤 `knockSound`(똑똑똑) 한 번, `poundGaps` 간격으로 `poundSound`를 낸다. 내리치는 간격은 `unevenness`만큼 그때그때 달라지고, 걸음 간격은 `stompSeconds`로 늘 같다. 문짝(`SM_Job_Door`)은 경첩을 축으로 따로 돌고 유리는 문짝의 자식이다. 걸음마다의 화면 떨림은 `PlayerController`가 카메라 자리를 잡은 뒤 `LateUpdate`에서 얹는다.
   - `KitchenMood`가 형광등을 깜빡이고, `eventSeconds`마다 달그락 소리를 낸다. 방 안 환경광은 `DaylightCycle`보다 나중에 덮어써 낮에도 어둡다. 방 소리는 `AreaSound`이고, 거리 소리(`야외 소리`)의 `duckedBy`에 들어 있다. 검은 화면에서 옮긴 직후 `AreaSound.Snap`을 불러 거리 소리가 새지 않게 한다.
   - 방 모델은 `build_job.py`, 그림은 `_job_textures.py`, 소리는 `ArtSource/Scripts/job_sounds.py`가 만든다(다 닦은 소리와 반납 소리는 받은 파일).
 - 앉은 자세는 휴머노이드 근육 값으로 만든 `AN_Den_Sit`, `AN_Den_Play`이고 손님 프리팹을 그대로 쓴다. 신발 재질만 양말 색(`M_Den_Sock1`~`4`)으로 바꾼다.
