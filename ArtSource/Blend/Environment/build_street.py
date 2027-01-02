@@ -485,10 +485,50 @@ def curb(M, path, top, bot, ends=(0, 0), w=.2, r=.03, mat=3):  # 연석. path는
         s += math.dist(path[i], path[i + 1])
     for i, e in ((0, ends[0]), (len(path) - 1, ends[1])):
         if e: q = [at(i, w - e, top)] + [at(i, c[0], c[1]) for c in P[1:]]; M.quad(q if i == 0 else q[::-1], [(.1 + math.dist(c[:2], q[0][:2]) / 4, .5 + c[2] / .5) for c in (q if i == 0 else q[::-1])], mat)
-def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록, 3 연석. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
-    M = Mesh(); M.tail = (3,); L, R = L0, R0; RD, OW, OP = -0.15, -0.015, 0.0
+PITS = [(x, 21.05, -1) for x in (-43, -36, -23, -17, 9.7, 20.4)] + [(x, 12.35, 1) for x in (-40, -31, -22, -13.5, 13.5, 21.5)] + [(-32.3, 40.2, 0), (-29.8, 40.8, 0), (4.3, 35.2, 0), (4.8, 48, 0)]  # 가로수 자리. 끝 값은 길가 연석이 있는 쪽(+1은 +y, 0은 공터라 없음)
+def beds():  # 화단 자리(x0, x1, y0, y1, 길가 연석이 있는 쪽). 가로수, 기둥, 신호등, 횡단보도, 가게 앞, 배달 스쿠터가 오르내리는 곳은 비운다
+    o = [(a, b, 12.2, 13.0, "B") for a, b in ((-43.6, -41.1), (-38.9, -34.2), (-30.2, -22.9), (-21.2, -18.0), (14.4, 16.3), (17.7, 20.6))] + [(a, b, 20.4, 21.0, "F") for a, b in ((-42, -40.1), (-39, -37), (-35, -33.1), (-25.8, -24), (-22, -20.6), (-19.4, -18), (18.2, 19.5), (21.3, 22.3))]
+    for a, b in ((-15, -9.6), (-8, -2.4), (-.8, 5.6), (26.5, 32), (33.4, 39)): o += [(-47.8, -47.2, a, b, "L"), (25.2, 25.8, a, b, "R")]
+    for a, b in ((-16, -9), (-7.4, -.6), (1, 8), (23, 30), (31.6, 38.6), (40.2, 48)): o += [(-56, -55.2, a, b, "R"), (33.2, 34, a, b, "L")]
+    return o
+def hole(p):
+    if len(p) > 3: return p[:4]
+    x, y, s = p; a, b = (y - .6, y + .6) if not s else sorted((y + s * .65, y - s * .55)); return x - .6, x + .6, a, b
+def pit(M, p, top, seed, w=.08, up=.01, c=.012):  # 나무 밑 흙. 나무 방향과 상관없이 길에 맞춰 반듯하다. 길가 연석을 한 면으로 쓰고 나머지 세 면에 얇은 경계석을 두른다
+    from mathutils import noise, Vector as V
+    x0, x1, y0, y1 = hole(p); tree = len(p) == 3; cx, cy = p[:2]; bot = top - .09; z = top + up; g = random.Random(seed)
+    F, B, L, R = (p[2] < 0, p[2] > 0, 0, 0) if tree else [q in p[4] for q in "FBLR"]  # 길가 연석이 있는 쪽. 앞(-y), 뒤(+y), 왼쪽, 오른쪽
+    def stone(a, b, n, e0, e1):  # a에서 b까지 안쪽 아랫선. n은 바깥쪽이고 가는 방향의 왼쪽이다
+        L = math.dist(a, b); d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); k = g.randrange(4); P = [(0, bot), (0, z - c), (c, z), (w - c, z), (w, z - c), (w, top - .02)]; v = [0]
+        for q, r in zip(P, P[1:]): v.append(v[-1] + math.dist(q, r))
+        at = lambda t, q: (a[0] + d[0] * t + n[0] * q[0], a[1] + d[1] * t + n[1] * q[0], q[1]); U = lambda t: (k + .04 + (.92 * t / 1.2 if L < 1.25 else t)) / 4
+        for i in range(len(P) - 1):
+            q = [at(0, P[i]), at(L, P[i]), at(L, P[i + 1]), at(0, P[i + 1])]; u = [(U(0), v[i] * 2), (U(L), v[i] * 2), (U(L), v[i + 1] * 2), (U(0), v[i + 1] * 2)]; M.quad(q, u, 3)
+        for t, e in ((0, e0), (L, e1)):
+            if e: q = [at(t, r) for r in P]; u = [(U(0) + r[0] / 4, r[1] * 2) for r in P]; M.quad(q if t else q[::-1], u if t else u[::-1], 3)
+    a, b = y0 + (0 if F else w), y1 - (0 if B else w); l, r = x0 + (0 if L else w), x1 - (0 if R else w)
+    if not L: stone((l, y0), (l, y1), (-1, 0), 1, 1)
+    if not R: stone((r, y1), (r, y0), (1, 0), 1, 1)
+    if not F: stone((r, a), (l, a), (0, -1), R, L)
+    if not B: stone((l, b), (r, b), (0, 1), L, R)
+    for on, x, q in ((L, x0, 0), (R, x1, 1)):
+        if on: e = [(x, a, bot), (x, b, bot), (x, b, top), (x, a, top)]; u = [(.02, 0), (.02 + (b - a) / 4, 0), (.02 + (b - a) / 4, .18), (.02, .18)]; M.quad(e[::-1] if q else e, u[::-1] if q else u, 3)
+    for on, y, q in ((F, y0, 1), (B, y1, -1)):  # 길가 연석의 안쪽 면
+        if on: e = [(l, y, bot), (r, y, bot), (r, y, top), (l, y, top)]; k = .02 + (r - l) / 4.75; u = [(.02, 0), (k, 0), (k, .18), (.02, .18)]; M.quad(e[::-1] if q > 0 else e, u[::-1] if q > 0 else u, 3)
+    O = V((g.random() * 50, g.random() * 50, 0)); n, m = (12, 12) if tree else [max(3, round(q / .25)) for q in (r - l, b - a)]  # 흙은 가운데가 살짝 솟고 가장자리가 경계석보다 낮다
+    hz = lambda x, y: top - .032 + (.034 * math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / .1) if tree else .05 * min(1, (x - l) / .25, (r - x) / .25, (y - a) / .25, (b - y) / .25)) + .011 * noise.noise(V((x * 5, y * 5, 0)) + O) + .005 * noise.noise(V((x * 14, y * 14, 3)) + O)
+    nr = lambda x, y: tuple(V((hz(x - .02, y) - hz(x + .02, y), hz(x, y - .02) - hz(x, y + .02), .04)).normalized())
+    X, Y = [l + (r - l) * i / n for i in range(n + 1)], [a + (b - a) * i / m for i in range(m + 1)]
+    for i in range(n):
+        for j in range(m): q = [(X[i], Y[j]), (X[i + 1], Y[j]), (X[i + 1], Y[j + 1]), (X[i], Y[j + 1])]; M.quad([(u, v, hz(u, v)) for u, v in q], [(u - x0 + O.x, v - y0 + O.y) for u, v in q], 4, [nr(u, v) for u, v in q])
+def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록, 3 연석, 4 흙. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
+    M = Mesh(); M.tail = (3, 4); L, R = L0, R0; RD, OW, OP = -0.15, -0.015, 0.0
     def flat(x0, x1, y0, y1, z, mat, tile=4.0):
-        if x1 > x0 and y1 > y0: M.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(a / tile, b / tile) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], mat)
+        H = [h for h in map(hole, PITS + beds()) if z > RD and h[0] < x1 - .001 and h[1] > x0 + .001 and h[2] < y1 - .001 and h[3] > y0 + .001]  # 가로수 자리는 비운다. 나눈 칸의 꼭짓점이 어긋나면 실금이 보여 격자로 나눈다
+        cut = lambda a, b, q: [v for v in sorted({a, b, *q}) if a <= v <= b]; X, Y = cut(x0, x1, [v for h in H for v in h[:2]]), cut(y0, y1, [v for h in H for v in h[2:]])
+        for x0, x1 in zip(X, X[1:]):
+            for y0, y1 in zip(Y, Y[1:]):
+                if x1 - x0 > .001 and y1 - y0 > .001 and not any(h[0] < (x0 + x1) / 2 < h[1] and h[2] < (y0 + y1) / 2 < h[3] for h in H): M.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(a / tile, b / tile) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], mat)
     def line(x0, x1, y0, y1, sw): M.flat(x0, x1, y0, y1, -.143, swatch(sw))
     cuts = [(-32.5, -26.4), (-13.0, -1.0), (11.4, 15.2)]  # 차가 드나드는 자리
     flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); curb(M, [(L - 2.8, -20), (L - 2.8, 13.0), (R + 2.8, 13.0), (R + 2.8, -20)], OW, RD)  # 가게 옆 골목 바닥은 build_alley.py가 만든다
@@ -498,6 +538,7 @@ def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록, 3 연석. 
         if b > a: M.quad([(a, 20.2, RD), (b, 20.2, RD), (b, 20.75, OP), (a, 20.75, OP)], [(a / 4, 0), (b / 4, 0), (b / 4, .14), (a / 4, .14)], 0); flat(a, b, 20.75, 23.75, OP, 0)
         x = b
     flat(-37, -24, 23.75, 72, OP, 0); flat(-19, 4, 23.75, 72, OP, 0); flat(4, 25.8, 23.75, 72, OP - .004, 0)
+    for a, b in ((23.75, 34.6), (35.8, 72)): M.quad([(4, a, OP - .02), (4, b, OP - .02), (4, b, OP), (4, a, OP)], [(a / 4, 0), (b / 4, 0), (b / 4, .005), (a / 4, .005)], 0)  # 두 바닥의 4mm 턱 사이로 밖이 비치지 않게 막는다. 가로수 자리는 비운다
     X0, X1 = 2.2, 5.6  # 가게 앞 횡단보도
     for a, b in ((L, X0 - 1.4), (X1 + 1.4, R)): line(max(a, L + 3), min(b, R - 3), 16.63, 16.77, YEL); line(max(a, L + .7), min(b, R - .7), 13.5, 13.6, YEL); line(max(a, L + .7), min(b, R - .7), 19.8, 19.9, YEL)
     for k in range(8): line(X0, X1, 13.75 + k * .78, 14.15 + k * .78, WHITE)
@@ -506,7 +547,8 @@ def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록, 3 연석. 
         X = lambda a, b: (min(e + s * a, e + s * b), max(e + s * a, e + s * b)); flat(*X(3, 10), -20, 72, RD, 0); flat(*X(10.2, 13.55), -20, 72, OP, 2, 2); flat(*X(0, 2.8), -20, 8.1, OW, 2, 2); flat(*X(0, 2.8), 23.75, 72, OP + .004, 2, 2)
         curb(M, [(e + s * 10.2, -20), (e + s * 10.2, 72)] if s > 0 else [(e + s * 10.2, 72), (e + s * 10.2, -20)], OP, RD); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
         for k in range(8): line(*X(-.6, 2.4), 13.75 + k * .78, 14.15 + k * .78, WHITE)
-    for x, y in ((-20, 15.2), (9, 18.6), (-9, 14.4)): M.quad([(x + .38 * math.cos(q * math.pi / 5), y + .38 * math.sin(q * math.pi / 5), -.142) for q in range(10)], swatch(DARKC) * 3)  # 맨홀
+    for x, y in ((-20, 15.2),): M.quad([(x + .38 * math.cos(q * math.pi / 5), y + .38 * math.sin(q * math.pi / 5), -.142) for q in range(10)], swatch(DARKC) * 3)  # 멀리 있는 맨홀. 가게 앞 두 개(-9, 14.4와 9, 18.6)는 build_street_extra.py의 네모난 판이다
+    for i, p in enumerate(PITS + beds()): x, _, y, _ = hole(p); pit(M, p, OW if y < 14 and L - 3 < x < R + 3 else OP + .004 if y > 23 and abs(x + 11) > 34 and L - 3 < x < R + 3 else OP, i)
     return M.build("SM_Env_StreetGround", mats, scene)
 
 def material(name, img, normal=None, alpha=False, tint=None):
@@ -526,5 +568,5 @@ def main():
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
     out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
-    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png"), material("M_Env_Curb", "T_Env_Curb_BC.png")], sc)]
+    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png"), material("M_Env_Curb", "T_Env_Curb_BC.png"), material("M_Env_Soil", "T_Env_Soil_BC.png", "T_Env_Soil_N.png")], sc)]
     return sc, out

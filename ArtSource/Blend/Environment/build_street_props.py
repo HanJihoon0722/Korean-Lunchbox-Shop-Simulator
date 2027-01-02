@@ -36,10 +36,9 @@ def limb(M, ctrl, rad, n, steps, seed, foot=0, mat=2):  # 둥글고 매끈한 �
     for i in range(len(R) - 1):
         for q in range(n): e = (q + 1) % n; M.quad([tuple(R[i][q]), tuple(R[i][e]), tuple(R[i + 1][e]), tuple(R[i + 1][q])], [(q * m / n, L[i] / S), ((q + 1) * m / n, L[i] / S), ((q + 1) * m / n, L[i + 1] / S), (q * m / n, L[i + 1] / S)], mat, [tuple(v) for v in (D[i][q], D[i][e], D[i + 1][e], D[i + 1][q])])
 
-def tree(name, seed, atlas, leaf, bark, sc):
+def tree(name, seed, atlas, leaf, bark, sc):  # 밑의 흙과 경계석은 나무와 같이 돌지 않게 build_street.py의 pit이 도로 모델에 만든다
     M, rng = Mesh(), random.Random(seed); bend = [rng.uniform(-.12, .12) for _ in range(4)]
-    M.box(-.6, .6, -.6, .6, -.05, .02, CURB, "d"); M.box(-.5, .5, -.5, .5, 0, .03, BROWN, "d")
-    trunk = [(0, 0, 0), (bend[0], bend[1], 1.6), (bend[0] + bend[2], bend[1] + bend[3], 3.4), (bend[0], bend[1], 5.2)]; limb(M, [(0, 0, -.02)] + trunk[1:], [.165, .13, .105, .045], 14, 4, seed, .5)
+    trunk = [(0, 0, 0), (bend[0], bend[1], 1.6), (bend[0] + bend[2], bend[1] + bend[3], 3.4), (bend[0], bend[1], 5.2)]; limb(M, [(0, 0, -.06)] + trunk[1:], [.165, .13, .105, .045], 14, 4, seed, .5)
     for k in range(5):
         a = k * 1.26 + rng.random(); z = 3.1 + k * .25; limb(M, [(bend[0], bend[1], z - .12), (.28 * math.cos(a) + bend[0] * .6, .28 * math.sin(a) + bend[1] * .6, z + .2), (.74 * math.cos(a), .74 * math.sin(a), z + .8), (1.3 * math.cos(a), 1.3 * math.sin(a), z + 1.6)], [.078, .06, .043, .018], 8, 3, seed * 10 + k)
     C = (0, 0, 5.6); cards = []

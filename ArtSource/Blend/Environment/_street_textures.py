@@ -119,13 +119,7 @@ shade(br, soft(1024, 9, 222, 255)).save(OUT + "T_Env_Brick_BC.png")
 # 아스팔트 4 x 4m
 a = Image.new("RGB", (1024, 1024)); a.putdata([(v, v, v + 2) for v in (random.randint(78, 112) for _ in range(1024 * 1024))])
 shade(a.filter(ImageFilter.GaussianBlur(0.8)), soft(1024, 7, 214, 255)).save(OUT + "T_Env_Asphalt_BC.png")
-# 보도블록 2 x 2m (20 x 10cm)
-p = Image.new("RGB", (512, 512), (112, 106, 100)); d = ImageDraw.Draw(p)
-for r in range(20):
-    for c in range(-1, 10):
-        x = c * 51.2 + (25.6 if r % 2 else 0); v = random.uniform(0.88, 1.06); base = (160, 148, 138) if (r // 2 + c) % 5 else (150, 124, 112); col = tuple(int(q * v) for q in base)
-        for o in (0, -512, 512): d.rectangle((x + 1 + o, r * 25.6 + 1, x + 49.5 + o, r * 25.6 + 24), fill=col)
-shade(p, soft(512, 6, 226, 255)).save(OUT + "T_Env_Paver_BC.png")
+# 보도블록은 _street_extra_textures.py가 그린다
 
 # 간판 세트 B, C, D. 칸 배치와 가게 종류는 A와 같고 이름, 색, 진열한 물건만 다르다. 건물마다 재질을 바꿔 끼워 같은 이름이 반복되지 않게 한다
 KIND = {0: 2, 1: 7, 2: 6, 3: 5, 4: 5, 6: 3, 7: 2, 8: 1, 9: 4, 10: 0, 12: 6, 15: 3, 16: 2, 17: 7, 18: 7, 19: 0, 21: 5, 22: 0}
