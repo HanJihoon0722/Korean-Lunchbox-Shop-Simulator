@@ -291,7 +291,7 @@ def biglot(mats, scene):  # x -16~2, y 23.7~54
     for k in range(8): stripe(M, -3.2, 33.7 + k * 2.6, 1.7, 33.7 + k * 2.6, .1, "WHITE")
     for k in range(6): stripe(M, -16, 36.7 + k * 2.6, -11.2, 36.7 + k * 2.6, .1, "WHITE")
     for x, y in ((-12.2, 26.8), (-11.6, 27.9), (-2.1, 32.6)): cone(M, x, y)
-    M.box(-.9, 1.2, 22.4, 23.6, 0, .12, CONC, "d"); M.box(-.8, 1.1, 22.45, 23.55, .12, 2.3, ACW, "d"); M.box(-.95, 1.25, 22.25, 23.7, 2.3, 2.42, ALU); M.at(0, 22.45); M.face(-.7, .25, .25, 2.1, -.01, window(3)); frame(M, -.7, .25, .25, 2.1, -.008, FRAME, [.5]); board(M, "shoe2", .42, .92, .45, 1.95, -.05, .04); board(M, "shoe", -.7, 1.0, 2.44, 2.94, -.1, .1); M.at()  # 구두 수선 부스
+    # 구두 수선 부스(0.15, 23.0)는 build_street_extra.py의 booth다
     M.tube(-13.0, 25.2, 0, 7, .07, .05, 8, swatch(FRAME)); M.box(-13.05, -12.95, 25.2, 26.4, 6.9, 7, FRAME); M.box(-13.2, -12.8, 26.0, 26.8, 6.82, 6.92, FRAME); return M.build("SM_Env_BigLot", mats, scene)
 
 def smalllot(mats, scene):  # x -34~-25, y 23.7~38. 오른쪽으로 뒷길이 이어진다
