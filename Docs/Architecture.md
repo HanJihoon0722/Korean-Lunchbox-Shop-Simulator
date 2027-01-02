@@ -634,7 +634,7 @@ GDD의 지원 언어 4개(한국어, 영어, 중국어, 일본어)를 Unity Loca
 - 밥솥은 밥을 짓는 동안 자식 "밥 짓는 소리"의 `SoundLoop`(`SD_Cooker_Loop`)를 켜고, 다 되면 `SD_Cooker_Done`을 `doneInterval`(1.3초) 간격으로 `doneRings`(3)번 낸다. 쌀 붓는 소리(`SFX_Rice_Pour_1~2`)는 받은 파일의 고른 부분에서 0.5초씩 떼어 빠른 페이드 인과 아웃을 넣은 것이다.
 - 냉장고 소음은 냉장고 프리팹의 자식 "소음"에 붙은 `SoundLoop`(`SD_Fridge_Loop`, `startAmount` 1)가 늘 낸다. 들리는 거리를 2.5m로 짧게 두어 조금만 멀어져도 들리지 않는다.
 - 포장 손님이 처음 카운터에 서서 주문하는 순간 `CustomerFlowData.arriveSound`(`SD_Customer_Arrive`)가 한 번 난다. 전화 단체 손님도 난다. 배달 기사는 내지 않고, 뒷줄에서 앞 자리로 옮겨 설 때도 다시 나지 않는다. 클립은 사용자가 준 파일에서 문소리를 빼고 벨만 남긴 것이다.
-- 간판 이름을 처음 걸어 불이 깜빡일 때 `ShopSign.lightSound`(`SD_Sign_Neon`)가 난다. 사용자가 준 네온 소리에서 지직거리는 때가 `flicker`와 맞는 1.25초를 잘랐다. 높낮이를 바꾸면 어긋나므로 `pitch`는 1로 둔다. 저장을 불러올 때는 깜빡임과 소리 없이 켜진 채로 둔다(`SetName`의 `lightUp`).
+- 간판 이름을 처음 걸어 불이 깜빡일 때 `ShopSign.lightSound`(`SD_Sign_Neon`)가 난다. 사용자가 잘라 준 네온 소리(1.55초)를 그대로 쓰고, 지직거리는 동안 불이 켜지게 `flicker`를 맞췄다. 소리를 바꾸면 `flicker`도 다시 맞춘다. 높낮이를 바꾸면 어긋나므로 `pitch`는 1로 둔다. 저장을 불러올 때는 깜빡임과 소리 없이 켜진 채로 둔다(`SetName`의 `lightUp`).
 - 블라인드는 올릴 때와 내릴 때 같은 소리 `SD_Blind`(`SFX_Blind`)를 쓴다. `ShopBlind.Use`가 클릭한 한 장에서만 내서 3장이 겹쳐 울리지 않는다. 날을 건너뛰거나 튜토리얼을 건너뛰어 움직일 때는 나지 않는다.
 - 양수 팬에서 고기가 익는 동안 나는 소리는 `SD_Grill_Loop`(`SFX_Grill_Loop`)다. 사용자가 준 파일을 끝과 처음 1초를 겹쳐 이음매 없이 반복되게 만들었다.
 - 한 파일을 높낮이만 바꿔 함께 쓰는 것: `SFX_Tap`(들기, 음식), `SFX_Place_Plastic`(플라스틱 놓기, 뚜껑 닫기), `SFX_Place_Box`(종이 상자, 쌀 포대, 가구 놓기), `SFX_Bag_Rustle_1~3`(비닐봉투, 재료 팩).

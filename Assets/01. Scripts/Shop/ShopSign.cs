@@ -17,8 +17,8 @@ namespace Dosirak.Shop
         [SerializeField] private TMP_Text letters;
         [Tooltip("이름을 고치는 동안 카메라가 서는 자리. 앞 방향으로 간판을 바라본다.")]
         [SerializeField] private Transform viewPoint;
-        [Tooltip("이름을 처음 적었을 때 불이 켜지고 꺼지는 시간(초). 꺼짐부터 번갈아 적는다.")]
-        [SerializeField] private float[] flicker = { 0.15f, 0.07f, 0.12f, 0.05f, 0.2f };
+        [Tooltip("이름을 처음 적었을 때 불이 켜지고 꺼지는 시간(초). 꺼짐부터 번갈아 적는다. lightSound가 지직거리는 동안 켜지게 맞췄다.")]
+        [SerializeField] private float[] flicker = { 0.16f, 0.11f, 0.16f, 0.25f, 0.23f, 0.14f, 0.19f, 0.15f, 0.07f };
         [Tooltip("깜빡이며 켜질 때 나는 네온 소리.")]
         [SerializeField] private SoundData lightSound;
 
@@ -52,11 +52,14 @@ namespace Dosirak.Shop
         {
             if (lightSound != null) lightSound.Play(transform.position);
             var on = false;
+            // 프레임마다 생기는 오차가 쌓여 소리와 어긋나지 않게 시작한 때부터 잰다.
+            var until = Time.time;
             foreach (var seconds in flicker)
             {
                 letters.enabled = on;
                 on = !on;
-                yield return new WaitForSeconds(seconds);
+                until += seconds;
+                while (Time.time < until) yield return null;
             }
             letters.enabled = true;
         }
