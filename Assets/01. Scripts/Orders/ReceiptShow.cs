@@ -61,7 +61,7 @@ namespace Dosirak.Orders
         // 정산 창이 켜진 다음에 부른다. story는 그날 배달한 스토리 단체이고 없으면 null이다.
         public void Play(int profit, StoryOrderData story, int missing)
         {
-            shopName.text = sign != null && sign.Named ? sign.ShopName : Loc.Get("settle.noName");
+            shopName.text = sign != null && sign.Named ? sign.ShopName : Loc.Get("sign.defaultName");
             menuHeader.text = Loc.Get("settle.headMenu");
             countHeader.text = Loc.Get("settle.headCount");
             priceHeader.text = Loc.Get("settle.headPrice");

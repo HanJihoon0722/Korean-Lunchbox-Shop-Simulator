@@ -1,5 +1,6 @@
 // 튜토리얼 진행. 오른쪽 위 패널과 PC 바탕화면 오른쪽 패널에 단계와 할 일 체크 줄을 보이고, 화살표와 강조로 지금 할 일을 안내한다. 5단계까지는 영업을 열 수 없고, 건너뛰기 키를 길게 누르면 끝낸다
 using System.Collections.Generic;
+using Dosirak.Audio;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Orders;
@@ -41,8 +42,14 @@ namespace Dosirak.Tutorial
         [Tooltip("건너뛰기 키를 누르는 동안 차는 원형 게이지(Filled Radial). 조준점 가운데에 하나, 키 배경 둘레에 하나다.")]
         [SerializeField] private Image aimGauge;
         [SerializeField] private Image textGauge;
-        [Tooltip("건너뛰기 키를 이만큼(초) 누르고 있으면 튜토리얼을 끝낸다.")]
+        [Tooltip("건너뛰기 키를 이만큼(초) 누르고 있으면 튜토리얼을 다 마친 것으로 치고 퇴근한다.")]
         [SerializeField] private float skipHoldSeconds = 1.5f;
+        [Tooltip("건너뛰면 그 자리에서 바로 정산하고, 남은 단계는 다음 날로 넘어가는 검은 화면 뒤에서 끝낸다.")]
+        [SerializeField] private PlayerController controller;
+        [SerializeField] private Settlement settlement;
+        [SerializeField] private ShopVan van;
+        [SerializeField] private DayLedger ledger;
+        [SerializeField] private ShopReputation reputation;
 
         [Header("패널")]
         [Tooltip("화면 오른쪽 위 패널. PC를 쓰는 동안 페이드로 숨긴다.")]
@@ -162,6 +169,11 @@ namespace Dosirak.Tutorial
         private GameObject taskFetch;
         private int taskState;
         private bool skipping;
+        // 건너뛰기로 첫날을 통째로 끝내는 중이거나 끝냈는지.
+        private bool skippedDay;
+        // 건너뛴 뒤 영수증이 떠 있는 동안. 단계를 세지 않고 안내도 띄우지 않는다.
+        private bool receiptUp;
+        private readonly List<AudioSource> hushed = new List<AudioSource>();
         // 튀김이 식는다는 알림을 띄웠는지. 3단계에서 치킨을 트레이에 다 담으면 한 번만 띄운다.
         private bool coolNoticed;
         // 온도계에 두른 강조 테두리.
@@ -210,9 +222,9 @@ namespace Dosirak.Tutorial
 
         private void Update()
         {
-            if (stage >= Stage.Done) return;
+            if (stage >= Stage.Done || receiptUp) return;
             var pcOn = desktop.IsOn;
-            hudPanel.SetShown(!pcOn);
+            hudPanel.SetShown(!pcOn && !skippedDay);
             if (stage <= Stage.Carry) RememberContents();
             if (stage == Stage.Carry) UpdateCarry();
             else if (task != null) UpdateTask();
@@ -247,12 +259,103 @@ namespace Dosirak.Tutorial
             keyDim.SetHoles(new[] { (RectTransform)keyFrame.transform, (RectTransform)hudPanel.transform });
         }
 
-        // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 튜토리얼을 끝낸다. 누르는 동안 게이지가 차고, 떼면 처음부터 다시 센다.
+        // 건너뛰기 키를 skipHoldSeconds 동안 누르고 있으면 첫날을 통째로 끝낸다. 누르는 동안 게이지가 차고, 떼면 처음부터 다시 센다.
+        // PC나 메뉴를 쓰는 동안과 정산 중에는 받지 않는다.
         private void UpdateSkip()
         {
-            skipHeld = skip.IsPressed() ? skipHeld + Time.unscaledDeltaTime : 0f;
+            if (skippedDay) return;
+            skipHeld = skip.IsPressed() && controller.IsActive && !skipping ? skipHeld + Time.unscaledDeltaTime : 0f;
             ShowSkipGauge(skipHeld / skipHoldSeconds);
-            if (skipHeld >= skipHoldSeconds) Begin(Stage.Skipped);
+            if (skipHeld >= skipHoldSeconds) SkipDay();
+        }
+
+        // 서 있던 자리에서 바로 첫날 영수증을 띄운다. 남은 단계에서 쓰고 벌 돈과 별점은 지금 한꺼번에 셈하고,
+        // 손님과 기사는 부르지 않는다. 물건을 놓고 치우는 일은 다음 날로 넘어가며 화면이 검게 덮인 동안 한다.
+        private void SkipDay()
+        {
+            skippedDay = receiptUp = true;
+            hudPanel.SetShown(false);
+            ShowSkipGauge(0f);
+            marker.Hide();
+            outline.Clear();
+            notice.Hide();
+            ShowHeat(null);
+            keyDim.gameObject.SetActive(false);
+            if (keyFrame != null) keyFrame.SetActive(false);
+
+            if (stage <= Stage.Buy)
+            {
+                foreach (var goal in buyGoals)
+                    if (Bought(goal.item) < goal.count) window.Pay(goal.item, goal.count - Bought(goal.item));
+            }
+            else if (stage == Stage.Fry && warm.Missing != null) window.Pay(warm.Missing, 1);
+            // 방문 손님과 배달 한 건씩이다.
+            var sales = stage <= Stage.Pack ? 2 : stage == Stage.Deliver ? 1 : 0;
+            for (var i = 0; i < sales; i++)
+            {
+                ledger.RecordSale(open.Menu);
+                reputation.RecordSuccess(false);
+            }
+            settlement.BeginHere(van, FinishSkippedDay());
+        }
+
+        // 검은 화면 뒤에서 가게를 남은 단계를 마친 모습으로 만들고 마감한다. 다음 날이 되면 튜토리얼은 평소처럼 끝난다.
+        private System.Collections.IEnumerator FinishSkippedDay()
+        {
+            const int tries = 5;
+            receiptUp = false;
+            foreach (var item in interactor.EmptyHands()) PutBack(item);
+            // 없앤 낱개는 프레임이 끝나야 사라진다. 그 전에 튀기기 단계가 가져다 쓰지 않게 기다린다.
+            yield return null;
+            // 내솥에 물을 받는 중이면 다 받을 때까지 그 단계를 넘기지 못하므로 몇 번 더 해 본다.
+            for (var i = 0; i < tries && stage <= Stage.Well; i++) yield return SkipSteps((int)Stage.Well);
+            if (stage < Stage.Close) Begin(Stage.Close);
+            close.Tidy();
+            yield return null;
+        }
+
+        // 건너뛴 뒤 다음 날이 될 때까지 영수증과 클릭 소리만 남기고 모두 끈다. 몰아서 나는 구매, 주문, 조리 소리와 거리 소리, 음악이 들리지 않는다.
+        // 그동안 새로 나는 소리도 첫 순간부터 들리지 않게, 프레임마다 모든 일이 끝난 뒤에 다시 찾는다.
+        private void LateUpdate()
+        {
+            if (!skippedDay) return;
+            if (stage < Stage.Done)
+            {
+                foreach (var source in FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude))
+                {
+                    if (source.mute || source.GetComponent<ReceiptShow>() != null || source.GetComponent<ClickSound>() != null) continue;
+                    source.mute = true;
+                    hushed.Add(source);
+                }
+                return;
+            }
+            foreach (var source in hushed)
+                if (source != null) source.mute = false;
+            hushed.Clear();
+        }
+
+        // 건너뛸 때 손에 들고 있던 것을 둔다. 낱개는 같은 것이 똑같이 익은 채로 든 용기에 도로 담고(없으면 없앤다), 튀김 바구니는 튀김기에, 나머지는 주방 바닥에 놓는다.
+        private void PutBack(Item item)
+        {
+            if (item.IsPiece)
+            {
+                foreach (var c in FindObjectsByType<PieceContainer>(FindObjectsInactive.Exclude))
+                {
+                    if (c.Count == 0 || c.Last.Data != item.Data || c.Last.Doneness != item.Doneness || !(c.CanReturn(item) || c.CanReceive(item))) continue;
+                    c.Receive(item);
+                    return;
+                }
+                Destroy(item.gameObject);
+                return;
+            }
+            foreach (var slot in FindObjectsByType<FryerSlot>(FindObjectsInactive.Exclude))
+            {
+                if (!slot.CanReceive(item)) continue;
+                slot.Receive(item);
+                return;
+            }
+            if (!TutorialTask.TryFindSpot(skipBoxArea, item.LocalBox.size, out var spot)) spot = player.position;
+            item.PlaceAt(new Pose(spot, Quaternion.identity));
         }
 
         // 두 게이지를 progress(0~1)만큼 채운다. 0이면 숨긴다.
@@ -344,13 +447,13 @@ namespace Dosirak.Tutorial
                     close.Begin();
                     BeginTask(close);
                     break;
-                // 퇴근해 다음 날이 되면 끝난다. 건너뛴 것과 똑같이 패널을 없애고 평소 영업으로 돌린다.
+                // 퇴근해 다음 날이 되면 끝난다(Done). 이어하면 처음부터 끝난 상태다(Skipped). 패널을 없애고 평소 영업으로 돌린다.
                 case Stage.Done:
                 case Stage.Skipped:
                     sign.NameIfEmpty();
                     if (openBegun)
                     {
-                        open.End(stage == Stage.Skipped);
+                        open.End();
                         deliver.End();
                         close.End();
                     }
@@ -410,7 +513,7 @@ namespace Dosirak.Tutorial
                 case Stage.Buy:
                     // 마지막 상품을 사는 순간 2단계로 넘어간다.
                     foreach (var goal in buyGoals)
-                        if (Bought(goal.item) < goal.count) window.BuyNow(goal.item, goal.count - Bought(goal.item));
+                        if (Bought(goal.item) < goal.count) window.BuyNow(goal.item, goal.count - Bought(goal.item), skippedDay);
                     delivery.ArriveNow();
                     break;
                 case Stage.Carry:
@@ -425,7 +528,7 @@ namespace Dosirak.Tutorial
                     PlaceWarmer();
                     break;
                 case Stage.Fry:
-                    if (warm.Missing != null) window.BuyNow(warm.Missing, 1);
+                    if (warm.Missing != null) window.BuyNow(warm.Missing, 1, skippedDay);
                     delivery.ArriveNow();
                     warm.Complete();
                     break;

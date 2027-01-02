@@ -486,14 +486,17 @@ namespace Dosirak.Shop
             for (var left = count; left > 0; left -= perBox) delivery.Order(item, Mathf.Min(left, perBox));
         }
 
-        // 장바구니를 거치지 않고 바로 산다(개발자 패널의 튜토리얼 단계 스킵). 돈이 모자라면 내지 않고 산다.
-        public void BuyNow(ShopItemData item, int count)
+        // 장바구니를 거치지 않고 바로 산다(개발자 패널의 튜토리얼 단계 스킵). 돈이 모자라면 내지 않고 산다. paid면 값을 이미 낸 것이다.
+        public void BuyNow(ShopItemData item, int count, bool paid = false)
         {
-            wallet.TrySpend(item.Price * count);
+            if (!paid) Pay(item, count);
             Order(item, count);
             seen.Add(item);
             Purchased?.Invoke(item, count);
         }
+
+        // 물건은 나중에 받고 값만 낸다(튜토리얼 건너뛰기).
+        public void Pay(ShopItemData item, int count) => wallet.TrySpend(item.Price * count);
 
         // 돈과 합계, 구매 버튼을 갱신한다. 장바구니가 비었거나 돈이 모자라면 살 수 없다.
         private void Refresh()

@@ -268,7 +268,7 @@ namespace Dosirak.Save
             yield return null;
 
             wallet.Restore(data.money);
-            reputation.Restore(data.rating, data.level, data.exp);
+            reputation.Restore(data.rating, data.level, data.exp, data.storiesTaken > (data.storyActive ? 1 : 0));
             story.Restore(data.storiesTaken, data.storyActive, data.storyDeliveryDay);
             phone.Restore(data.phoneChance, data.phoneCalled);
             groupGuide.Taught = data.groupTaught;

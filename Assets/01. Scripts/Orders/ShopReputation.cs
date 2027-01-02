@@ -27,6 +27,8 @@ namespace Dosirak.Orders
 
         [Tooltip("이날 영업을 마치면 경험치가 모자라도 레벨 2가 된다. 3일차에 햄마요가 반드시 열리게 하기 위해서다. 0이면 쓰지 않는다.")]
         [SerializeField] private int secondLevelByDay = 2;
+        [Tooltip("첫 스토리 단체를 배달하기 전에는 경험치가 아무리 쌓여도 이 레벨을 넘지 못한다. 4일차 배달 전에 제육덮밥이 열리지 않게 하기 위해서다.")]
+        [SerializeField] private int levelBeforeStory = 2;
 
         public float Rating { get; private set; }
         public float MaxRating => maxRating;
@@ -41,9 +43,14 @@ namespace Dosirak.Orders
 
         private void Awake() => Rating = startRating;
 
-        // 저장한 별점, 레벨, 경험치를 되돌린다.
-        public void Restore(float rating, int level, int exp)
+        // 저장한 별점, 레벨, 경험치를 되돌린다. 첫 스토리 단체를 배달하기 전(storyDone이 false)인데 levelBeforeStory를 넘은 예전 저장은 그 레벨로 낮춘다.
+        public void Restore(float rating, int level, int exp, bool storyDone)
         {
+            if (!storyDone && level > levelBeforeStory)
+            {
+                level = levelBeforeStory;
+                exp = 0;
+            }
             Rating = rating;
             Level = level;
             Exp = exp;
@@ -110,6 +117,12 @@ namespace Dosirak.Orders
             Exp += amount;
             while (ExpToNext > 0 && Exp >= ExpToNext)
             {
+                // 이 레벨은 스토리 단체 배달(RecordStory)로만 넘는다.
+                if (Level == levelBeforeStory)
+                {
+                    Exp = ExpToNext - 1;
+                    return;
+                }
                 Exp -= ExpToNext;
                 Level++;
             }

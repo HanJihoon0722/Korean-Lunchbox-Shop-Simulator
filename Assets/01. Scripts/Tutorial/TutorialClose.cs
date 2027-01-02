@@ -40,8 +40,10 @@ namespace Dosirak.Tutorial
         [Tooltip("튀김기 전원 자리에서 화살표 기준 높이까지(m).")]
         [SerializeField] private float powerHeight = 0.05f;
         [SerializeField] private float boxHeight = 0.25f;
-        [Tooltip("단계를 스킵할 때 냉장 재료를 넣을 냉장고 칸(월드 좌표, 바닥 높이가 놓는 면).")]
+        [Tooltip("단계를 스킵할 때 냉장 재료를 넣을 냉장고 칸(냉장고가 skipFridgePosition에 있을 때의 월드 좌표, 바닥 높이가 놓는 면). 앞의 칸부터 재료 종류마다 한 칸씩 쓴다.")]
         [SerializeField] private Bounds[] skipFridgeAreas = new Bounds[0];
+        [Tooltip("냉장고 칸에 줄 맞춰 놓을 때 물건 사이 간격(m).")]
+        [SerializeField] private float skipFridgeGap = 0.03f;
 
         private readonly Goal[] goals = new Goal[5];
         private readonly List<GameObject> chilled = new List<GameObject>();
@@ -120,26 +122,101 @@ namespace Dosirak.Tutorial
             SetFetch(chilled[0]);
         }
 
-        // 튀김기를 끄고, 냉장고를 똑바로 놓고, 냉장 재료를 빈 칸에 넣고 바로 다음 날로 넘긴다.
+        // 마감을 다 해 두고 정산 없이 바로 다음 날로 넘긴다(개발자 패널).
         public override void Complete()
+        {
+            Tidy();
+            if (day.CanLeave) settlement.LeaveNow(van);
+        }
+
+        // 블라인드를 내리고, 튀김기를 끄고, 냉장고를 똑바로 놓고, 냉장 재료를 냉장고에 넣고, 다 쓴 봉지를 치운다.
+        public void Tidy()
         {
             if (day.BlindUp) day.ToggleBlind();
             if (fryer.PowerOn) fryer.Use();
-            if (!FridgePlaced()) fridge.transform.SetPositionAndRotation(skipFridgePosition, Quaternion.Euler(0f, skipFridgeYaw, 0f));
+            if (!FridgePlaced()) TurnFridge();
+            StoreChilled();
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude))
+                if (item.Data != null && item.Data.IsTrash && item.transform.parent == null) Destroy(item.gameObject);
+        }
+
+        // 냉장고를 정해 둔 자리에 놓는다. 이미 안에 넣어 둔 것도 함께 옮긴다.
+        private void TurnFridge()
+        {
+            var t = fridge.transform;
+            var inside = new List<Transform>();
+            foreach (var item in FindObjectsByType<Item>(FindObjectsInactive.Exclude)) Add(item.transform);
+            foreach (var box in FindObjectsByType<CardboardBox>(FindObjectsInactive.Exclude)) Add(box.transform);
+            foreach (var thing in inside) thing.SetParent(t, true);
+            t.SetPositionAndRotation(skipFridgePosition, Quaternion.Euler(0f, skipFridgeYaw, 0f));
+            foreach (var thing in inside) thing.SetParent(null, true);
+
+            void Add(Transform thing)
+            {
+                if (thing.parent == null && fridge.LocalBox.Contains(Quaternion.Inverse(t.rotation) * (thing.position - t.position))) inside.Add(thing);
+            }
+        }
+
+        // 냉장고 밖의 냉장 재료를 종류마다 한 칸씩 줄 맞춰 넣는다. 상자로 온 팩은 꺼내 넣고 빈 상자는 치운다.
+        private void StoreChilled()
+        {
             spoilage.FindChilledOutside(chilled);
+            var kinds = new List<List<Item>>();
             foreach (var thing in chilled)
             {
-                var isItem = thing.TryGetComponent<Item>(out var item);
-                var size = isItem ? item.LocalBox.size : DeliveryZone.BoxSize(thing.transform);
-                foreach (var area in skipFridgeAreas)
+                if (!thing.TryGetComponent<CardboardBox>(out var box))
                 {
-                    if (!TryFindSpot(area, size, out var spot)) continue;
-                    if (isItem) PutDown(item, area);
-                    else thing.transform.SetPositionAndRotation(spot, Quaternion.identity);
-                    break;
+                    Add(thing.GetComponent<Item>());
+                    continue;
+                }
+                foreach (var pack in box.Slots)
+                {
+                    if (pack == null) continue;
+                    pack.transform.SetParent(null, true);
+                    Add(pack);
+                }
+                Destroy(box.gameObject);
+            }
+            var shelf = 0;
+            foreach (var items in kinds) Arrange(items, ref shelf);
+
+            void Add(Item item)
+            {
+                var same = kinds.Find(k => k[0].Data == item.Data);
+                if (same != null) same.Add(item);
+                else kinds.Add(new List<Item> { item });
+            }
+        }
+
+        // 물건을 shelf번째 칸부터 가운데에 모아 줄 맞춰 놓는다. 이미 다른 것이 있는 자리는 건너뛰고, 한 칸에 다 못 놓으면 다음 칸에 놓는다.
+        private void Arrange(List<Item> items, ref int shelf)
+        {
+            var t = fridge.transform;
+            var toFridge = Quaternion.Inverse(Quaternion.Euler(0f, skipFridgeYaw, 0f));
+            var next = 0;
+            for (; shelf < skipFridgeAreas.Length && next < items.Count; shelf++)
+            {
+                var area = skipFridgeAreas[shelf];
+                var center = toFridge * (area.center - skipFridgePosition);
+                var room = toFridge * area.size;
+                var size = items[next].LocalBox.size;
+                var stepX = size.x + skipFridgeGap;
+                var stepZ = size.z + skipFridgeGap;
+                var columns = Mathf.Max(1, Mathf.FloorToInt((Mathf.Abs(room.x) + skipFridgeGap) / stepX));
+                var rows = Mathf.Max(1, Mathf.FloorToInt((Mathf.Abs(room.z) + skipFridgeGap) / stepZ));
+                var left = Mathf.Min(items.Count - next, columns * rows);
+                columns = Mathf.Min(columns, left);
+                rows = Mathf.CeilToInt((float)left / columns);
+                // 방금 옮긴 것도 겹침 검사에 잡히게 한다.
+                Physics.SyncTransforms();
+                for (var i = 0; i < columns * rows && next < items.Count; i++)
+                {
+                    var spot = t.position + t.rotation * new Vector3(center.x + (i % columns - (columns - 1) * 0.5f) * stepX, center.y - area.extents.y, center.z + (i / columns - (rows - 1) * 0.5f) * stepZ);
+                    if (Physics.CheckBox(spot + Vector3.up * (size.y * 0.5f + 0.002f), size * 0.5f - Vector3.up * 0.001f, t.rotation, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var box = items[next].LocalBox;
+                    items[next++].PlaceAt(new Pose(spot - t.rotation * new Vector3(box.center.x, box.min.y, box.center.z), t.rotation));
                 }
             }
-            if (day.CanLeave) settlement.LeaveNow(van);
         }
     }
 }

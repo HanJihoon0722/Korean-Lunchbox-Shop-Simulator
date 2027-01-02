@@ -1576,6 +1576,22 @@ namespace Dosirak.Player
             if (item != null) HoldWhole(item);
         }
 
+        // 튜토리얼을 건너뛸 때 하던 일을 그만두고 빈손으로 만든다. 들고 있던 물건을 돌려주므로 부른 쪽이 제자리에 놓는다. 가구는 들기 전 자리로 돌아간다.
+        public List<Item> EmptyHands()
+        {
+            if (pouringInto != null) CancelPour();
+            InteriorMode = false;
+            wellMode = false;
+            controller.LookLocked = false;
+            if (carrier.IsCarrying) carrier.Cancel();
+            var held = new List<Item>(heldPieces);
+            if (HeldWhole != null) held.Add(HeldWhole);
+            heldPieces.Clear();
+            pieceOrigin = null;
+            HeldWhole = null;
+            return held;
+        }
+
         // 통째로 든 물건을 그 자리에 내려놓는다. 든 것이 없으면 아무 일도 없다.
         public void PutDown(Pose pose)
         {

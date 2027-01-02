@@ -47,13 +47,12 @@ namespace Dosirak.Tutorial
             spawner.Spawned += OnSpawned;
         }
 
-        // 튜토리얼이 끝났거나 건너뛰었을 때 부른다. 건너뛰었으면 남은 하루의 손님 계획을 평소처럼 채운다. 끝까지 했으면 그날은 손님이 더 오지 않는다.
-        public void End(bool skipped)
+        // 튜토리얼이 끝났을 때 부른다.
+        public void End()
         {
             spawner.Spawned -= OnSpawned;
             spawner.SetOnlyGuest(null, 0f);
             if (Guest != null) Guest.Patient = false;
-            if (skipped && day.Started) spawner.PlanRest();
         }
 
         private void OnDestroy()

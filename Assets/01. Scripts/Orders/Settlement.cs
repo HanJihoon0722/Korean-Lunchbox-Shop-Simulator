@@ -61,6 +61,7 @@ namespace Dosirak.Orders
         private ShopVan van;
         private System.Action confirmed;
         private bool endsDemo;
+        private IEnumerator beforeNextDay;
 
         // 경고, 정산 창, 다음 날 연출 중 하나가 진행 중이다.
         public bool Busy { get; private set; }
@@ -99,6 +100,16 @@ namespace Dosirak.Orders
                 return;
             }
             Ask(Loc.Get("settle.warning"), Loc.Get("settle.leave"), () => StartCoroutine(GoHome()));
+        }
+
+        // 차에 타지 않고 지금 있는 자리에서 바로 영수증을 띄운다(튜토리얼 건너뛰기). before는 다음 날로 넘어가며 화면이 검게 덮인 동안, 날이 바뀌기 전에 할 일이다.
+        public void BeginHere(ShopVan from, IEnumerator before)
+        {
+            if (Busy) return;
+            van = from;
+            beforeNextDay = before;
+            Hold();
+            ShowSummary();
         }
 
         // 차 소리가 끝난 뒤에 영수증을 띄운다.
@@ -190,6 +201,8 @@ namespace Dosirak.Orders
                 demoEnd.Show();
                 yield break;
             }
+            if (beforeNextDay != null) yield return beforeNextDay;
+            beforeNextDay = null;
             Advance();
             yield return Fade(1f, 0f);
             fade.blocksRaycasts = false;

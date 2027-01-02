@@ -128,8 +128,8 @@ namespace Dosirak.Orders
                 if (customers[i] != null) customers[i].PassBy();
         }
 
-        // 지금 시각부터의 주문 계획을 새로 세운다. 튜토리얼을 영업 중에 건너뛰면 남은 하루를 이것으로 채운다.
-        public void PlanRest()
+        // 지금 시각부터의 주문 계획을 새로 세운다.
+        private void PlanRest()
         {
             plan.Clear();
             plan.AddRange(flow.PlanDay(day.Day, day.Minutes, MenuLevel, day.CloseMinutes, day.SecondsLeft));
