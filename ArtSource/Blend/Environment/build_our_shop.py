@@ -26,9 +26,10 @@ def shop_building(mats, sc):
     M = Mesh(); rng = random.Random(12)
     # 앞면. 가운데 1층은 카운터 창구라 비운다.
     M.wall(1.22, 7.12, 2.56, 2.7); M.wall(0, W, 2.7, G)
-    for a, b in ((0, 1.22), (7.12, W)): M.wall(a, b, 0, 2.7); M.box(a - (.03 if a == 0 else 0), b + (.03 if a else 0), -.03, 0, 0, .35, STONE, "bd"); M.grime(a, b, .35, 1.3, "splash")
+    for a, b in ((0, 1.22), (7.12, W)): M.wall(a, b, 0, 2.7);
     M.busy = [(0, W, 2.6, T)]
     for f in (0, 1): floorwin(M, W, G + f * FL, "punch", FRAME, rng)
+    [M.grime(a, b, 0, .95, "splash") for a, b in ((0, 1.22), (7.12, W))]  # 창틀보다 나중에 그린다. 먼저 그리면 내보낸 모델의 재질 순서가 바뀐다
     M.wall(0, W, H, T); cap(M, W); M.box(-.02, W + .02, -.05, 0, G - .02, G + .1, STONE, "b"); [fx.drain(M, q, G + .15, T - .08, "wall") for q in (.15, W - .15)]; [aircon(M, W * q - .425, G + .12) for q in (.25, .75)]
     x = W - .3; M.box(x - .06, x + .06, -1.0, -.2, 4.35, 5.15, FRAME, "lr"); [M.box(x - .03, x + .03, -.2, 0, b, b + .06, FRAME, "fb") for b in (4.5, 4.95)]  # 골목 쪽 모서리의 작은 돌출 간판
     for s in (1, -1): M.at(x + .06 * s, -.6, 0, s); M.face(-.4, .4, 4.35, 5.15, 0, col("INK"), SIGN); photo(M, 0, 4.75, .72, -.004)
