@@ -1,6 +1,7 @@
 // 손님과 배달 기사가 카운터의 봉투를 집어 드는 동작의 수치 묶음
 using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Dosirak.Data
 {
@@ -42,5 +43,39 @@ namespace Dosirak.Data
         public float stackShift = 0.05f;
         [Tooltip("걸을 때 봉투가 손을 따라오는 빠르기. 작을수록 크게 흔들린다.")]
         public float swing = 12f;
+        [Header("사람마다 다르게")]
+        [Tooltip("봉투를 보고 손을 뻗기까지 머뭇거리는 최대 시간(초).")]
+        public float maxPause = 0.35f;
+        [Tooltip("동작마다 걸리는 시간이 늘거나 줄 수 있는 비율.")]
+        [Range(0f, 0.5f)] public float timeSpread = 0.15f;
+        [Tooltip("몸을 트는 각도와 고개를 돌리는 정도가 늘거나 줄 수 있는 비율.")]
+        [Range(0f, 0.5f)] public float poseSpread = 0.3f;
+        [Tooltip("허리를 더 숙이는 최대 각도(도).")]
+        public float extraLean = 6f;
+        [Tooltip("봉투를 더 높이 드는 최대 높이(m).")]
+        public float extraLift = 0.04f;
+        [Tooltip("손끝의 기울기와 손을 안쪽으로 돌린 각도가 달라지는 최대 각도(도).")]
+        public float handSpread = 6f;
+        [Tooltip("손을 뻗을 때 팔꿈치가 옆으로 더 나가는 최대 거리(m).")]
+        public float extraElbow = 0.12f;
+
+        // 한 사람 몫으로 조금씩 흩트린 사본.
+        public BagGrabSettings Vary()
+        {
+            float By(float share) => 1f + Random.Range(-share, share);
+            var mine = (BagGrabSettings)MemberwiseClone();
+            mine.reachSeconds *= By(timeSpread);
+            mine.gripSeconds *= By(timeSpread);
+            mine.liftSeconds *= By(timeSpread);
+            mine.lowerSeconds *= By(timeSpread);
+            mine.handOverSeconds *= By(timeSpread);
+            mine.reachTwist *= By(poseSpread);
+            mine.pullTwist *= By(poseSpread);
+            mine.look = Mathf.Clamp01(look * By(poseSpread));
+            mine.leanRange.x = Mathf.Min(leanRange.x + Random.Range(0f, extraLean), leanRange.y);
+            mine.liftHeight += Random.Range(0f, extraLift);
+            mine.handPitch += Random.Range(-handSpread, handSpread);
+            return mine;
+        }
     }
 }

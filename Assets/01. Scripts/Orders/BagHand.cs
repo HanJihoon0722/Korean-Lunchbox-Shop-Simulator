@@ -4,7 +4,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Street;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Dosirak.Orders
 {
@@ -40,6 +42,8 @@ namespace Dosirak.Orders
         // 손목에서 손가락 걸이까지. 지난 프레임 자세에서 잰다.
         private Vector3 hookOffset;
         private float handYaw;
+        // 팔꿈치를 옆으로 내미는 거리. 사람마다 다르다.
+        private float elbowOut;
         // 흔들림을 재는 봉투 무게 자리.
         private Vector3 weight;
         // 손잡이를 모을 봉투 모델과 원래 꼭짓점.
@@ -64,7 +68,7 @@ namespace Dosirak.Orders
         // 봉투의 겉모습만 남겨 맡는다. 원래 봉투는 부르는 쪽이 없앤다. 봉투는 놓여 있던 자리에 그대로 보인다.
         private void Copy(TakeoutBag from, BagGrabSettings grab)
         {
-            settings = grab;
+            settings = grab.Vary();
             animator = GetComponent<Animator>();
             upperArm = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             wrist = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -148,7 +152,13 @@ namespace Dosirak.Orders
             var through = Vector3.SignedAngle(body.right, rest.rotation * Vector3.forward, Vector3.up);
             if (through > 90f) through -= 180f;
             else if (through < -90f) through += 180f;
-            handYaw = Mathf.Clamp(through, -60f, 15f);
+            handYaw = Mathf.Clamp(through + Random.Range(-settings.handSpread, settings.handSpread), -60f, 15f);
+            elbowOut = 0.12f + Random.Range(0f, settings.extraElbow);
+            TryGetComponent<WalkStyle>(out var style);
+            if (style != null) style.Paused = true;
+            // 봉투를 먼저 보고 잠깐 뒤에 손을 뻗는다.
+            var glance = Random.Range(0.3f, 1f) * settings.look;
+            yield return Over(Random.Range(0.05f, Mathf.Max(0.05f, settings.maxPause)), t => look = t * glance);
             var from = Hook;
             var grabAt = rest.position + Vector3.up * handle;
             // 팔 길이로 모자란 만큼만 허리를 숙인다.
@@ -160,7 +170,7 @@ namespace Dosirak.Orders
             yield return Over(settings.reachSeconds, t =>
             {
                 reach = t;
-                look = t * settings.look;
+                look = Mathf.Lerp(glance, settings.look, t);
                 lean = bow * t;
                 twist = -settings.reachTwist * t;
                 goal = Vector3.Lerp(from, grabAt, t) + Vector3.up * (0.05f * Mathf.Sin(t * Mathf.PI));
@@ -195,6 +205,7 @@ namespace Dosirak.Orders
             }
             reach = lean = twist = look = 0f;
             Busy = false;
+            if (style != null) style.Paused = false;
         }
 
         // 손가락 걸이가 at에 오도록 팔을 뻗는다. amount가 0이면 애니메이션대로 둔다.
@@ -247,7 +258,7 @@ namespace Dosirak.Orders
                 animator.SetLookAtPosition(bag.position + Vector3.up * handle * 0.5f);
                 // 팔꿈치가 옆으로 들리지 않게 아래로 늘어뜨린다.
                 animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, reach * 0.8f);
-                animator.SetIKHintPosition(AvatarIKHint.RightElbow, upperArm.position + transform.right * 0.12f - transform.up * 0.45f - transform.forward * 0.05f);
+                animator.SetIKHintPosition(AvatarIKHint.RightElbow, upperArm.position + transform.right * elbowOut - transform.up * 0.45f - transform.forward * 0.05f);
             }
             if (reach <= 0f && !reached) return;
             reached = reach > 0f;

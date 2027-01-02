@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Interaction;
+using Dosirak.Street;
 using UnityEngine;
 
 namespace Dosirak.Orders
@@ -31,6 +32,8 @@ namespace Dosirak.Orders
 
         private CustomerFlowData flow;
         private Animator animator;
+        // 이 사람의 걸음새. 스쿠터를 타는 기사는 없다.
+        private WalkStyle style;
         private Vector3 counterPosition;
         private Quaternion counterFacing;
         private Vector3 exitPosition;
@@ -181,6 +184,7 @@ namespace Dosirak.Orders
             TimeLeft = WaitSeconds;
             exitPosition = exit.position;
             animator = GetComponentInChildren<Animator>();
+            style = GetComponentInChildren<WalkStyle>();
             phase = Phase.Arriving;
         }
 
@@ -383,7 +387,7 @@ namespace Dosirak.Orders
             }
             // 가던 길로 이어 걷는 손님은 끝에서 걸음을 늦추지 않는다.
             var slow = flow.SlowDownDistance > 0f && !(phase == Phase.Leaving && WalkOn != null) ? Mathf.Clamp01(left / flow.SlowDownDistance) : 1f;
-            speed = flow.WalkSpeed * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
+            speed = flow.WalkSpeed * (style != null ? style.Pace : 1f) * Mathf.Lerp(flow.SlowestSpeedRatio, 1f, slow);
             // 걷기 재생 빠르기를 실제 걸음에 맞춰 발이 바닥에서 미끄러지지 않게 한다.
             if (animator != null && animator.runtimeAnimatorController != null && flow.WalkClipSpeed > 0f) animator.SetFloat(WalkRateParam, speed / flow.WalkClipSpeed);
             pathT = Mathf.Min(1f, pathT + speed * Time.deltaTime / Mathf.Max(0.01f, tangent.magnitude));

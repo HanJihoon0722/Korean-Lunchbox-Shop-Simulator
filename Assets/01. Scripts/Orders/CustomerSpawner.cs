@@ -278,6 +278,7 @@ namespace Dosirak.Orders
                     SendBack(guest, spot);
                     var from = walker.GetComponentInChildren<Animator>().GetCurrentAnimatorStateInfo(0);
                     guest.GetComponentInChildren<Animator>().Play(from.fullPathHash, 0, from.normalizedTime);
+                    guest.GetComponentInChildren<WalkStyle>().CopyFrom(walker.GetComponentInChildren<WalkStyle>());
                     Destroy(walker);
                 });
             guest.DispatchNow();
@@ -299,6 +300,8 @@ namespace Dosirak.Orders
                 // 걷던 행인은 걸음이 끊기지 않게 그대로 둔다.
                 if (animator.runtimeAnimatorController != controller) animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
+                // 스쿠터를 타는 기사는 앉은 자세와 손발을 RiderTrip이 맞추므로 걸음새를 얹지 않는다.
+                if (!body.TryGetComponent<RiderTrip>(out _)) WalkStyle.Of(animator, flow.WalkStyle);
             }
             // 봉투를 건넬 때 조준되도록 몸에 충돌 캡슐을 둔다.
             var capsule = body.AddComponent<CapsuleCollider>();

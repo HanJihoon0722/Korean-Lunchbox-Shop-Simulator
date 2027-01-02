@@ -94,6 +94,16 @@ MonoBehaviour:
   groupClockStep: 10
   walkSpeed: 1.4
   walkClipSpeed: 1.91
+  walkStyle:
+    pace: {x: 0.88, y: 1.1}
+    armSwing: {x: 0.35, y: 1.4}
+    armOut: {x: 0, y: 6}
+    elbowBend: {x: 0, y: 30}
+    lean: {x: -4, y: 8}
+    shoulderTurn: {x: 0, y: 9}
+    headDown: {x: -6, y: 14}
+    glance: {x: 3, y: 20}
+    glanceSpeed: 0.25
   turnSpeed: 180
   turnAwaySpeed: 400
   leaveDelay: 1
@@ -118,6 +128,13 @@ MonoBehaviour:
     stackAngle: 30
     stackShift: 0.05
     swing: 12
+    maxPause: 0.35
+    timeSpread: 0.15
+    poseSpread: 0.3
+    extraLean: 6
+    extraLift: 0.04
+    handSpread: 6
+    extraElbow: 0.12
   coldLimit: 0.3
   walkStartTurnRatio: 0.45
   arriveDistance: 0.05

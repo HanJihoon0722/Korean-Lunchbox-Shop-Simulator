@@ -41,6 +41,9 @@ namespace Dosirak.Street
             // 플레이어를 비켜 가느라 옆으로 더 옮긴 거리.
             public float dodge;
             public bool moving;
+            public WalkStyle style;
+            // 지금 걷는 속도(m/초). 느린 앞사람 뒤에서는 그 속도에 맞춘다.
+            public float speed;
         }
 
         private static readonly int MovingParam = Animator.StringToHash("Moving");
@@ -56,6 +59,8 @@ namespace Dosirak.Street
         [SerializeField] private float maxShift = 0.12f;
         [Tooltip("같은 길에서 앞사람과 벌리는 최소 거리(m).")]
         [SerializeField] private float minGap = 3f;
+        [Tooltip("느린 앞사람과 이만큼(m) 가까워지면 같은 속도로 따라간다.")]
+        [SerializeField] private float followGap = 1.3f;
         [Tooltip("이 시각(시)부터는 사람이 줄어든다.")]
         [SerializeField] private float nightHour = 19f;
         [Range(0f, 1f)] [SerializeField] private float nightShare = 0.6f;
@@ -121,6 +126,7 @@ namespace Dosirak.Street
             walker.animator.applyRootMotion = false;
             // 모두 같은 발로 걷지 않게 걸음 시작을 흩트린다.
             walker.animator.Play(0, 0, Random.value);
+            walker.style = WalkStyle.Of(walker.animator, flow.WalkStyle);
             SetMoving(walker, true);
             Place(walker);
             walkers.Add(walker);
@@ -131,7 +137,19 @@ namespace Dosirak.Street
         {
             walker.moving = moving;
             walker.animator.SetBool(MovingParam, moving);
-            walker.animator.SetFloat(WalkRateParam, flow.WalkSpeed / flow.WalkClipSpeed);
+            SetSpeed(walker);
+        }
+
+        // 사람마다 걷는 속도가 조금씩 달라서, 같은 길의 앞사람을 뚫고 지나가지 않게 가까워지면 속도를 맞춘다.
+        private void SetSpeed(Walker walker)
+        {
+            walker.speed = flow.WalkSpeed * walker.style.Pace;
+            foreach (var other in walkers)
+            {
+                var gap = other.distance - walker.distance;
+                if (other.route == walker.route && gap > 0f && gap < followGap && other.speed < walker.speed) walker.speed = other.speed;
+            }
+            walker.animator.SetFloat(WalkRateParam, walker.speed / flow.WalkClipSpeed);
         }
 
         private void Update()
@@ -146,7 +164,8 @@ namespace Dosirak.Street
                     Place(walker);
                     continue;
                 }
-                walker.distance += flow.WalkSpeed * Time.deltaTime;
+                SetSpeed(walker);
+                walker.distance += walker.speed * Time.deltaTime;
                 walker.offset = Vector3.MoveTowards(walker.offset, Vector3.zero, flow.WalkSpeed * 0.4f * Time.deltaTime);
                 Place(walker);
                 if (walker.distance < walker.route.path.Length) continue;
@@ -262,6 +281,7 @@ namespace Dosirak.Street
             var side = Array.Find(sides, s => s.shopSide);
             var route = Toward(heading, body.transform.position);
             var walker = new Walker { body = body.transform, animator = body.GetComponentInChildren<Animator>(), side = side, route = route, distance = route.path.DistanceTo(body.transform.position) };
+            walker.style = WalkStyle.Of(walker.animator, flow.WalkStyle);
             walker.offset = body.transform.position - route.path.PointAt(walker.distance);
             body.transform.SetParent(transform, true);
             body.name = "행인";
