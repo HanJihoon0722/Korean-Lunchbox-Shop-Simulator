@@ -21,8 +21,6 @@ namespace Dosirak.Shop
             public Button button;
             public LocalizedString title;
             public List<ShopCategory> categories = new List<ShopCategory>();
-            [System.NonSerialized] public GameObject Frame;
-            [System.NonSerialized] public bool Lit;
             // 새로 열린 상품이 있을 때의 빨간 테두리.
             [System.NonSerialized] public GameObject New;
         }
@@ -47,10 +45,8 @@ namespace Dosirak.Shop
         [Tooltip("워터멜론(배경음악) 앱 아이콘과 창. 비우면(메인 씬) 앱이 없다.")]
         [SerializeField] private Button musicButton;
         [SerializeField] private MusicWindow music;
-        [Tooltip("강조 테두리 본. 꺼 둔 채로 두고 강조할 앱 아이콘 위에 복제해 씌운다.")]
+        [Tooltip("새 상품 테두리 본. 꺼 둔 채로 두고 새 상품이 있는 앱 아이콘 위에 복제해 씌운다.")]
         [SerializeField] private GameObject highlightTemplate;
-        [Tooltip("PC에 들어가 바탕화면을 보는 동안 강조가 있으면 바탕화면을 어둡게 덮는 그림. 강조 테두리 안쪽은 구멍을 뚫어 원래 밝기로 남긴다.")]
-        [SerializeField] private SpotlightOverlay dimOverlay;
 
         private InputAction closeMenu;
         // 오른쪽 클릭도 Esc처럼 뒤로 간다(앱 닫기, 바탕화면에서는 PC 나가기).
@@ -64,7 +60,6 @@ namespace Dosirak.Shop
         private Quaternion localRotation;
         private Vector3 viewPosition;
         private Quaternion viewRotation;
-        private readonly List<RectTransform> holes = new List<RectTransform>();
 
         // PC 화면을 쓰는 중이다(다가가는 중과 물러나는 중 포함).
         public bool IsOn => state != State.Off;
@@ -77,7 +72,6 @@ namespace Dosirak.Shop
             back = map.FindAction("Whole", true);
             raycaster.enabled = false;
             if (highlightTemplate != null) highlightTemplate.SetActive(false);
-            if (dimOverlay != null) dimOverlay.gameObject.SetActive(false);
             foreach (var app in apps)
             {
                 var a = app;
@@ -86,45 +80,21 @@ namespace Dosirak.Shop
             if (music != null) musicButton.onClick.AddListener(music.Open);
         }
 
-        // 강조할 상품과 더 사야 할 개수를 바꾼다. 그 상품의 분류를 가진 앱 아이콘과 구매 창 안의 상품을 강조한다.
-        // 앱 아이콘 테두리와 어두운 덮개는 PC에 들어가 바탕화면을 보는 동안만 보인다. 밖에서는 평소 바탕화면이다.
-        public void SetHighlights(IReadOnlyDictionary<ShopItemData, int> targets)
-        {
-            window.SetHighlights(targets);
-            if (highlightTemplate == null) return;
-            foreach (var app in apps)
-            {
-                app.Lit = false;
-                if (targets != null)
-                    foreach (var pair in targets)
-                        if (app.categories.Contains(pair.Key.Category)) app.Lit = true;
-                if (app.Lit && app.Frame == null) app.Frame = ShopWindow.AddFrame(highlightTemplate, app.button.transform);
-            }
-            UpdateDim();
-        }
+        // 강조할 상품과 더 사야 할 개수를 구매 창에 넘긴다. 바탕화면의 앱 아이콘은 강조하지 않고 플레이어가 고르게 둔다.
+        public void SetHighlights(IReadOnlyDictionary<ShopItemData, int> targets) => window.SetHighlights(targets);
 
-        // 바탕화면을 보는 중이고 앱 창이 닫혀 있을 때만 강조 테두리와 덮개를 켠다. 덮개 구멍은 강조 테두리 자리다.
-        private void UpdateDim()
+        // 바탕화면을 보는 중이고 앱 창이 닫혀 있을 때만 새 상품 테두리를 켠다.
+        private void UpdateNew()
         {
+            if (highlightTemplate == null) return;
             var show = state == State.Desktop && !AppOpen;
-            var any = false;
-            holes.Clear();
             foreach (var app in apps)
             {
-                var fresh = show && !app.Lit && highlightTemplate != null && window.HasNew(app.categories);
+                var fresh = show && window.HasNew(app.categories);
                 if (fresh && app.New == null) app.New = window.AddNewFrame(highlightTemplate, app.button.transform);
                 if (app.New != null && app.New.activeSelf != fresh) app.New.SetActive(fresh);
-                var on = show && app.Lit;
-                if (app.Frame != null && app.Frame.activeSelf != on) app.Frame.SetActive(on);
-                if (!on) continue;
-                any = true;
-                holes.Add((RectTransform)app.Frame.transform);
             }
-            if (dimOverlay == null) return;
-            if (dimOverlay.gameObject.activeSelf != any) dimOverlay.gameObject.SetActive(any);
-            if (any) dimOverlay.SetHoles(holes);
         }
-
 
         public void Open()
         {
@@ -148,10 +118,10 @@ namespace Dosirak.Shop
                     if (!Move(homePosition, homeRotation, viewPosition, viewRotation)) break;
                     raycaster.enabled = true;
                     state = State.Desktop;
-                    UpdateDim();
+                    UpdateNew();
                     break;
                 case State.Desktop:
-                    UpdateDim();
+                    UpdateNew();
                     if (!closeMenu.WasPressedThisFrame() && !back.WasPressedThisFrame()) break;
                     if (AppOpen) CloseApp();
                     else TurnOff();
@@ -203,7 +173,7 @@ namespace Dosirak.Shop
             controller.Frozen = true;
             controller.MenuOpen = false;
             Begin(State.ZoomOut);
-            UpdateDim();
+            UpdateNew();
         }
     }
 }

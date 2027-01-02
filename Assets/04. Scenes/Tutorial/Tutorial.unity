@@ -33490,7 +33490,6 @@ MonoBehaviour:
   musicButton: {fileID: 970436318}
   music: {fileID: 700195318}
   highlightTemplate: {fileID: 1601229844}
-  dimOverlay: {fileID: 944277149}
   references:
     version: 2
     RefIds: []
@@ -47846,69 +47845,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &944277145
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 944277146}
-  - component: {fileID: 944277148}
-  - component: {fileID: 944277149}
-  m_Layer: 0
-  m_Name: "\uC5B4\uB461\uAC8C \uB36E\uAC1C"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &944277146
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 944277145}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1154838004}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &944277148
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 944277145}
-  m_CullTransparentMesh: 1
---- !u!114 &944277149
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 944277145}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9bd318055b9dad345834a157428b5d32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Shop.SpotlightOverlay
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.8}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  holePadding: -1.2
-  holeRadius: 13.200001
 --- !u!1 &945083574
 GameObject:
   m_ObjectHideFlags: 0
@@ -57421,7 +57357,6 @@ RectTransform:
   m_Children:
   - {fileID: 399900914}
   - {fileID: 538748150}
-  - {fileID: 944277146}
   - {fileID: 232320878}
   m_Father: {fileID: 1131646120}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -70389,6 +70324,7 @@ MonoBehaviour:
   - 0.12
   - 0.05
   - 0.2
+  lightSound: {fileID: 11400000, guid: a45aff0fff233da42a137d03a472dd21, type: 2}
   references:
     version: 2
     RefIds: []

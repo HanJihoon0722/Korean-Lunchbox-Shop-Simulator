@@ -274,7 +274,7 @@ namespace Dosirak.Save
             groupGuide.Taught = data.groupTaught;
             shop.RestoreSeen(data.seenProducts.ConvertAll(id => catalog.Find<ShopItemData>(id)));
             music.Restore(data.music, data.musicPlaying);
-            sign.SetName(data.shopName);
+            sign.SetName(data.shopName, false);
             var fixtures = data.fixtures.ConvertAll(RestoreFixture);
             var boxes = data.boxes.ConvertAll(b => delivery.RestoreBox(catalog.Find<ShopItemData>(b.product), new Pose(b.position, b.rotation)));
             foreach (var parcel in data.parcels) delivery.Restore(catalog.Find<ShopItemData>(parcel.product), parcel.count, parcel.seconds);
