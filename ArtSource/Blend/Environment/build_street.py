@@ -472,17 +472,30 @@ def signal(mats, scene):  # 횡단보도 신호등. 기둥 밑이 원점이다. 
     return out
 
 L0, R0 = -45.0, 23.0
-def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
-    M = Mesh(); L, R = L0, R0; RD, OW, OP = -0.15, -0.015, 0.0
+def curb(M, path, top, bot, ends=(0, 0), w=.2, r=.03, mat=3):  # 연석. path는 보도 쪽 모서리 선이고 차도는 가는 방향의 왼쪽이다. 차도 쪽 윗모서리를 r만큼 둥글리고, 꺾이는 곳은 비스듬히 맞댄다. ends는 양 끝에서 차가 드나드는 경사까지의 길이(0이면 끝 면 없음)
+    A = [q * math.pi / 8 for q in range(5)]; P = [(0, top, 0, 1)] + [(w - r + r * math.sin(a), top - r + r * math.cos(a), math.sin(a), math.cos(a)) for a in A] + [(w, bot, 1, 0)]  # 차도 쪽 거리, 높이, 법선
+    V = [0]; [V.append(V[-1] + math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(P, P[1:])]
+    D = [((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)) for a, b in zip(path, path[1:])]; N = [(-d[1], d[0]) for d in D]; s = 0
+    def at(i, o, z): a, b = N[max(i - 1, 0)], N[min(i, len(N) - 1)]; k = o / (1 + a[0] * b[0] + a[1] * b[1]); return (path[i][0] + (a[0] + b[0]) * k, path[i][1] + (a[1] + b[1]) * k, z)
+    for i, (d, n) in enumerate(zip(D, N)):
+        U = lambda p: (s + (p[0] - path[i][0]) * d[0] + (p[1] - path[i][1]) * d[1]) / 4
+        for a, b, va, vb in zip(P, P[1:], V, V[1:]):
+            q = [at(i + 1, a[0], a[1]), at(i + 1, b[0], b[1]), at(i, b[0], b[1]), at(i, a[0], a[1])]; no = [(n[0] * c[2], n[1] * c[2], c[3]) for c in (a, b, b, a)]
+            M.quad(q, [(U(c), 1 - e / .5) for c, e in zip(q, (va, vb, vb, va))], mat, no)
+        s += math.dist(path[i], path[i + 1])
+    for i, e in ((0, ends[0]), (len(path) - 1, ends[1])):
+        if e: q = [at(i, w - e, top)] + [at(i, c[0], c[1]) for c in P[1:]]; M.quad(q if i == 0 else q[::-1], [(.1 + math.dist(c[:2], q[0][:2]) / 4, .5 + c[2] / .5) for c in (q if i == 0 else q[::-1])], mat)
+def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록, 3 연석. 보도블록은 한 줄이 10cm라 끝을 10cm 배수에 맞춘다(어긋나면 얇은 조각이 남아 지글거린다)
+    M = Mesh(); M.tail = (3,); L, R = L0, R0; RD, OW, OP = -0.15, -0.015, 0.0
     def flat(x0, x1, y0, y1, z, mat, tile=4.0):
         if x1 > x0 and y1 > y0: M.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(a / tile, b / tile) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], mat)
     def line(x0, x1, y0, y1, sw): M.flat(x0, x1, y0, y1, -.143, swatch(sw))
     cuts = [(-32.5, -26.4), (-13.0, -1.0), (11.4, 15.2)]  # 차가 드나드는 자리
-    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); M.box(L - 3, R + 3, 13.0, 13.2, RD, OW, CURB, "fd")  # 가게 옆 골목 바닥은 build_alley.py가 만든다
+    flat(L - 3, R + 3, 13.2, 20.2, RD, 0); flat(L - 2.8, R + 2.8, 8.1, 13.0, OW, 2, 2); curb(M, [(L - 2.8, -20), (L - 2.8, 13.0), (R + 2.8, 13.0), (R + 2.8, -20)], OW, RD)  # 가게 옆 골목 바닥은 build_alley.py가 만든다
     x = L - 3
     for a, b in cuts + [(R + 3, R + 3)]:
-        flat(max(x, L - 2.8), min(a, R + 2.8), 20.4, 23.75, OP, 2, 2); M.box(x, a, 20.2, 20.4, RD, OP, CURB, "bd")
-        if b > a: M.quad([(a, 20.2, RD), (b, 20.2, RD), (b, 20.75, OP), (a, 20.75, OP)], [(a / 4, 0), (b / 4, 0), (b / 4, .14), (a / 4, .14)], 0); flat(a, b, 20.75, 23.75, OP, 0); M.quad([(a, 20.2, RD), (a, 20.75, OP), (a, 20.2, OP)], swatch(CURB)); M.quad([(b, 20.2, RD), (b, 20.2, OP), (b, 20.75, OP)], swatch(CURB))
+        flat(max(x, L - 2.8), min(a, R + 2.8), 20.4, 23.75, OP, 2, 2); l, r = x < L, a > R; curb(M, ([(R + 2.8, 72)] if r else []) + [(R + 2.8 if r else a, 20.4), (L - 2.8 if l else x, 20.4)] + ([(L - 2.8, 72)] if l else []), OP, RD, (0 if r else .55, 0 if l else .55))
+        if b > a: M.quad([(a, 20.2, RD), (b, 20.2, RD), (b, 20.75, OP), (a, 20.75, OP)], [(a / 4, 0), (b / 4, 0), (b / 4, .14), (a / 4, .14)], 0); flat(a, b, 20.75, 23.75, OP, 0)
         x = b
     flat(-37, -24, 23.75, 72, OP, 0); flat(-19, 4, 23.75, 72, OP, 0); flat(4, 25.8, 23.75, 72, OP - .004, 0)
     X0, X1 = 2.2, 5.6  # 가게 앞 횡단보도
@@ -491,7 +504,7 @@ def ground(mats, scene):  # 0 아스팔트, 1 단색, 2 보도블록. 보도블�
     line(X0 - 2.45, X0 - 2.05, 13.6, 16.63, WHITE); line(X1 + 2.05, X1 + 2.45, 16.77, 19.8, WHITE)  # 정지선
     for s, e in ((-1, L), (1, R)):
         X = lambda a, b: (min(e + s * a, e + s * b), max(e + s * a, e + s * b)); flat(*X(3, 10), -20, 72, RD, 0); flat(*X(10.2, 13.55), -20, 72, OP, 2, 2); flat(*X(0, 2.8), -20, 8.1, OW, 2, 2); flat(*X(0, 2.8), 23.75, 72, OP + .004, 2, 2)
-        M.box(*X(10, 10.2), -20, 72, RD, OP, CURB, "d"); M.box(*X(2.8, 3), -20, 13.0, RD, OW, CURB, "db"); M.box(*X(2.8, 3), 20.4, 72, RD, OP, CURB, "df"); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
+        curb(M, [(e + s * 10.2, -20), (e + s * 10.2, 72)] if s > 0 else [(e + s * 10.2, 72), (e + s * 10.2, -20)], OP, RD); line(*X(6.43, 6.57), 24, 72, YEL); line(*X(6.43, 6.57), -20, 9, YEL)
         for k in range(8): line(*X(-.6, 2.4), 13.75 + k * .78, 14.15 + k * .78, WHITE)
     for x, y in ((-20, 15.2), (9, 18.6), (-9, 14.4)): M.quad([(x + .38 * math.cos(q * math.pi / 5), y + .38 * math.sin(q * math.pi / 5), -.142) for q in range(10)], swatch(DARKC) * 3)  # 맨홀
     return M.build("SM_Env_StreetGround", mats, scene)
@@ -513,5 +526,5 @@ def main():
     STAND.clear()
     for b in B + [TOWER, VILLA]: out.append(building(b, mt(b["wall"]), sc))
     out += [house(b, mt(b["wall"]), sc) for b in HOUSES] + [backlane(mt("stucco"), sc), fill(mt("stucco"), sc), balloons(mt("stucco"), sc)] + signal(mt("stucco"), sc) + [gap(mt(w), sc, i) for i, w in enumerate(("brickB", "stucco", "brickC"))]
-    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png")], sc)]
+    out += [bowling(mt("tile"), sc), shed(mt("corr"), sc), biglot(mt("stucco"), sc), smalllot(mt("stucco"), sc), alley(mt("stucco"), sc), apartment(mt("tile"), sc, "SM_Env_AptA", 36, 18, "LOUV"), apartment(mt("tile"), sc, "SM_Env_AptB", 24, 22, "GREY"), ground([material("M_Env_Asphalt", "T_Env_Asphalt_BC.png"), com[0], material("M_Env_Paver", "T_Env_Paver_BC.png"), material("M_Env_Curb", "T_Env_Curb_BC.png")], sc)]
     return sc, out
