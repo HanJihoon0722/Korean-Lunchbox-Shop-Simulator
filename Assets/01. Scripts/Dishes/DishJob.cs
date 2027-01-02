@@ -34,6 +34,8 @@ namespace Dosirak.Dishes
         [Tooltip("말하는 동안의 시야각(도)과 다가가는 시간(초). 좁을수록 크게 보인다.")]
         [SerializeField] private float talkFov = 42f;
         [SerializeField] private float talkSeconds = 0.5f;
+        [Tooltip("문자열 표에 있는 대화 벌 수. 키 뒤에 1부터 번호가 붙는다(dish.question1).")]
+        [SerializeField] private int talkSets = 3;
 
         [Header("방")]
         [Tooltip("폐주방에서 서는 자리. 앞 방향을 바라본다.")]
@@ -101,6 +103,7 @@ namespace Dosirak.Dishes
         private Dish held;
         private Pose left;
         private Coroutine lamp;
+        private int lastSet;
         private bool washing;
         private bool closing;
         // 공급기에서 접시가 나오는 중이거나 반납구로 들어가는 중.
@@ -160,13 +163,17 @@ namespace Dosirak.Dishes
             var accept = false;
             var look = cam.transform.localRotation;
             var fov = cam.fieldOfView;
+            // 묻고 답하는 말 한 벌(1부터). 바로 앞에 나온 벌은 빼고 고른다.
+            var set = Random.Range(1, lastSet == 0 ? talkSets + 1 : talkSets);
+            if (lastSet > 0 && set >= lastSet) set++;
+            lastSet = set;
             var lines = new[]
             {
-                new CallScreen.Line(true, Loc.Get("dish.question")),
-                new CallScreen.Line(new[] { Loc.Get("dish.yes"), Loc.Get("dish.no") }, new IReadOnlyList<CallScreen.Line>[]
+                new CallScreen.Line(true, Loc.Get("dish.question" + set)),
+                new CallScreen.Line(new[] { Loc.Get("dish.yes" + set), Loc.Get("dish.no" + set) }, new IReadOnlyList<CallScreen.Line>[]
                 {
-                    new[] { new CallScreen.Line(true, Loc.Get("dish.yesReply", Wallet.Format(wage)), () => accept = true) },
-                    new[] { new CallScreen.Line(true, Loc.Get("dish.noReply")) },
+                    new[] { new CallScreen.Line(true, Loc.Get("dish.yesReply" + set, Wallet.Format(wage)), () => accept = true) },
+                    new[] { new CallScreen.Line(true, Loc.Get("dish.noReply" + set)) },
                 }),
             };
             boss.Begin(cam.transform);

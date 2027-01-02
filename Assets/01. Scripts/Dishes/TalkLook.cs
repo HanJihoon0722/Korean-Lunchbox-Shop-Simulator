@@ -1,4 +1,4 @@
-// 앉아 있는 사람이 말하는 동안 고개를 들어 상대를 쳐다보게 한다. 대화로 게임이 멈춰 있어도 둘레 사람들까지 계속 움직인다
+// 앉아 있는 사람이 말하는 동안 하던 일을 멈추고 숨만 쉬며 상대를 쳐다보게 한다. 대화로 게임이 멈춰 있어도 둘레 사람들까지 계속 움직인다
 using UnityEngine;
 
 namespace Dosirak.Dishes
@@ -18,6 +18,13 @@ namespace Dosirak.Dishes
         [Tooltip("말하는 동안 고개를 까딱이는 각도(도).")]
         [SerializeField] private float nod = 2.5f;
 
+        // 패를 쥔 채 숨만 쉬는 상태. 이 상태가 있는 사람(맞고 치는 둘)만 하던 일을 멈춘다.
+        private static readonly int TalkState = Animator.StringToHash("Talk");
+        private static readonly int PlayState = Animator.StringToHash("Sit");
+
+        private Animator[] everyone;
+        // 멈춘 때. 대화가 끝나면 거기부터 이어 친다.
+        private float[] stopped;
         private Transform chest;
         private Transform neck;
         private Transform target;
@@ -31,26 +38,34 @@ namespace Dosirak.Dishes
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             neck = animator.GetBoneTransform(HumanBodyBones.Neck);
             Head = animator.GetBoneTransform(HumanBodyBones.Head);
+            everyone = new Animator[others.Length + 1];
+            everyone[0] = animator;
+            others.CopyTo(everyone, 1);
+            stopped = new float[everyone.Length];
             enabled = false;
         }
 
         public void Begin(Transform who)
         {
             target = who;
-            SetClock(AnimatorUpdateMode.UnscaledTime);
+            for (var i = 0; i < everyone.Length; i++)
+            {
+                everyone[i].updateMode = AnimatorUpdateMode.UnscaledTime;
+                if (!everyone[i].HasState(0, TalkState)) continue;
+                stopped[i] = everyone[i].GetCurrentAnimatorStateInfo(0).normalizedTime % 1f;
+                everyone[i].CrossFadeInFixedTime(TalkState, turnSeconds);
+            }
             enabled = true;
         }
 
         public void End()
         {
             target = null;
-            SetClock(AnimatorUpdateMode.Normal);
-        }
-
-        private void SetClock(AnimatorUpdateMode mode)
-        {
-            animator.updateMode = mode;
-            foreach (var other in others) other.updateMode = mode;
+            for (var i = 0; i < everyone.Length; i++)
+            {
+                everyone[i].updateMode = AnimatorUpdateMode.Normal;
+                if (everyone[i].HasState(0, TalkState)) everyone[i].CrossFade(PlayState, 0.1f, 0, stopped[i]);
+            }
         }
 
         private void LateUpdate()
