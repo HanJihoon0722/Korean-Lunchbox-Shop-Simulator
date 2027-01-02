@@ -57,9 +57,9 @@ def atlas():
     g = flat(320, 400, (150, 158, 140), .2); g = mix(g, (70, 72, 52), noise(320, 400, (5, 1), (20, .8)) * 1.3 + .1); im = Image.fromarray(np.clip(g, 0, 255).astype("uint8")); d = ImageDraw.Draw(im, "RGBA")  # 철망 유리
     for i in range(0, 760, 26): d.line([(i, 0), (i - 400, 400)], (40, 42, 36, 200), 2); d.line([(i - 400, 0), (i, 400)], (40, 42, 36, 200), 2)
     put("glass", 460, 920, im)
-    w, h = 560, 784; p = flat(w, h, (196, 180, 138), .25); p = mix(p, (92, 68, 38), noise(w, h, (3, 1), (11, .8), (60, .4)) * 1.2 + .05); ink = Image.new("L", (w, h)); d = ImageDraw.Draw(ink); f = lambda s: ImageFont.truetype(ROOT + "ArtSource/Fonts/Dokdo-Regular.ttf", s)  # 피로 휘갈겨 쓴 듯한 수칙
-    d.text((280, 130), "주방 수칙", 255, f(176), "mm", stroke_width=3); rows = ("접시는 깨끗이", "말없이 닦을 것", "뒤돌아보지 말 것")
-    for i, t in enumerate(rows): d.text((280, 330 + i * 140), t, 255, f(104 if i < 2 else 90), "mm", stroke_width=2)
+    w, h = 560, 784; p = flat(w, h, (196, 180, 138), .25); p = mix(p, (92, 68, 38), noise(w, h, (3, 1), (11, .8), (60, .4)) * .75 + .05); ink = Image.new("L", (w, h)); d = ImageDraw.Draw(ink); f = lambda s: ImageFont.truetype(ROOT + "ArtSource/Fonts/Dokdo-Regular.ttf", s)  # 피로 휘갈겨 쓴 듯한 수칙
+    d.text((280, 120), "주방 수칙", 255, f(168), "mm", stroke_width=3)
+    for t, y, z in (("접시를 절대", 290, 112), ("깨지 말 것", 395, 112), ("말없이 닦을 것", 535, 98), ("뒤돌아보지 말 것", 665, 88)): d.text((280, y), t, 255, f(z), "mm", stroke_width=2)
     a_ = np.asarray(ink); drip = ImageDraw.Draw(ink)
     for _ in range(26):  # 글씨 아래 끝에서 흘러내린 자국
         x = R.randrange(60, 500); ys = np.nonzero(a_[:, x] > 200)[0]
