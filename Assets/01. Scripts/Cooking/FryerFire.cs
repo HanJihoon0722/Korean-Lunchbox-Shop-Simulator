@@ -33,6 +33,9 @@ namespace Dosirak.Cooking
 
         public bool Burning => strength > 0f;
 
+        // 지금 타고 있는 불 하나. 없으면 null이다.
+        public static FryerFire Active => All.Find(f => f.Burning);
+
         private void Awake()
         {
             rates = System.Array.ConvertAll(flames, p => p.emission.rateOverTimeMultiplier);

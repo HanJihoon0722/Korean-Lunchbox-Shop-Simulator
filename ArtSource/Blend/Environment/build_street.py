@@ -292,7 +292,8 @@ def biglot(mats, scene):  # x -16~2, y 23.7~54
     for k in range(6): stripe(M, -16, 36.7 + k * 2.6, -11.2, 36.7 + k * 2.6, .1, "WHITE")
     for x, y in ((-12.2, 26.8), (-11.6, 27.9), (-2.1, 32.6)): cone(M, x, y)
     # 구두 수선 부스(0.15, 23.0)는 build_street_extra.py의 booth다
-    M.tube(-13.0, 25.2, 0, 7, .07, .05, 8, swatch(FRAME)); M.box(-13.05, -12.95, 25.2, 26.4, 6.9, 7, FRAME); M.box(-13.2, -12.8, 26.0, 26.8, 6.82, 6.92, FRAME); return M.build("SM_Env_BigLot", mats, scene)
+    # 입구 가로등(-13, 25.2)은 유니티에서 SM_Env_StreetLamp를 세운다
+    return M.build("SM_Env_BigLot", mats, scene)
 
 def smalllot(mats, scene):  # x -34~-25, y 23.7~38. 오른쪽으로 뒷길이 이어진다
     M = Mesh(); blockwall(M, -33.9, 38, -28.4, 38, 2.6); blockwall(M, -28.4, 38, -28.4, 56, 2.2); blockwall(M, -24.9, 56, -24.9, 33.8, 2.2); blockwall(M, -33.9, 23.95, -32.4, 23.95, 1.0)

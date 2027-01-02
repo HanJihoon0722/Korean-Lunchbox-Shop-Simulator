@@ -13,6 +13,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private TutorialOutline outline;
         [Tooltip("PC 화면을 보는 동안은 안내를 숨긴다.")]
         [SerializeField] private PcDesktop desktop;
+        [Tooltip("불 끄는 안내가 떠 있는 동안은 기다린다. 같은 화살표를 쓴다.")]
+        [SerializeField] private FireGuide fire;
         [Tooltip("손님 발밑에서 화살표 기준 높이까지(m).")]
         [SerializeField] private float markHeight = 1.3f;
 
@@ -36,7 +38,7 @@ namespace Dosirak.Tutorial
 
         private void Update()
         {
-            if (guest != null && guest.IsWaiting && guest.Order.Count == ordered)
+            if (!fire.Showing && guest != null && guest.IsWaiting && guest.Order.Count == ordered)
             {
                 if (!showing)
                 {

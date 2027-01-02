@@ -286,8 +286,8 @@ namespace Dosirak.Player
                 Interactable = hit.collider.GetComponentInParent<IInteractable>(),
                 Container = hit.collider.GetComponentInParent<PieceContainer>(),
                 Nest = hit.collider.GetComponentInParent<TrayNest>(),
-                // 물을 받는 중인 내솥은 조준해 설명은 보지만 집지는 못한다.
-                Item = hit.collider.GetComponent<Item>() is Item aimed && !(aimed.TryGetComponent<RicePot>(out var filling) && filling.Filling) ? aimed : null,
+                // 물을 받는 중인 내솥과 치킨을 써는 중인 슬라이서의 트레이는 조준해 설명은 보지만 집지는 못한다.
+                Item = hit.collider.GetComponent<Item>() is Item aimed && !(aimed.TryGetComponent<RicePot>(out var filling) && filling.Filling) && !ChickenSlicer.Locks(aimed) ? aimed : null,
                 Movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null,
             };
             // 겹친 트레이 더미는 어디를 봐도 맨 위 트레이에 담고, 거기서 꺼낸다.

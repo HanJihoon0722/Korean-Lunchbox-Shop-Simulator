@@ -29,6 +29,8 @@ namespace Dosirak.Tutorial
         [SerializeField] private PcDesktop desktop;
         [SerializeField] private TutorialMarker marker;
         [SerializeField] private TutorialOutline outline;
+        [Tooltip("불 끄는 안내가 떠 있는 동안은 기다린다. 같은 화살표를 쓴다.")]
+        [SerializeField] private FireGuide fire;
         [Tooltip("이 안내에는 건너뛰기가 없어 숨겨 두는 줄(건너뛰기 글과 키 배경).")]
         [SerializeField] private GameObject[] hideRows;
 
@@ -96,7 +98,7 @@ namespace Dosirak.Tutorial
 
         private void Update()
         {
-            var on = story.IsDeliveryDay && story.Active == order && !tutorial.Running && !trip.Away;
+            var on = story.IsDeliveryDay && story.Active == order && !tutorial.Running && !trip.Away && !fire.Showing;
             if (on != showing) Show(on);
             if (!on) return;
             var pcOn = desktop.IsOn;

@@ -41,6 +41,8 @@ namespace Dosirak.Data
         [Range(0f, 1f)] [SerializeField] private float deliveryShare = 0.3f;
         [Tooltip("이 날부터는 배달이 방문 손님과 따로 정해져 서로 겹칠 수 있다.")]
         [SerializeField] private int overlapFromDay = 3;
+        [Tooltip("overlapFromDay일차 전에 앞 주문과 다음 주문이 벌어질 수 있는 최대 간격(게임 분). 한 명 오고 한참 비는 일을 막는다.")]
+        [SerializeField] private float maxOrderGapMinutes = 100f;
         [Tooltip("overlapFromDay일차부터의 하루 배달 건수(최소, 최대).")]
         [SerializeField] private Vector2Int dailyDeliveries = new Vector2Int(3, 3);
         [Tooltip("overlapFromDay일차부터 배달과 배달 사이의 최소 간격(현실 초).")]
@@ -222,7 +224,7 @@ namespace Dosirak.Data
         }
 
         // 그날 주문 계획. openMinutes부터 마지막 주문 시각까지를 건수만큼 똑같은 칸으로 나누고, 칸마다 한 건을 가운데쯤에 둬서 한꺼번에 몰리지 않게 한다.
-        // 첫 건은 방문 손님이고, 나머지 중 무작위 건이 배달이다. 기사가 문 닫은 뒤에 도착할 늦은 건은 배달로 뽑지 않는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
+        // 첫 건은 방문 손님이고, 나머지 중 서로 붙지 않는 무작위 건이 배달이다. 앞 건과 maxOrderGapMinutes 넘게 벌어지면 그만큼만 떨어지게 당긴다. 기사가 문 닫은 뒤에 도착할 늦은 건은 배달로 뽑지 않는다. secondsLeft는 openMinutes부터 문 닫을 때까지의 현실 초다.
         // overlapFromDay일차부터는 이렇게 나눈 건이 모두 방문 손님이고, 배달은 따로 정해 방문 손님과 겹칠 수 있다.
         public List<PlannedOrder> PlanDay(int day, float openMinutes, int level, float closeMinutes, float secondsLeft)
         {
@@ -233,7 +235,9 @@ namespace Dosirak.Data
             for (var i = 0; i < orderCount; i++)
             {
                 var length = i == 0 ? Mathf.Min(slot, firstGuestWithinMinutes) : slot;
-                var order = new PlannedOrder { Minutes = openMinutes + slot * i + length * RollInSlot() };
+                var minutes = openMinutes + slot * i + length * RollInSlot();
+                if (day < overlapFromDay && i > 0) minutes = Mathf.Min(minutes, plan[i - 1].Minutes + maxOrderGapMinutes);
+                var order = new PlannedOrder { Minutes = minutes };
                 order.Menus.AddRange(RollMenus(RollMenuCount(), level));
                 plan.Add(order);
                 var latest = closeMinutes - (closeMinutes - openMinutes) * (RiderDispatchSeconds(order.Menus.Count) + riderWalkSeconds) / Mathf.Max(1f, secondsLeft);
@@ -247,9 +251,11 @@ namespace Dosirak.Data
             if (day == 2 && secondDayOrders > 0) TrimFoods(plan, secondDayFoods - groupCount.y);
             for (var left = Mathf.RoundToInt(orderCount * deliveryShare); left > 0 && canDeliver.Count > 0; left--)
             {
-                var pick = UnityEngine.Random.Range(0, canDeliver.Count);
-                canDeliver[pick].Delivery = true;
-                canDeliver.RemoveAt(pick);
+                var pick = canDeliver[UnityEngine.Random.Range(0, canDeliver.Count)];
+                pick.Delivery = true;
+                // 배달이 잇달아 오면 가게가 빈 것처럼 보이므로, 앞뒤 건은 배달로 뽑지 않는다.
+                var at = plan.IndexOf(pick);
+                canDeliver.RemoveAll(o => Mathf.Abs(plan.IndexOf(o) - at) <= 1);
             }
             return plan;
         }

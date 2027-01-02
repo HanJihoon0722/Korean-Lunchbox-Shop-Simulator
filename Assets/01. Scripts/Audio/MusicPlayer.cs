@@ -1,4 +1,4 @@
-// 가게 배경음악 재생기. 곡 칸을 차례로 틀고, 곡이 끝나면 다음 곡으로 넘어간다. 빈 칸은 건너뛴다
+// 가게 배경음악 재생기. 고른 곡이 끝나면 같은 곡을 처음부터 다시 튼다. 앞뒤 곡으로 넘길 때 빈 칸은 건너뛴다
 using System;
 using UnityEngine;
 
@@ -20,7 +20,7 @@ namespace Dosirak.Audio
 
         [Tooltip("워터멜론 앱에 보이는 순서대로의 곡 칸.")]
         [SerializeField] private Track[] tracks;
-        [Tooltip("곡이 끝나고 다음 곡을 틀기까지의 쉬는 시간(초).")]
+        [Tooltip("곡이 끝나고 같은 곡을 다시 틀기까지의 쉬는 시간(초).")]
         [SerializeField] private float gap = 0.8f;
 
         private AudioSource source;
@@ -40,7 +40,7 @@ namespace Dosirak.Audio
             // 틀어 둔 곡이 스스로 조용해지면 끝난 것이다. 재생 위치는 건너뛴 자리로 돌아가기도 해서 보지 않는다.
             if (!IsPlaying || source.isPlaying) silence = 0f;
             else silence += Time.unscaledDeltaTime;
-            if (silence >= gap) Step(1);
+            if (silence >= gap) Select(Current);
         }
 
         public void Select(int index)

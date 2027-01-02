@@ -102,7 +102,7 @@ namespace Dosirak.Cooking
             var push = Vector3.down * (pushDepth * Mathf.Clamp01(1f - timer / duration));
             pusher.localPosition = pusherTop + push;
             for (var i = 0; i < loaded.Count; i++) loaded[i].transform.localPosition = slotOffsets[i] + push;
-            // 자르는 도중 밧드를 빼거나 밧드에 자리가 모자라면, 밧드가 다시 받을 수 있을 때까지 기다린다.
+            // 밧드에 자리가 모자라면, 밧드가 다시 받을 수 있을 때까지 기다린다.
             if (timer > 0f || !PanReady) return;
 
             foreach (var item in loaded)
@@ -166,6 +166,10 @@ namespace Dosirak.Cooking
             loaded.RemoveAt(loaded.Count - 1);
             return item;
         }
+
+        // 써는 동안 받침판에 놓인 트레이인지. 다 썰 때까지 빼지 못하게 한다.
+        public static bool Locks(Item item) =>
+            item.transform.parent != null && item.GetComponentInParent<ChickenSlicer>() is ChickenSlicer slicer && slicer.running && slicer.Docked == item;
 
         private void ReleasePan()
         {

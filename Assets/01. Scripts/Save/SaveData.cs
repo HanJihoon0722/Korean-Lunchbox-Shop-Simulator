@@ -24,6 +24,8 @@ namespace Dosirak.Save
         public float phoneChance;
         public bool phoneCalled;
         public bool groupTaught;
+        // 소화기로 불 끄는 법을 이미 알려 줬는지.
+        public bool fireTaught;
         // 레벨이 올라 열린 뒤 상점에서 이미 본 상품. 상점에서 NEW로 보이지 않는다.
         public List<string> seenProducts = new List<string>();
 

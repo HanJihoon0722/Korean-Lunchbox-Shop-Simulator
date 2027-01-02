@@ -29,6 +29,7 @@ namespace Dosirak.Save
         [SerializeField] private DeliveryZone delivery;
         [SerializeField] private ShopWindow shop;
         [SerializeField] private GroupHandGuide groupGuide;
+        [SerializeField] private FireGuide fireGuide;
         [SerializeField] private MusicPlayer music;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private PlayerController controller;
@@ -115,6 +116,7 @@ namespace Dosirak.Save
                 phoneChance = phone.Chance,
                 phoneCalled = phone.EverCalled,
                 groupTaught = groupGuide.Taught,
+                fireTaught = fireGuide.Taught,
                 music = music.Current < 0 ? "" : music.Tracks[music.Current].titleKey,
                 musicPlaying = music.IsPlaying,
             };
@@ -272,6 +274,7 @@ namespace Dosirak.Save
             story.Restore(data.storiesTaken, data.storyActive, data.storyDeliveryDay);
             phone.Restore(data.phoneChance, data.phoneCalled);
             groupGuide.Taught = data.groupTaught;
+            fireGuide.Taught = data.fireTaught;
             shop.RestoreSeen(data.seenProducts.ConvertAll(id => catalog.Find<ShopItemData>(id)));
             music.Restore(data.music, data.musicPlaying);
             sign.SetName(data.shopName, false);

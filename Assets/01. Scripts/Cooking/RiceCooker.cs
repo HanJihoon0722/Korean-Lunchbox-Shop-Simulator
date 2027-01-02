@@ -35,7 +35,7 @@ namespace Dosirak.Cooking
         [SerializeField] private SoundData startSound;
         [SerializeField] private SoundData doneSound;
         [Tooltip("밥이 다 됐을 때 알림음을 울리는 횟수와, 한 번 울리고 다음에 울리기까지의 시간(초).")]
-        [SerializeField] private int doneRings = 3;
+        [SerializeField] private int doneRings = 2;
         [SerializeField] private float doneInterval = 1.3f;
         [Tooltip("밥을 짓는 동안 이어지는 끓는 소리.")]
         [SerializeField] private SoundLoop cookLoop;
